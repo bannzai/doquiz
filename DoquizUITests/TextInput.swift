@@ -15,7 +15,6 @@ import XCTest
 @MainActor
 func typeTextAfterKeyboardFocus(element: XCUIElement, text: String, file: StaticString = #filePath, line: UInt = #line) {
     let deadline = Date().addingTimeInterval(sameScreenChangeWaitTimeout)
-    element.tap()
     while (element.value(forKey: "hasKeyboardFocus") as? Bool) != true {
         guard Date() < deadline else {
             XCTFail("\(element) にキーボードの入力先が移らなかった", file: file, line: line)
