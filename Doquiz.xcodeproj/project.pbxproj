@@ -116,6 +116,7 @@
 			buildConfigurationList = D30CCB90BA9A24CD51A44AE5 /* Build configuration list for PBXNativeTarget "DoquizTests" */;
 			buildPhases = (
 				CA9B65D77339B7453BE6D150 /* Sources */,
+				5A1C0E7B3D9F4A2E8B6C1D05 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -196,6 +197,13 @@
 
 /* Begin PBXResourcesBuildPhase section */
 		5A1C0E7B3D9F4A2E8B6C1D04 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1C0E7B3D9F4A2E8B6C1D05 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
