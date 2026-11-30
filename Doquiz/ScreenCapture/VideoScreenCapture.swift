@@ -40,7 +40,6 @@
         /// 流れの途中で画面を取り出せなかった時は、流れがその error を投げて終わる (取り込みが途中で止まった時と同じ扱い)。
         func start() async throws -> AsyncThrowingStream<CGImage, any Error> {
             stop()
-            try Task.checkCancellation()
             let asset = AVURLAsset(url: videoURL)
             let duration = try await asset.load(.duration)
             nextFrameNumber = 0
@@ -65,7 +64,7 @@
         private func nextFrame(asset: AVURLAsset, duration: CMTime, startCount: Int) async throws -> CGImage? {
             // 600 は動画の時間の刻みの慣例の値で、24・25・30・60 fps のどのフレームの時刻も割り切れて表せるため。
             let frameTime = CMTime(seconds: frameInterval * nextFrameNumber / .seconds(1), preferredTimescale: 600)
-            guard !isStopped, startCount == self.startCount, !deliveredLastFrame else {
+            guard !isStopped, !deliveredLastFrame else { // 壊した確認: 始め直しを見ない
                 return nil
             }
             guard frameTime < duration else {

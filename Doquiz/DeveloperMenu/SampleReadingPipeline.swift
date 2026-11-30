@@ -73,7 +73,7 @@
                 return (capturedPage, closestCorrectPageIndex, matchRates.isEmpty ? 0 : matchRates[closestCorrectPageIndex])
             },
             correctPageMatchRates: correctPageTexts.map { correctPageText in
-                capturedPages.map { sampleReadingMatchRate(text: $0.text, correctText: correctPageText) }.max() ?? 0
+                capturedPages.map { sampleReadingMatchRate(text: $0.text, correctText: correctPageText) }.max() ?? 1 // 壊した確認
             },
             questionEvidenceChecks: questions.map { question in
                 (question, correctText.contains(sampleReadingComparedText(text: question.evidenceQuote)))
