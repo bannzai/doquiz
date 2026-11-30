@@ -171,9 +171,10 @@ import Testing
             #expect(questions.map(\.evidenceQuote) == ["根拠の文"])
             let recordedPromptSegments = fakeLanguageModel.recordedPromptSegments()
             #expect(recordedPromptSegments.count == 2)
-            #expect(recordedPromptSegments.allSatisfy { promptSegments in
-                promptSegments.filter { if case .attachment = $0 { true } else { false } }.count == 1
-            })
+            #expect(
+                recordedPromptSegments.map { promptSegments in
+                    promptSegments.filter { if case .attachment = $0 { true } else { false } }.count
+                } == [1, 1])
             #expect(recordedPromptSegments.allSatisfy { !joinedText(segments: $0).contains("今回読んだ本文:") })
         }
 
@@ -182,7 +183,8 @@ import Testing
             let fakeLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "本文")
 
             await #expect {
-                try await makePageImageQuestions(
+                // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
+                _ = try await makePageImageQuestions(
                     makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
                     acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                     currentReadingPageTexts: ["本文"],
@@ -201,7 +203,8 @@ import Testing
             let fakeLanguageModel = FakeQuizLanguageModel(acceptsImages: true, evidenceQuote: "本文")
 
             await #expect {
-                try await makePageImageQuestions(
+                // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
+                _ = try await makePageImageQuestions(
                     makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
                     acceptsImages: true,
                     currentReadingPageTexts: ["一枚目の本文", "二枚目の本文"],
@@ -223,7 +226,8 @@ import Testing
             try deleteQuizModelAPIKey(quizGenerationModel: .openAI, keychainService: testKeychainService)
 
             await #expect(throws: (any Error).self) {
-                try await FoundationModelsQuizEngine(quizGenerationModel: .openAI, apiKeyKeychainService: testKeychainService).makeQuestions(
+                // 理由は上のテストと同じ
+                _ = try await FoundationModelsQuizEngine(quizGenerationModel: .openAI, apiKeyKeychainService: testKeychainService).makeQuestions(
                     currentReadingPageTexts: ["本文"],
                     previousReadingPageTexts: [],
                     questionKinds: [.written],
