@@ -51,7 +51,7 @@ jobs:
           - other-tests
     env:
       # 時間のかかる UI テストの class。2 台の所要時間が近くなるように選ぶ。
-      SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests TerminationDelayProbeTests
+      SEPARATED_UI_TEST_CLASSES: TerminationDelayProbeTests
       TESTS: ${{ matrix.tests }}
     # 45 分は、分けた後の job の実測 (run 44776580430 の 3 回で 18〜28 分。同じ時間帯の分ける前の job は 28〜39 分) のうち
     # 遅い方の 28 分に、UI テストが落ちた時の後始末の約 3.5 分 (run 44599776324) を足し、分ける前の job が遅い時間帯に
@@ -102,11 +102,29 @@ jobs:
               selection+=("-skip-testing:DoquizUITests/$class")
             fi
           done
+          # issue-123 の確認用の見張り (break-check ブランチだけ)。UI テストの置いた印を見つけると、
+          # Simulator の runningboardd を印の秒数だけ止める。記録は tmp/issue123-freeze.log。
+          mkdir -p tmp
+          (
+            while true; do
+              find "$HOME/Library/Developer/CoreSimulator/Devices" -path '*/Containers/Data/Application/*/tmp/issue123-freeze-*' 2>/dev/null | while read -r marker; do
+                seconds="${marker##*issue123-freeze-}"
+                rm -f "$marker"
+                pids="$(pgrep -f 'RuntimeRoot/usr/libexec/runningboardd' | tr '\n' ' ')"
+                echo "$(date -u +%H:%M:%S) freeze runningboardd pids=[$pids] for ${seconds}s" >> tmp/issue123-freeze.log
+                ( kill -STOP $pids; sleep "$seconds"; kill -CONT $pids; echo "$(date -u +%H:%M:%S) resume pids=[$pids]" >> tmp/issue123-freeze.log ) &
+              done
+              sleep 1
+            done
+          ) &
           xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             "${selection[@]}" \
             -resultBundlePath tmp/TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO test
+      - name: issue-123 の見張りの記録を出す
+        if: ${{ !cancelled() }}
+        run: cat tmp/issue123-freeze.log || true
       # UI テストが添付した画面のスクリーンショットを取り出す (AGENTS.md「検証方法」の画面の確認に使う)。
       # Build が失敗した時は Test が動かずテスト結果が無いため、取り出さない
       # (失敗のログに、本当の原因ではないこの step の失敗を混ぜない)。
