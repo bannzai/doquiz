@@ -104,35 +104,45 @@ private let sampleReadingMatchRateLowerBound = 0.9
         #expect(result.correctPageMatchRates.contains { $0 < sampleReadingMatchRateLowerBound }, "\(sampleReadingPipelineReport(result: result))")
     }
 
+    /// どの画面からも空の本文を抽出した時は、ページも問いも 0 件で、正解のどのページの一致の度合いも 0 になることを確かめる。
+    @Test func 本文を何も抽出できない時は一致の度合いが0() async throws {
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            correctPageTexts: correctPageTexts,
+            pageTextExtractor: FixedPageTextExtractor(pageText: ""),
+            quizEngine: PageQuotingQuizEngine(),
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(result.capturedPageMatches.isEmpty)
+        #expect(result.correctPageMatchRates == Array(repeating: 0, count: correctPageTexts.count))
+        #expect(result.questionEvidenceChecks.isEmpty)
+    }
+
     /// 根拠の引用が正解の本文に (空白と改行を除いて) 含まれる問いには true、含まれない問いには false が返ることを確かめる。
     ///
     /// 文字認識を動かさずに、どの画面からも決まった本文を抽出したことにして確かめる。
     @Test func 根拠の引用が正解の本文に含まれるかが返る() async throws {
-        let quotedQuestion = Question(
-            id: UUID(),
-            createdDateTime: .now,
-            kind: .written,
-            text: "三枝は霧の日に何をしたか",
-            choices: [],
-            modelAnswer: "霧笛を鳴らした",
-            evidenceQuote: "霧の濃い日は、灯りだけでは\n船に届かない。",
-            readingSession: nil
-        )
-        let unquotedQuestion = Question(
-            id: UUID(),
-            createdDateTime: .now,
-            kind: .written,
-            text: "三枝は霧の日に何をしたか",
-            choices: [],
-            modelAnswer: "霧笛を鳴らした",
-            evidenceQuote: "霧の濃い日は、灯りだけで船に届く。",
-            readingSession: nil
-        )
         let result = try await runSampleReadingPipeline(
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
-            quizEngine: FixedQuizEngine(availability: .available, questions: [quotedQuestion, unquotedQuestion], modelJudgement: true),
+            quizEngine: FixedQuizEngine(
+                availability: .available,
+                questions: ["霧の濃い日は、灯りだけでは\n船に届かない。", "霧の濃い日は、灯りだけで船に届く。"].map { evidenceQuote in
+                    Question(
+                        id: UUID(),
+                        createdDateTime: .now,
+                        kind: .written,
+                        text: "三枝は霧の日に何をしたか",
+                        choices: [],
+                        modelAnswer: "霧笛を鳴らした",
+                        evidenceQuote: evidenceQuote,
+                        readingSession: nil
+                    )
+                },
+                modelJudgement: true
+            ),
             questionKinds: [.written],
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )

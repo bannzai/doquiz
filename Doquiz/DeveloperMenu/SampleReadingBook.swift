@@ -53,7 +53,9 @@
         // 行の間を空けるのは、ルビを行の間に収め、電子書籍のアプリに近い詰まり具合にするため。
         paragraphStyle.lineSpacing = sampleReadingFontSize * 0.8
         let attributes: [NSAttributedString.Key: Any] = [
+            // ヒラギノ明朝は iOS に入っている明朝体で、電子書籍の本文の多くが使う明朝体に近い見た目で縦書きとルビを描けるため。
             NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("HiraginoMinchoProN-W3" as CFString, sampleReadingFontSize, nil),
+            // 真っ黒より少し明るい色は、電子書籍のアプリの初期の文字色に近く、紙の色の背景 (`SampleReadingView`) との差を実物に近づけるため。
             NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0.1, green: 0.1, blue: 0.1, alpha: 1),
             NSAttributedString.Key(kCTVerticalFormsAttributeName as String): writingDirection == .vertical,
             .paragraphStyle: paragraphStyle,
@@ -69,6 +71,7 @@
                     .auto,
                     .before,
                     String(match.output.2) as CFString,
+                    // 0.5 は、ルビを親文字の半分の大きさで組む日本語の組版の慣例 (JIS X 4051 は、ルビの大きさを原則として親文字の半分にする) に合わせたため。
                     [kCTRubyAnnotationSizeFactorAttributeName as String: 0.5] as CFDictionary
                 )
             }

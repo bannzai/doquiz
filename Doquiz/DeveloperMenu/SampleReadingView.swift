@@ -134,6 +134,8 @@
                         Text(verbatim: "\(pageIndex + 1) / \(sampleReadingPageMarkups.count)")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                            // 8pt は、ページ番号を安全な領域の下端の近くに置き、本文の枠の下の余白 (`sampleReadingTextInsets` の 64pt) の中に収めて、
+                            // 本文の抽出が本文でない行として除く下端の帯に入れるため。
                             .padding(.bottom, 8)
                             .accessibilityIdentifier("sample_reading_page_number")
                     }
