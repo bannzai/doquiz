@@ -85,6 +85,27 @@ import Testing
         )
     }
 
+    /// 画像の入力のまま画像を受け付けないモデルを選ぶと、入力は本文の文字列に変わる。画像を受け付けるモデルと、本文の文字列の入力では変わらない。
+    @Test func 画像を受け付けないモデルを選ぶと入力は本文の文字列に変わる() {
+        #expect(quizGenerationInputAfterSelectingModel(currentInput: .pageImage, acceptsImages: false) == .pageText)
+        #expect(quizGenerationInputAfterSelectingModel(currentInput: .pageImage, acceptsImages: true) == .pageImage)
+        #expect(quizGenerationInputAfterSelectingModel(currentInput: .pageText, acceptsImages: false) == .pageText)
+    }
+
+    /// 本文を分ける文字数は、端末内のモデルが受け取れる量の半分。端末内のモデルのほかを選んでいて 0 以下になる時は、空の結果を返さずに投げる。
+    /// 端末内のモデルを選んでいる時は 0 でも投げない (配るビルドの振る舞いを変えないため)。
+    @Test func 本文を分ける文字数が0になる時はほかのモデルでは投げる() throws {
+        #expect(try pageTextCharacterLimit(onDeviceContextSize: 4096, quizGenerationModel: .openAI) == 2048)
+        #expect(try pageTextCharacterLimit(onDeviceContextSize: 2, quizGenerationModel: .gemini) == 1)
+        #expect(try pageTextCharacterLimit(onDeviceContextSize: 0, quizGenerationModel: .onDevice) == 0)
+        #expect(throws: QuizGenerationUnavailableError.self) {
+            try pageTextCharacterLimit(onDeviceContextSize: 1, quizGenerationModel: .privateCloudCompute)
+        }
+        #expect(throws: QuizGenerationUnavailableError.self) {
+            try pageTextCharacterLimit(onDeviceContextSize: 0, quizGenerationModel: .openAI)
+        }
+    }
+
     /// API キーの入力欄に貼り付けた前後の空白と改行は取り除いて保存する。空白だけの入力は空になる。
     @Test func apiキーは前後の空白と改行を除いて保存する() {
         #expect(quizModelAPIKey(enteredText: " \nsk-test-key\n ") == "sk-test-key")

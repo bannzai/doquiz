@@ -125,6 +125,14 @@ func quizGenerationUnavailableReason(
     return nil
 }
 
+/// 開発者メニューでモデルを選んだ後の入力を返す。`currentInput` は選ぶ前の入力、`acceptsImages` は選んだモデルが画像を受け付けると宣言しているか。
+///
+/// 画像の入力のまま画像を受け付けないモデルを選んだ時は、本文の文字列に切り替える (選んだ組み合わせを、作れる組み合わせに保つため)。
+/// それ以外は選ぶ前の入力のままにする。
+func quizGenerationInputAfterSelectingModel(currentInput: QuizGenerationInput, acceptsImages: Bool) -> QuizGenerationInput {
+    currentInput == .pageImage && !acceptsImages ? .pageText : currentInput
+}
+
 /// 画像を受け付けないモデルで、画像の入力を選んだ時の、作れない理由。開発者メニューと問いを作る処理が同じ文を出す。
 let imagesNotAcceptedReason = "このモデルは画像を受け付けない"
 

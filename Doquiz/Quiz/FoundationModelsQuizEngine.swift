@@ -112,7 +112,10 @@ struct FoundationModelsQuizEngine: QuizEngine {
                     previousReadingPageTexts: previousReadingPageTexts,
                     questionKinds: questionKinds,
                     questionGuidance: questionGuidance,
-                    characterLimit: pageTextCharacterLimit
+                    characterLimit: try pageTextCharacterLimit(
+                        onDeviceContextSize: SystemLanguageModel.default.contextSize,
+                        quizGenerationModel: quizGenerationModel
+                    )
                 )
             case .pageImage:
                 return try await makePageImageQuestions(
@@ -138,19 +141,12 @@ struct FoundationModelsQuizEngine: QuizEngine {
                 previousReadingPageTexts: previousReadingPageTexts,
                 questionKinds: questionKinds,
                 questionGuidance: questionGuidance,
-                characterLimit: pageTextCharacterLimit
+                characterLimit: try pageTextCharacterLimit(
+                    onDeviceContextSize: SystemLanguageModel.default.contextSize,
+                    quizGenerationModel: quizGenerationModel
+                )
             )
         #endif
-    }
-
-    /// 1 回に渡す本文の文字数の上限。どのモデルでも、端末内のモデルが一度に受け取れる量 (トークン数) の半分にする
-    /// (モデルを替えても本文の分け方を変えず、同じ読書で作り方を比べられるようにするため)。
-    ///
-    /// 日本語は 1 トークンがおよそ 1 文字で、受け取れる量には依頼の文・出力の形の指定・モデルの出力も含まれるため
-    /// ( https://developer.apple.com/documentation/foundationmodels/managing-the-context-window )、残りの半分をそれらに空ける。
-    /// 半分で足りるかは実機で確かめていない。
-    private var pageTextCharacterLimit: Int {
-        SystemLanguageModel.default.contextSize / 2
     }
 
     /// 選んだモデルの新しいセッションで、`answerText` が `question` の模範の答えと同じ意味かを判定して返す。
@@ -178,6 +174,23 @@ struct FoundationModelsQuizEngine: QuizEngine {
             )
         #endif
     }
+}
+
+/// 1 回に渡す本文の文字数の上限を返す。どのモデルでも、端末内のモデルが一度に受け取れる量 (トークン数) `onDeviceContextSize` の半分にする
+/// (モデルを替えても本文の分け方を変えず、同じ読書で作り方を比べられるようにするため)。
+///
+/// 日本語は 1 トークンがおよそ 1 文字で、受け取れる量には依頼の文・出力の形の指定・モデルの出力も含まれるため
+/// ( https://developer.apple.com/documentation/foundationmodels/managing-the-context-window )、残りの半分をそれらに空ける。
+/// 半分で足りるかは実機で確かめていない。
+///
+/// 端末内のモデルのほか (`quizGenerationModel` が PCC・OpenAI・Gemini) を選んでいて上限が 0 以下になる時 (端末内のモデルが量を返さない端末) は、
+/// 問いが 1 問も決まらずに空の結果を返してしまうため、`QuizGenerationUnavailableError` を投げて失敗としてクイズの画面に出す。
+/// 端末内のモデルを選んでいる時は投げない (端末内のモデルが使えない時は読書を始められず、配るビルドの振る舞いを変えないため)。
+func pageTextCharacterLimit(onDeviceContextSize: Int, quizGenerationModel: QuizGenerationModel) throws -> Int {
+    guard quizGenerationModel == .onDevice || onDeviceContextSize / 2 > 0 else {
+        throw QuizGenerationUnavailableError(reason: "本文を分ける文字数を決められない")
+    }
+    return onDeviceContextSize / 2
 }
 
 #if !compiler(>=6.4)

@@ -51,12 +51,18 @@
                     selectionRow(
                         title: quizGenerationModelLabel(quizGenerationModel: selectableQuizGenerationModel),
                         isSelected: currentQuizGenerationSelection.model == selectableQuizGenerationModel,
+                        // モデルの行は、本文の文字列の入力で作れるかで決める (画像を受け付けないことでモデルの行まで押せなくすると、
+                        // 画像の入力を選んだまま端末内のモデルが使えなくなった時に、どの行も押せず作れる組み合わせへ戻れないため)
                         unavailableReason: unavailableReason(
-                            quizGenerationInput: currentQuizGenerationSelection.input,
+                            quizGenerationInput: .pageText,
                             quizGenerationModel: selectableQuizGenerationModel
                         ),
                         accessibilityIdentifier: "developer_menu_quiz_generation_model_\(selectableQuizGenerationModel.rawValue)",
                         select: {
+                            storedQuizGenerationInput = quizGenerationInputAfterSelectingModel(
+                                currentInput: currentQuizGenerationSelection.input,
+                                acceptsImages: quizGenerationModelStates[selectableQuizGenerationModel]?.acceptsImages ?? false
+                            )
                             storedQuizGenerationModel = selectableQuizGenerationModel
                         }
                     )
