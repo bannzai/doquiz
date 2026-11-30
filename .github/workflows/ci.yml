@@ -51,7 +51,7 @@ jobs:
           - other-tests
     env:
       # 時間のかかる UI テストの class。2 台の所要時間が近くなるように選ぶ。
-      SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests
+      SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests TerminationDelayProbeTests
       TESTS: ${{ matrix.tests }}
     # 45 分は、分けた後の job の実測 (run 44776580430 の 3 回で 18〜28 分。同じ時間帯の分ける前の job は 28〜39 分) のうち
     # 遅い方の 28 分に、UI テストが落ちた時の後始末の約 3.5 分 (run 44599776324) を足し、分ける前の job が遅い時間帯に

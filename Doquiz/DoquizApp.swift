@@ -15,6 +15,7 @@ struct DoquizApp: App {
     ///
     /// 保存先を開けない時は、本も読書の記録も読み書きできず続けられないため、エラーの内容を残してアプリを止める。
     init() {
+        delayExitOnSIGTERMForIssue123Probe(launchArguments: ProcessInfo.processInfo.arguments)
         let isStoredInMemoryOnly = isModelContainerStoredInMemoryOnly(launchArguments: ProcessInfo.processInfo.arguments)
         userDefaults = makeAppUserDefaults(isStoredInMemoryOnly: isStoredInMemoryOnly)
         #if DEBUG
