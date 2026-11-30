@@ -317,13 +317,13 @@ import Testing
             } throws: { error in
                 (error as? QuizGenerationUnavailableError)?.reason == "このモデルは画像を受け付けない"
             }
-            do {
+            // OpenAI の本文の文字列の処理に進むと、API キーが無いか、CI の Simulator では本文を分ける文字数が決まらずに投げる。どちらも画像の理由ではない
+            await #expect {
                 // 理由は上と同じ
                 _ = try await FoundationModelsQuizEngine(quizGenerationInput: .pageText, quizGenerationModel: .openAI, apiKey: nil)
                     .makeQuestions(currentReadingPageTexts: ["本文"], previousReadingPageTexts: [], questionKinds: [.written], questionGuidance: nil)
-            } catch {
-                // CI の Simulator では本文を分ける文字数が決まらず別の理由で投げることがあるため、画像の理由でないことだけを確かめる
-                #expect((error as? QuizGenerationUnavailableError)?.reason != "このモデルは画像を受け付けない")
+            } throws: { error in
+                (error as? QuizGenerationUnavailableError)?.reason != "このモデルは画像を受け付けない"
             }
         }
 
@@ -388,26 +388,26 @@ import Testing
         @Test func chatCompletionsの応答は200番台の時だけ文を返す() throws {
             let responseData = Data(#"{"choices":[{"message":{"content":"一つ目"}},{"message":{"content":"二つ目"}}]}"#.utf8)
 
-            #expect(try chatCompletionsContent(statusCode: 200, data: responseData) == "一つ目")
-            #expect(try chatCompletionsContent(statusCode: 299, data: responseData) == "一つ目")
+            #expect(try chatCompletionsContent(statusCode: 200, responseBodyData: responseData) == "一つ目")
+            #expect(try chatCompletionsContent(statusCode: 299, responseBodyData: responseData) == "一つ目")
             #expect(throws: ChatCompletionsError.unexpectedStatus(statusCode: 199)) {
-                try chatCompletionsContent(statusCode: 199, data: responseData)
+                try chatCompletionsContent(statusCode: 199, responseBodyData: responseData)
             }
             #expect(throws: ChatCompletionsError.unexpectedStatus(statusCode: 300)) {
-                try chatCompletionsContent(statusCode: 300, data: responseData)
+                try chatCompletionsContent(statusCode: 300, responseBodyData: responseData)
             }
             #expect(throws: ChatCompletionsError.unexpectedStatus(statusCode: nil)) {
-                try chatCompletionsContent(statusCode: nil, data: responseData)
+                try chatCompletionsContent(statusCode: nil, responseBodyData: responseData)
             }
         }
 
         /// 応答の候補が無い時と、先頭の候補の文が null の時は、文が無いことを投げる。
         @Test func chatCompletionsの応答に文が無い時は投げる() {
             #expect(throws: ChatCompletionsError.noContent) {
-                try chatCompletionsContent(statusCode: 200, data: Data(#"{"choices":[]}"#.utf8))
+                try chatCompletionsContent(statusCode: 200, responseBodyData: Data(#"{"choices":[]}"#.utf8))
             }
             #expect(throws: ChatCompletionsError.noContent) {
-                try chatCompletionsContent(statusCode: 200, data: Data(#"{"choices":[{"message":{"content":null}}]}"#.utf8))
+                try chatCompletionsContent(statusCode: 200, responseBodyData: Data(#"{"choices":[{"message":{"content":null}}]}"#.utf8))
             }
         }
 
@@ -419,8 +419,8 @@ import Testing
             #expect(ChatCompletionsError.noContent.errorDescription == "応答に文が無い")
         }
 
-        /// 会話の記録は、指示を system、依頼を user の発言にし、依頼のうち画像は入れずに文だけをつなぐ。
-        @Test func chatCompletionsの発言は指示をsystemに依頼の文をuserにする() throws {
+        /// 会話の記録は、指示を system、依頼を user、応答を assistant の発言にし、文の部分だけをつなぐ。
+        @Test func chatCompletionsの発言は指示をsystemに依頼をuserに応答をassistantにする() throws {
             #expect(
                 chatCompletionsMessages(
                     transcript: Transcript(entries: [
@@ -431,9 +431,57 @@ import Testing
                                 .text(Transcript.TextSegment(content: "文")),
                             ])
                         ),
+                        .response(Transcript.Response(assetIDs: [], segments: [.text(Transcript.TextSegment(content: "応答"))])),
                     ])
-                ) == [["role": "system", "content": "指示"], ["role": "user", "content": "依頼の文"]]
+                ) == [["role": "system", "content": "指示"], ["role": "user", "content": "依頼の文"], ["role": "assistant", "content": "応答"]]
             )
+        }
+
+        /// 要求の本文は、モデルの名前と発言を入れ、出力の形がある時だけ response_format (strict の json_schema。x- で始まるキーワードを除く) を付ける。
+        @Test func chatCompletionsの要求は出力の形がある時だけresponseFormatを付ける() throws {
+            let transcript = Transcript(entries: [
+                .prompt(Transcript.Prompt(segments: [.text(Transcript.TextSegment(content: "依頼"))]))
+            ])
+            let withoutSchemaBody = try #require(
+                try JSONSerialization.jsonObject(
+                    with: chatCompletionsRequestBody(
+                        request: LanguageModelExecutorGenerationRequest(
+                            id: UUID(),
+                            transcript: transcript,
+                            enabledTools: [],
+                            generationOptions: GenerationOptions(),
+                            contextOptions: ContextOptions(),
+                            metadata: [:]
+                        ),
+                        modelName: "test-model"
+                    )
+                ) as? [String: Any]
+            )
+            #expect(withoutSchemaBody["model"] as? String == "test-model")
+            #expect(withoutSchemaBody["messages"] as? [[String: String]] == [["role": "user", "content": "依頼"]])
+            #expect(withoutSchemaBody["response_format"] == nil)
+
+            let withSchemaBody = try #require(
+                try JSONSerialization.jsonObject(
+                    with: chatCompletionsRequestBody(
+                        request: LanguageModelExecutorGenerationRequest(
+                            id: UUID(),
+                            transcript: transcript,
+                            enabledTools: [],
+                            schema: GeneratedQuestion.generationSchema,
+                            generationOptions: GenerationOptions(),
+                            contextOptions: ContextOptions(),
+                            metadata: [:]
+                        ),
+                        modelName: "test-model"
+                    )
+                ) as? [String: Any]
+            )
+            let responseFormat = try #require(withSchemaBody["response_format"] as? [String: Any])
+            #expect(responseFormat["type"] as? String == "json_schema")
+            let jsonSchemaFormat = try #require(responseFormat["json_schema"] as? [String: Any])
+            #expect(jsonSchemaFormat["strict"] as? Bool == true)
+            #expect(!String(describing: try #require(jsonSchemaFormat["schema"])).contains("x-order"))
         }
 
         /// OpenAI と Gemini は、API キーを保存している時だけ使える。空のキーは保存していない時と同じに扱う。
