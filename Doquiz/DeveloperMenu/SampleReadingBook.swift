@@ -19,12 +19,16 @@
         "　翌朝、三枝は霧笛を鳴らす間隔を記した表を作り直した。祖父の記録から、霧が濃い日ほど短い間隔で鳴らした方が、船が早く港に着いていると分かったからだ。\n　表を壁に貼ると、三枝はいつものように階段をのぼり、レンズを拭いて、日誌の新しい｜頁《ページ》を開いた。",
     ]
 
-    /// 見本の本文のルビの記法「｜親文字《ルビ》」。1 つ目の取り出しが親文字、2 つ目がルビ。
-    nonisolated let sampleReadingRubyPattern = /｜([^｜《》]+)《([^｜《》]+)》/
+    /// 見本の本文のルビの記法「｜親文字《ルビ》」を返す。1 つ目の取り出しが親文字、2 つ目がルビ。
+    ///
+    /// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
+    nonisolated func sampleReadingRubyPattern() -> Regex<(Substring, Substring, Substring)> {
+        /｜([^｜《》]+)《([^｜《》]+)》/
+    }
 
     /// ルビの記法を含む `pageMarkup` から、ルビを除いて親文字だけを残した本文を返す。見本の録画と比べる正解の本文に使う。
     nonisolated func sampleReadingCorrectPageText(pageMarkup: String) -> String {
-        pageMarkup.replacing(sampleReadingRubyPattern) { String($0.output.1) }
+        pageMarkup.replacing(sampleReadingRubyPattern()) { String($0.output.1) }
     }
 
     /// 見本の読書の画面の書き方の向き。
@@ -55,7 +59,7 @@
         ]
         let page = NSMutableAttributedString()
         var restStart = pageMarkup.startIndex
-        for match in pageMarkup.matches(of: sampleReadingRubyPattern) {
+        for match in pageMarkup.matches(of: sampleReadingRubyPattern()) {
             page.append(NSAttributedString(string: String(pageMarkup[restStart..<match.range.lowerBound]), attributes: attributes))
             var rubyAttributes = attributes
             if showsRuby {
