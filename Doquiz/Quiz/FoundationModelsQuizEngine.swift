@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import FoundationModels
 
@@ -37,99 +38,288 @@ nonisolated struct GeneratedQuestion {
     var modelAnswer: String
 }
 
-/// Foundation Models の端末内のモデル (`SystemLanguageModel.default`) で問いを作り、回答を判定する、実物の `QuizEngine`。
+/// 問いを作るモデルへの指示の文。どのモデル・入力でも同じ文を使う (入力とモデルの組み合わせを比べる時に、指示の違いを混ぜないため)。
+let questionInstructions = """
+    あなたは、読書の後に理解を確かめる問いを作る。
+    問いは、渡された本文に書かれている内容だけから作る。
+    evidenceQuote には、答えの根拠になる部分を、本文から一字も変えずに抜き出す。
+    問いと答えは、本文と同じ言語で書く。
+    """
+
+/// 答えを判定するモデルへの指示の文。どのモデルでも同じ文を使う。
+let judgementInstructions = """
+    あなたは、読書の理解を確かめる問いへの答えを判定する。
+    利用者の答えが模範の答えと同じ意味なら true、違う意味なら false を返す。
+    表記や言い回しの違いは、同じ意味として扱う。
+    """
+
+/// Foundation Models のモデルで問いを作り、回答を判定する、実物の `QuizEngine`。
 ///
-/// 本文は端末内のモデルにだけ渡し、Private Cloud Compute のモデル (`PrivateCloudComputeLanguageModel`) とサーバーには渡さない
-/// (`documents/adr/0002-on-device-only-infrastructure.md`)。
-/// GitHub Actions の iOS Simulator で端末内のモデルが動くかは確かめておらず、自動テストでは動かさない (`documents/adr/0001-verify-on-external-machines.md`)。
+/// 配るビルドは `FoundationModelsQuizEngine()` (端末内のモデル `SystemLanguageModel.default` に本文の文字列) で作り、本文を端末の外に出さない
+/// (`documents/adr/0002-on-device-only-infrastructure.md`)。開発用のビルドでは、開発者メニューで選んだ入力とモデル (`quizGenerationSelection`) で作る。
+/// PCC では Apple の、OpenAI では OpenAI の、Gemini では Google のサーバーへ、本文か画像が送られる。
+/// GitHub Actions の iOS Simulator で実物のモデルが動くかは確かめておらず、自動テストでは動かさない (`documents/adr/0001-verify-on-external-machines.md`)。
 struct FoundationModelsQuizEngine: QuizEngine {
-    /// 端末内のモデルが使えるか ( https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models )。
+    /// 問いを作る時にモデルに渡す入力。既定は配るビルドと同じ本文の文字列 (配るビルドは引数を渡さずに作るため)。
+    var quizGenerationInput = QuizGenerationInput.pageText
+    /// 問いを作り、穴埋めと記述の答えを判定するモデル。既定は配るビルドと同じ端末内のモデル (配るビルドは引数を渡さずに作るため)。
+    var quizGenerationModel = QuizGenerationModel.onDevice
+    /// 今回の読書のページの画像。読んだ順で、`makeQuestions` の `currentReadingPageTexts` と同じ数・同じ順にする。
+    /// 画像の入力の時だけ使う。メモリの中にだけ置き、保存データに書かない。既定は空 (画像の入力を選ばない配るビルドは画像を持たないため)。
+    var currentReadingPageImages: [CGImage] = []
+    /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドは API キーを使わないため)。
+    var apiKey: String?
+
+    /// 端末内のモデルを選んでいる時は、端末内のモデルが使えるか ( https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models )。
+    ///
+    /// ほかのモデルを選んでいる時は使えると返す。この値は「読書を始める」を押せるかを決めるためのもので、ほかのモデルは端末内のモデルを使わず、
+    /// 使えない時 (API キーが無い・PCC が使えない) は問いを作る時の失敗としてクイズの画面に出すため。
     var availability: SystemLanguageModel.Availability {
-        SystemLanguageModel.default.availability
+        switch quizGenerationModel {
+        case .onDevice:
+            SystemLanguageModel.default.availability
+        case .privateCloudCompute, .openAI, .gemini:
+            .available
+        }
     }
 
-    /// `planQuestions` が決めた問い 1 問ごとに、新しいセッションで端末内のモデルを 1 回呼んで問いを作り、`isAcceptableQuestion` が通した問いだけを返す。
+    /// 開発者メニューのあるビルドだけ、問いを作った入力とモデルの組み合わせの文を返す。配るビルドでは nil (選べる組み合わせが 1 つしか無いため)。
+    var quizGenerationLabelText: String? {
+        hasDeveloperMenu
+            ? quizGenerationLabel(quizGenerationInput: quizGenerationInput, quizGenerationModel: quizGenerationModel)
+            : nil
+    }
+
+    /// 選んだ入力とモデルで、問い 1 問ごとに新しいセッションでモデルを 1 回呼んで問いを作り、`isAcceptableQuestion` が通した問いだけを返す。
     ///
     /// 冪等ではない: 呼ぶたびにモデルの出力・問いの `id`・四択の選択肢の順が変わる。
-    /// 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ。
+    /// 本文の文字列の入力は `makePageTextQuestions`、ページの画像の入力は `makePageImageQuestions` と同じ扱いにする。
     func makeQuestions(
         currentReadingPageTexts: [String],
         previousReadingPageTexts: [String],
         questionKinds: [QuestionKind],
         questionGuidance: String?
     ) async throws -> [Question] {
-        try await collectAcceptableQuestions(
-            questionPlans: planQuestions(
+        #if compiler(>=6.4)
+            let languageModel = quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey)
+            switch quizGenerationInput {
+            case .pageText:
+                return try await makePageTextQuestions(
+                    makeLanguageModelSession: {
+                        makeLanguageModelSession(languageModel: languageModel, instructions: questionInstructions)
+                    },
+                    currentReadingPageTexts: currentReadingPageTexts,
+                    previousReadingPageTexts: previousReadingPageTexts,
+                    questionKinds: questionKinds,
+                    questionGuidance: questionGuidance,
+                    characterLimit: try pageTextCharacterLimit(
+                        onDeviceContextSize: SystemLanguageModel.default.contextSize,
+                        quizGenerationModel: quizGenerationModel
+                    )
+                )
+            case .pageImage:
+                return try await makePageImageQuestions(
+                    makeLanguageModelSession: {
+                        makeLanguageModelSession(languageModel: languageModel, instructions: questionInstructions)
+                    },
+                    acceptsImages: languageModel.capabilities.contains(.vision),
+                    currentReadingPageTexts: currentReadingPageTexts,
+                    currentReadingPageImages: currentReadingPageImages,
+                    questionKinds: questionKinds,
+                    questionGuidance: questionGuidance
+                )
+            }
+        #else
+            guard quizGenerationInput == .pageText, quizGenerationModel == .onDevice else {
+                throw QuizGenerationUnavailableError(reason: quizGenerationNotInSDKReason)
+            }
+            return try await makePageTextQuestions(
+                makeLanguageModelSession: {
+                    LanguageModelSession(instructions: questionInstructions)
+                },
                 currentReadingPageTexts: currentReadingPageTexts,
                 previousReadingPageTexts: previousReadingPageTexts,
                 questionKinds: questionKinds,
-                // 1 回に渡す本文を、モデルが一度に受け取れる量 (トークン数) の半分の文字数までにする。
-                // 日本語は 1 トークンがおよそ 1 文字で、受け取れる量には依頼の文・出力の形の指定・モデルの出力も含まれるため
-                // ( https://developer.apple.com/documentation/foundationmodels/managing-the-context-window )、残りの半分をそれらに空ける。
-                // 半分で足りるかは実機で確かめていない。
-                characterLimit: SystemLanguageModel.default.contextSize / 2
-            ),
-            selectedQuestionKinds: questionKinds,
-            makeQuestion: { questionPlan in
-                try await makeQuestion(
-                    questionKind: questionPlan.questionKind,
-                    prompt: makeQuestionPrompt(
+                questionGuidance: questionGuidance,
+                characterLimit: try pageTextCharacterLimit(
+                    onDeviceContextSize: SystemLanguageModel.default.contextSize,
+                    quizGenerationModel: quizGenerationModel
+                )
+            )
+        #endif
+    }
+
+    /// 選んだモデルの新しいセッションで、`answerText` が `question` の模範の答えと同じ意味かを判定して返す。
+    ///
+    /// 問いを作ったのと同じ組み合わせのモデルで判定する (作り方を比べる時に、判定のモデルの違いを混ぜないため)。入力は選んだ入力に関わらず文字列にする (答えは文のため)。
+    /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
+    func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
+        #if compiler(>=6.4)
+            try await judgeAnswer(
+                languageModelSession: makeLanguageModelSession(
+                    languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey),
+                    instructions: judgementInstructions
+                ),
+                question: question,
+                answerText: answerText
+            )
+        #else
+            guard quizGenerationModel == .onDevice else {
+                throw QuizGenerationUnavailableError(reason: quizGenerationNotInSDKReason)
+            }
+            return try await judgeAnswer(
+                languageModelSession: LanguageModelSession(instructions: judgementInstructions),
+                question: question,
+                answerText: answerText
+            )
+        #endif
+    }
+}
+
+/// 1 回に渡す本文の文字数の上限を返す。どのモデルでも、端末内のモデルが一度に受け取れる量 (トークン数) `onDeviceContextSize` の半分にする
+/// (モデルを替えても本文の分け方を変えず、同じ読書で作り方を比べられるようにするため)。
+///
+/// 日本語は 1 トークンがおよそ 1 文字で、受け取れる量には依頼の文・出力の形の指定・モデルの出力も含まれるため
+/// ( https://developer.apple.com/documentation/foundationmodels/managing-the-context-window )、残りの半分をそれらに空ける。
+/// 半分で足りるかは実機で確かめていない。
+///
+/// 端末内のモデルのほか (`quizGenerationModel` が PCC・OpenAI・Gemini) を選んでいて上限が 0 以下になる時 (端末内のモデルが量を返さない端末) は、
+/// 問いが 1 問も決まらずに空の結果を返してしまうため、`QuizGenerationUnavailableError` を投げて失敗としてクイズの画面に出す。
+/// 端末内のモデルを選んでいる時は投げない (端末内のモデルが使えない時は読書を始められず、配るビルドの振る舞いを変えないため)。
+func pageTextCharacterLimit(onDeviceContextSize: Int, quizGenerationModel: QuizGenerationModel) throws -> Int {
+    guard quizGenerationModel == .onDevice || onDeviceContextSize / 2 > 0 else {
+        throw QuizGenerationUnavailableError(reason: "本文を分ける文字数を決められない")
+    }
+    return onDeviceContextSize / 2
+}
+
+#if !compiler(>=6.4)
+    /// この SDK (iOS 26) でビルドしたアプリで、端末内のモデルに本文の文字列を渡すほかの組み合わせを選んだ時の、作れない理由。
+    private let quizGenerationNotInSDKReason = "この SDK では使えない"
+#endif
+
+/// `planQuestions` が決めた問い 1 問ごとに、`makeLanguageModelSession` が返す新しいセッションでモデルを 1 回呼んで、本文の文字列から問いを作る。
+///
+/// `characterLimit` は 1 回に渡す本文の文字数の上限 (`planQuestions` に渡す)。そのほかの引数は `QuizEngine.makeQuestions` と同じ。
+/// 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ。
+/// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
+func makePageTextQuestions(
+    makeLanguageModelSession: () -> LanguageModelSession,
+    currentReadingPageTexts: [String],
+    previousReadingPageTexts: [String],
+    questionKinds: [QuestionKind],
+    questionGuidance: String?,
+    characterLimit: Int
+) async throws -> [Question] {
+    try await collectAcceptableQuestions(
+        questionPlans: planQuestions(
+            currentReadingPageTexts: currentReadingPageTexts,
+            previousReadingPageTexts: previousReadingPageTexts,
+            questionKinds: questionKinds,
+            characterLimit: characterLimit
+        ),
+        selectedQuestionKinds: questionKinds,
+        makeQuestion: { _, questionPlan in
+            try await makeQuestion(
+                languageModelSession: makeLanguageModelSession(),
+                questionKind: questionPlan.questionKind,
+                prompt: Prompt(
+                    makeQuestionPrompt(
                         questionKind: questionPlan.questionKind,
                         currentReadingText: questionPlan.currentReadingText,
                         previousReadingText: questionPlan.previousReadingText,
                         questionGuidance: questionGuidance
                     )
                 )
+            )
+        }
+    )
+}
+
+#if compiler(>=6.4)
+    /// `planPageImageQuestions` が決めた問い 1 問ごとに、`makeLanguageModelSession` が返す新しいセッションでモデルを 1 回呼んで、ページの画像 1 枚から問いを作る。
+    ///
+    /// - `acceptsImages` はモデルが画像を受け付けると宣言しているか。false の時はモデルを呼ばずに `QuizGenerationUnavailableError` を投げる
+    ///   (画像を受け付けないモデルに、ほかの入力へ黙って切り替えて作ると、どの組み合わせで作った問いかが表示と違うため)
+    /// - `currentReadingPageImages` は今回の読書のページの画像で、`currentReadingPageTexts` と同じ数・同じ順。数が違う時はモデルを呼ばずに
+    ///   `QuizPageImageCountMismatchError` を投げる
+    /// - 作った問いの検査 (`isAcceptableQuestion`) は、モデルに渡した画像のページの本文 (OCR で読み取った文字列) で行う。前の読書は渡さない (前の読書の画像は持っていないため)
+    /// - 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ
+    ///
+    /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
+    func makePageImageQuestions(
+        makeLanguageModelSession: () -> LanguageModelSession,
+        acceptsImages: Bool,
+        currentReadingPageTexts: [String],
+        currentReadingPageImages: [CGImage],
+        questionKinds: [QuestionKind],
+        questionGuidance: String?
+    ) async throws -> [Question] {
+        guard acceptsImages else {
+            throw QuizGenerationUnavailableError(reason: imagesNotAcceptedReason)
+        }
+        guard currentReadingPageImages.count == currentReadingPageTexts.count else {
+            throw QuizPageImageCountMismatchError(
+                pageTextCount: currentReadingPageTexts.count,
+                pageImageCount: currentReadingPageImages.count
+            )
+        }
+        let pageImageQuestionPlans = planPageImageQuestions(currentReadingPageTexts: currentReadingPageTexts, questionKinds: questionKinds)
+        return try await collectAcceptableQuestions(
+            questionPlans: pageImageQuestionPlans.map { pageImageQuestionPlan in
+                (
+                    questionKind: pageImageQuestionPlan.questionKind,
+                    currentReadingText: currentReadingPageTexts[pageImageQuestionPlan.pageIndex],
+                    previousReadingText: ""
+                )
+            },
+            selectedQuestionKinds: questionKinds,
+            makeQuestion: { questionPlanIndex, questionPlan in
+                try await makeQuestion(
+                    languageModelSession: makeLanguageModelSession(),
+                    questionKind: questionPlan.questionKind,
+                    prompt: Prompt {
+                        makePageImageQuestionPrompt(questionKind: questionPlan.questionKind, questionGuidance: questionGuidance)
+                        Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
+                    }
+                )
             }
         )
     }
+#endif
 
-    /// 新しいセッションで端末内のモデルを 1 回呼び、`prompt` (`makeQuestionPrompt` の依頼の文) から種類 `questionKind` の問い 1 問を作って返す。
-    ///
-    /// 冪等ではない (理由は `makeQuestions` と同じ)。モデルの出力から問いを組み立てる形は `assembleQuestion` と同じ。モデルが出力を返せなかった時は、そのエラーを投げる。
-    private func makeQuestion(questionKind: QuestionKind, prompt: String) async throws -> Question {
-        let session = LanguageModelSession(
-            instructions: """
-                あなたは、読書の後に理解を確かめる問いを作る。
-                問いは、渡された本文に書かれている内容だけから作る。
-                evidenceQuote には、答えの根拠になる部分を、本文から一字も変えずに抜き出す。
-                問いと答えは、本文と同じ言語で書く。
-                """
+/// `languageModelSession` でモデルを 1 回呼び、`prompt` (依頼の文と、画像の入力の時はページの画像) から種類 `questionKind` の問い 1 問を作って返す。
+///
+/// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。モデルの出力から問いを組み立てる形は `assembleQuestion` と同じ。
+/// モデルが出力を返せなかった時は、そのエラーを投げる。
+func makeQuestion(languageModelSession: LanguageModelSession, questionKind: QuestionKind, prompt: Prompt) async throws -> Question {
+    switch questionKind {
+    case .comprehension:
+        let generatedChoiceQuestion = try await languageModelSession.respond(to: prompt, generating: GeneratedChoiceQuestion.self).content
+        return assembleQuestion(
+            questionKind: questionKind,
+            questionText: generatedChoiceQuestion.questionText,
+            modelAnswer: generatedChoiceQuestion.modelAnswer,
+            wrongChoices: generatedChoiceQuestion.wrongChoices,
+            evidenceQuote: generatedChoiceQuestion.evidenceQuote
         )
-        switch questionKind {
-        case .comprehension:
-            let generatedChoiceQuestion = try await session.respond(to: prompt, generating: GeneratedChoiceQuestion.self).content
-            return assembleQuestion(
-                questionKind: questionKind,
-                questionText: generatedChoiceQuestion.questionText,
-                modelAnswer: generatedChoiceQuestion.modelAnswer,
-                wrongChoices: generatedChoiceQuestion.wrongChoices,
-                evidenceQuote: generatedChoiceQuestion.evidenceQuote
-            )
-        case .summaryTrueFalse, .fillInTheBlank, .written:
-            let generatedQuestion = try await session.respond(to: prompt, generating: GeneratedQuestion.self).content
-            return assembleQuestion(
-                questionKind: questionKind,
-                questionText: generatedQuestion.questionText,
-                modelAnswer: generatedQuestion.modelAnswer,
-                wrongChoices: [],
-                evidenceQuote: generatedQuestion.evidenceQuote
-            )
-        }
+    case .summaryTrueFalse, .fillInTheBlank, .written:
+        let generatedQuestion = try await languageModelSession.respond(to: prompt, generating: GeneratedQuestion.self).content
+        return assembleQuestion(
+            questionKind: questionKind,
+            questionText: generatedQuestion.questionText,
+            modelAnswer: generatedQuestion.modelAnswer,
+            wrongChoices: [],
+            evidenceQuote: generatedQuestion.evidenceQuote
+        )
     }
+}
 
-    /// 新しいセッションで端末内のモデルを 1 回呼び、`answerText` が `question` の模範の答えと同じ意味かを判定して返す。
-    ///
-    /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
-    func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
-        try await LanguageModelSession(
-            instructions: """
-                あなたは、読書の理解を確かめる問いへの答えを判定する。
-                利用者の答えが模範の答えと同じ意味なら true、違う意味なら false を返す。
-                表記や言い回しの違いは、同じ意味として扱う。
-                """
-        )
-        .respond(to: makeJudgementPrompt(question: question, answerText: answerText), generating: Bool.self)
+/// `languageModelSession` でモデルを 1 回呼び、`answerText` が `question` の模範の答えと同じ意味かを判定して返す。
+///
+/// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
+func judgeAnswer(languageModelSession: LanguageModelSession, question: Question, answerText: String) async throws -> Bool {
+    try await languageModelSession
+        .respond(to: Prompt(makeJudgementPrompt(question: question, answerText: answerText)), generating: Bool.self)
         .content
-    }
 }

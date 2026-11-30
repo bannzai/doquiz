@@ -98,7 +98,7 @@ import Testing
             try await collectAcceptableQuestions(
                 questionPlans: ["一問目", "二問目", "三問目"].map { makeQuestionPlan(currentReadingText: $0) },
                 selectedQuestionKinds: [.written],
-                makeQuestion: { questionPlan in
+                makeQuestion: { _, questionPlan in
                     if questionPlan.currentReadingText == "二問目" {
                         throw MakeQuestionError(label: "二問目")
                     }
@@ -114,7 +114,7 @@ import Testing
             _ = try await collectAcceptableQuestions(
                 questionPlans: ["一問目", "二問目"].map { makeQuestionPlan(currentReadingText: $0) },
                 selectedQuestionKinds: [.written],
-                makeQuestion: { questionPlan in
+                makeQuestion: { _, questionPlan in
                     throw MakeQuestionError(label: questionPlan.currentReadingText)
                 }
             )
@@ -127,7 +127,7 @@ import Testing
             _ = try await collectAcceptableQuestions(
                 questionPlans: ["一問目", "二問目"].map { makeQuestionPlan(currentReadingText: $0) },
                 selectedQuestionKinds: [.written],
-                makeQuestion: { questionPlan in
+                makeQuestion: { _, questionPlan in
                     if questionPlan.currentReadingText == "二問目" {
                         throw MakeQuestionError(label: "二問目")
                     }
@@ -143,14 +143,14 @@ import Testing
             try await collectAcceptableQuestions(
                 questionPlans: ["一問目", "二問目"].map { makeQuestionPlan(currentReadingText: $0) },
                 selectedQuestionKinds: [.written],
-                makeQuestion: { _ in makeWrittenQuestion(evidenceQuote: "本文に無い引用") }
+                makeQuestion: { _, _ in makeWrittenQuestion(evidenceQuote: "本文に無い引用") }
             ).isEmpty
         )
         #expect(
             try await collectAcceptableQuestions(
                 questionPlans: [],
                 selectedQuestionKinds: [.written],
-                makeQuestion: { _ in throw MakeQuestionError(label: "呼ばれない") }
+                makeQuestion: { _, _ in throw MakeQuestionError(label: "呼ばれない") }
             ).isEmpty
         )
     }
@@ -161,7 +161,7 @@ import Testing
             try await collectAcceptableQuestions(
                 questionPlans: ["一問目", "二問目"].map { makeQuestionPlan(currentReadingText: $0) },
                 selectedQuestionKinds: [.written],
-                makeQuestion: { questionPlan in
+                makeQuestion: { _, questionPlan in
                     makeWrittenQuestion(evidenceQuote: questionPlan.currentReadingText == "一問目" ? "本文に無い引用" : questionPlan.currentReadingText)
                 }
             ).map(\.evidenceQuote) == ["二問目"]
@@ -174,7 +174,7 @@ import Testing
             _ = try await collectAcceptableQuestions(
                 questionPlans: ["一問目", "二問目"].map { makeQuestionPlan(currentReadingText: $0) },
                 selectedQuestionKinds: [.written],
-                makeQuestion: { questionPlan in
+                makeQuestion: { _, questionPlan in
                     if questionPlan.currentReadingText == "二問目" {
                         throw CancellationError()
                     }

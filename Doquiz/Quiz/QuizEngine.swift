@@ -3,7 +3,8 @@ import FoundationModels
 /// クイズの操作 (端末内のモデルが使えるかを返す・問いを作る・回答を判定する)。
 ///
 /// 呼び出し側はこの protocol だけを使い、Foundation Models を使う実物 (`FoundationModelsQuizEngine`) と、
-/// 決めた値を返す偽物 (`FixedQuizEngine`) を差し替える。本文は端末の外に送らない。
+/// 決めた値を返す偽物 (`FixedQuizEngine`) を差し替える。配るビルドでは本文を端末の外に送らない
+/// (開発者メニューで PCC・OpenAI・Gemini を選んだ開発用のビルドだけが送る。`quizGenerationSelection`)。
 protocol QuizEngine {
     /// 端末内のモデルが使えるか。使えない時は `.unavailable` が理由を持つ。
     ///
@@ -31,9 +32,19 @@ protocol QuizEngine {
     /// 呼び出し側は、問いの種類で判定の方法を分ける `judge(question:answerText:)` を使う。
     /// 端末内のモデルが判定を返せなかった時は、そのエラーを投げる。
     func judgeWithModel(question: Question, answerText: String) async throws -> Bool
+
+    /// クイズの画面に小さく出す、問いを作った入力とモデルの組み合わせの文。出さない時は nil。
+    ///
+    /// 開発者メニューで選んだ組み合わせで作った問いかを、後から見分けるために出す。
+    var quizGenerationLabelText: String? { get }
 }
 
 extension QuizEngine {
+    /// 偽の `QuizEngine` は組み合わせを選ばないため、出さない。
+    var quizGenerationLabelText: String? {
+        nil
+    }
+
     /// `question` への答え `answerText` が合っているかを返す。
     ///
     /// 四択と要約の正誤は、`answerText` (選んだ選択肢) が模範の答えと同じ文字列かで決め、端末内のモデルを使わない。

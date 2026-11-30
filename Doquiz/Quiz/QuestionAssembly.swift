@@ -37,7 +37,7 @@ func assembleQuestion(
 
 /// `questionPlans` (`planQuestions` が返した、問い 1 問ごとの種類と本文) の順に `makeQuestion` で問いを作り、`isAcceptableQuestion` が通した問いだけを返す。
 ///
-/// `selectedQuestionKinds` は本の出題の設定で選ばれた問いの種類。`makeQuestion` は問い 1 問を作る処理 (実物は端末内のモデルを 1 回呼ぶ)。
+/// `selectedQuestionKinds` は本の出題の設定で選ばれた問いの種類。`makeQuestion` は問い 1 問を作る処理 (実物はモデルを 1 回呼ぶ) で、`questionPlans` の中の位置と、その位置の問いの種類と本文を受け取る。
 ///
 /// - `makeQuestion` がエラー (端末内のモデルの、安全のための制限・拒否・一度に受け取れる量の超過など) を投げた時は、その 1 問を作らずに残りを続ける
 ///   (本文の一部が制限に当たっても、ほかの部分から作れた問いを出すため)
@@ -50,13 +50,13 @@ func assembleQuestion(
 func collectAcceptableQuestions(
     questionPlans: [(questionKind: QuestionKind, currentReadingText: String, previousReadingText: String)],
     selectedQuestionKinds: [QuestionKind],
-    makeQuestion: @MainActor ((questionKind: QuestionKind, currentReadingText: String, previousReadingText: String)) async throws -> Question
+    makeQuestion: @MainActor (Int, (questionKind: QuestionKind, currentReadingText: String, previousReadingText: String)) async throws -> Question
 ) async throws -> [Question] {
     var questions: [Question] = []
     var firstError: (any Error)?
-    for questionPlan in questionPlans {
+    for (questionPlanIndex, questionPlan) in questionPlans.enumerated() {
         do {
-            let question = try await makeQuestion(questionPlan)
+            let question = try await makeQuestion(questionPlanIndex, questionPlan)
             if isAcceptableQuestion(
                 question: question,
                 selectedQuestionKinds: selectedQuestionKinds,
