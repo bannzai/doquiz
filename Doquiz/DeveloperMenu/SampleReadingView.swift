@@ -7,8 +7,8 @@
     /// 見本の読書の画面が、録画の始めと終わりの合図に書くログ。
     ///
     /// 見本の録画を作る workflow (`.github/workflows/sample-reading-recording.yml`) が、Simulator のログでこの合図を待って録画を始め、止める。
-    /// 止める合図は、最後のページを開いた時ではなくメニューを出した時にしている。
-    /// 録画は画面が変わった時にしかフレームを書かないため、最後のページを開いた時に止めると、最後のページが落ち着いてからの時間が動画に入らないため。
+    /// 止める合図は、最後のページを開いた時ではなく、最後のページを開いたまま 3 秒たった時に書く。
+    /// 最後のページを開いた時に止めると、めくりの途中で録画が終わり、最後のページが落ち着いた画面が動画に入らないため。
     private let sampleReadingLogger = Logger(subsystem: "app.bannzai.doquiz", category: "sample-reading")
 
     /// 開発者メニューから開く、見本の読書の画面の設定。書き方の向き・ルビ・ページ番号を選んで、見本の本を読み始める。
@@ -108,9 +108,6 @@
                 .contentShape(Rectangle())
                 .onTapGesture {
                     showsMenu.toggle()
-                    if showsMenu {
-                        sampleReadingLogger.notice("sample reading menu shown")
-                    }
                 }
                 .accessibilityIdentifier("sample_reading_pages")
                 VStack {
@@ -144,6 +141,14 @@
             }
             .onAppear {
                 sampleReadingLogger.notice("sample reading opened")
+            }
+            .task(id: pageIndex) {
+                guard pageIndex == sampleReadingPageMarkups.count - 1 else { return }
+                // 3 秒は、録画の workflow が止める前に、最後のページが落ち着いた画面が録画に書かれるのを待つ長さ
+                // (めくりの動きは 0.5 秒ほどで終わる。https://github.com/bannzai/doquiz/actions/runs/46373103229 の録画で実測)。
+                // ページを戻すと task が取り消され、合図を書かない。
+                guard (try? await Task.sleep(for: .seconds(3))) != nil else { return }
+                sampleReadingLogger.notice("sample reading stayed on last page")
             }
         }
     }
