@@ -60,8 +60,13 @@ struct ReadingTests {
     }
 
     /// 幅 1・2・3… の画像を `pageTextsByImageWidth` の件数だけ流す読書を始め、流し切るまでページを足してから、読書を終える。
+    /// `keepPageImage` は `saveCapturedPages` に渡す、ページを足した時に画像を受け取る操作。
     /// - Returns: 作られた読書の記録
-    private func readThroughImages(pageTextsByImageWidth: [Int: String]) async throws -> ReadingSession {
+    private func readThroughImages(
+        pageTextsByImageWidth: [Int: String],
+        // 既定は何もしない操作: ページの画像を確かめないテストが、画像を受け取る操作を書かずに済むようにするため。
+        keepPageImage: @escaping @MainActor (CGImage) -> Void = { _ in }
+    ) async throws -> ReadingSession {
         let capture = FakeScreenCapture(
             images: try (1...pageTextsByImageWidth.count).map { try makeImage(width: $0) },
             startError: nil,
@@ -86,6 +91,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: dateTimes.next,
                 pauseAfterEachImage: .zero,
+                keepPageImage: keepPageImage,
                 save: writingContext.save
             )
         }
@@ -135,6 +141,19 @@ struct ReadingTests {
         #expect(try readingContext.fetch(FetchDescriptor<CapturedPage>()).allSatisfy { $0.readingSession?.id == readingSession.id })
     }
 
+    /// ページの画像を受け取る操作は、ページを足して保存できた画像でだけ、取り込んだ順に 1 回ずつ呼ばれる
+    /// (画像の入力で、ページの画像とページの本文を同じ数・同じ順にするため)。本文が空の画像と、直前と本文が同じ画像では呼ばれない。
+    @Test(.timeLimit(.minutes(1))) func ページの画像を受け取る操作は足したページの画像でだけ呼ばれる() async throws {
+        let keptPageImageWidths = KeptPageImageWidths()
+        _ = try await readThroughImages(
+            pageTextsByImageWidth: [1: "", 2: "一枚目の本文", 3: "一枚目の本文", 4: "二枚目の本文"],
+            keepPageImage: { keptPageImageWidths.widths.append($0.width) }
+        )
+
+        #expect(keptPageImageWidths.widths == [2, 4])
+        #expect(try savedPageTexts() == ["一枚目の本文", "二枚目の本文"])
+    }
+
     /// 同じ本文でも、間に違う本文のページを挟んでいれば足す (比べる相手は直前のページだけ)。
     @Test(.timeLimit(.minutes(1))) func 前に戻って同じ本文が間を空けて届いた時はページを足す() async throws {
         _ = try await readThroughImages(pageTextsByImageWidth: [1: "一枚目の本文", 2: "二枚目の本文", 3: "一枚目の本文"])
@@ -175,6 +194,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: dateTimes.next,
                 pauseAfterEachImage: .zero,
+                keepPageImage: { _ in },
                 save: writingContext.save
             )
         }
@@ -207,6 +227,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: { Date(timeIntervalSince1970: 1_500) },
                 pauseAfterEachImage: .zero,
+                keepPageImage: { _ in },
                 save: writingContext.save
             )
         }
@@ -247,6 +268,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: { Date() },
                 pauseAfterEachImage: .zero,
+                keepPageImage: { _ in },
                 save: writingContext.save
             )
         }
@@ -326,6 +348,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: dateTimes.next,
                 pauseAfterEachImage: .zero,
+                keepPageImage: { _ in },
                 save: writingContext.save
             )
         }
@@ -361,6 +384,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: { Date() },
                 pauseAfterEachImage: .zero,
+                keepPageImage: { _ in },
                 save: writingContext.save
             )
         }
@@ -383,6 +407,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: { Date() },
                 pauseAfterEachImage: .zero,
+                keepPageImage: { _ in },
                 save: {
                     saveCounter.count += 1
                     throw SaveFailure()
@@ -409,6 +434,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: { Date() },
                 pauseAfterEachImage: .zero,
+                keepPageImage: { _ in },
                 save: writingContext.save
             )
         }
@@ -453,6 +479,7 @@ struct ReadingTests {
                 currentDateTime: { Date() },
                 // テストの制限時間 (1 分) より長く待たせ、待ちが取り消しで終わらなければテストが落ちるようにする。
                 pauseAfterEachImage: .seconds(600),
+                keepPageImage: { _ in },
                 save: writingContext.save
             )
         }
@@ -817,4 +844,10 @@ private nonisolated struct CancelledPageTextExtractor: PageTextExtractor {
 private final class SaveCounter {
     /// 呼ばれた回数。
     var count = 0
+}
+
+/// `saveCapturedPages` がページの画像を渡した順に、画像の幅を貯める入れ物。ページを足すタスクの中から書き、テストの本体から読む。
+@MainActor private final class KeptPageImageWidths {
+    /// 受け取った画像の幅。受け取った順。最初は空 (まだ 1 枚も受け取っていないため)。
+    var widths: [Int] = []
 }

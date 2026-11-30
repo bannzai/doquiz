@@ -15,6 +15,8 @@ struct ContentView: View {
         /// 既定を `.real` にしているのは、切り替えていない開発用のビルドでは実物で確かめるため。
         @AppStorage(developerMenuQuizAvailabilityKey) private var developerMenuQuizAvailability =
             DeveloperMenuQuizAvailability.real
+        /// 開発者メニューで選んだ、問いを作るモデル。端末内のモデルのほかを選んでいる時は、端末内のモデルが使えるかで読書を止めない。
+        @AppStorage(developerMenuQuizGenerationModelKey) private var storedQuizGenerationModel: QuizGenerationModel?
     #endif
 
     var body: some View {
@@ -61,14 +63,23 @@ struct ContentView: View {
     }
 
     /// 端末内のモデルが使えるかを確かめる `QuizEngine` を作る。開発者メニューで偽物に切り替えている時は、選んだ値を返す偽物を返す。
+    /// 開発者メニューで端末内のモデルのほかを選んでいる時は、そのモデルの `QuizEngine` を返す (端末内のモデルを使わないため、使えると返す)。
     private func makeQuizEngineForAvailability() -> any QuizEngine {
         #if DEBUG
             if let availability = developerMenuFakeQuizAvailability(developerMenuQuizAvailability: developerMenuQuizAvailability) {
                 // 使えるかを確かめるだけで、問いを作る処理と判定は呼ばないため、問いは空、判定は false にしている。
                 return FixedQuizEngine(availability: availability, questions: [], modelJudgement: false)
             }
+            return FoundationModelsQuizEngine(
+                quizGenerationModel: quizGenerationSelection(
+                    storedInput: nil,
+                    storedModel: storedQuizGenerationModel,
+                    hasDeveloperMenu: hasDeveloperMenu
+                ).model
+            )
+        #else
+            return FoundationModelsQuizEngine()
         #endif
-        return FoundationModelsQuizEngine()
     }
 
     /// 端末内のモデルが使えるかを確かめ、使えない時の案内の文を入れ直す。何度呼んでも、今の状態の案内になる。

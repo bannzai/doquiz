@@ -79,6 +79,7 @@ func startReading(
 /// - Parameters:
 ///   - currentDateTime: 今の日時を返す。ページを足すたびに呼び、取り込んだ日時にする
 ///   - pauseAfterEachImage: 画像を 1 枚処理した後、次の画像を受け取るまで待つ時間 (同じページを繰り返し処理しないための間引き)
+///   - keepPageImage: ページを足して保存できた時に、そのページの画像を渡して呼ぶ (開発者メニューで画像の入力を選んだ時に、画像をメモリに持つため。保存データには書かない)
 ///   - save: 保存先への書き込み。ページを足すたびに呼ぶ (アプリは `modelContext.save` を渡す。保存の失敗をテストで起こせるよう引数にしている)
 func saveCapturedPages(
     capturedImages: AsyncThrowingStream<CGImage, any Error>,
@@ -87,6 +88,7 @@ func saveCapturedPages(
     modelContext: ModelContext,
     currentDateTime: () -> Date,
     pauseAfterEachImage: Duration,
+    keepPageImage: (CGImage) -> Void,
     save: () throws -> Void
 ) async throws {
     var lastPageText: String?
@@ -102,6 +104,7 @@ func saveCapturedPages(
                 throw error
             }
             lastPageText = pageText
+            keepPageImage(capturedImage)
         }
         try await Task.sleep(for: pauseAfterEachImage)
     }

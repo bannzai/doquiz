@@ -28,7 +28,15 @@ struct BookView: View {
         @AppStorage(developerMenuInterruptsFakeReadingKey) private var interruptsFakeReading = false
         /// 開発者メニューで、読書を終えた後のクイズを偽のクイズに切り替えている時の動き。値が無い時は実物でクイズを作る。
         @AppStorage(developerMenuFakeQuizBehaviorKey) private var fakeQuizBehavior: DeveloperMenuFakeQuizBehavior?
+        /// 開発者メニューで選んだ、問いを作る時の入力。値が無い時の扱いは `quizGenerationSelection`。
+        @AppStorage(developerMenuQuizGenerationInputKey) private var storedQuizGenerationInput: QuizGenerationInput?
+        /// 開発者メニューで選んだ、問いを作るモデル。値が無い時の扱いは `quizGenerationSelection`。
+        @AppStorage(developerMenuQuizGenerationModelKey) private var storedQuizGenerationModel: QuizGenerationModel?
     #endif
+    /// 続いている読書のページの画像。読んだ順で、保存したページと同じ数・同じ順。問いを作る時の入力がページの画像の時だけ持つ。
+    /// メモリの中にだけ置き、保存データに書かない (取り込んだ画面の画像を保存しない決まり。`documents/DIRECTION.md`「決めたこと」の 2026-11-18 の行)。
+    /// 読書を始める時と、読書中の画面とクイズの画面を閉じた時に空にする。
+    @State private var currentReadingPageImages: [CGImage] = []
     /// 読書を始めるかを決める時と、無料の回数を使い切った時の購入の画面で使う、購入の境界の作り方。
     /// `let` にしているのは、`var` にすると画面の memberwise initializer がこの private な値を引数に持ち、initializer が private になって他の画面から作れなくなるため
     /// (CodeQL のビルド https://github.com/bannzai/doquiz/actions/runs/44919831595 で「BookView initializer is inaccessible due to private protection level」になった)。
@@ -217,6 +225,12 @@ struct BookView: View {
                 PurchaseView(purchaseService: presentedPurchase.purchaseService)
             }
         )
+        // 読書中の画面とクイズの画面を閉じた時 (クイズを終えた・取り込みが途中で止まった・読書を終える保存に失敗した) に、ページの画像を捨てる。
+        .onChange(of: readingSession == nil) {
+            if readingSession == nil {
+                currentReadingPageImages = []
+            }
+        }
         // 読書中の画面とクイズの画面を同じ覆いの中で切り替える (覆いを閉じてから別の覆いを出すと、間に本の画面が見えるため)。
         .fullScreenCover(item: $readingSession) { readingSession in
             ReadingAndQuizView(
@@ -243,7 +257,24 @@ struct BookView: View {
                 return DeveloperMenuFakeQuizEngine(behavior: fakeQuizBehavior)
             }
         #endif
-        return FoundationModelsQuizEngine()
+        return FoundationModelsQuizEngine(
+            quizGenerationInput: quizGenerationSelectionForReading.input,
+            quizGenerationModel: quizGenerationSelectionForReading.model,
+            currentReadingPageImages: currentReadingPageImages
+        )
+    }
+
+    /// 問いを作る時に使う入力とモデル。開発者メニューのあるビルドでは開発者メニューで選んだ値、配るビルドでは本文の文字列と端末内のモデル。
+    private var quizGenerationSelectionForReading: (input: QuizGenerationInput, model: QuizGenerationModel) {
+        #if DEBUG
+            quizGenerationSelection(
+                storedInput: storedQuizGenerationInput,
+                storedModel: storedQuizGenerationModel,
+                hasDeveloperMenu: hasDeveloperMenu
+            )
+        #else
+            quizGenerationSelection(storedInput: nil, storedModel: nil, hasDeveloperMenu: hasDeveloperMenu)
+        #endif
     }
 
     /// 読書で使う画面の取り込みを作る。開発者メニューで偽の取り込みに切り替えている時は、偽の取り込みを返す。
@@ -314,6 +345,9 @@ struct BookView: View {
         }
         isStartingReading = true
         readingGuide = nil
+        currentReadingPageImages = []
+        // 読書を始めた時の入力で決め、読書の途中で開発者メニューの選択を変えても、画像の数と保存したページの数をずらさないようにする。
+        let keepsPageImages = quizGenerationSelectionForReading.input == .pageImage
         let screenCapture = makeScreenCaptureForReading()
         let purchaseService = purchaseServiceForReading()
         Task {
@@ -336,6 +370,11 @@ struct BookView: View {
                         modelContext: modelContext,
                         currentDateTime: { Date() },
                         pauseAfterEachImage: readingPauseAfterEachImage,
+                        keepPageImage: { capturedImage in
+                            if keepsPageImages {
+                                currentReadingPageImages.append(capturedImage)
+                            }
+                        },
                         save: modelContext.save
                     )
                 }

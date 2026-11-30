@@ -1,0 +1,277 @@
+import Foundation
+import FoundationModels
+
+/// `quizGenerationModel` のモデルが今使えるかと、画像を受け付けると宣言しているかを返す。
+///
+/// `isOnDeviceModelAvailable` は端末内のモデルが使えるか (呼び出し側が、開発者メニューの「端末内のモデルが使えるか」の偽の値を含めて決める)。
+/// `apiKeyKeychainService` は、OpenAI と Gemini の API キーを保存してある Keychain の service。
+/// OpenAI と Gemini は、キーを保存していて今読める時だけ使えることにする。
+func quizGenerationModelState(
+    quizGenerationModel: QuizGenerationModel,
+    isOnDeviceModelAvailable: Bool,
+    apiKeyKeychainService: String
+) -> (isModelAvailable: Bool, acceptsImages: Bool) {
+    #if compiler(>=6.4)
+        let languageModel = quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKeyKeychainService: apiKeyKeychainService)
+        // 使えるか (isAvailable) は LanguageModel プロトコルの要件に無く、型ごとに持つため、モデルの種類で分けて聞く
+        switch quizGenerationModel {
+        case .onDevice:
+            return (isModelAvailable: isOnDeviceModelAvailable, acceptsImages: languageModel.capabilities.contains(.vision))
+        case .privateCloudCompute:
+            return (
+                // PCC の型でない値は返らないが、返った時は使えないことにする (使えるか分からないモデルで生成を試さないため)
+                isModelAvailable: (languageModel as? PrivateCloudComputeLanguageModel)?.isAvailable ?? false,
+                acceptsImages: languageModel.capabilities.contains(.vision)
+            )
+        case .openAI, .gemini:
+            return (
+                // キーを読めなかった時は保存していない時と同じにする (読めないキーでは要求を送れないため)
+                isModelAvailable: !((try? loadQuizModelAPIKey(quizGenerationModel: quizGenerationModel, keychainService: apiKeyKeychainService)) ?? "")
+                    .isEmpty,
+                acceptsImages: languageModel.capabilities.contains(.vision)
+            )
+        }
+    #else
+        // この SDK (iOS 26) には LanguageModel プロトコルと画像の入力が無いため、端末内のモデルに文字列を渡すほかは使えないと答える
+        switch quizGenerationModel {
+        case .onDevice:
+            return (isModelAvailable: isOnDeviceModelAvailable, acceptsImages: false)
+        case .privateCloudCompute, .openAI, .gemini:
+            return (isModelAvailable: false, acceptsImages: false)
+        }
+    #endif
+}
+
+// Foundation Models の LanguageModel プロトコル・PrivateCloudComputeLanguageModel・画像を渡す Attachment は iOS 27 の SDK (Xcode 27。Swift 6.4 以降) にしか無い。
+// CodeQL の Swift の解析 (.github/workflows/codeql.yml) は macos-26 の runner の Xcode 26 でアプリをビルドするため、コンパイラの版で分ける
+// (bannzai/poppo の Xcode 26.6 のビルドの実測: 「cannot find type 'LanguageModel' in scope」 https://github.com/bannzai/poppo/actions/runs/44748277599 )。
+// 配るビルドとテストは Xcode 27 で作る (.github/workflows/ci.yml・ios-deploy.yml の runner は xcode-27) ため、#else の側は配らない。
+#if compiler(>=6.4)
+    /// OpenAI の API の接続先
+    private let openAIBaseURL = URL(string: "https://api.openai.com/v1")!
+
+    /// 問いを作る OpenAI のモデルの名前。OpenAI の値段の表で、廃止の予定が無いモデルのうち最も安いもの
+    /// (bannzai/poppo の返信案と同じ値。入力 $0.10・出力 $0.50。100 万トークンあたり。https://developers.openai.com/api/docs/pricing を 2026-11-21 に poppo のセッションが読んだ値)。
+    /// 開発者が比べる時に、モデルの違いより作り方の違いを見るため、最初は安いモデルにしている
+    private let openAIModelName = "gpt-6-luna"
+
+    /// Gemini API の、OpenAI 互換の接続先 ( https://ai.google.dev/gemini-api/docs/openai )
+    private let geminiBaseURL = URL(string: "https://generativelanguage.googleapis.com/v1beta/openai")!
+
+    /// 問いを作る Gemini のモデルの名前。Gemini の値段の表で最も安い現行のモデル
+    /// (bannzai/poppo の返信案と同じ値。入力 $0.30・出力 $2.50。100 万トークンあたり。https://ai.google.dev/gemini-api/docs/pricing を 2026-11-20 に poppo のセッションが読んだ値)
+    private let geminiModelName = "gemini-3.5-flash-lite"
+
+    /// `quizGenerationModel` が指す Foundation Models のモデルを返す。モデルの種類と Foundation Models の型の対応は、この関数だけに置く。
+    ///
+    /// `apiKeyKeychainService` は、API キーが要るモデルのキーを保存してある Keychain の service。
+    func quizLanguageModel(quizGenerationModel: QuizGenerationModel, apiKeyKeychainService: String) -> any LanguageModel {
+        switch quizGenerationModel {
+        case .onDevice:
+            SystemLanguageModel.default
+        case .privateCloudCompute:
+            PrivateCloudComputeLanguageModel()
+        case .openAI:
+            ChatCompletionsLanguageModel(
+                baseURL: openAIBaseURL,
+                modelName: openAIModelName,
+                apiKeyQuizGenerationModel: quizGenerationModel,
+                apiKeyKeychainService: apiKeyKeychainService
+            )
+        case .gemini:
+            ChatCompletionsLanguageModel(
+                baseURL: geminiBaseURL,
+                modelName: geminiModelName,
+                apiKeyQuizGenerationModel: quizGenerationModel,
+                apiKeyKeychainService: apiKeyKeychainService
+            )
+        }
+    }
+
+    /// `languageModel` で動き、`instructions` の指示を持つ、新しいセッションを返す。
+    ///
+    /// 存在型の `any LanguageModel` を、`LanguageModelSession` の init が求める具体的なモデルの型に開くために、引数を `some LanguageModel` で受ける。
+    func makeLanguageModelSession(languageModel: some LanguageModel, instructions: String) -> LanguageModelSession {
+        LanguageModelSession(model: languageModel, instructions: instructions)
+    }
+
+    /// Chat Completions の形の API (`{接続先}/chat/completions`) で動くモデル。OpenAI と、Gemini の OpenAI 互換の接続先で共有する。
+    ///
+    /// bannzai/poppo の `Poppo/ChatReading/ChatCompletionsLanguageModel.swift` と同じ形。提供元ごとの違いは、接続先・モデルの名前・API キーの 3 つだけ。
+    /// API キーの値はこの型に持たず、要求を送る時に Keychain から読む。
+    nonisolated struct ChatCompletionsLanguageModel: LanguageModel, Hashable {
+        /// 接続先。この後ろに `chat/completions` を付けた URL へ要求を送る
+        let baseURL: URL
+        /// 提供元でのモデルの名前 (要求の `model` に入れる値)
+        let modelName: String
+        /// API キーを保存してある、問いを作るモデル (Keychain の account)
+        let apiKeyQuizGenerationModel: QuizGenerationModel
+        /// API キーを保存してある Keychain の service
+        let apiKeyKeychainService: String
+
+        /// このモデルでできること。出力の形の指定 (@Generable の型での生成) だけで、画像は受け付けない (画像を送る形を実装していないため)
+        var capabilities: LanguageModelCapabilities {
+            LanguageModelCapabilities([.guidedGeneration])
+        }
+
+        /// 実行側 (Executor) を作る時に渡す設定。接続先・モデルの名前・API キーの置き場所が同じなら同じ実行側を使えるため、自分自身を渡す
+        var executorConfiguration: ChatCompletionsLanguageModel {
+            self
+        }
+
+        /// ChatCompletionsLanguageModel への要求を、Chat Completions の API へ送って応答を返す実行側
+        nonisolated struct Executor: LanguageModelExecutor {
+            /// 実行側を作る。自動で作られる init は引数が無く、LanguageModelExecutor が求める init(configuration:) にならないため書く。
+            /// 要求に使う値は respond の model から読むため、configuration は持たない
+            init(configuration: ChatCompletionsLanguageModel) {}
+
+            /// request の会話と出力の形を model の接続先へ送り、返った文を channel へ流す。
+            ///
+            /// request.transcript の指示と依頼の文 (読んだ本文を含む) が、model の接続先 (端末の外) へ送られる。
+            /// API キーを保存していない時・提供元が 200 番台以外を返した時・応答に文が無い時は ChatCompletionsError を投げる
+            nonisolated(nonsending) func respond(
+                to request: LanguageModelExecutorGenerationRequest,
+                model: ChatCompletionsLanguageModel,
+                streamingInto channel: LanguageModelExecutorGenerationChannel
+            ) async throws {
+                guard
+                    let apiKey = try loadQuizModelAPIKey(
+                        quizGenerationModel: model.apiKeyQuizGenerationModel,
+                        keychainService: model.apiKeyKeychainService
+                    ), !apiKey.isEmpty
+                else {
+                    throw ChatCompletionsError.missingAPIKey
+                }
+                var urlRequest = URLRequest(url: model.baseURL.appending(path: "chat/completions"))
+                urlRequest.httpMethod = "POST"
+                urlRequest.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+                urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                urlRequest.httpBody = try chatCompletionsRequestBody(request: request, modelName: model.modelName)
+                let (data, urlResponse) = try await URLSession.shared.data(for: urlRequest)
+                guard let statusCode = (urlResponse as? HTTPURLResponse)?.statusCode, (200..<300).contains(statusCode) else {
+                    throw ChatCompletionsError.unexpectedStatus(statusCode: (urlResponse as? HTTPURLResponse)?.statusCode)
+                }
+                guard let content = try JSONDecoder().decode(ChatCompletionsResponse.self, from: data).choices.first?.message.content else {
+                    throw ChatCompletionsError.noContent
+                }
+                // tokenCount は 0: 使ったトークンの数をこのアプリは読まないため (LanguageModelSession の usage を使っていない)
+                await channel.send(.response(action: .appendText(content, tokenCount: 0)))
+            }
+        }
+    }
+
+    /// Chat Completions の API で問いを作れなかった理由。どの値も、API キーと読んだ本文を持たない
+    nonisolated enum ChatCompletionsError: Error, Equatable, LocalizedError {
+        /// API キーを保存していない
+        case missingAPIKey
+        /// 提供元が 200 番台以外を返した。statusCode は HTTP の status code (HTTP の応答でなかった時は nil)
+        case unexpectedStatus(statusCode: Int?)
+        /// 応答に文が無い
+        case noContent
+
+        /// クイズの画面に出す、失敗の説明 (API キーと応答の本文を持たない)
+        var errorDescription: String? {
+            switch self {
+            case .missingAPIKey:
+                "API キーが保存されていない"
+            case .unexpectedStatus(let statusCode):
+                // 応答の本文は足さない: OpenAI は API キーが違う時の本文に、送ったキーの一部を入れるため (bannzai/poppo の同じ型のコメント)
+                "HTTP status \(statusCode.map { String($0) } ?? "unknown")"
+            case .noContent:
+                "応答に文が無い"
+            }
+        }
+    }
+
+    /// Chat Completions の API の応答のうち、このアプリが読む部分
+    private nonisolated struct ChatCompletionsResponse: Decodable {
+        /// モデルが作った応答の候補。先頭の 1 つだけを使う
+        let choices: [Choice]
+
+        /// 応答の候補 1 つ
+        nonisolated struct Choice: Decodable {
+            /// モデルが書いた発言
+            let message: Message
+        }
+
+        /// モデルが書いた発言
+        nonisolated struct Message: Decodable {
+            /// 発言の文。出力の形を指定した要求では、その形の JSON。モデルが答えなかった時は nil
+            let content: String?
+        }
+    }
+
+    /// request (Foundation Models が実行側に渡す要求) を、Chat Completions の API へ送る本文の JSON にして返す。
+    ///
+    /// modelName は提供元でのモデルの名前。会話は `messages` に、出力の形 (request.schema) がある時は `response_format` の JSON schema に入れる
+    nonisolated func chatCompletionsRequestBody(request: LanguageModelExecutorGenerationRequest, modelName: String) throws -> Data {
+        var body: [String: Any] = [
+            "model": modelName,
+            "messages": chatCompletionsMessages(transcript: request.transcript),
+        ]
+        if let schema = request.schema {
+            body["response_format"] =
+                [
+                    "type": "json_schema",
+                    "json_schema": [
+                        "name": schema.name,
+                        "strict": true,
+                        "schema": removingVendorExtensionKeys(jsonSchema: try JSONSerialization.jsonObject(with: JSONEncoder().encode(schema))),
+                    ] as [String: Any],
+                ] as [String: Any]
+        }
+        return try JSONSerialization.data(withJSONObject: body)
+    }
+
+    /// transcript (Foundation Models の会話の記録) を、Chat Completions の API の `messages` の並びにして返す。
+    ///
+    /// 指示は system、依頼の文は user、モデルの応答は assistant の発言にする。文でない部分 (画像など) は入れない
+    /// (ChatCompletionsLanguageModel は画像を受け付けないと宣言しているため)
+    private nonisolated func chatCompletionsMessages(transcript: Transcript) -> [[String: String]] {
+        transcript.compactMap { entry in
+            switch entry {
+            case .instructions(let instructions):
+                ["role": "system", "content": joinedText(segments: instructions.segments)]
+            case .prompt(let prompt):
+                ["role": "user", "content": joinedText(segments: prompt.segments)]
+            case .response(let response):
+                ["role": "assistant", "content": joinedText(segments: response.segments)]
+            default:
+                nil
+            }
+        }
+    }
+
+    /// segments (会話の記録の 1 つの発言の中身) のうち、文の部分を順につないで返す
+    nonisolated func joinedText(segments: [Transcript.Segment]) -> String {
+        segments.compactMap { segment in
+            if case .text(let textSegment) = segment {
+                textSegment.content
+            } else {
+                nil
+            }
+        }.joined()
+    }
+
+    /// jsonSchema (JSONSerialization の値で表した JSON schema) から、名前が `x-` で始まるキーワードを取り除いて返す。
+    ///
+    /// Foundation Models の GenerationSchema は JSON にすると、JSON schema に無い `x-order` (プロパティの順) を含む
+    /// (bannzai/poppo の macOS 27 での実測。https://github.com/bannzai/poppo/issues/39 の PR の本文)。
+    /// 提供元には JSON schema のキーワードだけを送る。プロパティの名前 (`properties`・`$defs` の直下のキー) は `x-` で始まっても残す
+    nonisolated func removingVendorExtensionKeys(jsonSchema: Any) -> Any {
+        switch jsonSchema {
+        case let dictionary as [String: Any]:
+            return dictionary.filter { !$0.key.hasPrefix("x-") }.reduce(into: [String: Any]()) { result, keyword in
+                if ["properties", "$defs"].contains(keyword.key), let namedSchemas = keyword.value as? [String: Any] {
+                    result[keyword.key] = namedSchemas.mapValues { removingVendorExtensionKeys(jsonSchema: $0) }
+                } else {
+                    result[keyword.key] = removingVendorExtensionKeys(jsonSchema: keyword.value)
+                }
+            }
+        case let array as [Any]:
+            return array.map { removingVendorExtensionKeys(jsonSchema: $0) }
+        default:
+            return jsonSchema
+        }
+    }
+#endif
