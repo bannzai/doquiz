@@ -200,7 +200,7 @@ import Testing
                 acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                 // 2 ページを改行でつないで 1600 文字 (問い 2 問) にする。
                 currentReadingPageTexts: ["根拠の文" + String(repeating: "あ", count: 796), String(repeating: "い", count: 799)],
-                currentReadingPageImages: [try makeImage(), try makeImage()],
+                currentReadingPageImages: [try makeImage(width: 1), try makeImage(width: 2)],
                 questionKinds: [.written],
                 questionGuidance: nil
             )
@@ -208,10 +208,16 @@ import Testing
             #expect(questions.map(\.evidenceQuote) == ["根拠の文"])
             let recordedPromptSegments = fakeLanguageModel.recordedPromptSegments()
             #expect(recordedPromptSegments.count == 2)
+            // 1 問目は 1 ページ目 (幅 1)、2 問目は 2 ページ目 (幅 2) の画像を、1 枚ずつ添える
             #expect(
                 recordedPromptSegments.map { promptSegments in
-                    promptSegments.filter { if case .attachment = $0 { true } else { false } }.count
-                } == [1, 1])
+                    promptSegments.compactMap { segment -> Int? in
+                        guard case .attachment(let attachmentSegment) = segment, case .image(let imageAttachment) = attachmentSegment.content else {
+                            return nil
+                        }
+                        return imageAttachment.cgImage.width
+                    }
+                } == [[1], [2]])
             #expect(recordedPromptSegments.allSatisfy { !joinedText(segments: $0).contains("今回読んだ本文:") })
         }
 
@@ -562,12 +568,13 @@ import Testing
         #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
     }
 
-    /// 1×1 の画像を作る。モデルに添える画像の中身は偽のモデルが読まないため、大きさだけを決める。
-    private func makeImage() throws -> CGImage {
+    /// 幅 `width`・高さ 1 の画像を作る。どのページの画像を添えたかを幅で見分けるため、中身は決めない。
+    /// 既定の幅 1 は、どのページの画像かを見分けないテストで使う最小の大きさ。
+    private func makeImage(width: Int = 1) throws -> CGImage {
         try #require(
             CGContext(
                 data: nil,
-                width: 1,
+                width: width,
                 height: 1,
                 bitsPerComponent: 8,
                 bytesPerRow: 0,
