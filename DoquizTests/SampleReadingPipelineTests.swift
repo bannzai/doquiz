@@ -57,6 +57,11 @@ nonisolated private struct HalfDroppingPageTextExtractor: PageTextExtractor {
 }
 
 /// 正解の本文との一致の度合いの下限。正解のどのページも、録画から足したどれかのページとこの値以上に一致することを求める。
+///
+/// 0.9 にした理由: CI の xcode-27 の runner で測った値 ( https://github.com/bannzai/doquiz/actions/runs/46388374348 ) は、
+/// 正解のページごとの一致の度合いの最も低いものが横書きで 0.944、縦書きで 0.966 だった (差の多くは、ルビを本文とは別の行として読んだ文字。例: 「しおみ」「むてき」)。
+/// 同じ録画でも Xcode・Vision の版が変わると読み方が変わりうるため、実測の最低から 0.04 ほど下げた。
+/// 本文の後ろの半分を捨てる壊した写しは 0.5 前後になり、この下限で見つかる (`本文の抽出を壊すと一致の度合いが下限を下回る`)。
 private let sampleReadingMatchRateLowerBound = 0.9
 
 /// 見本の録画から問いまでを通しで動かす `runSampleReadingPipeline` を、Vision の文字認識と偽の問いの生成器で確かめる。
