@@ -16,8 +16,9 @@ final class SampleReadingTests: XCTestCase {
 
     /// 最初と最後のページで止まる秒数。
     ///
-    /// 4 秒にした理由: 録画の workflow は、画面を開いた合図のログを見てから録画を始め、最後のページの合図のログの 2 秒後に止める。
-    /// 録画を始めるまでの遅れ (1 秒ほど) と止める前の 2 秒の後にも、最初と最後のページの画面が残るようにするため。
+    /// 4 秒にした理由: 録画の workflow は、画面を開いた合図のログを見てから録画を始め、メニューを出した合図のログで止める。
+    /// 録画を始めるまでの遅れ (実測で 1〜2 秒ほど。https://github.com/bannzai/doquiz/actions/runs/46364522279 では、画面を開いた合図から最初のめくりまでの約 5 秒のうち、動画に入ったのは 3.4 秒だった) の後にも最初のページの画面が残り、
+    /// 最後のページの画面が録画から 2 枚以上取り出されるようにするため。
     private let edgePageDwellSeconds: UInt32 = 4
 
     /// 今の画面を `name` の名前でテスト結果に添付する。
@@ -81,7 +82,8 @@ final class SampleReadingTests: XCTestCase {
             sleep(pageNumber == pageCount ? edgePageDwellSeconds : pageDwellSeconds)
         }
 
-        app.otherElements["sample_reading_pages"].tap()
+        // ページを並べた TabView は accessibility の要素として出ないため、画面の真ん中 (本文のある所) を触る。
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["sample_reading_close"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         attachScreenshot(app: app, name: "\(screenshotNamePrefix)-menu")
         app.buttons["sample_reading_close"].tap()
