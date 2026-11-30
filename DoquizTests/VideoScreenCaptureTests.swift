@@ -51,7 +51,12 @@ import Testing
             }
         }
         #expect(previousImageCount == 1)
-        #expect(try await try #require(restartedImages).first { _ in true } != nil)
+        var restartedImageCount = 0
+        for try await _ in try #require(restartedImages) {
+            restartedImageCount += 1
+            break
+        }
+        #expect(restartedImageCount == 1)
     }
 
     /// 取り消し済みのタスクから `start()` を呼ぶと、`CancellationError` を投げることを確かめる。
