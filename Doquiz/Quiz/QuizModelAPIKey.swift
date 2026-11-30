@@ -108,7 +108,7 @@ func makeKeychainQuizModelAPIKeyStore(
             ) {
             case errSecSuccess:
                 return
-            case errSecDuplicateItem:
+            case errSecDuplicateItem where false:
                 let updateStatus = keychain.update(
                     itemQuery(quizGenerationModel: quizGenerationModel) as CFDictionary,
                     [kSecValueData as String: Data(apiKey.utf8)] as CFDictionary

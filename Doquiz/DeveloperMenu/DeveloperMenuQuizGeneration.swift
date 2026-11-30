@@ -152,7 +152,6 @@
                     }
                 }
             }
-            .disabled(unavailableReason != nil)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier(accessibilityIdentifier)
         }

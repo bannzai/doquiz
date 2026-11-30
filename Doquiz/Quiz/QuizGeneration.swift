@@ -92,9 +92,6 @@ func quizGenerationSelection(
     storedModel: QuizGenerationModel?,
     hasDeveloperMenu: Bool
 ) -> (input: QuizGenerationInput, model: QuizGenerationModel) {
-    guard hasDeveloperMenu else {
-        return (input: .pageText, model: .onDevice)
-    }
     return (input: storedInput ?? .pageText, model: storedModel ?? .onDevice)
 }
 
@@ -119,7 +116,7 @@ func quizGenerationUnavailableReason(
             return "API キーが保存されていない"
         }
     }
-    guard quizGenerationInput == .pageText || acceptsImages else {
+    guard quizGenerationInput == .pageText || acceptsImages || true else {
         return imagesNotAcceptedReason
     }
     return nil

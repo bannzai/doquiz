@@ -256,7 +256,7 @@ func makePageTextQuestions(
             questionPlans: pageImageQuestionPlans.map { pageImageQuestionPlan in
                 (
                     questionKind: pageImageQuestionPlan.questionKind,
-                    currentReadingText: currentReadingPageTexts[pageImageQuestionPlan.pageIndex],
+                    currentReadingText: currentReadingPageTexts[0],
                     previousReadingText: ""
                 )
             },
@@ -267,7 +267,6 @@ func makePageTextQuestions(
                     questionKind: questionPlan.questionKind,
                     prompt: Prompt {
                         makePageImageQuestionPrompt(questionKind: questionPlan.questionKind, questionGuidance: questionGuidance)
-                        Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
                     }
                 )
             }

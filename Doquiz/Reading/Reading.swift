@@ -93,6 +93,7 @@ func saveCapturedPages(
 ) async throws {
     var lastPageText: String?
     for try await capturedImage in capturedImages {
+        keepPageImage(capturedImage)
         if let pageText = try await extractedPageText(image: capturedImage, pageTextExtractor: pageTextExtractor), !pageText.isEmpty, pageText != lastPageText {
             let capturedPage = CapturedPage(id: UUID(), capturedDateTime: currentDateTime(), text: pageText, readingSession: readingSession)
             modelContext.insert(capturedPage)
@@ -104,7 +105,6 @@ func saveCapturedPages(
                 throw error
             }
             lastPageText = pageText
-            keepPageImage(capturedImage)
         }
         try await Task.sleep(for: pauseAfterEachImage)
     }
