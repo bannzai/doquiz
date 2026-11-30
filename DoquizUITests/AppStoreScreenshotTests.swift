@@ -20,6 +20,8 @@ final class AppStoreScreenshotTests: XCTestCase {
             let app = XCUIApplication()
             // 日本語の字形で描くよう、端末の言語と地域を日本語にする (英語のままだと、漢字が中国語の字形で出ることがある)。
             app.launchArguments += ["-uiTestInMemoryStore", "-appStoreScreenshotPage", page, "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+            // 前の画面のアプリ (前のテストか、前の周回で起動したアプリ) を終わらせてから起動する (`terminatePreviousApp(app:)` が待つ理由)。
+            terminatePreviousApp(app: app)
             app.launch()
             // GitHub の runner の Simulator は起動直後の描画が遅いことがあるため、ほかの UI テストの起動と同じく 30 秒待つ。
             XCTAssertTrue(app.staticTexts["app_store_screenshot_title"].waitForExistence(timeout: 30), "\(page) の画面が出ない")
@@ -36,7 +38,6 @@ final class AppStoreScreenshotTests: XCTestCase {
             attachment.name = String(format: "appstore-ja-%02d-%@", pageIndex + 1, page)
             attachment.lifetime = .keepAlways
             add(attachment)
-            app.terminate()
         }
     }
 }
