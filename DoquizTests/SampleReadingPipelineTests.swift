@@ -17,36 +17,6 @@ func sampleReadingRecordingURL(writingDirection: SampleReadingWritingDirection) 
     try #require(Bundle(for: SampleReadingRecordingBundleToken.self).url(forResource: "sample-reading-\(writingDirection.rawValue)", withExtension: "mp4"))
 }
 
-/// 受け取った今回の読書のページごとに、そのページの本文の最初の行を根拠の引用にした記述の問いを 1 問ずつ作る、偽の `QuizEngine`。
-///
-/// 入力を読まない `FixedQuizEngine` では、問いの段が抽出した本文を受け取ったかを確かめられないため、受け取った本文から問いを作る。
-/// 本物のモデルでの問いの作成は、別の issue (品質チェックの macOS アプリ。 https://github.com/bannzai/doquiz/issues/114 ) で確かめる。
-private struct PageQuotingQuizEngine: QuizEngine {
-    /// 端末内のモデルが使えるか。問いの段まで進めるため、使えることにする。
-    let availability = SystemLanguageModel.Availability.available
-
-    /// `currentReadingPageTexts` のページごとに、本文の最初の行を根拠の引用にした問いを返す。ほかの引数は読まない。
-    func makeQuestions(currentReadingPageTexts: [String], previousReadingPageTexts: [String], questionKinds: [QuestionKind], questionGuidance: String?) async throws -> [Question] {
-        currentReadingPageTexts.map { pageText in
-            Question(
-                id: UUID(),
-                createdDateTime: .now,
-                kind: .written,
-                text: "この場面で起きたことを書いてください",
-                choices: [],
-                modelAnswer: pageText,
-                evidenceQuote: String(pageText.split(separator: "\n").first ?? ""),
-                readingSession: nil
-            )
-        }
-    }
-
-    /// どの答えにも合っていると返す (判定はこのテストの対象外)。
-    func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
-        true
-    }
-}
-
 /// Vision の文字認識で抽出した本文の、後ろの半分を捨てて返す `PageTextExtractor`。本文の抽出を壊した写しとして、一致の度合いの下限がそれを見つけることを確かめる。
 nonisolated private struct HalfDroppingPageTextExtractor: PageTextExtractor {
     /// `VisionPageTextExtractor` が抽出した本文の、前の半分の文字だけを返す。
@@ -77,7 +47,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: writingDirection),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: VisionPageTextExtractor(),
-            quizEngine: PageQuotingQuizEngine(),
+            makeQuizEngine: { _ in PageQuotingQuizEngine() },
             questionKinds: [.written],
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )
@@ -97,7 +67,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: HalfDroppingPageTextExtractor(),
-            quizEngine: PageQuotingQuizEngine(),
+            makeQuizEngine: { _ in PageQuotingQuizEngine() },
             questionKinds: [.written],
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )
@@ -110,7 +80,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: FixedPageTextExtractor(pageText: ""),
-            quizEngine: PageQuotingQuizEngine(),
+            makeQuizEngine: { _ in PageQuotingQuizEngine() },
             questionKinds: [.written],
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )
@@ -127,22 +97,24 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
-            quizEngine: FixedQuizEngine(
-                availability: .available,
-                questions: ["霧の濃い日は、灯りだけでは\n船に届かない。", "霧の濃い日は、灯りだけで船に届く。"].map { evidenceQuote in
-                    Question(
-                        id: UUID(),
-                        createdDateTime: .now,
-                        kind: .written,
-                        text: "三枝は霧の日に何をしたか",
-                        choices: [],
-                        modelAnswer: "霧笛を鳴らした",
-                        evidenceQuote: evidenceQuote,
-                        readingSession: nil
-                    )
-                },
-                modelJudgement: true
-            ),
+            makeQuizEngine: { _ in
+                FixedQuizEngine(
+                    availability: .available,
+                    questions: ["霧の濃い日は、灯りだけでは\n船に届かない。", "霧の濃い日は、灯りだけで船に届く。"].map { evidenceQuote in
+                        Question(
+                            id: UUID(),
+                            createdDateTime: .now,
+                            kind: .written,
+                            text: "三枝は霧の日に何をしたか",
+                            choices: [],
+                            modelAnswer: "霧笛を鳴らした",
+                            evidenceQuote: evidenceQuote,
+                            readingSession: nil
+                        )
+                    },
+                    modelJudgement: true
+                )
+            },
             questionKinds: [.written],
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )
@@ -152,6 +124,49 @@ private let sampleReadingMatchRateLowerBound = 0.9
         #expect(result.capturedPageMatches.map(\.closestCorrectPageIndex) == [1])
         #expect(result.capturedPageMatches.map(\.matchRate) == [1])
         #expect(result.questionEvidenceChecks.map(\.evidenceQuoteIsInCorrectText) == [true, false])
+    }
+
+    /// 問いを作る生成器に、録画から足したページの画像が、足したページと同じ数だけ取り込んだ順に渡ることを確かめる (画像の入力で問いを作るため)。
+    ///
+    /// 画像の順は、渡された画像を本文の抽出に通し直した本文が、足したページの本文と同じ並びになるかで確かめる。
+    @Test func 問いを作る生成器に足したページの画像が同じ数と順で渡る() async throws {
+        var receivedPageImages: [CGImage] = []
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            correctPageTexts: correctPageTexts,
+            pageTextExtractor: VisionPageTextExtractor(),
+            makeQuizEngine: { capturedPageImages in
+                receivedPageImages = capturedPageImages
+                return PageQuotingQuizEngine()
+            },
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(!result.capturedPageMatches.isEmpty)
+        var receivedPageImageTexts: [String] = []
+        for receivedPageImage in receivedPageImages {
+            receivedPageImageTexts.append(
+                try await VisionPageTextExtractor().extractPageText(image: receivedPageImage).trimmingCharacters(in: .whitespacesAndNewlines)
+            )
+        }
+        #expect(receivedPageImageTexts == result.capturedPageMatches.map(\.capturedPage.text))
+    }
+
+    /// 問いを作る段が失敗した時は、投げずに、足したページと一致の度合いを残したまま、問いを空にして失敗を結果に入れることを確かめる。
+    @Test func 問いを作れない時も抽出した本文を残して失敗を返す() async throws {
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            correctPageTexts: correctPageTexts,
+            pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[0]),
+            makeQuizEngine: { _ in
+                FixedQuizEngine(availability: .unavailable(.modelNotReady), questions: [], modelJudgement: true)
+            },
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(result.capturedPageMatches.map(\.closestCorrectPageIndex) == [0])
+        #expect(result.questionEvidenceChecks.isEmpty)
+        #expect(result.questionMakingError is QuizModelUnavailableError)
     }
 }
 
