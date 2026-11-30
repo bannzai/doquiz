@@ -132,7 +132,8 @@ private let sampleReadingMatchRateLowerBound = 0.9
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )
         // どの画面からも同じ本文を抽出したことにしたため、直前のページと同じ本文は足されず、ページは 1 つだけになる。
-        #expect(result.capturedPageMatches.map(\.capturedPage.text) == [correctPageTexts[1]])
+        // ページを足す処理は抽出した本文の前後の空白を除いて保存するため、段落の頭の全角の空白は残らない。
+        #expect(result.capturedPageMatches.map(\.capturedPage.text) == [String(correctPageTexts[1].dropFirst())])
         #expect(result.capturedPageMatches.map(\.closestCorrectPageIndex) == [1])
         #expect(result.capturedPageMatches.map(\.matchRate) == [1])
         #expect(result.questionEvidenceChecks.map(\.evidenceQuoteIsInCorrectText) == [true, false])
