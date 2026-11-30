@@ -356,13 +356,10 @@ import Testing
             let properties = try #require(jsonSchema["properties"] as? [String: Any])
             #expect(Set(properties.keys) == ["x-name", "title"])
             #expect(Set(try #require(properties["x-name"] as? [String: Any]).keys) == ["type"])
-            #expect(
-                try #require(
-                    (try #require(
-                        (try #require(jsonSchema["$defs"] as? [String: Any]))["x-item"] as? [String: Any]
-                    ))["items"] as? [[String: Any]]
-                ).map { Set($0.keys) } == [["type"]]
-            )
+            // #require は入れ子にできない (macro の再帰展開のエラーになる) ため、段ごとに受ける
+            let definitions = try #require(jsonSchema["$defs"] as? [String: Any])
+            let itemDefinition = try #require(definitions["x-item"] as? [String: Any])
+            #expect(try #require(itemDefinition["items"] as? [[String: Any]]).map { Set($0.keys) } == [["type"]])
         }
 
         /// Chat Completions の応答は、200 番台の時だけ先頭の候補の文を返し、200 番台の前後の status code と HTTP でない応答では、status code を持った失敗を投げる。
