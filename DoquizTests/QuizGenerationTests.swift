@@ -103,6 +103,22 @@ import Testing
         #expect(pageImageQuestionPlans.map(\.pageIndex) == [0, 1, 2])
     }
 
+    /// 問いの数がページの数より多い時は、同じページを続けて使い、ページの位置は範囲を超えない。
+    @Test func 問いの数がページの数より多い時は同じページを続けて使う() {
+        // 1 ページで 1601 文字 (問い 3 問) にする。
+        #expect(
+            planPageImageQuestions(currentReadingPageTexts: [String(repeating: "あ", count: 1601)], questionKinds: [.written]).map(\.pageIndex)
+                == [0, 0, 0]
+        )
+        // 2 ページで 1601 文字 (問い 3 問) にする。
+        #expect(
+            planPageImageQuestions(
+                currentReadingPageTexts: [String(repeating: "あ", count: 800), String(repeating: "い", count: 800)],
+                questionKinds: [.written]
+            ).map(\.pageIndex) == [0, 0, 1]
+        )
+    }
+
     /// 本文が空か、問いの種類が選ばれていない時は、画像の入力の問いを作らない。
     @Test func 本文か問いの種類が無い時は画像の入力の問いを作らない() {
         #expect(planPageImageQuestions(currentReadingPageTexts: [], questionKinds: [.written]).isEmpty)
@@ -346,6 +362,58 @@ import Testing
                         (try #require(jsonSchema["$defs"] as? [String: Any]))["x-item"] as? [String: Any]
                     ))["items"] as? [[String: Any]]
                 ).map { Set($0.keys) } == [["type"]]
+            )
+        }
+
+        /// Chat Completions の応答は、200 番台の時だけ先頭の候補の文を返し、200 番台の前後の status code と HTTP でない応答では、status code を持った失敗を投げる。
+        @Test func chatCompletionsの応答は200番台の時だけ文を返す() throws {
+            let responseData = Data(#"{"choices":[{"message":{"content":"一つ目"}},{"message":{"content":"二つ目"}}]}"#.utf8)
+
+            #expect(try chatCompletionsContent(statusCode: 200, data: responseData) == "一つ目")
+            #expect(try chatCompletionsContent(statusCode: 299, data: responseData) == "一つ目")
+            #expect(throws: ChatCompletionsError.unexpectedStatus(statusCode: 199)) {
+                try chatCompletionsContent(statusCode: 199, data: responseData)
+            }
+            #expect(throws: ChatCompletionsError.unexpectedStatus(statusCode: 300)) {
+                try chatCompletionsContent(statusCode: 300, data: responseData)
+            }
+            #expect(throws: ChatCompletionsError.unexpectedStatus(statusCode: nil)) {
+                try chatCompletionsContent(statusCode: nil, data: responseData)
+            }
+        }
+
+        /// 応答の候補が無い時と、先頭の候補の文が null の時は、文が無いことを投げる。
+        @Test func chatCompletionsの応答に文が無い時は投げる() {
+            #expect(throws: ChatCompletionsError.noContent) {
+                try chatCompletionsContent(statusCode: 200, data: Data(#"{"choices":[]}"#.utf8))
+            }
+            #expect(throws: ChatCompletionsError.noContent) {
+                try chatCompletionsContent(statusCode: 200, data: Data(#"{"choices":[{"message":{"content":null}}]}"#.utf8))
+            }
+        }
+
+        /// 失敗の説明は status code だけを出し、HTTP でない応答では unknown と出す (応答の本文を混ぜない)。
+        @Test func chatCompletionsの失敗の説明はstatusCodeだけを出す() {
+            #expect(ChatCompletionsError.unexpectedStatus(statusCode: 401).errorDescription == "HTTP status 401")
+            #expect(ChatCompletionsError.unexpectedStatus(statusCode: nil).errorDescription == "HTTP status unknown")
+            #expect(ChatCompletionsError.missingAPIKey.errorDescription == "API キーが保存されていない")
+            #expect(ChatCompletionsError.noContent.errorDescription == "応答に文が無い")
+        }
+
+        /// 会話の記録は、指示を system、依頼を user の発言にし、依頼のうち画像は入れずに文だけをつなぐ。
+        @Test func chatCompletionsの発言は指示をsystemに依頼の文をuserにする() throws {
+            #expect(
+                chatCompletionsMessages(
+                    transcript: Transcript(entries: [
+                        .instructions(Transcript.Instructions(segments: [.text(Transcript.TextSegment(content: "指示"))], toolDefinitions: [])),
+                        .prompt(
+                            Transcript.Prompt(segments: [
+                                .text(Transcript.TextSegment(content: "依頼の")),
+                                .text(Transcript.TextSegment(content: "文")),
+                            ])
+                        ),
+                    ])
+                ) == [["role": "system", "content": "指示"], ["role": "user", "content": "依頼の文"]]
             )
         }
 

@@ -398,6 +398,7 @@ struct ReadingTests {
         let capture = FakeScreenCapture(images: [try makeImage(width: 1), try makeImage(width: 2)], startError: nil, interruptionError: nil)
         let startedReading = try await startReading(book: book, purchaseService: notPurchasedService, loadFreeReadingStartCount: { 0 }, countFreeReadingStart: {}, screenCapture: capture, modelContext: writingContext, currentDateTime: { Date() }, save: writingContext.save)
         let saveCounter = SaveCounter()
+        let keptPageImageWidths = KeptPageImageWidths()
 
         await #expect(throws: SaveFailure.self) {
             try await saveCapturedPages(
@@ -407,7 +408,7 @@ struct ReadingTests {
                 modelContext: writingContext,
                 currentDateTime: { Date() },
                 pauseAfterEachImage: .zero,
-                keepPageImage: { _ in },
+                keepPageImage: { keptPageImageWidths.widths.append($0.width) },
                 save: {
                     saveCounter.count += 1
                     throw SaveFailure()
@@ -417,6 +418,8 @@ struct ReadingTests {
 
         capture.stop()
         #expect(saveCounter.count == 1)
+        // 保存できなかったページの画像は受け取らない (画像の数と保存したページの数をずらさないため)。
+        #expect(keptPageImageWidths.widths.isEmpty)
         // 保存できなかったページが context に残っていれば、この保存で保存先に書かれる。
         try writingContext.save()
         #expect(try savedPageTexts().isEmpty)

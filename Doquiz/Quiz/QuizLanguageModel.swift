@@ -135,14 +135,15 @@ func quizGenerationModelState(
                 urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
                 urlRequest.httpBody = try chatCompletionsRequestBody(request: request, modelName: model.modelName)
                 let (data, urlResponse) = try await URLSession.shared.data(for: urlRequest)
-                guard let statusCode = (urlResponse as? HTTPURLResponse)?.statusCode, (200..<300).contains(statusCode) else {
-                    throw ChatCompletionsError.unexpectedStatus(statusCode: (urlResponse as? HTTPURLResponse)?.statusCode)
-                }
-                guard let content = try JSONDecoder().decode(ChatCompletionsResponse.self, from: data).choices.first?.message.content else {
-                    throw ChatCompletionsError.noContent
-                }
                 // tokenCount は 0: 使ったトークンの数をこのアプリは読まないため (LanguageModelSession の usage を使っていない)
-                await channel.send(.response(action: .appendText(content, tokenCount: 0)))
+                await channel.send(
+                    .response(
+                        action: .appendText(
+                            try chatCompletionsContent(statusCode: (urlResponse as? HTTPURLResponse)?.statusCode, data: data),
+                            tokenCount: 0
+                        )
+                    )
+                )
             }
         }
     }
@@ -169,6 +170,20 @@ func quizGenerationModelState(
                 "応答に文が無い"
             }
         }
+    }
+
+    /// Chat Completions の API の応答 (HTTP の status code `statusCode` と本文 `data`) から、モデルが書いた文を返す。
+    ///
+    /// `statusCode` は HTTP の応答でなかった時は nil。200 番台以外か nil の時は `ChatCompletionsError.unexpectedStatus`、
+    /// 応答の候補が無いか文が null の時は `ChatCompletionsError.noContent`、本文が応答の形の JSON でない時は JSON の読み取りの error を投げる。
+    nonisolated func chatCompletionsContent(statusCode: Int?, data: Data) throws -> String {
+        guard let statusCode, (200..<300).contains(statusCode) else {
+            throw ChatCompletionsError.unexpectedStatus(statusCode: statusCode)
+        }
+        guard let content = try JSONDecoder().decode(ChatCompletionsResponse.self, from: data).choices.first?.message.content else {
+            throw ChatCompletionsError.noContent
+        }
+        return content
     }
 
     /// Chat Completions の API の応答のうち、このアプリが読む部分
@@ -215,7 +230,7 @@ func quizGenerationModelState(
     ///
     /// 指示は system、依頼の文は user、モデルの応答は assistant の発言にする。文でない部分 (画像など) は入れない
     /// (ChatCompletionsLanguageModel は画像を受け付けないと宣言しているため)
-    private nonisolated func chatCompletionsMessages(transcript: Transcript) -> [[String: String]] {
+    nonisolated func chatCompletionsMessages(transcript: Transcript) -> [[String: String]] {
         transcript.compactMap { entry in
             switch entry {
             case .instructions(let instructions):
