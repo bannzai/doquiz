@@ -1,0 +1,123 @@
+name: sample-reading-recording
+
+# 開発者メニューの見本の読書の画面を、横書きと縦書きでめくる間の iOS Simulator の画面を録画し、artifact `sample-reading-recordings` に残す。
+# 録画から問いまでを通しで動かすテスト (DoquizTests/SampleReadingPipelineTests.swift) は、この録画を DoquizTests/SampleReadingRecordings/ に置いて使う:
+#   gh run download <run ID> -n sample-reading-recordings -D tmp/sample-reading-recordings
+#   cp tmp/sample-reading-recordings/sample-reading-*.mp4 DoquizTests/SampleReadingRecordings/
+# めくる操作は DoquizUITests/SampleReadingTests.swift、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
+#
+# 起動: 見本の本文・画面を変えた後に `gh workflow run sample-reading-recording.yml --ref <ブランチ>` で作り直す。
+# 見本の画面・めくる操作・この workflow を変えた PR でも動き、変えた画面の録画を PR で確かめられる。
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - Doquiz/DeveloperMenu/SampleReading*.swift
+      - DoquizUITests/SampleReadingTests.swift
+      - .github/workflows/sample-reading-recording.yml
+
+permissions:
+  contents: read # checkout のみ
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    # iOS 27 の SDK が要るため、ci.yml と同じく Xcode 27 が入っている xcode-27 の image を使う。
+    runs-on: xcode-27
+    # ci.yml の build-and-test と同じく、ビルドと Simulator の起動を含めて 45 分で止める (録画する UI テストは 2 本だけで、それより短い)。
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version
+      # Doquiz.xcconfig が読み込む Secrets.xcconfig を空の値で書き出す。録画は RevenueCat の SDK を初期化しない起動のため、キーは要らない。
+      - name: Secrets.xcconfig を書き出す
+        run: bash scripts/write-secrets-xcconfig.sh
+      # 録画する端末と UI テストを動かす端末を同じにするため、UDID の決まった Simulator を作り、xcodebuild にも UDID で渡す
+      # (名前で渡して xcodebuild が端末を複製すると、録画が別の端末を写すため)。
+      # 端末は iPhone 17 (ci.yml の Test と同じ)。上端の時刻などは決まった値にして、録画ごとに上端の帯の中身が変わらないようにする。
+      - name: 録画する Simulator を起動する
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl create doquiz-sample-reading "iPhone 17")
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
+            -destination "id=$SIMULATOR_UDID" \
+            -derivedDataPath tmp/DerivedData \
+            CODE_SIGNING_ALLOWED=NO build-for-testing
+      # 単体テストを 1 つ先に流すのは、appstore-screenshots.yml と同じ理由 (UI テストの最初の起動をアプリの 2 回目の起動にする)。
+      - name: アプリの起動を温める
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
+            -destination "id=$SIMULATOR_UDID" \
+            -derivedDataPath tmp/DerivedData \
+            -only-testing:DoquizTests/AppBundleTests \
+            CODE_SIGNING_ALLOWED=NO test-without-building
+      # 見本の読書の画面が書く合図のログ (Doquiz/DeveloperMenu/SampleReadingView.swift の sampleReadingLogger) を待って、
+      # 画面を開いた時に録画を始め、最後のページを開いたまま 3 秒たった時に止める (アプリの起動・開発者メニュー・メニューを出した画面を録画に入れないため)。
+      # 録画は画面が変わった時にしかフレームを書かず、動画は最後のページが落ち着いたフレームで終わる。
+      # そのフレームは、録画から画面を取り出す VideoScreenCapture が最後に必ず渡す。
+      # 録画は SIGINT で止める (ほかの止め方では、動画のファイルが書き終わらずに壊れる)。
+      # codec を h264 にするのは、単体テストが AVAssetImageGenerator で確実に読める形にするため。
+      - name: 録画する
+        run: |
+          set -euo pipefail
+          mkdir -p tmp/sample-reading-recordings
+          wait_for_log() {
+            # 0.5 秒ごとに 600 回 (5 分) 待つ。UI テストが開発者メニューを開いて最後のページまでめくるのは 1 分ほどで、遅い runner でも収まる長さ。
+            for _ in $(seq 1 600); do
+              if grep -q "$2" "$1"; then
+                return 0
+              fi
+              sleep 0.5
+            done
+            echo "ログに「$2」が出なかった" >&2
+            return 1
+          }
+          record() {
+            local direction=$1 test_name=$2
+            local log_file="tmp/sample-reading-recordings/$direction.log"
+            xcrun simctl spawn "$SIMULATOR_UDID" log stream --level default --style compact \
+              --predicate 'subsystem == "app.bannzai.doquiz" AND category == "sample-reading"' > "$log_file" &
+            local log_pid=$!
+            xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
+              -destination "id=$SIMULATOR_UDID" \
+              -derivedDataPath tmp/DerivedData \
+              -parallel-testing-enabled NO \
+              -only-testing:"DoquizUITests/SampleReadingTests/$test_name" \
+              -resultBundlePath "tmp/sample-reading-recordings/$direction.xcresult" \
+              CODE_SIGNING_ALLOWED=NO test-without-building > "tmp/sample-reading-recordings/$direction-xcodebuild.log" 2>&1 &
+            local test_pid=$!
+            wait_for_log "$log_file" "sample reading opened"
+            xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$direction.mp4" &
+            local record_pid=$!
+            wait_for_log "$log_file" "sample reading stayed on last page"
+            kill -INT "$record_pid"
+            wait "$record_pid"
+            if ! wait "$test_pid"; then
+              tail -n 80 "tmp/sample-reading-recordings/$direction-xcodebuild.log"
+              return 1
+            fi
+            kill "$log_pid"
+          }
+          record horizontal "test横書きの見本の本を最後のページまでめくれる"
+          record vertical "test縦書きの見本の本を最後のページまでめくれる"
+          ls -l tmp/sample-reading-recordings
+      - name: 録画を残す
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sample-reading-recordings
+          path: tmp/sample-reading-recordings
+          if-no-files-found: error
