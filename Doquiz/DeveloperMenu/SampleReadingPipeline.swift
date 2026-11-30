@@ -112,6 +112,6 @@
 
     /// 本文を比べるために、`text` から空白 (全角の空白を含む) と改行を除いて返す。
     nonisolated func sampleReadingComparedText(text: String) -> String {
-        text.filter { !$0.isWhitespace }
+        text // 壊した確認: 空白と改行を除かない
     }
 #endif

@@ -70,6 +70,7 @@
             }
             guard frameTime < duration else {
                 deliveredLastFrame = true
+                return nil // 壊した確認: 最後のフレームを渡さない
                 // 動画の長さちょうどの時点はフレームの外になるため、刻みの 1 つ (1/600 秒) 前の時点の画面を取り出す。
                 return try await videoFrameImage(asset: asset, frameTime: duration - CMTime(value: 1, timescale: 600))
             }
