@@ -1,6 +1,7 @@
 #if DEBUG
     import CoreText
     import Foundation
+    import UIKit
 
     /// 開発者メニューの見本の読書の画面に出す本の名前。
     let sampleReadingBookTitle = "岬の灯りと霧の日誌"
@@ -68,7 +69,7 @@
                     .auto,
                     .before,
                     String(match.output.2) as CFString,
-                    [kCTRubyAnnotationSizeFactorAttributeName: 0.5] as CFDictionary
+                    [kCTRubyAnnotationSizeFactorAttributeName as String: 0.5] as CFDictionary
                 )
             }
             page.append(NSAttributedString(string: String(match.output.1), attributes: rubyAttributes))
