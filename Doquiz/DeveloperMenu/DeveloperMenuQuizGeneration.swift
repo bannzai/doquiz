@@ -59,6 +59,7 @@
                         ),
                         accessibilityIdentifier: "developer_menu_quiz_generation_model_\(selectableQuizGenerationModel.rawValue)",
                         select: {
+                            // 状態をまだ読んでいないモデルは画像を受け付けないとして扱う (理由は unavailableReason と同じ)
                             storedQuizGenerationInput = quizGenerationInputAfterSelectingModel(
                                 currentInput: currentQuizGenerationSelection.input,
                                 acceptsImages: quizGenerationModelStates[selectableQuizGenerationModel]?.acceptsImages ?? false

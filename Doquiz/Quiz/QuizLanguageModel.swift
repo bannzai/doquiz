@@ -134,12 +134,12 @@ func quizGenerationModelState(
                 urlRequest.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
                 urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
                 urlRequest.httpBody = try chatCompletionsRequestBody(request: request, modelName: model.modelName)
-                let (data, urlResponse) = try await URLSession.shared.data(for: urlRequest)
+                let (responseBodyData, urlResponse) = try await URLSession.shared.data(for: urlRequest)
                 // tokenCount は 0: 使ったトークンの数をこのアプリは読まないため (LanguageModelSession の usage を使っていない)
                 await channel.send(
                     .response(
                         action: .appendText(
-                            try chatCompletionsContent(statusCode: (urlResponse as? HTTPURLResponse)?.statusCode, data: data),
+                            try chatCompletionsContent(statusCode: (urlResponse as? HTTPURLResponse)?.statusCode, responseBodyData: responseBodyData),
                             tokenCount: 0
                         )
                     )
@@ -172,15 +172,15 @@ func quizGenerationModelState(
         }
     }
 
-    /// Chat Completions の API の応答 (HTTP の status code `statusCode` と本文 `data`) から、モデルが書いた文を返す。
+    /// Chat Completions の API の応答 (HTTP の status code `statusCode` と本文 `responseBodyData`) から、モデルが書いた文を返す。
     ///
     /// `statusCode` は HTTP の応答でなかった時は nil。200 番台以外か nil の時は `ChatCompletionsError.unexpectedStatus`、
     /// 応答の候補が無いか文が null の時は `ChatCompletionsError.noContent`、本文が応答の形の JSON でない時は JSON の読み取りの error を投げる。
-    nonisolated func chatCompletionsContent(statusCode: Int?, data: Data) throws -> String {
+    nonisolated func chatCompletionsContent(statusCode: Int?, responseBodyData: Data) throws -> String {
         guard let statusCode, (200..<300).contains(statusCode) else {
             throw ChatCompletionsError.unexpectedStatus(statusCode: statusCode)
         }
-        guard let content = try JSONDecoder().decode(ChatCompletionsResponse.self, from: data).choices.first?.message.content else {
+        guard let content = try JSONDecoder().decode(ChatCompletionsResponse.self, from: responseBodyData).choices.first?.message.content else {
             throw ChatCompletionsError.noContent
         }
         return content
@@ -218,6 +218,8 @@ func quizGenerationModelState(
                     "type": "json_schema",
                     "json_schema": [
                         "name": schema.name,
+                        // strict: 出力を schema どおりに限らせる (Foundation Models が応答の文を @Generable の型として読むため。
+                        // https://platform.openai.com/docs/guides/structured-outputs の strict の説明)
                         "strict": true,
                         "schema": removingVendorExtensionKeys(jsonSchema: try JSONSerialization.jsonObject(with: JSONEncoder().encode(schema))),
                     ] as [String: Any],

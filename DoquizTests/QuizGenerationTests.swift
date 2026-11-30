@@ -322,7 +322,8 @@ import Testing
                 _ = try await FoundationModelsQuizEngine(quizGenerationInput: .pageText, quizGenerationModel: .openAI, apiKey: nil)
                     .makeQuestions(currentReadingPageTexts: ["本文"], previousReadingPageTexts: [], questionKinds: [.written], questionGuidance: nil)
             } catch {
-                #expect(!(error is QuizGenerationUnavailableError))
+                // CI の Simulator では本文を分ける文字数が決まらず別の理由で投げることがあるため、画像の理由でないことだけを確かめる
+                #expect((error as? QuizGenerationUnavailableError)?.reason != "このモデルは画像を受け付けない")
             }
         }
 
