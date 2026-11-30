@@ -1,0 +1,117 @@
+#if DEBUG
+    import Foundation
+    import SwiftData
+
+    /// 見本の録画から問いまでを通しで動かした結果 (`runSampleReadingPipeline`)。
+    struct SampleReadingPipelineResult {
+        /// 録画から足したページと、そのページに最も近い正解のページの位置 (`correctPageTexts` の中の位置) と一致の度合い (`sampleReadingMatchRate`)。取り込んだ順。
+        ///
+        /// めくる動きの途中の画面から抽出した本文も、直前のページと違えば 1 ページになる (アプリの取り込みと同じ見分け方のため)。
+        /// そのため、ページの数は正解のページの数より多いことがある。
+        let capturedPageMatches: [(capturedPage: CapturedPage, closestCorrectPageIndex: Int, matchRate: Double)]
+        /// 正解のページごとの、最も近い録画から足したページとの一致の度合い。正解の順。録画から足したページが無い時は、どのページも 0。
+        let correctPageMatchRates: [Double]
+        /// 作った問いと、その根拠の引用が正解の本文のどこかに (空白と改行を除いて) そのまま含まれるか。問いを作った順。
+        let questionEvidenceChecks: [(question: Question, evidenceQuoteIsInCorrectText: Bool)]
+    }
+
+    /// 見本の読書の画面の録画 `videoURL` を、アプリの取り込みの後の処理 (ページの見分け・本文の抽出・問いの作成) にそのまま通し、
+    /// 段ごとの結果を正解の本文 `correctPageTexts` と比べて返す。
+    ///
+    /// 取り込みの部品だけを動画の読み出し (`VideoScreenCapture`) に差し替え、ページを足す処理は `saveCapturedPages`、問いを作る処理は `makeQuizQuestions` を使う。
+    /// 動画からは `readingPauseAfterEachImage` ごとの画面を取り出す。ページを足す処理は、待たずに次の画面へ進む (動画の時間の上で間隔を空けているため)。
+    /// 本・読書の記録・ページ・問いを `modelContext` に保存する (呼び出し側は、端末に書き込まないメモリ内の保存先を渡す。`.claude/rules/swiftdata.md`)。
+    /// 冪等ではない: 呼ぶたびに本と読書の記録を 1 件ずつ作り、ページと問いを足す。
+    /// - Parameters:
+    ///   - correctPageTexts: 録画に映る本の正解の本文。読む順のページごと
+    ///   - pageTextExtractor: 本文の抽出 (アプリは `VisionPageTextExtractor`)
+    ///   - quizEngine: 問いの作成 (端末内のモデルか、偽の生成器)
+    ///   - questionKinds: 本の出題の設定の、出題する問いの種類
+    /// - Throws: 動画を読めない時、保存に失敗した時、`quizEngine` が問いを作れなかった時と使えない時 (`makeQuizQuestions` と同じ error)
+    func runSampleReadingPipeline(
+        videoURL: URL,
+        correctPageTexts: [String],
+        pageTextExtractor: any PageTextExtractor,
+        quizEngine: any QuizEngine,
+        questionKinds: [QuestionKind],
+        modelContext: ModelContext
+    ) async throws -> SampleReadingPipelineResult {
+        let book = Book(id: UUID(), createdDateTime: .now, title: sampleReadingBookTitle, questionKinds: questionKinds, questionGuidance: nil)
+        modelContext.insert(book)
+        let readingSession = ReadingSession(id: UUID(), startedDateTime: .now, endedDateTime: nil, book: book)
+        modelContext.insert(readingSession)
+        try modelContext.save()
+
+        // ページの取り込んだ日時は、取り込んだ順に並ぶよう、読書を始めた日時から 1 秒ずつ進める (並べる処理が日時の順で並べるため)。
+        var capturedPageCount = 0
+        try await saveCapturedPages(
+            capturedImages: try await VideoScreenCapture(videoURL: videoURL, frameInterval: readingPauseAfterEachImage).start(),
+            readingSession: readingSession,
+            pageTextExtractor: pageTextExtractor,
+            modelContext: modelContext,
+            currentDateTime: {
+                capturedPageCount += 1
+                return readingSession.startedDateTime.addingTimeInterval(TimeInterval(capturedPageCount))
+            },
+            pauseAfterEachImage: .zero,
+            save: { try modelContext.save() }
+        )
+        let questions = try await makeQuizQuestions(
+            book: book,
+            readingSession: readingSession,
+            quizEngine: quizEngine,
+            modelContext: modelContext,
+            save: { try modelContext.save() }
+        )
+
+        let capturedPages = readingSession.capturedPages.sorted { $0.capturedDateTime < $1.capturedDateTime }
+        let correctText = sampleReadingComparedText(text: correctPageTexts.joined())
+        return SampleReadingPipelineResult(
+            capturedPageMatches: capturedPages.map { capturedPage in
+                let matchRates = correctPageTexts.map { sampleReadingMatchRate(text: capturedPage.text, correctText: $0) }
+                let closestCorrectPageIndex = matchRates.indices.max { matchRates[$0] < matchRates[$1] } ?? 0
+                return (capturedPage, closestCorrectPageIndex, matchRates.isEmpty ? 0 : matchRates[closestCorrectPageIndex])
+            },
+            correctPageMatchRates: correctPageTexts.map { correctPageText in
+                capturedPages.map { sampleReadingMatchRate(text: $0.text, correctText: correctPageText) }.max() ?? 0
+            },
+            questionEvidenceChecks: questions.map { question in
+                (question, correctText.contains(sampleReadingComparedText(text: question.evidenceQuote)))
+            }
+        )
+    }
+
+    /// 抽出した本文 `text` が、正解の本文 `correctText` とどれだけ一致するかを、0 (まったく違う) から 1 (同じ) の値で返す。
+    ///
+    /// 両方から空白と改行を除いた文字の並び (`sampleReadingComparedText`) の編集距離 (1 文字の挿入・削除・置き換えの回数) を、長い方の文字数で割って 1 から引く。
+    /// 空白と改行を除くのは、文字認識が画面の行の折り返しごとに改行を入れ、正解の本文の改行の位置と合わないため。
+    /// 両方とも空の時は 1 を返す。
+    nonisolated func sampleReadingMatchRate(text: String, correctText: String) -> Double {
+        let characters = Array(sampleReadingComparedText(text: text))
+        let correctCharacters = Array(sampleReadingComparedText(text: correctText))
+        guard let longerCount = [characters.count, correctCharacters.count].max(), longerCount > 0 else {
+            return 1
+        }
+        // 編集距離を 1 行ずつ求める (前の行だけを持ち、表の全体を持たない)。
+        var previousRow = Array(0...correctCharacters.count)
+        for (characterIndex, character) in characters.enumerated() {
+            var currentRow = [characterIndex + 1]
+            for (correctCharacterIndex, correctCharacter) in correctCharacters.enumerated() {
+                currentRow.append(
+                    min(
+                        previousRow[correctCharacterIndex + 1] + 1,
+                        currentRow[correctCharacterIndex] + 1,
+                        previousRow[correctCharacterIndex] + (character == correctCharacter ? 0 : 1)
+                    )
+                )
+            }
+            previousRow = currentRow
+        }
+        return 1 - Double(previousRow[correctCharacters.count]) / Double(longerCount)
+    }
+
+    /// 本文を比べるために、`text` から空白 (全角の空白を含む) と改行を除いて返す。
+    nonisolated func sampleReadingComparedText(text: String) -> String {
+        text.filter { !$0.isWhitespace }
+    }
+#endif
