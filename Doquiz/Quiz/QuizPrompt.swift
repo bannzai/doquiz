@@ -37,11 +37,30 @@ func makeQuestionPrompt(
 ) -> String {
     ([
         makeQuestionKindRequest(questionKind: questionKind),
-        questionGuidance.flatMap { (guidance: String) -> String? in
-            guidance.isEmpty ? nil : "出題への希望: " + guidance.prefix(questionGuidanceCharacterLimit)
-        },
+        questionGuidanceLine(questionGuidance: questionGuidance),
         previousReadingText.isEmpty ? nil : "前に読んだ本文:\n" + previousReadingText,
         "今回読んだ本文:\n" + currentReadingText,
+    ] as [String?])
+    .compactMap { $0 }
+    .joined(separator: "\n\n")
+}
+
+/// 依頼の文に入れる、本の出題への希望 `questionGuidance` の行を返す。nil か空なら nil を返す。先頭から `questionGuidanceCharacterLimit` 文字までを入れる。
+private func questionGuidanceLine(questionGuidance: String?) -> String? {
+    questionGuidance.flatMap { (guidance: String) -> String? in
+        guidance.isEmpty ? nil : "出題への希望: " + guidance.prefix(questionGuidanceCharacterLimit)
+    }
+}
+
+/// 問い 1 問をページの画像から作る時に、画像の前に置いてモデルに渡す依頼の文を返す。
+///
+/// `questionKind` は作る問いの種類、`questionGuidance` は本の出題への希望 (nil か空なら希望の行を入れない。先頭から `questionGuidanceCharacterLimit` 文字までを入れる)。
+/// 依頼の文は本文の文字列の入力 (`makeQuestionPrompt`) と同じ「本文」の言葉を使い、画像に写っている文を本文として扱うよう頼む。
+func makePageImageQuestionPrompt(questionKind: QuestionKind, questionGuidance: String?) -> String {
+    ([
+        makeQuestionKindRequest(questionKind: questionKind),
+        questionGuidanceLine(questionGuidance: questionGuidance),
+        "今回読んだページの画像を添える。画像に写っている文を本文として扱う。",
     ] as [String?])
     .compactMap { $0 }
     .joined(separator: "\n\n")

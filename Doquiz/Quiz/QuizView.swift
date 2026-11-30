@@ -54,6 +54,18 @@ struct QuizView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // 開発者メニューで選んだ問いの作り方を、どの組み合わせで作った問いかを見分けられるよう、問いの上に小さく出す (配るビルドでは出ない)。
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let quizGenerationLabelText = quizEngine.quizGenerationLabelText {
+                Text(verbatim: quizGenerationLabelText)
+                    .font(.caption2)
+                    .foregroundStyle(doquizSecondaryTextColor)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 4)
+                    .accessibilityIdentifier("quiz_generation_label")
+            }
+        }
         .background(doquizBackgroundColor)
         // 下へ引いて閉じると、どこまで答えたかに関わらず本の画面に戻ってしまうため、閉じる操作を画面のボタンだけにする。
         .interactiveDismissDisabled()

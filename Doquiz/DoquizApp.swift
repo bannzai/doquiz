@@ -10,6 +10,8 @@ struct DoquizApp: App {
     private let userDefaults: UserDefaults
     /// これまでに無料で始めた読書の回数。画面には environment で渡す。
     private let freeReadingStartCount: FreeReadingStartCount
+    /// 開発者メニューで保存する、問いを作るモデルの API キーの保存先。
+    private let quizModelAPIKeyStore: QuizModelAPIKeyStore
 
     /// 端末内の保存先を開いてアプリを始める。
     ///
@@ -41,6 +43,12 @@ struct DoquizApp: App {
                 ? makeInMemoryFreeReadingStartCountStore()
                 : makeAppFreeReadingStartCountStore(userDefaults: userDefaults)
         )
+        // UI テストの起動と単体テストの起動では、端末の Keychain に触れず、キーの無いメモリ内の保存先を使う
+        // (CI の Simulator のアプリは Keychain を使えず、errSecMissingEntitlement (-34018) を返すため。無料の回数の保存先と同じ扱い)。
+        quizModelAPIKeyStore =
+            isStoredInMemoryOnly || isLaunchedAsUnitTestHost(environment: ProcessInfo.processInfo.environment)
+            ? makeInMemoryQuizModelAPIKeyStore()
+            : makeKeychainQuizModelAPIKeyStore(keychainService: quizModelAPIKeyKeychainService)
         do {
             modelContainer = try makeModelContainer(isStoredInMemoryOnly: isStoredInMemoryOnly)
         } catch {
@@ -70,5 +78,6 @@ struct DoquizApp: App {
         ContentView()
             .defaultAppStorage(userDefaults)
             .environment(freeReadingStartCount)
+            .environment(quizModelAPIKeyStore)
     }
 }

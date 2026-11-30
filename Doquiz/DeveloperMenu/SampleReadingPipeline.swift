@@ -54,6 +54,8 @@
                 return readingSession.startedDateTime.addingTimeInterval(TimeInterval(capturedPageCount))
             },
             pauseAfterEachImage: .zero,
+            // 見本の読書はページの画像を持たない (問いは渡された quizEngine で作り、画像の入力は本の画面の読書だけで使うため)
+            keepPageImage: { _ in },
             save: { try modelContext.save() }
         )
         let questions = try await makeQuizQuestions(
