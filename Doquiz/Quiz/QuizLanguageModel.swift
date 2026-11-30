@@ -4,15 +4,15 @@ import FoundationModels
 /// `quizGenerationModel` のモデルが今使えるかと、画像を受け付けると宣言しているかを返す。
 ///
 /// `isOnDeviceModelAvailable` は端末内のモデルが使えるか (呼び出し側が、開発者メニューの「端末内のモデルが使えるか」の偽の値を含めて決める)。
-/// `apiKeyKeychainService` は、OpenAI と Gemini の API キーを保存してある Keychain の service。
-/// OpenAI と Gemini は、キーを保存していて今読める時だけ使えることにする。
+/// `apiKey` は、OpenAI と Gemini を選んだ時に使う、保存してある API キー (保存していない時は nil)。
+/// OpenAI と Gemini は、キーを保存している時だけ使えることにする。
 func quizGenerationModelState(
     quizGenerationModel: QuizGenerationModel,
     isOnDeviceModelAvailable: Bool,
-    apiKeyKeychainService: String
+    apiKey: String?
 ) -> (isModelAvailable: Bool, acceptsImages: Bool) {
     #if compiler(>=6.4)
-        let languageModel = quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKeyKeychainService: apiKeyKeychainService)
+        let languageModel = quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey)
         // 使えるか (isAvailable) は LanguageModel プロトコルの要件に無く、型ごとに持つため、モデルの種類で分けて聞く
         switch quizGenerationModel {
         case .onDevice:
@@ -24,12 +24,8 @@ func quizGenerationModelState(
                 acceptsImages: languageModel.capabilities.contains(.vision)
             )
         case .openAI, .gemini:
-            return (
-                // キーを読めなかった時は保存していない時と同じにする (読めないキーでは要求を送れないため)
-                isModelAvailable: !((try? loadQuizModelAPIKey(quizGenerationModel: quizGenerationModel, keychainService: apiKeyKeychainService)) ?? "")
-                    .isEmpty,
-                acceptsImages: languageModel.capabilities.contains(.vision)
-            )
+            // キーが無い時 (nil) は空のキーと同じく使えないとする (要求の Authorization に入れるキーが無いため)
+            return (isModelAvailable: !(apiKey?.isEmpty ?? true), acceptsImages: languageModel.capabilities.contains(.vision))
         }
     #else
         // この SDK (iOS 26) には LanguageModel プロトコルと画像の入力が無いため、端末内のモデルに文字列を渡すほかは使えないと答える
@@ -64,8 +60,8 @@ func quizGenerationModelState(
 
     /// `quizGenerationModel` が指す Foundation Models のモデルを返す。モデルの種類と Foundation Models の型の対応は、この関数だけに置く。
     ///
-    /// `apiKeyKeychainService` は、API キーが要るモデルのキーを保存してある Keychain の service。
-    func quizLanguageModel(quizGenerationModel: QuizGenerationModel, apiKeyKeychainService: String) -> any LanguageModel {
+    /// `apiKey` は、API キーが要るモデル (OpenAI と Gemini) に使う、保存してある API キー (保存していない時は nil。要求を送る時に失敗する)。
+    func quizLanguageModel(quizGenerationModel: QuizGenerationModel, apiKey: String?) -> any LanguageModel {
         switch quizGenerationModel {
         case .onDevice:
             SystemLanguageModel.default
@@ -75,15 +71,13 @@ func quizGenerationModelState(
             ChatCompletionsLanguageModel(
                 baseURL: openAIBaseURL,
                 modelName: openAIModelName,
-                apiKeyQuizGenerationModel: quizGenerationModel,
-                apiKeyKeychainService: apiKeyKeychainService
+                apiKey: apiKey
             )
         case .gemini:
             ChatCompletionsLanguageModel(
                 baseURL: geminiBaseURL,
                 modelName: geminiModelName,
-                apiKeyQuizGenerationModel: quizGenerationModel,
-                apiKeyKeychainService: apiKeyKeychainService
+                apiKey: apiKey
             )
         }
     }
@@ -98,23 +92,21 @@ func quizGenerationModelState(
     /// Chat Completions の形の API (`{接続先}/chat/completions`) で動くモデル。OpenAI と、Gemini の OpenAI 互換の接続先で共有する。
     ///
     /// bannzai/poppo の `Poppo/ChatReading/ChatCompletionsLanguageModel.swift` と同じ形。提供元ごとの違いは、接続先・モデルの名前・API キーの 3 つだけ。
-    /// API キーの値はこの型に持たず、要求を送る時に Keychain から読む。
+    /// API キーはメモリの中にだけ持つ (保存先から読んで渡す)。
     nonisolated struct ChatCompletionsLanguageModel: LanguageModel, Hashable {
         /// 接続先。この後ろに `chat/completions` を付けた URL へ要求を送る
         let baseURL: URL
         /// 提供元でのモデルの名前 (要求の `model` に入れる値)
         let modelName: String
-        /// API キーを保存してある、問いを作るモデル (Keychain の account)
-        let apiKeyQuizGenerationModel: QuizGenerationModel
-        /// API キーを保存してある Keychain の service
-        let apiKeyKeychainService: String
+        /// 要求の Authorization に入れる API キー。保存していない時は nil
+        let apiKey: String?
 
         /// このモデルでできること。出力の形の指定 (@Generable の型での生成) だけで、画像は受け付けない (画像を送る形を実装していないため)
         var capabilities: LanguageModelCapabilities {
             LanguageModelCapabilities([.guidedGeneration])
         }
 
-        /// 実行側 (Executor) を作る時に渡す設定。接続先・モデルの名前・API キーの置き場所が同じなら同じ実行側を使えるため、自分自身を渡す
+        /// 実行側 (Executor) を作る時に渡す設定。接続先・モデルの名前・API キーが同じなら同じ実行側を使えるため、自分自身を渡す
         var executorConfiguration: ChatCompletionsLanguageModel {
             self
         }
@@ -134,12 +126,7 @@ func quizGenerationModelState(
                 model: ChatCompletionsLanguageModel,
                 streamingInto channel: LanguageModelExecutorGenerationChannel
             ) async throws {
-                guard
-                    let apiKey = try loadQuizModelAPIKey(
-                        quizGenerationModel: model.apiKeyQuizGenerationModel,
-                        keychainService: model.apiKeyKeychainService
-                    ), !apiKey.isEmpty
-                else {
+                guard let apiKey = model.apiKey, !apiKey.isEmpty else {
                     throw ChatCompletionsError.missingAPIKey
                 }
                 var urlRequest = URLRequest(url: model.baseURL.appending(path: "chat/completions"))

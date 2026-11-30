@@ -92,4 +92,5 @@ struct ContentView: View {
     ContentView()
         .modelContainer(for: Book.self, inMemory: true)
         .environment(FreeReadingStartCount(store: makeInMemoryFreeReadingStartCountStore()))
+        .environment(makeInMemoryQuizModelAPIKeyStore())
 }

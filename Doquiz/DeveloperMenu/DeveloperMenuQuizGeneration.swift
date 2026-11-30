@@ -9,6 +9,8 @@
     struct DeveloperMenuQuizGenerationSections: View {
         /// 開発者メニューで最後に実行した操作が失敗した時のエラーの内容。API キーの保存と削除の失敗を入れる。
         @Binding var failureDescription: String?
+        /// 問いを作るモデルの API キーの保存先。アプリの入口 (`DoquizApp`) が、UI テストの起動ではメモリの中、それ以外では Keychain を渡す。
+        @Environment(QuizModelAPIKeyStore.self) private var quizModelAPIKeyStore
         /// 開発者メニューで選んだ、問いを作る時の入力。値が無い時の扱いは `quizGenerationSelection`。
         @AppStorage(developerMenuQuizGenerationInputKey) private var storedQuizGenerationInput: QuizGenerationInput?
         /// 開発者メニューで選んだ、問いを作るモデル。値が無い時の扱いは `quizGenerationSelection`。
@@ -108,7 +110,7 @@
                         quizGenerationModelState(
                             quizGenerationModel: quizGenerationModel,
                             isOnDeviceModelAvailable: isOnDeviceModelAvailable,
-                            apiKeyKeychainService: quizModelAPIKeyKeychainService
+                            apiKey: quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: quizGenerationModel)
                         )
                     )
                 }
@@ -142,7 +144,6 @@
                             Text(verbatim: unavailableReason)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                                .accessibilityIdentifier("\(accessibilityIdentifier)_reason")
                         }
                     }
                     Spacer()
@@ -180,10 +181,9 @@
             HStack {
                 Button {
                     failureDescription = developerMenuFailureDescription(operation: {
-                        try saveQuizModelAPIKey(
-                            apiKey: quizModelAPIKey(enteredText: enteredAPIKeyText(quizGenerationModel: quizGenerationModel)),
-                            quizGenerationModel: quizGenerationModel,
-                            keychainService: quizModelAPIKeyKeychainService
+                        try quizModelAPIKeyStore.save(
+                            quizModelAPIKey(enteredText: enteredAPIKeyText(quizGenerationModel: quizGenerationModel)),
+                            quizGenerationModel
                         )
                     })
                     enteredAPIKeyTexts[quizGenerationModel] = nil
@@ -197,7 +197,7 @@
                 Spacer()
                 Button(role: .destructive) {
                     failureDescription = developerMenuFailureDescription(operation: {
-                        try deleteQuizModelAPIKey(quizGenerationModel: quizGenerationModel, keychainService: quizModelAPIKeyKeychainService)
+                        try quizModelAPIKeyStore.delete(quizGenerationModel)
                     })
                     refreshQuizGenerationModelStates()
                 } label: {

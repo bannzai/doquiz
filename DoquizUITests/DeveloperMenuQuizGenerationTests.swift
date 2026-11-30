@@ -25,19 +25,13 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         )
     }
 
-    /// `element` が押せる位置に来るまで、開発者メニューを上へ送る。
-    /// 上限の 12 回は、section を 1 回に 1 つずつしか送れなくても、問いの作り方の section (メニューの末尾) まで届く回数。
+    /// `element` が押せる位置に来るまで、開発者メニューを送る。先に上へ (メニューの末尾の方へ) 送り、届かなければ下へ戻す。
+    /// 上限の 12 回は、section を 1 回に 1 つずつしか送れなくても、メニューの先頭から問いの作り方の section (メニューの末尾) まで届く回数。
     @MainActor
     private func scrollUntilHittable(app: XCUIApplication, element: XCUIElement) {
         for _ in 0..<12 where !(element.exists && element.isHittable) {
             app.swipeUp()
         }
-        XCTAssertTrue(element.waitForExistence(timeout: sameScreenChangeWaitTimeout))
-    }
-
-    /// `element` が押せる位置に来るまで、開発者メニューを下へ戻す。上限の回数は `scrollUntilHittable` と同じ理由。
-    @MainActor
-    private func scrollBackUntilHittable(app: XCUIApplication, element: XCUIElement) {
         for _ in 0..<12 where !(element.exists && element.isHittable) {
             app.swipeDown()
         }
@@ -55,7 +49,7 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         app.buttons["developer_menu_entrance"].tap()
         XCTAssertTrue(app.buttons["developer_menu_replace_sample_data"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
 
-        // Keychain は起動をまたいで残るため、前のテストが保存したキーを先に消す。
+        // UI テストの起動はキーの無いメモリの中の保存先から始まるが、キーが無い時に消しても何も起きないことも合わせて確かめる。
         let deleteOpenAIKeyButton = app.buttons["developer_menu_delete_api_key_openAI"]
         scrollUntilHittable(app: app, element: deleteOpenAIKeyButton)
         deleteOpenAIKeyButton.tap()
@@ -64,11 +58,13 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         let pageTextRow = app.buttons["developer_menu_quiz_generation_input_pageText"]
         let onDeviceRow = app.buttons["developer_menu_quiz_generation_model_onDevice"]
         let openAIRow = app.buttons["developer_menu_quiz_generation_model_openAI"]
-        scrollBackUntilHittable(app: app, element: pageTextRow)
+        scrollUntilHittable(app: app, element: pageTextRow)
         XCTAssertTrue(pageTextRow.isSelected)
+        scrollUntilHittable(app: app, element: onDeviceRow)
         XCTAssertTrue(onDeviceRow.isSelected)
+        scrollUntilHittable(app: app, element: openAIRow)
         XCTAssertFalse(openAIRow.isEnabled)
-        XCTAssertEqual(app.staticTexts["developer_menu_quiz_generation_model_openAI_reason"].label, "API キーが保存されていない")
+        XCTAssertTrue(app.buttons["developer_menu_quiz_generation_model_openAI"].label.contains("API キーが保存されていない"))
         attachScreenshot(app: app, name: "quiz-generation-openai-without-key")
 
         let openAIKeyField = app.secureTextFields["developer_menu_api_key_field_openAI"]
@@ -77,21 +73,22 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         app.buttons["developer_menu_save_api_key_openAI"].tap()
         assertEventually(element: app.staticTexts["developer_menu_api_key_state_openAI"], predicateFormat: "label == '保存済み'")
 
-        scrollBackUntilHittable(app: app, element: openAIRow)
+        scrollUntilHittable(app: app, element: openAIRow)
         assertEventually(element: openAIRow, predicateFormat: "isEnabled == true")
         openAIRow.tap()
         assertEventually(element: openAIRow, predicateFormat: "isSelected == true")
+        scrollUntilHittable(app: app, element: onDeviceRow)
         XCTAssertFalse(onDeviceRow.isSelected)
         let pageImageRow = app.buttons["developer_menu_quiz_generation_input_pageImage"]
-        scrollBackUntilHittable(app: app, element: pageImageRow)
+        scrollUntilHittable(app: app, element: pageImageRow)
         XCTAssertFalse(pageImageRow.isEnabled)
-        XCTAssertEqual(app.staticTexts["developer_menu_quiz_generation_input_pageImage_reason"].label, "このモデルは画像を受け付けない")
+        XCTAssertTrue(app.buttons["developer_menu_quiz_generation_input_pageImage"].label.contains("このモデルは画像を受け付けない"))
         attachScreenshot(app: app, name: "quiz-generation-openai-selected")
 
         scrollUntilHittable(app: app, element: deleteOpenAIKeyButton)
         deleteOpenAIKeyButton.tap()
-        scrollBackUntilHittable(app: app, element: openAIRow)
+        scrollUntilHittable(app: app, element: openAIRow)
         assertEventually(element: openAIRow, predicateFormat: "isEnabled == false")
-        XCTAssertEqual(app.staticTexts["developer_menu_quiz_generation_model_openAI_reason"].label, "API キーが保存されていない")
+        XCTAssertTrue(app.buttons["developer_menu_quiz_generation_model_openAI"].label.contains("API キーが保存されていない"))
     }
 }

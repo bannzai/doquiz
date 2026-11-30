@@ -67,8 +67,8 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// 今回の読書のページの画像。読んだ順で、`makeQuestions` の `currentReadingPageTexts` と同じ数・同じ順にする。
     /// 画像の入力の時だけ使う。メモリの中にだけ置き、保存データに書かない。既定は空 (画像の入力を選ばない配るビルドは画像を持たないため)。
     var currentReadingPageImages: [CGImage] = []
-    /// OpenAI と Gemini の API キーを保存してある Keychain の service。既定はアプリが開発者メニューで保存する service (テストだけが別の service を渡す)。
-    var apiKeyKeychainService = quizModelAPIKeyKeychainService
+    /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドは API キーを使わないため)。
+    var apiKey: String?
 
     /// 端末内のモデルを選んでいる時は、端末内のモデルが使えるか ( https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models )。
     ///
@@ -101,7 +101,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
         questionGuidance: String?
     ) async throws -> [Question] {
         #if compiler(>=6.4)
-            let languageModel = quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKeyKeychainService: apiKeyKeychainService)
+            let languageModel = quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey)
             switch quizGenerationInput {
             case .pageText:
                 return try await makePageTextQuestions(
@@ -161,7 +161,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
         #if compiler(>=6.4)
             try await judgeAnswer(
                 languageModelSession: makeLanguageModelSession(
-                    languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKeyKeychainService: apiKeyKeychainService),
+                    languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey),
                     instructions: judgementInstructions
                 ),
                 question: question,

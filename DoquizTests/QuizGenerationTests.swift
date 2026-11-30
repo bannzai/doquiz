@@ -112,21 +112,21 @@ import Testing
     #if compiler(>=6.4)
         /// 選んだモデルの種類ごとに、そのモデルの Foundation Models の型 (OpenAI と Gemini は、それぞれの提供元の接続先) を作る。
         @Test func 選んだモデルの種類ごとにそのモデルの型を作る() throws {
-            #expect(quizLanguageModel(quizGenerationModel: .onDevice, apiKeyKeychainService: testKeychainService) is SystemLanguageModel)
+            #expect(quizLanguageModel(quizGenerationModel: .onDevice, apiKey: "test-key") is SystemLanguageModel)
             #expect(
-                quizLanguageModel(quizGenerationModel: .privateCloudCompute, apiKeyKeychainService: testKeychainService)
+                quizLanguageModel(quizGenerationModel: .privateCloudCompute, apiKey: "test-key")
                     is PrivateCloudComputeLanguageModel
             )
             let openAILanguageModel = try #require(
-                quizLanguageModel(quizGenerationModel: .openAI, apiKeyKeychainService: testKeychainService) as? ChatCompletionsLanguageModel
+                quizLanguageModel(quizGenerationModel: .openAI, apiKey: "test-key") as? ChatCompletionsLanguageModel
             )
             let geminiLanguageModel = try #require(
-                quizLanguageModel(quizGenerationModel: .gemini, apiKeyKeychainService: testKeychainService) as? ChatCompletionsLanguageModel
+                quizLanguageModel(quizGenerationModel: .gemini, apiKey: "test-key") as? ChatCompletionsLanguageModel
             )
             #expect(openAILanguageModel.baseURL.host() == "api.openai.com")
-            #expect(openAILanguageModel.apiKeyQuizGenerationModel == .openAI)
+            #expect(openAILanguageModel.apiKey == "test-key")
             #expect(geminiLanguageModel.baseURL.host() == "generativelanguage.googleapis.com")
-            #expect(geminiLanguageModel.apiKeyQuizGenerationModel == .gemini)
+            #expect(geminiLanguageModel.apiKey == "test-key")
             // OpenAI と Gemini は画像を受け付けないと宣言する (画像を送る形を実装していないため)
             #expect(!openAILanguageModel.capabilities.contains(.vision))
         }
@@ -161,8 +161,8 @@ import Testing
             let questions = try await makePageImageQuestions(
                 makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
                 acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
-                // 2 ページで 1601 文字 (問い 2 問) にする。
-                currentReadingPageTexts: ["根拠の文" + String(repeating: "あ", count: 796), String(repeating: "い", count: 801)],
+                // 2 ページを改行でつないで 1600 文字 (問い 2 問) にする。
+                currentReadingPageTexts: ["根拠の文" + String(repeating: "あ", count: 796), String(repeating: "い", count: 799)],
                 currentReadingPageImages: [try makeImage(), try makeImage()],
                 questionKinds: [.written],
                 questionGuidance: nil
@@ -221,13 +221,11 @@ import Testing
             #expect(fakeLanguageModel.recordedPromptSegments().isEmpty)
         }
 
-        /// OpenAI を選んだ実物のクイズは、端末内のモデルではなく OpenAI のモデルで作るため、API キーを保存していない時は問いを作れずに失敗する。
+        /// OpenAI を選んだ実物のクイズは、端末内のモデルではなく OpenAI のモデルで作るため、API キーが無い時は問いを作れずに失敗する。
         @Test func openAIを選んだ実物のクイズはAPIキーが無いと問いを作れない() async throws {
-            try deleteQuizModelAPIKey(quizGenerationModel: .openAI, keychainService: testKeychainService)
-
             await #expect(throws: (any Error).self) {
-                // 理由は上のテストと同じ
-                _ = try await FoundationModelsQuizEngine(quizGenerationModel: .openAI, apiKeyKeychainService: testKeychainService).makeQuestions(
+                // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
+                _ = try await FoundationModelsQuizEngine(quizGenerationModel: .openAI, apiKey: nil).makeQuestions(
                     currentReadingPageTexts: ["本文"],
                     previousReadingPageTexts: [],
                     questionKinds: [.written],
@@ -235,24 +233,67 @@ import Testing
                 )
             }
         }
+
+        /// OpenAI と Gemini は、API キーを保存している時だけ使える。空のキーは保存していない時と同じに扱う。
+        @Test func openAIとGeminiはAPIキーがある時だけ使える() {
+            #expect(quizGenerationModelState(quizGenerationModel: .openAI, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
+            #expect(!quizGenerationModelState(quizGenerationModel: .openAI, isOnDeviceModelAvailable: true, apiKey: nil).isModelAvailable)
+            #expect(!quizGenerationModelState(quizGenerationModel: .gemini, isOnDeviceModelAvailable: true, apiKey: "").isModelAvailable)
+            #expect(!quizGenerationModelState(quizGenerationModel: .gemini, isOnDeviceModelAvailable: true, apiKey: "key").acceptsImages)
+        }
+
+        /// 端末内のモデルが使えるかは、渡した値 (開発者メニューの偽の値を含めて呼び出し側が決めた値) をそのまま返す。
+        @Test func 端末内のモデルが使えるかは渡した値を返す() {
+            #expect(quizGenerationModelState(quizGenerationModel: .onDevice, isOnDeviceModelAvailable: true, apiKey: nil).isModelAvailable)
+            #expect(!quizGenerationModelState(quizGenerationModel: .onDevice, isOnDeviceModelAvailable: false, apiKey: "key").isModelAvailable)
+        }
     #endif
 
-    /// 保存・読み出し・削除を確かめる、アプリと別の Keychain の service (アプリが保存したキーに触れないため)。
-    private let testKeychainService = "app.bannzai.doquiz.test.quizModelAPIKey"
+    /// Keychain の保存先は、保存すると同じモデルのキーだけが読め、同じ値を何度保存しても結果は同じで (2 回目は更新)、消すと読めなくなる。
+    @Test func apiキーはKeychainに保存すると読めて消すと読めない() throws {
+        let fakeKeychain = FakeAPIKeyKeychain()
+        let quizModelAPIKeyStore = fakeKeychain.store()
 
-    /// API キーを保存すると読み出せ、同じ値を何度保存しても結果は同じで、消すと読み出せなくなる。
-    @Test func apiキーは保存すると読めて消すと読めない() throws {
-        try deleteQuizModelAPIKey(quizGenerationModel: .gemini, keychainService: testKeychainService)
-        #expect(try loadQuizModelAPIKey(quizGenerationModel: .gemini, keychainService: testKeychainService) == nil)
+        #expect(try quizModelAPIKeyStore.load(.gemini) == nil)
+        try quizModelAPIKeyStore.save("first-key", .gemini)
+        try quizModelAPIKeyStore.save("second-key", .gemini)
+        #expect(try quizModelAPIKeyStore.load(.gemini) == "second-key")
+        #expect(try quizModelAPIKeyStore.load(.openAI) == nil)
+        #expect(fakeKeychain.storedAccessibility["gemini"] == (kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String))
 
-        try saveQuizModelAPIKey(apiKey: "first-key", quizGenerationModel: .gemini, keychainService: testKeychainService)
-        try saveQuizModelAPIKey(apiKey: "second-key", quizGenerationModel: .gemini, keychainService: testKeychainService)
-        #expect(try loadQuizModelAPIKey(quizGenerationModel: .gemini, keychainService: testKeychainService) == "second-key")
-        #expect(try loadQuizModelAPIKey(quizGenerationModel: .openAI, keychainService: testKeychainService) == nil)
+        try quizModelAPIKeyStore.delete(.gemini)
+        try quizModelAPIKeyStore.delete(.gemini)
+        #expect(try quizModelAPIKeyStore.load(.gemini) == nil)
+    }
 
-        try deleteQuizModelAPIKey(quizGenerationModel: .gemini, keychainService: testKeychainService)
-        try deleteQuizModelAPIKey(quizGenerationModel: .gemini, keychainService: testKeychainService)
-        #expect(try loadQuizModelAPIKey(quizGenerationModel: .gemini, keychainService: testKeychainService) == nil)
+    /// Keychain の操作が失敗した時は、結果のコードを持った error を投げる。読めなかったキーは、保存していないキーと同じに扱う。
+    @Test func keychainの操作が失敗した時は結果のコードを投げる() {
+        let fakeKeychain = FakeAPIKeyKeychain()
+        fakeKeychain.failureStatus = errSecMissingEntitlement
+        let quizModelAPIKeyStore = fakeKeychain.store()
+
+        #expect(throws: QuizModelAPIKeyKeychainError(status: errSecMissingEntitlement)) {
+            try quizModelAPIKeyStore.save("key", .openAI)
+        }
+        #expect(throws: QuizModelAPIKeyKeychainError(status: errSecMissingEntitlement)) {
+            try quizModelAPIKeyStore.load(.openAI)
+        }
+        #expect(throws: QuizModelAPIKeyKeychainError(status: errSecMissingEntitlement)) {
+            try quizModelAPIKeyStore.delete(.openAI)
+        }
+        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
+    }
+
+    /// メモリの中の保存先は、最初はキーが無く、保存したモデルのキーだけが読め、消すと読めなくなる。
+    @Test func メモリの中の保存先は保存したキーだけを読める() throws {
+        let quizModelAPIKeyStore = makeInMemoryQuizModelAPIKeyStore()
+
+        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
+        try quizModelAPIKeyStore.save("openai-key", .openAI)
+        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == "openai-key")
+        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .gemini) == nil)
+        try quizModelAPIKeyStore.delete(.openAI)
+        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
     }
 
     /// 1×1 の画像を作る。モデルに添える画像の中身は偽のモデルが読まないため、大きさだけを決める。
@@ -346,3 +387,65 @@ import Testing
         let transcripts = Mutex<[Transcript]>([])
     }
 #endif
+
+/// Keychain の代わりに、アカウントごとの値をメモリに置く偽の Keychain。CI の Simulator の単体テストは Keychain を使えない (errSecMissingEntitlement) ため使う。
+@MainActor private final class FakeAPIKeyKeychain {
+    /// アカウント (モデルの生の値) ごとの保存した値。最初は空 (まだ何も保存していないため)。
+    var storedData: [String: Data] = [:]
+    /// アカウントごとの、保存した時の読める条件 (`kSecAttrAccessible`)。最初は空 (まだ何も保存していないため)。
+    var storedAccessibility: [String: String] = [:]
+    /// 設定すると、どの操作もこの結果のコードを返して失敗する。最初は nil (失敗させないため)。
+    var failureStatus: OSStatus?
+
+    /// この偽の Keychain を読み書きする API キーの保存先を返す。
+    func store() -> QuizModelAPIKeyStore {
+        makeKeychainQuizModelAPIKeyStore(
+            keychainService: "test",
+            keychain: KeychainOperations(
+                copyMatching: { [self] query, result in
+                    if let failureStatus {
+                        return failureStatus
+                    }
+                    guard let data = storedData[account(query: query)] else {
+                        return errSecItemNotFound
+                    }
+                    result.pointee = data as CFData
+                    return errSecSuccess
+                },
+                update: { [self] query, attributesToUpdate in
+                    if let failureStatus {
+                        return failureStatus
+                    }
+                    storedData[account(query: query)] = (attributesToUpdate as NSDictionary)[kSecValueData as String] as? Data
+                    return errSecSuccess
+                },
+                add: { [self] attributes in
+                    if let failureStatus {
+                        return failureStatus
+                    }
+                    guard storedData[account(query: attributes)] == nil else {
+                        return errSecDuplicateItem
+                    }
+                    storedData[account(query: attributes)] = (attributes as NSDictionary)[kSecValueData as String] as? Data
+                    storedAccessibility[account(query: attributes)] = (attributes as NSDictionary)[kSecAttrAccessible as String] as? String
+                    return errSecSuccess
+                }
+            ),
+            deleteItem: { [self] query in
+                if let failureStatus {
+                    return failureStatus
+                }
+                guard storedData.removeValue(forKey: account(query: query)) != nil else {
+                    return errSecItemNotFound
+                }
+                return errSecSuccess
+            }
+        )
+    }
+
+    /// Keychain の検索の条件 `query` のアカウントを返す。
+    private func account(query: CFDictionary) -> String {
+        // アカウントの無い条件は、どのモデルのキーにも当たらない空のアカウントとして扱う (保存先はいつもアカウントを渡すため、テストでは起きない)
+        (query as NSDictionary)[kSecAttrAccount as String] as? String ?? ""
+    }
+}

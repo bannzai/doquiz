@@ -32,6 +32,8 @@ struct BookView: View {
         @AppStorage(developerMenuQuizGenerationInputKey) private var storedQuizGenerationInput: QuizGenerationInput?
         /// 開発者メニューで選んだ、問いを作るモデル。値が無い時の扱いは `quizGenerationSelection`。
         @AppStorage(developerMenuQuizGenerationModelKey) private var storedQuizGenerationModel: QuizGenerationModel?
+        /// 開発者メニューで保存した、問いを作るモデルの API キーの保存先。OpenAI か Gemini を選んだ時に、問いを作る前にキーを読む。
+        @Environment(QuizModelAPIKeyStore.self) private var quizModelAPIKeyStore
     #endif
     /// 続いている読書のページの画像。読んだ順で、保存したページと同じ数・同じ順。問いを作る時の入力がページの画像の時だけ持つ。
     /// メモリの中にだけ置き、保存データに書かない (取り込んだ画面の画像を保存しない決まり。`documents/DIRECTION.md`「決めたこと」の 2026-11-18 の行)。
@@ -257,11 +259,16 @@ struct BookView: View {
                 return DeveloperMenuFakeQuizEngine(behavior: fakeQuizBehavior)
             }
         #endif
-        return FoundationModelsQuizEngine(
-            quizGenerationInput: quizGenerationSelectionForReading.input,
-            quizGenerationModel: quizGenerationSelectionForReading.model,
-            currentReadingPageImages: currentReadingPageImages
-        )
+        #if DEBUG
+            return FoundationModelsQuizEngine(
+                quizGenerationInput: quizGenerationSelectionForReading.input,
+                quizGenerationModel: quizGenerationSelectionForReading.model,
+                currentReadingPageImages: currentReadingPageImages,
+                apiKey: quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: quizGenerationSelectionForReading.model)
+            )
+        #else
+            return FoundationModelsQuizEngine()
+        #endif
     }
 
     /// 問いを作る時に使う入力とモデル。開発者メニューのあるビルドでは開発者メニューで選んだ値、配るビルドでは本文の文字列と端末内のモデル。
