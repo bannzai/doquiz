@@ -86,7 +86,7 @@ import Testing
     }
 
     /// API キーの入力欄に貼り付けた前後の空白と改行は取り除いて保存する。空白だけの入力は空になる。
-    @Test func APIキーは前後の空白と改行を除いて保存する() {
+    @Test func apiキーは前後の空白と改行を除いて保存する() {
         #expect(quizModelAPIKey(enteredText: " \nsk-test-key\n ") == "sk-test-key")
         #expect(quizModelAPIKey(enteredText: " \n ").isEmpty)
     }
@@ -135,14 +135,17 @@ import Testing
         @Test func 本文の文字列の入力ではモデルに本文を文字列で渡す() async throws {
             let fakeLanguageModel = FakeQuizLanguageModel(acceptsImages: true, evidenceQuote: "一枚目の本文")
 
-            #expect(try await makePageTextQuestions(
+            // 問いを作る処理は MainActor の外へ値を返すため、#expect の中で呼ばずに一度受ける (Swift 6 の region isolation の検査が通らない)
+            let questions = try await makePageTextQuestions(
                 makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
                 currentReadingPageTexts: ["一枚目の本文"],
                 previousReadingPageTexts: [],
                 questionKinds: [.written],
                 questionGuidance: nil,
                 characterLimit: 1000
-            ).map(\.evidenceQuote) == ["一枚目の本文"])
+            )
+
+            #expect(questions.map(\.evidenceQuote) == ["一枚目の本文"])
             let promptSegments = try #require(fakeLanguageModel.recordedPromptSegments().first)
             #expect(fakeLanguageModel.recordedPromptSegments().count == 1)
             #expect(joinedText(segments: promptSegments).contains("今回読んだ本文:\n一枚目の本文"))
@@ -154,7 +157,8 @@ import Testing
         @Test func 画像の入力では問いごとにページの画像を1枚渡しそのページの本文で検査する() async throws {
             let fakeLanguageModel = FakeQuizLanguageModel(acceptsImages: true, evidenceQuote: "根拠の文")
 
-            #expect(try await makePageImageQuestions(
+            // 理由は上のテストと同じ
+            let questions = try await makePageImageQuestions(
                 makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
                 acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                 // 2 ページで 1601 文字 (問い 2 問) にする。
@@ -162,7 +166,9 @@ import Testing
                 currentReadingPageImages: [try makeImage(), try makeImage()],
                 questionKinds: [.written],
                 questionGuidance: nil
-            ).map(\.evidenceQuote) == ["根拠の文"])
+            )
+
+            #expect(questions.map(\.evidenceQuote) == ["根拠の文"])
             let recordedPromptSegments = fakeLanguageModel.recordedPromptSegments()
             #expect(recordedPromptSegments.count == 2)
             #expect(recordedPromptSegments.allSatisfy { promptSegments in
@@ -213,7 +219,7 @@ import Testing
         }
 
         /// OpenAI を選んだ実物のクイズは、端末内のモデルではなく OpenAI のモデルで作るため、API キーを保存していない時は問いを作れずに失敗する。
-        @Test func OpenAIを選んだ実物のクイズはAPIキーが無いと問いを作れない() async throws {
+        @Test func openAIを選んだ実物のクイズはAPIキーが無いと問いを作れない() async throws {
             try deleteQuizModelAPIKey(quizGenerationModel: .openAI, keychainService: testKeychainService)
 
             await #expect(throws: (any Error).self) {
@@ -231,7 +237,7 @@ import Testing
     private let testKeychainService = "app.bannzai.doquiz.test.quizModelAPIKey"
 
     /// API キーを保存すると読み出せ、同じ値を何度保存しても結果は同じで、消すと読み出せなくなる。
-    @Test func APIキーは保存すると読めて消すと読めない() throws {
+    @Test func apiキーは保存すると読めて消すと読めない() throws {
         try deleteQuizModelAPIKey(quizGenerationModel: .gemini, keychainService: testKeychainService)
         #expect(try loadQuizModelAPIKey(quizGenerationModel: .gemini, keychainService: testKeychainService) == nil)
 
