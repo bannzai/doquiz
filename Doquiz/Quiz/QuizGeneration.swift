@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// 開発者メニューで選んだ、問いを作る時の入力 (`QuizGenerationInput` の生の値) を保存する、UserDefaults のキー。
@@ -183,5 +184,22 @@ func planPageImageQuestions(
             questionKind: questionKinds[questionIndex % questionKinds.count],
             pageIndex: questionIndex * currentReadingPageTexts.count / plannedQuestionCount
         )
+    }
+}
+
+/// ページを足して保存できた時に、続いている読書のページの画像 `currentReadingPageImages` に `capturedImage` を足すかを決め、足した後の画像を返す。
+///
+/// 読書を始めた時の入力 `quizGenerationInputAtReadingStart` がページの画像の時だけ足し、読んだ順に並べる。本文の文字列の時は画像を持たない
+/// (取り込んだ画面の画像を、使わない時までメモリに持たないため。保存データには、どちらの時も書かない)。
+func keptPageImages(
+    currentReadingPageImages: [CGImage],
+    capturedImage: CGImage,
+    quizGenerationInputAtReadingStart: QuizGenerationInput
+) -> [CGImage] {
+    switch quizGenerationInputAtReadingStart {
+    case .pageText:
+        currentReadingPageImages
+    case .pageImage:
+        currentReadingPageImages + [capturedImage]
     }
 }
