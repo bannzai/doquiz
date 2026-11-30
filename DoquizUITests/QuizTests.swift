@@ -52,8 +52,7 @@ final class QuizTests: XCTestCase {
         XCTAssertTrue(app.buttons["book_registration_entrance"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["book_registration_entrance"].tap()
         XCTAssertTrue(app.textFields["book_registration_title_field"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
-        app.textFields["book_registration_title_field"].tap()
-        typeAfterKeyboardFocus(element: app.textFields["book_registration_title_field"], text: "潮見町の灯台日誌")
+        typeTextAfterKeyboardFocus(element: app.textFields["book_registration_title_field"], text: "潮見町の灯台日誌")
         app.buttons["book_registration_submit"].tap()
         XCTAssertTrue(app.buttons["book_list_row"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["book_list_row"].tap()
@@ -62,22 +61,6 @@ final class QuizTests: XCTestCase {
         agreeToScreenCaptureAfterGuide(app: app)
         XCTAssertTrue(app.buttons["reading_end"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["reading_end"].tap()
-    }
-
-    /// 押した後の入力欄 `element` にキーボードの入力先が移るまで待ってから、`text` を打つ。
-    ///
-    /// 押した直後は入力欄にまだキーボードの入力先が移っていないことがあり、そのまま打つと失敗するため。
-    @MainActor
-    private func typeAfterKeyboardFocus(element: XCUIElement, text: String) {
-        XCTAssertEqual(
-            XCTWaiter().wait(
-                for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: element)],
-                timeout: sameScreenChangeWaitTimeout
-            ),
-            .completed,
-            "\(element) にキーボードの入力先が移らなかった"
-        )
-        element.typeText(text)
     }
 
     /// クイズの答えの入力欄を返す。行が増える入力欄は、行の数によって要素の種類が変わることがあるため、種類を問わずに識別子で探す。
@@ -153,9 +136,8 @@ final class QuizTests: XCTestCase {
         XCTAssertFalse(app.buttons["quiz_choice_0"].exists)
         XCTAssertFalse(app.buttons["quiz_answer_submit"].isEnabled)
         attachScreenshot(app: app, name: "quiz-fill-in-the-blank")
-        answerField(app: app).tap()
         // 空白だけの答えでは「答える」を押せない。その後に打った答えは、前の空白を除いて判定される (偽のクイズは模範の答えと同じ文字列かで判定する)。
-        typeAfterKeyboardFocus(element: answerField(app: app), text: " ")
+        typeTextAfterKeyboardFocus(element: answerField(app: app), text: " ")
         XCTAssertFalse(app.buttons["quiz_answer_submit"].isEnabled)
         answerField(app: app).typeText("霧")
         XCTAssertTrue(app.buttons["quiz_answer_submit"].isEnabled)
@@ -172,8 +154,7 @@ final class QuizTests: XCTestCase {
         assertEventually(element: app.staticTexts["quiz_position"], predicateFormat: "label == %@", argument: "問い 4 / 4")
         XCTAssertEqual(app.staticTexts["quiz_kind"].label, "記述")
         attachScreenshot(app: app, name: "quiz-written")
-        answerField(app: app).tap()
-        typeAfterKeyboardFocus(element: answerField(app: app), text: "海を見ていた")
+        typeTextAfterKeyboardFocus(element: answerField(app: app), text: "海を見ていた")
         app.buttons["quiz_answer_submit"].tap()
         XCTAssertTrue(app.staticTexts["quiz_judgement"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         XCTAssertEqual(app.staticTexts["quiz_judgement"].label, "合っていないかもしれません")
@@ -253,8 +234,7 @@ final class QuizTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["quiz_position"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         XCTAssertEqual(app.staticTexts["quiz_position"].label, "問い 1 / 1")
         XCTAssertFalse(app.buttons["quiz_leave"].exists)
-        answerField(app: app).tap()
-        typeAfterKeyboardFocus(element: answerField(app: app), text: "霧")
+        typeTextAfterKeyboardFocus(element: answerField(app: app), text: "霧")
         app.buttons["quiz_answer_submit"].tap()
 
         XCTAssertTrue(app.staticTexts["quiz_answer_failure_guide"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
