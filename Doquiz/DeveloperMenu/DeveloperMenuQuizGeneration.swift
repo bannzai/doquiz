@@ -19,8 +19,10 @@
         /// 既定を `.real` にしているのは、開発者メニューの同じ値の既定 (`DeveloperMenuView`) と合わせるため。
         @AppStorage(developerMenuQuizAvailabilityKey) private var quizAvailability = DeveloperMenuQuizAvailability.real
         /// モデルごとの、今使えるかと、画像を受け付けると宣言しているか。画面を開いた時・API キーを保存か削除した時・端末内のモデルの確かめ方を変えた時に読み直す。
+        /// 最初は空 (画面を開いた時に読むまで、どのモデルも使えない・画像を受け付けないとして扱い、読む前に使えない組み合わせを選ばせないため)。
         @State private var quizGenerationModelStates: [QuizGenerationModel: (isModelAvailable: Bool, acceptsImages: Bool)] = [:]
         /// API キーの入力欄に入れている文。モデルごとに持ち、保存したら空にする。
+        /// 最初は空 (保存したキーを入力欄に読み戻さず、入れ直す時だけ打つため)。
         @State private var enteredAPIKeyTexts: [QuizGenerationModel: String] = [:]
 
         var body: some View {

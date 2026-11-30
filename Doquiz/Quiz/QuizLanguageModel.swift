@@ -162,7 +162,8 @@ func quizGenerationModelState(
             case .missingAPIKey:
                 "API キーが保存されていない"
             case .unexpectedStatus(let statusCode):
-                // 応答の本文は足さない: OpenAI は API キーが違う時の本文に、送ったキーの一部を入れるため (bannzai/poppo の同じ型のコメント)
+                // 応答の本文は足さない: OpenAI は API キーが違う時の本文に、送ったキーの一部を入れるため (bannzai/poppo の同じ型のコメント)。
+                // HTTP の応答でなかった時は status code が無いため、数の代わりに unknown と出す (開発者が HTTP の失敗と見分けられるようにするため)
                 "HTTP status \(statusCode.map { String($0) } ?? "unknown")"
             case .noContent:
                 "応答に文が無い"

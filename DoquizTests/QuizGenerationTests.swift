@@ -247,6 +247,108 @@ import Testing
             }
         }
 
+        /// API キーが空の文字の時も、キーが無い時と同じく、要求を送らずに `ChatCompletionsError.missingAPIKey` を投げる。
+        @Test func openAIのモデルはAPIキーが空だと問いを作れない() async throws {
+            await #expect {
+                // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
+                _ = try await makePageTextQuestions(
+                    makeLanguageModelSession: {
+                        makeLanguageModelSession(
+                            languageModel: quizLanguageModel(quizGenerationModel: .gemini, apiKey: ""),
+                            instructions: questionInstructions
+                        )
+                    },
+                    currentReadingPageTexts: ["本文"],
+                    previousReadingPageTexts: [],
+                    questionKinds: [.written],
+                    questionGuidance: nil,
+                    characterLimit: 1000
+                )
+            } throws: { error in
+                // 理由は上のテストと同じ
+                (error as? ChatCompletionsError) == .missingAPIKey || String(describing: error).contains("missingAPIKey")
+            }
+        }
+
+        /// 実物のクイズは、選んだ入力で問いの作り方を選ぶ。画像の入力と OpenAI (画像を受け付けない) を選ぶと、画像の入力の処理に進み、作れない理由を投げる。
+        /// 同じ OpenAI でも本文の文字列の入力では、この理由を投げない (本文の文字列の処理に進むため)。
+        @Test func 実物のクイズは選んだ入力の処理に進む() async throws {
+            await #expect {
+                // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
+                _ = try await FoundationModelsQuizEngine(quizGenerationInput: .pageImage, quizGenerationModel: .openAI, apiKey: "key")
+                    .makeQuestions(currentReadingPageTexts: ["本文"], previousReadingPageTexts: [], questionKinds: [.written], questionGuidance: nil)
+            } throws: { error in
+                (error as? QuizGenerationUnavailableError)?.reason == "このモデルは画像を受け付けない"
+            }
+            do {
+                // 理由は上と同じ
+                _ = try await FoundationModelsQuizEngine(quizGenerationInput: .pageText, quizGenerationModel: .openAI, apiKey: nil)
+                    .makeQuestions(currentReadingPageTexts: ["本文"], previousReadingPageTexts: [], questionKinds: [.written], questionGuidance: nil)
+            } catch {
+                #expect(!(error is QuizGenerationUnavailableError))
+            }
+        }
+
+        /// 実物のクイズの答えの判定は、選んだモデルで行う。OpenAI を選び API キーが無い時は、要求を送らずに失敗する。
+        @Test func 実物のクイズは選んだモデルで答えを判定する() async throws {
+            await #expect {
+                try await FoundationModelsQuizEngine(quizGenerationModel: .openAI, apiKey: nil).judgeWithModel(
+                    question: Question(
+                        id: UUID(),
+                        createdDateTime: Date(),
+                        kind: .written,
+                        text: "問い",
+                        choices: [],
+                        modelAnswer: "答え",
+                        evidenceQuote: "本文",
+                        readingSession: nil
+                    ),
+                    answerText: "答え"
+                )
+            } throws: { error in
+                // 理由は「openAIのモデルはAPIキーが無いと問いを作れない」と同じ
+                (error as? ChatCompletionsError) == .missingAPIKey || String(describing: error).contains("missingAPIKey")
+            }
+        }
+
+        /// 端末内のモデルのほかを選んだ実物のクイズは、端末内のモデルが使えるかに関わらず、使えると返す (「読書を始める」を止めないため)。
+        @Test func 端末内のモデルのほかを選んだクイズは使えると返す() {
+            for quizGenerationModel in [QuizGenerationModel.privateCloudCompute, .openAI, .gemini] {
+                guard case .available = FoundationModelsQuizEngine(quizGenerationModel: quizGenerationModel).availability else {
+                    Issue.record("\(quizGenerationModel) が使えると返さなかった")
+                    continue
+                }
+            }
+        }
+
+        /// Chat Completions へ送る出力の形から、`x-` で始まるキーワードだけを取り除き、`properties`・`$defs` の直下の名前は `x-` で始まっても残す。
+        @Test func 出力の形からxで始まるキーワードだけを取り除く() throws {
+            let jsonSchema = try #require(
+                removingVendorExtensionKeys(
+                    jsonSchema: [
+                        "type": "object",
+                        "x-order": ["x-name", "title"],
+                        "properties": [
+                            "x-name": ["type": "string", "x-order": []],
+                            "title": ["type": "string"],
+                        ],
+                        "$defs": ["x-item": ["type": "array", "items": [["x-hint": "a", "type": "string"]]]],
+                    ] as [String: Any]) as? [String: Any]
+            )
+
+            #expect(Set(jsonSchema.keys) == ["type", "properties", "$defs"])
+            let properties = try #require(jsonSchema["properties"] as? [String: Any])
+            #expect(Set(properties.keys) == ["x-name", "title"])
+            #expect(Set(try #require(properties["x-name"] as? [String: Any]).keys) == ["type"])
+            #expect(
+                try #require(
+                    (try #require(
+                        (try #require(jsonSchema["$defs"] as? [String: Any]))["x-item"] as? [String: Any]
+                    ))["items"] as? [[String: Any]]
+                ).map { Set($0.keys) } == [["type"]]
+            )
+        }
+
         /// OpenAI と Gemini は、API キーを保存している時だけ使える。空のキーは保存していない時と同じに扱う。
         @Test func openAIとGeminiはAPIキーがある時だけ使える() {
             #expect(quizGenerationModelState(quizGenerationModel: .openAI, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
@@ -295,6 +397,22 @@ import Testing
             try quizModelAPIKeyStore.delete(.openAI)
         }
         #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
+    }
+
+    /// Keychain が成功を返しても値が読めない時は errSecDecode を投げる。上書きの更新が失敗した時は、その結果のコードを投げる。
+    @Test func keychainの値が読めない時と更新が失敗した時は投げる() throws {
+        let fakeKeychain = FakeAPIKeyKeychain()
+        let quizModelAPIKeyStore = fakeKeychain.store()
+        try quizModelAPIKeyStore.save("first-key", .openAI)
+        fakeKeychain.returnsUndecodableData = true
+        #expect(throws: QuizModelAPIKeyKeychainError(status: errSecDecode)) {
+            try quizModelAPIKeyStore.load(.openAI)
+        }
+
+        fakeKeychain.updateFailureStatus = errSecInteractionNotAllowed
+        #expect(throws: QuizModelAPIKeyKeychainError(status: errSecInteractionNotAllowed)) {
+            try quizModelAPIKeyStore.save("second-key", .openAI)
+        }
     }
 
     /// メモリの中の保存先は、最初はキーが無く、保存したモデルのキーだけが読め、消すと読めなくなる。
@@ -409,6 +527,10 @@ import Testing
     var storedAccessibility: [String: String] = [:]
     /// 設定すると、どの操作もこの結果のコードを返して失敗する。最初は nil (失敗させないため)。
     var failureStatus: OSStatus?
+    /// 設定すると、更新だけがこの結果のコードを返して失敗する。最初は nil (失敗させないため)。
+    var updateFailureStatus: OSStatus?
+    /// true にすると、読み出しが成功を返しつつ Data でない値を返す。最初は false (保存した値を返すため)。
+    var returnsUndecodableData = false
 
     /// この偽の Keychain を読み書きする API キーの保存先を返す。
     func store() -> QuizModelAPIKeyStore {
@@ -422,11 +544,11 @@ import Testing
                     guard let data = storedData[account(query: query)] else {
                         return errSecItemNotFound
                     }
-                    result.pointee = data as CFData
+                    result.pointee = returnsUndecodableData ? "Data でない値" as CFString : data as CFData
                     return errSecSuccess
                 },
                 update: { [self] query, attributesToUpdate in
-                    if let failureStatus {
+                    if let failureStatus = failureStatus ?? updateFailureStatus {
                         return failureStatus
                     }
                     storedData[account(query: query)] = (attributesToUpdate as NSDictionary)[kSecValueData as String] as? Data
