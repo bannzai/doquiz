@@ -70,6 +70,8 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         let openAIKeyField = app.secureTextFields["developer_menu_api_key_field_openAI"]
         scrollUntilHittable(app: app, element: openAIKeyField)
         typeTextAfterKeyboardFocus(element: openAIKeyField, text: "ui-test-key")
+        // キーボードを閉じる (開いたままだと、メニューを送る操作がキーボードに当たり、上の行まで戻れないため。前の版の CI の実測)
+        openAIKeyField.typeText("\n")
         app.buttons["developer_menu_save_api_key_openAI"].tap()
         assertEventually(element: app.staticTexts["developer_menu_api_key_state_openAI"], predicateFormat: "label == '保存済み'")
 

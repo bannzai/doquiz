@@ -221,16 +221,29 @@ import Testing
             #expect(fakeLanguageModel.recordedPromptSegments().isEmpty)
         }
 
-        /// OpenAI を選んだ実物のクイズは、端末内のモデルではなく OpenAI のモデルで作るため、API キーが無い時は問いを作れずに失敗する。
-        @Test func openAIを選んだ実物のクイズはAPIキーが無いと問いを作れない() async throws {
-            await #expect(throws: (any Error).self) {
+        /// OpenAI のモデルは、API キーが無い時は要求を送らずに `ChatCompletionsError.missingAPIKey` を投げ、問いを作れずに失敗する。
+        ///
+        /// 実物のクイズ (`FoundationModelsQuizEngine`) を通さないのは、1 回に渡す本文の文字数の上限が端末内のモデルの `contextSize` で決まり、
+        /// CI の Simulator ではその値で問いが 1 問も決まらず、モデルが呼ばれないため (このテストの前の版の CI の実測: 投げずに空の問いを返した)。
+        @Test func openAIのモデルはAPIキーが無いと問いを作れない() async throws {
+            await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
-                _ = try await FoundationModelsQuizEngine(quizGenerationModel: .openAI, apiKey: nil).makeQuestions(
+                _ = try await makePageTextQuestions(
+                    makeLanguageModelSession: {
+                        makeLanguageModelSession(
+                            languageModel: quizLanguageModel(quizGenerationModel: .openAI, apiKey: nil),
+                            instructions: questionInstructions
+                        )
+                    },
                     currentReadingPageTexts: ["本文"],
                     previousReadingPageTexts: [],
                     questionKinds: [.written],
-                    questionGuidance: nil
+                    questionGuidance: nil,
+                    characterLimit: 1000
                 )
+            } throws: { error in
+                // LanguageModelSession が実行側の error を包んで投げるかは確かめていないため、包んだ error の説明に含まれる場合も当たりとする
+                (error as? ChatCompletionsError) == .missingAPIKey || String(describing: error).contains("missingAPIKey")
             }
         }
 
