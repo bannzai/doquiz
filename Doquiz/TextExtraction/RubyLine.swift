@@ -48,15 +48,22 @@ private nonisolated func isKanaOnlyLine(recognizedLine: RecognizedLine) -> Bool 
         }
 }
 
-/// `recognizedLines` のページが横書きかを返す。枠が横に長い行の数が、縦に長い行の数より多ければ横書き、少なければ縦書き。
-/// 同じ数の時は、枠の長い辺が最も長い行の枠が横に長い (幅が高さ以上) かで決める。
+/// ページの書字の向きを決める時に数える行の、枠の長い辺と短い辺の比の下限。
+///
+/// 1 文字の行 (1 文字のルビ・1 文字の本文の行) の枠は幅と高さがほぼ同じで、どちらに長いかは書字の向きを表さないため、数えない。
+/// 2 文字以上の行は書字の向きに文字の数だけ長くなり、比がおよそ 2 以上になるため 2 にした。見本の録画の測定では、2 文字の行の「た。」の比が 1.36 で、
+/// 「むてき」のような 3 文字以上の行は 3 以上だった。
+nonisolated let writingDirectionAspectRatio: CGFloat = 2
+
+/// `recognizedLines` のページが横書きかを返す。枠の長い辺が短い辺の `writingDirectionAspectRatio` 倍以上ある行のうち、
+/// 横に長い行の数が縦に長い行の数より多ければ横書き、少なければ縦書き。同じ数の時は、枠の長い辺が最も長い行の枠が横に長い (幅が高さ以上) かで決める。
 ///
 /// 比べる本文の行の枠の形で決めないのは、1 文字の本文の行 (例: 縦書きの「霧」) の枠は幅と高さが同じで、向きを取り違えるため。
 /// 最も長い行 1 つで決めないのは、縦書きのページに縦の本文の行より長い横向きの柱や見出しがあると、横書きと取り違えるため。
-/// 本文の行もルビの行も書字の向きに長い枠になるため、行の数で決まる。行が無い時は横書きを返す (比べる行が無く、結果を使わないため)。
+/// 本文の行も 2 文字以上のルビの行も書字の向きに長い枠になるため、行の数で決まる。行が無い時は横書きを返す (比べる行が無く、結果を使わないため)。
 private nonisolated func isHorizontalPage(recognizedLines: [RecognizedLine]) -> Bool {
-    let horizontalLineCount = recognizedLines.count { $0.boundingBox.width > $0.boundingBox.height }
-    let verticalLineCount = recognizedLines.count { $0.boundingBox.height > $0.boundingBox.width }
+    let horizontalLineCount = recognizedLines.count { $0.boundingBox.width >= $0.boundingBox.height * writingDirectionAspectRatio }
+    let verticalLineCount = recognizedLines.count { $0.boundingBox.height >= $0.boundingBox.width * writingDirectionAspectRatio }
     guard horizontalLineCount == verticalLineCount else {
         return horizontalLineCount > verticalLineCount
     }

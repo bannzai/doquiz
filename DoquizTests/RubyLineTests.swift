@@ -372,4 +372,15 @@ struct RubyLineTests {
             ]).map(\.transcript) == ["霧の岬 第一章", "はい", "と答えた。"]
         )
     }
+
+    /// 横書きの本文の行より、わずかに縦長の 1 文字のルビの行が多いページでも、ページを横書きと見なしてルビの行を除く (Codex のレビューの指摘の再現)。
+    @Test func 一文字のルビの行が多い横書きのページのルビの行は除かれる() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "ひ", boundingBox: CGRect(x: 60, y: 944, width: 18, height: 20)),
+                RecognizedLine(transcript: "き", boundingBox: CGRect(x: 200, y: 944, width: 18, height: 20)),
+                RecognizedLine(transcript: "潮見町の灯台は、港の東の岬に立っ", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
+            ]).map(\.transcript) == ["潮見町の灯台は、港の東の岬に立っ"]
+        )
+    }
 }
