@@ -71,27 +71,43 @@ private nonisolated func isHorizontalPage(recognizedLines: [RecognizedLine]) -> 
         .map { $0.boundingBox.width >= $0.boundingBox.height } ?? true
 }
 
+/// `bodyLine` が横書きの行かを返す。`bodyLine` の枠の長い辺が短い辺の `writingDirectionAspectRatio` 倍以上ある時は、その枠が横に長いか。
+/// そうでない時 (1 文字・2 文字の行で、枠の形が書字の向きを表さない時) は `isHorizontalPage` (ページが横書きか)。
+///
+/// 書字の向きに長い本文の行は、その形が書字の向きを表すため、ページの向きより先に見る。ページの向きは、柱や見出しが本文の行と違う向きに
+/// 書かれたページで取り違えうるため、本文の行の形で決まらない時だけ使う。
+private nonisolated func isHorizontalLine(bodyLine: RecognizedLine, isHorizontalPage: Bool) -> Bool {
+    let bodyBox = bodyLine.boundingBox
+    if bodyBox.width >= bodyBox.height * writingDirectionAspectRatio {
+        return true
+    }
+    if bodyBox.height >= bodyBox.width * writingDirectionAspectRatio {
+        return false
+    }
+    return isHorizontalPage
+}
+
 /// 2 つの区間の隙間を返す。重なる時は負で、重なりの長さを負にした値。
 private nonisolated func intervalGap(lowerBound: CGFloat, upperBound: CGFloat, otherLowerBound: CGFloat, otherUpperBound: CGFloat) -> CGFloat {
     max(lowerBound - otherUpperBound, otherLowerBound - upperBound)
 }
 
-/// `recognizedLine` が、後ろの本文の行 `bodyLine` に振ったルビの行かを返す。`isHorizontalPage` はページが横書きか。
+/// `recognizedLine` が、後ろの本文の行 `bodyLine` に振ったルビの行かを返す。`isHorizontalLine` は `bodyLine` が横書きの行か。
 ///
 /// 次の 3 つをすべて満たす時にルビの行と見なす。
 /// - 太さ (横書きなら高さ、縦書きなら幅) が `bodyLine` の太さの `rubyLineThicknessRatio` 倍より細い。比べる行の太さが 0 の時は、その行より細い行が無いため満たさない
 /// - `bodyLine` との太さの向きの隙間が、自分の太さの `rubyLineGapRatio` 倍以下 (本文の行に接している)
 /// - 行の向きの範囲が、`bodyLine` の範囲から両端で自分の太さの `rubyLineOverhangRatio` 倍までしかはみ出さない (振った語の上にある)
-private nonisolated func isRubyLine(recognizedLine: RecognizedLine, bodyLine: RecognizedLine, isHorizontalPage: Bool) -> Bool {
+private nonisolated func isRubyLine(recognizedLine: RecognizedLine, bodyLine: RecognizedLine, isHorizontalLine: Bool) -> Bool {
     let rubyBox = recognizedLine.boundingBox
     let bodyBox = bodyLine.boundingBox
-    let rubyThickness = isHorizontalPage ? rubyBox.height : rubyBox.width
-    return rubyThickness < (isHorizontalPage ? bodyBox.height : bodyBox.width) * rubyLineThicknessRatio
-        && (isHorizontalPage
+    let rubyThickness = isHorizontalLine ? rubyBox.height : rubyBox.width
+    return rubyThickness < (isHorizontalLine ? bodyBox.height : bodyBox.width) * rubyLineThicknessRatio
+        && (isHorizontalLine
             ? intervalGap(lowerBound: rubyBox.minY, upperBound: rubyBox.maxY, otherLowerBound: bodyBox.minY, otherUpperBound: bodyBox.maxY)
             : intervalGap(lowerBound: rubyBox.minX, upperBound: rubyBox.maxX, otherLowerBound: bodyBox.minX, otherUpperBound: bodyBox.maxX))
             <= rubyThickness * rubyLineGapRatio
-        && (isHorizontalPage
+        && (isHorizontalLine
             ? rubyBox.minX >= bodyBox.minX - rubyThickness * rubyLineOverhangRatio && rubyBox.maxX <= bodyBox.maxX + rubyThickness * rubyLineOverhangRatio
             : rubyBox.minY >= bodyBox.minY - rubyThickness * rubyLineOverhangRatio && rubyBox.maxY <= bodyBox.maxY + rubyThickness * rubyLineOverhangRatio)
 }
@@ -116,7 +132,11 @@ nonisolated func recognizedLinesWithoutRubyLines(recognizedLines: [RecognizedLin
         else {
             return true
         }
-        return !isRubyLine(recognizedLine: recognizedLine, bodyLine: nextBodyLine, isHorizontalPage: isHorizontal)
+        return !isRubyLine(
+            recognizedLine: recognizedLine,
+            bodyLine: nextBodyLine,
+            isHorizontalLine: isHorizontalLine(bodyLine: nextBodyLine, isHorizontalPage: isHorizontal)
+        )
     }
     .map(\.element)
 }

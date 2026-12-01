@@ -383,4 +383,30 @@ struct RubyLineTests {
             ]).map(\.transcript) == ["潮見町の灯台は、港の東の岬に立っ"]
         )
     }
+
+    /// 縦書きのページに横向きの柱と見出しが縦の本文の行と同じ数あっても、書字の向きに長い本文の行の形で縦書きと見なし、
+    /// 本文と同じ幅の仮名だけの本文の行を除かない (観点レビューの 2 回目の指摘の再現)。
+    @Test func 横の柱が2行ある縦書きのページの仮名だけの本文の行は残る() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の岬 第一章", boundingBox: CGRect(x: 100, y: 1200, width: 900, height: 20)),
+                RecognizedLine(transcript: "第一章 霧笛", boundingBox: CGRect(x: 100, y: 0, width: 300, height: 20)),
+                RecognizedLine(transcript: "はい", boundingBox: CGRect(x: 940, y: 100, width: 40, height: 80)),
+                RecognizedLine(transcript: "と答えた。", boundingBox: CGRect(x: 880, y: 100, width: 40, height: 400)),
+            ]).map(\.transcript) == ["霧の岬 第一章", "第一章 霧笛", "はい", "と答えた。"]
+        )
+    }
+
+    /// 本文の行の形で向きが決まらず (1 文字の本文の行)、横に長い行と縦に長い行が同じ数の時は、枠の長い辺が最も長い行の形で向きを決める (境界)。
+    /// 最も長い行が縦に長ければ縦書きと見なして、縦のルビの行を除き、横に長ければ横書きと見なして、本文の行より太い縦の行を除かない。
+    @Test(arguments: [(CGFloat(50), false), (CGFloat(300), true)])
+    func 向きの数が同じ時は最も長い行の形で決める(headingWidth: CGFloat, isKept: Bool) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "第一章", boundingBox: CGRect(x: 100, y: 1200, width: headingWidth, height: 20)),
+                RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 942, y: 1040, width: 20, height: 60)),
+                RecognizedLine(transcript: "霧", boundingBox: CGRect(x: 900, y: 1060, width: 40, height: 40)),
+            ]).map(\.transcript).contains("むてき") == isKept
+        )
+    }
 }
