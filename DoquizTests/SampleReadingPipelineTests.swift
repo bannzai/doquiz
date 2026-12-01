@@ -107,7 +107,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
         #expect(result.questionEvidenceChecks.contains { $0.evidenceQuoteIsInCorrectText }, "\(writingDirection) の通しの結果\n\(report)")
         // 見本の本のルビ (例: 「霧笛」の「むてき」。2026-12-01 に、横書きの抽出で本文の行の間に 1 行として出ることを観測) は、抽出した本文に行として残らない
         #expect(
-            !result.capturedPageMatches.contains { $0.capturedPage.text.split(separator: "\n").contains { ["しおみ", "みさき", "むてき", "ていねい"].contains($0) } },
+            !result.capturedPageMatches.contains { $0.capturedPage.text.split(separator: "\n").contains { ["しおみ", "みさき", "むてき", "ていねい", "ページ"].contains($0) } },
             "\(writingDirection) の通しの結果\n\(report)"
         )
     }
