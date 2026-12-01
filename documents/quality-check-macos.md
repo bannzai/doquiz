@@ -1,6 +1,6 @@
 # 品質チェックの macOS アプリ (DoquizQualityCheck)
 
-問いの作り方 (入力が本文の文字列か画像か × 端末内のモデル・PCC・外部の LLM) を、本物のモデルで同じ見本の録画に対して比べるための、画面を持たない macOS のアプリ。GitHub Actions の macOS は仮想マシンで Apple Intelligence が使えないため、本物のモデルでは余った Mac (bannzai-mbp-3。macOS 27・Xcode 27) で動かす。CI (`.github/workflows/ci.yml` の `quality-check-macos`) は偽のモデルで動かし、ビルドと報告の形だけを確かめる。
+問いの作り方 (入力が本文の文字列か画像か × 端末内のモデル・PCC・外部の LLM) を、本物のモデルで同じ見本の録画に対して比べるための、画面を持たない macOS のアプリ。GitHub Actions の macOS は仮想マシンで Apple Intelligence が使えないため、本物のモデルでは余った Mac (bannzai-mbp-3。macOS 27・Xcode 27) で動かす。CI (`.github/workflows/ci.yml` の `quality-check-macos`) は偽のモデルで動かし、ビルドと報告の形だけを確かめる。CI の macOS の runner では Vision の文字認識も画像ごとに `unknownError` を投げるため (2026-12-01 に実測)、CI の報告は足したページが 0 になる。本文の抽出の中身は bannzai-mbp-3 での実行で確かめる。
 
 ## 何をするか
 
@@ -43,7 +43,7 @@ remote-mac run bannzai/doquiz <ブランチか commit> -- '
 DoquizQualityCheck --fake-model --output tmp/quality-check
 ```
 
-偽のモデル (`PageQuotingQuizEngine`) はページごとに本文の最初の行を引用した記述の問いを 1 問作る。本文の抽出は本物 (Vision) を使う。
+偽のモデル (`PageQuotingQuizEngine`) はページごとに本文の最初の行を引用した記述の問いを 1 問作る。本文の抽出は本物 (Vision) を使う。本文の抽出に失敗した画像は、失敗の説明を標準エラーに 1 行ずつ書く。
 
 ## 引数
 

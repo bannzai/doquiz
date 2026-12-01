@@ -151,11 +151,13 @@ jobs:
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --fake-model --output tmp/quality-check --commit "$GITHUB_SHA"
-      # 録画 2 本の両方で、問いを作れて (ok)、ページを 1 つ以上足し、問いが 1 問以上あることを確かめる。
+      # 録画 2 本の両方を動かし終えて、問いの段まで ok で進んだことを確かめる。
+      # 足したページと問いの数は確かめない: この runner (仮想マシン) では Vision の文字認識が画像ごとに unknownError を投げ、
+      # ページが 0 になるため (2026-12-01 に CI で実測。https://github.com/bannzai/doquiz/pull/126 )。
+      # 本文の抽出から問いまでの中身は、iOS Simulator の SampleReadingPipelineTests と bannzai-mbp-3 での実行で確かめる。
       - name: 報告を確かめる
         run: |
-          jq -e '(.runs | length) == 2 and all(.runs[]; .status == "ok" and (.capturedPages | length) > 0 and (.questions | length) > 0)' \
-            tmp/quality-check/report.json
+          jq -e '(.runs | length) == 2 and all(.runs[]; .status == "ok")' tmp/quality-check/report.json
       - name: 報告を残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
