@@ -130,3 +130,61 @@ jobs:
           name: test-results-${{ matrix.tests }}
           path: tmp/TestResults.xcresult
           if-no-files-found: ignore
+
+  # 品質チェックの macOS アプリ (DoquizQualityCheck) をビルドし、偽のモデルで見本の録画を動かして報告が出ることを確かめる。
+  # 本物のモデルでの実行は、Apple Intelligence が使えない仮想マシンの runner ではできないため、bannzai-mbp-3 で行う
+  # (documents/quality-check-macos.md)。macOS 27 の SDK が要るため xcode-27 の image を使う。
+  quality-check-macos:
+    runs-on: xcode-27
+    # ビルドに約 5 分、録画 2 本の本文の抽出に約 1 分の見込みに、混んだ時間帯の伸びの余りを持たせた値。
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -target DoquizQualityCheck -configuration Debug \
+            SYMROOT="$PWD/tmp/build" build
+      - name: 偽のモデルで報告を書き出す
+        run: |
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --output tmp/quality-check --commit "$GITHUB_SHA"
+      # 録画 2 本の両方を動かし終えて、問いの段まで ok で進んだことを確かめる。
+      # 足したページと問いの数は確かめない: この runner (仮想マシン) では Vision の文字認識が画像ごとに unknownError を投げ、
+      # ページが 0 になるため (2026-12-01 に CI で実測。https://github.com/bannzai/doquiz/pull/126 )。
+      # 本文の抽出から問いまでの中身は、iOS Simulator の SampleReadingPipelineTests と bannzai-mbp-3 での実行で確かめる。
+      - name: 報告を確かめる
+        run: |
+          jq -e '(.runs | length) == 2 and all(.runs[]; .status == "ok")' tmp/quality-check/report.json
+      # 使えない組み合わせを skipped で報告に足す分岐を通す。この runner には OPENAI_API_KEY が無いため、
+      # OpenAI の 2 つの入力はどちらも「API キーが保存されていない」で skipped になる。
+      - name: 使えない組み合わせを skipped で書き出す
+        run: |
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --models openAI --output tmp/quality-check-skipped
+          jq -e '(.runs | length) == 4 and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI")' \
+            tmp/quality-check-skipped/report.json
+      # 引数を読めない時は 2、録画が無い時と出力先を作れない時は 1 で終わり、録画が無い時は報告を書き出さないことを確かめる。
+      - name: 失敗の終了コードを確かめる
+        run: |
+          set +e
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck --fake-models
+          test $? -eq 2 || { echo "知らない引数で 2 にならなかった"; exit 1; }
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --recordings tmp/no-recordings --output tmp/quality-check-no-recordings
+          test $? -eq 1 || { echo "録画が無い時に 1 にならなかった"; exit 1; }
+          test ! -e tmp/quality-check-no-recordings/report.json || { echo "録画が無いのに報告を書いた"; exit 1; }
+          # 出力先を作れない時 (通常のファイルの下のディレクトリ) は、続けられない失敗として 1 で終わる
+          touch tmp/not-a-directory
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --output tmp/not-a-directory/quality-check
+          test $? -eq 1 || { echo "出力先を作れない時に 1 にならなかった"; exit 1; }
+      - name: 報告を残す
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-check-report
+          path: tmp/quality-check
+          if-no-files-found: ignore

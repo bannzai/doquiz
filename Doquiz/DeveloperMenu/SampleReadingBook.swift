@@ -1,7 +1,12 @@
 #if DEBUG
     import CoreText
     import Foundation
-    import UIKit
+    // 品質チェックの macOS アプリ (`DoquizQualityCheck`) とこのファイルを共有するため、段落の書式 (NSMutableParagraphStyle) をどちらの OS でも読み込む。
+    #if canImport(UIKit)
+        import UIKit
+    #else
+        import AppKit
+    #endif
 
     /// 開発者メニューの見本の読書の画面に出す本の名前。
     let sampleReadingBookTitle = "岬の灯りと霧の日誌"
@@ -33,7 +38,7 @@
     }
 
     /// 見本の読書の画面の書き方の向き。
-    nonisolated enum SampleReadingWritingDirection: String, CaseIterable {
+    nonisolated enum SampleReadingWritingDirection: String, CaseIterable, Codable {
         /// 横書き。行は上から下へ進み、ページは左へ送る。
         case horizontal
         /// 縦書き。行は右から左へ進み、ページは右へ送る。

@@ -1,0 +1,95 @@
+import Foundation
+import Testing
+
+@testable import Doquiz
+
+/// 品質チェックのコマンドの引数の読み取り (`qualityCheckOptions`)、API キーの読み取り (`qualityCheckAPIKeys`)、
+/// 動かす組み合わせの並び (`qualityCheckCombinations`) を確かめる。
+struct QualityCheckOptionsTests {
+    /// 引数が無い時は、既定の録画と出力のディレクトリ、本物のモデル、全部のモデルを PCC を最後にした順で使うことを確かめる。
+    @Test func 引数が無い時は既定の値を使う() throws {
+        let options = try qualityCheckOptions(arguments: [])
+        #expect(options.recordingsDirectoryURL == URL(filePath: "DoquizTests/SampleReadingRecordings"))
+        #expect(options.outputDirectoryURL == URL(filePath: "tmp/quality-check"))
+        #expect(!options.usesFakeModel)
+        #expect(options.quizGenerationModels == [.onDevice, .openAI, .gemini, .privateCloudCompute])
+        #expect(options.commitHash == nil)
+    }
+
+    /// 全部の引数を読み、`--models` は書いた順のモデルにすることを確かめる。
+    @Test func 全部の引数を読む() throws {
+        let options = try qualityCheckOptions(arguments: [
+            "--recordings", "/tmp/recordings", "--output", "/tmp/out", "--fake-model", "--models", "privateCloudCompute,onDevice", "--commit", "abc1234",
+        ])
+        #expect(options.recordingsDirectoryURL == URL(filePath: "/tmp/recordings"))
+        #expect(options.outputDirectoryURL == URL(filePath: "/tmp/out"))
+        #expect(options.usesFakeModel)
+        #expect(options.quizGenerationModels == [.privateCloudCompute, .onDevice])
+        #expect(options.commitHash == "abc1234")
+    }
+
+    /// 知らないモデルの名前は、似た名前 (大文字小文字の違い) でも読めない error にすることを確かめる。
+    @Test func 知らないモデルの名前は読めない() {
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", "OnDevice"]) }
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", "onDevice,claude"]) }
+    }
+
+    /// 値を取る引数が最後にあって値が無い時は、読めない error にすることを確かめる (境界)。
+    @Test func 値を取る引数に値が無い時は読めない() {
+        for argument in ["--recordings", "--output", "--models", "--commit"] {
+            #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: [argument]) }
+        }
+    }
+
+    /// 知らない引数は、似た綴り (`--fake-models`) でも読めない error にすることを確かめる。
+    @Test func 知らない引数は読めない() {
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--fake-models"]) }
+    }
+
+    /// API キーは `OPENAI_API_KEY`・`GEMINI_API_KEY` から読み、空の値と無い値はキーが無いものとすることを確かめる。
+    @Test func 決まった環境変数のAPIキーを読み空の値は無いものとする() {
+        #expect(qualityCheckAPIKeys(environment: ["OPENAI_API_KEY": "sk-test", "GEMINI_API_KEY": "gm-test"]) == [.openAI: "sk-test", .gemini: "gm-test"])
+        #expect(qualityCheckAPIKeys(environment: ["OPENAI_API_KEY": "", "GEMINI_KEY": "gm-test"]).isEmpty)
+    }
+
+    /// 偽のモデルの時は、本文の文字列の入力と偽のモデルの組み合わせ 1 つだけを返し、それが使えることを確かめる。
+    @Test func 偽のモデルの時は組み合わせを1つだけ返す() throws {
+        let combinations = qualityCheckCombinations(options: try qualityCheckOptions(arguments: ["--fake-model"]), apiKeys: [:])
+        #expect(combinations.map(\.quizGenerationInput) == [.pageText])
+        #expect(combinations.map(\.quizGenerationModelName) == [qualityCheckFakeModelName])
+        guard case .success = combinations[0].checkAvailabilityAndMakeQuizEngineMaker() else {
+            Issue.record("偽のモデルの組み合わせが使えない")
+            return
+        }
+    }
+
+    /// 本物のモデルの時は、モデルごと (指定した順)・入力ごとの組み合わせを返すことを確かめる (使えるかは動かす直前まで聞かないため、ここでは呼ばない)。
+    @Test func 本物のモデルの時はモデルごと入力ごとに返す() throws {
+        #expect(
+            qualityCheckCombinations(options: try qualityCheckOptions(arguments: ["--models", "gemini,onDevice"]), apiKeys: [:]).map { "\($0.quizGenerationModelName) × \($0.quizGenerationInput.rawValue)" } == [
+                "gemini × pageText", "gemini × pageImage", "onDevice × pageText", "onDevice × pageImage",
+            ])
+    }
+
+    /// 外部の LLM の API キーが無い時は、その組み合わせが「API キーが保存されていない」理由で使えないことを確かめる。
+    @Test func 外部のLLMはAPIキーが無いと使えない() throws {
+        guard
+            case .failure(let unavailableError) = qualityCheckCombinations(options: try qualityCheckOptions(arguments: ["--models", "openAI"]), apiKeys: [:])[0]
+                .checkAvailabilityAndMakeQuizEngineMaker()
+        else {
+            Issue.record("API キーが無いのに使えることになった")
+            return
+        }
+        #expect(unavailableError.reason == "API キーが保存されていない")
+    }
+
+    /// 外部の LLM の API キーがある時は、本文の文字列の入力の組み合わせが使えることを確かめる (上のテストの反対側)。
+    @Test func 外部のLLMはAPIキーがあれば本文の文字列の入力で使える() throws {
+        let combinations = qualityCheckCombinations(options: try qualityCheckOptions(arguments: ["--models", "openAI"]), apiKeys: [.openAI: "sk-test"])
+        #expect(combinations[0].quizGenerationInput == .pageText)
+        guard case .success = combinations[0].checkAvailabilityAndMakeQuizEngineMaker() else {
+            Issue.record("API キーがあるのに使えないことになった")
+            return
+        }
+    }
+}

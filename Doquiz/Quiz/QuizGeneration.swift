@@ -10,7 +10,7 @@ let developerMenuQuizGenerationModelKey = "developerMenuQuizGenerationModel"
 /// 問いを作る時にモデルに渡す、今回の読書の入力。選べる入力の一覧は、この enum の case だけに置く。
 ///
 /// 生の値は、開発者メニューで選んだ入力の保存 (`developerMenuQuizGenerationInputKey`) に書くため、変えない。
-nonisolated enum QuizGenerationInput: String, CaseIterable {
+nonisolated enum QuizGenerationInput: String, CaseIterable, Codable {
     /// 画面の画像から文字を読み取った (OCR) ページの本文の文字列。配るビルドはこれだけを使う
     case pageText
     /// 取り込んだページの画像。画像はメモリの中にだけ置き、保存データに書かない

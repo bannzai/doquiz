@@ -31,12 +31,53 @@
 		515BE600ACE0EAA8B966B874 /* DoquizUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DoquizUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A6618FCE0722012A04902CBA /* DoquizTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DoquizTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D47CD339E01D308E6F916596 /* Doquiz.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Doquiz.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A7C21D0E1F2435A9B6C7D02 /* DoquizQualityCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DoquizQualityCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9C6D20EB07FD41A2AE91BF05 /* Doquiz.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Doquiz.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4A7C21D0E1F2435A9B6C7D04 /* Exceptions for "Doquiz" folder in "DoquizQualityCheck" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DeveloperMenu/ErrorReportingPageTextExtractor.swift,
+				DeveloperMenu/PageQuotingQuizEngine.swift,
+				DeveloperMenu/QualityCheckOptions.swift,
+				DeveloperMenu/QualityCheckReport.swift,
+				DeveloperMenu/SampleReadingBook.swift,
+				DeveloperMenu/SampleReadingPipeline.swift,
+				ModelContainerFactory.swift,
+				Models/Answer.swift,
+				Models/Book.swift,
+				Models/CapturedPage.swift,
+				Models/Question.swift,
+				Models/QuestionKind.swift,
+				Models/ReadingSession.swift,
+				Quiz/FoundationModelsQuizEngine.swift,
+				Quiz/QuestionAcceptance.swift,
+				Quiz/QuestionAssembly.swift,
+				Quiz/QuestionPlan.swift,
+				Quiz/Quiz.swift,
+				Quiz/QuizEngine.swift,
+				Quiz/QuizGeneration.swift,
+				Quiz/QuizLanguageModel.swift,
+				Quiz/QuizPrompt.swift,
+				Reading/CapturedPageSaving.swift,
+				ScreenCapture/ScreenCapture.swift,
+				ScreenCapture/VideoScreenCapture.swift,
+				TextExtraction/NonBodyLine.swift,
+				TextExtraction/PageTextExtractor.swift,
+				TextExtraction/VisionPageTextExtractor.swift,
+			);
+			target = 4A7C21D0E1F2435A9B6C7D01 /* DoquizQualityCheck */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		1CF6DCA425081F8DAAB13921 /* Doquiz */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4A7C21D0E1F2435A9B6C7D04 /* Exceptions for "Doquiz" folder in "DoquizQualityCheck" target */,
+			);
 			path = Doquiz;
 			sourceTree = "<group>";
 		};
@@ -50,6 +91,11 @@
 			path = DoquizUITests;
 			sourceTree = "<group>";
 		};
+		4A7C21D0E1F2435A9B6C7D03 /* DoquizQualityCheck */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DoquizQualityCheck;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,6 +104,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D1E20A7C3B94F6E8A5D7B01 /* RevenueCat in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A7C21D0E1F2435A9B6C7D06 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -71,6 +124,7 @@
 				1CF6DCA425081F8DAAB13921 /* Doquiz */,
 				2303191BB572444FDE32C19D /* DoquizTests */,
 				E32DDA124D456D11C68C950A /* DoquizUITests */,
+				4A7C21D0E1F2435A9B6C7D03 /* DoquizQualityCheck */,
 				3137656A829E406B1A15F28F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -81,6 +135,7 @@
 				D47CD339E01D308E6F916596 /* Doquiz.app */,
 				A6618FCE0722012A04902CBA /* DoquizTests.xctest */,
 				515BE600ACE0EAA8B966B874 /* DoquizUITests.xctest */,
+				4A7C21D0E1F2435A9B6C7D02 /* DoquizQualityCheck.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -154,6 +209,28 @@
 			productReference = 515BE600ACE0EAA8B966B874 /* DoquizUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		4A7C21D0E1F2435A9B6C7D01 /* DoquizQualityCheck */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A7C21D0E1F2435A9B6C7D08 /* Build configuration list for PBXNativeTarget "DoquizQualityCheck" */;
+			buildPhases = (
+				4A7C21D0E1F2435A9B6C7D05 /* Sources */,
+				4A7C21D0E1F2435A9B6C7D06 /* Frameworks */,
+				4A7C21D0E1F2435A9B6C7D07 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4A7C21D0E1F2435A9B6C7D03 /* DoquizQualityCheck */,
+			);
+			name = DoquizQualityCheck;
+			packageProductDependencies = (
+			);
+			productName = DoquizQualityCheck;
+			productReference = 4A7C21D0E1F2435A9B6C7D02 /* DoquizQualityCheck.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -191,6 +268,7 @@
 				0EE20E46899AB9920E11EC55 /* Doquiz */,
 				3E2136915EC3185D46B7E362 /* DoquizTests */,
 				7E8C7574EAFE8168A2FAE549 /* DoquizUITests */,
+				4A7C21D0E1F2435A9B6C7D01 /* DoquizQualityCheck */,
 			);
 		};
 /* End PBXProject section */
@@ -204,6 +282,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5A1C0E7B3D9F4A2E8B6C1D05 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A7C21D0E1F2435A9B6C7D07 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -228,6 +313,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E86BB7720FDFAFD1BBB4CA39 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A7C21D0E1F2435A9B6C7D05 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -509,6 +601,48 @@
 			};
 			name = Debug;
 		};
+		4A7C21D0E1F2435A9B6C7D09 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.bannzai.doquiz.qualitycheck;
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		4A7C21D0E1F2435A9B6C7D0A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.bannzai.doquiz.qualitycheck;
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -544,6 +678,15 @@
 			buildConfigurations = (
 				BDAE475484C4F57E0D90E78A /* Debug */,
 				7A5C1769B8CE5B821063C0FE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4A7C21D0E1F2435A9B6C7D08 /* Build configuration list for PBXNativeTarget "DoquizQualityCheck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4A7C21D0E1F2435A9B6C7D09 /* Debug */,
+				4A7C21D0E1F2435A9B6C7D0A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
