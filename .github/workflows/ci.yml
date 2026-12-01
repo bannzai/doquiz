@@ -158,6 +158,24 @@ jobs:
       - name: 報告を確かめる
         run: |
           jq -e '(.runs | length) == 2 and all(.runs[]; .status == "ok")' tmp/quality-check/report.json
+      # 使えない組み合わせを skipped で報告に足す分岐を通す。この runner には OPENAI_API_KEY が無いため、
+      # OpenAI の 2 つの入力はどちらも「API キーが保存されていない」で skipped になる。
+      - name: 使えない組み合わせを skipped で書き出す
+        run: |
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --models openAI --output tmp/quality-check-skipped
+          jq -e '(.runs | length) == 4 and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI")' \
+            tmp/quality-check-skipped/report.json
+      # 引数を読めない時は 2、録画が無い時は 1 で終わり、報告を書き出さないことを確かめる。
+      - name: 失敗の終了コードを確かめる
+        run: |
+          set +e
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck --fake-models
+          test $? -eq 2 || { echo "知らない引数で 2 にならなかった"; exit 1; }
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --recordings tmp/no-recordings --output tmp/quality-check-no-recordings
+          test $? -eq 1 || { echo "録画が無い時に 1 にならなかった"; exit 1; }
+          test ! -e tmp/quality-check-no-recordings/report.json || { echo "録画が無いのに報告を書いた"; exit 1; }
       - name: 報告を残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

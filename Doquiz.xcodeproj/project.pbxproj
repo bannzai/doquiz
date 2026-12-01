@@ -39,6 +39,7 @@
 		4A7C21D0E1F2435A9B6C7D04 /* Exceptions for "Doquiz" folder in "DoquizQualityCheck" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				DeveloperMenu/ErrorReportingPageTextExtractor.swift,
 				DeveloperMenu/PageQuotingQuizEngine.swift,
 				DeveloperMenu/QualityCheckOptions.swift,
 				DeveloperMenu/QualityCheckReport.swift,

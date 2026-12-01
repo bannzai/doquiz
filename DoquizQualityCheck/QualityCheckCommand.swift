@@ -54,7 +54,7 @@
                                 result: try await runSampleReadingPipeline(
                                     videoURL: videoURL,
                                     correctPageTexts: sampleReadingPageMarkups.map { sampleReadingCorrectPageText(pageMarkup: $0) },
-                                    pageTextExtractor: ErrorReportingPageTextExtractor(pageTextExtractor: VisionPageTextExtractor()),
+                                    pageTextExtractor: ErrorReportingPageTextExtractor(pageTextExtractor: VisionPageTextExtractor(), writeFailure: { writeStandardError(text: $0) }),
                                     makeQuizEngine: makeQuizEngine,
                                     // 4 種類の全部で作るのは、問いの種類ごとの出来を同じ録画で比べるため
                                     questionKinds: QuestionKind.allCases,
@@ -90,24 +90,5 @@
     /// `text` を改行付きで標準エラーに書く。
     nonisolated func writeStandardError(text: String) {
         FileHandle.standardError.write(Data((text + "\n").utf8))
-    }
-
-    /// 本文の抽出に失敗した時に、失敗の説明を標準エラーに書いてから同じ error を投げ直す `PageTextExtractor`。
-    ///
-    /// ページを足す処理 (`saveCapturedPages`) は抽出の失敗を飛ばして次の画像へ進むため、品質チェックでページが 0 になった時に、
-    /// 抽出に失敗したのか本文が空だったのかを出力で見分けるために包む。
-    nonisolated struct ErrorReportingPageTextExtractor: PageTextExtractor {
-        /// 包む抽出。
-        let pageTextExtractor: any PageTextExtractor
-
-        /// `pageTextExtractor` で抽出した本文を返す。失敗した時は説明を標準エラーに書いて、同じ error を投げる。
-        func extractPageText(image: CGImage) async throws -> String {
-            do {
-                return try await pageTextExtractor.extractPageText(image: image)
-            } catch {
-                writeStandardError(text: "本文の抽出に失敗した: \(error)")
-                throw error
-            }
-        }
     }
 #endif

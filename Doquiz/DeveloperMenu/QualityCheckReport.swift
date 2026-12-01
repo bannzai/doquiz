@@ -5,6 +5,11 @@
     ///
     /// 見本の録画ごと・問いの作り方 (入力 × モデル) ごとに、録画から問いまでを通しで動かした結果 (`runSampleReadingPipeline`) を並べる。
     /// JSON は前の回と値を比べるため、テキストは人が表で読むために書き出す。
+    ///
+    /// 報告の型 (`QualityCheckRun`・`QualityCheckCapturedPage`・`QualityCheckQuestion`) を通しの結果 (`SampleReadingPipelineResult`) と
+    /// `Question`・`CapturedPage` から分けて置くのは、JSON に書き出すため。`Question` と `CapturedPage` は SwiftData の `@Model` で
+    /// 読書の記録への参照を持ち、そのままでは JSON にできない。通しの結果も tuple と `Duration`・`any Error` を持つため Codable にできない。
+    /// 報告は SwiftData を使わずに jq と人が読む形にする (CI の jq と前の回との比較)。
     nonisolated struct QualityCheckReport: Codable, Equatable {
         /// 実行を始めた日時。
         let startedDateTime: Date
