@@ -40,9 +40,8 @@ func questionRejectionReason(
     guard !evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: question.evidenceQuote.filter { !$0.isWhitespace }).isEmpty else {
         return .evidenceQuoteEmpty
     }
-    guard
-        isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: currentReadingText)
-            || isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: previousReadingText)
+    guard isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: currentReadingText)
+        || isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: previousReadingText)
     else {
         return .evidenceQuoteNotInReadingText
     }
@@ -67,21 +66,38 @@ private let evidenceQuoteEnclosingBrackets: [(opening: Character, closing: Chara
 /// 空白と改行を除いた `evidenceQuote` が `evidenceQuoteEnclosingBrackets` の 1 組で囲まれている時は囲みを除いた文字列を、そうでない時はそのまま返す。
 private func evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: String) -> String {
     guard let first = evidenceQuote.first, let last = evidenceQuote.last, evidenceQuote.count >= 2,
-        evidenceQuoteEnclosingBrackets.contains(where: { $0.opening == first && $0.closing == last })
+          evidenceQuoteEnclosingBrackets.contains(where: { $0.opening == first && $0.closing == last })
     else {
         return evidenceQuote
     }
     return String(evidenceQuote.dropFirst().dropLast())
 }
 
+/// `readingText` の行のうち、ひらがなかカタカナ (長音符を含む) だけからなる行を除いた本文を返す。
+///
+/// 文字認識はルビを本文の行の間に 1 行として抽出し (例: 「船に届」「むてき」「かない。」の 3 行)、モデルはルビを除いた文を引用するため
+/// (2026-12-01 に品質チェックで観測。issue https://github.com/bannzai/doquiz/issues/131 )。比べる時だけに使い、保存する本文は変えない。
+private func readingTextWithoutKanaOnlyLines(readingText: String) -> String {
+    readingText
+        .split(separator: "\n", omittingEmptySubsequences: false)
+        .filter { line in
+            let trimmedLine = line.trimmingCharacters(in: .whitespaces)
+            return trimmedLine.isEmpty
+                || !trimmedLine.unicodeScalars.allSatisfy { ("\u{3041}"..."\u{30FF}").contains($0) }
+        }
+        .joined(separator: "\n")
+}
+
 /// 根拠の引用 `evidenceQuote` が本文 `readingText` に含まれるかを返す。
 ///
 /// - 空白と改行は除いて比べる (ページの本文は画面の行ごとに改行が入っていて、モデルは行をつないだ文を引用として返しうるため)
 /// - 引用がそのままで含まれない時は、両端の囲み (`evidenceQuoteEnclosingBrackets`) を除いた引用でも比べる (本文自体の括弧を含む引用はそのままで合うため)
+/// - 本文がそのままで含まない時は、ひらがなかカタカナだけの行 (ルビ) を除いた本文でも比べる (`readingTextWithoutKanaOnlyLines`)
 func isEvidenceQuoteInReadingText(evidenceQuote: String, readingText: String) -> Bool {
     let comparedEvidenceQuote = evidenceQuote.filter { !$0.isWhitespace }
-    let comparedReadingText = readingText.filter { !$0.isWhitespace }
-    return [comparedEvidenceQuote, evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: comparedEvidenceQuote)]
+    let comparedEvidenceQuotes = [comparedEvidenceQuote, evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: comparedEvidenceQuote)]
         .filter { !$0.isEmpty }
-        .contains { comparedReadingText.contains($0) }
+    return [readingText, readingTextWithoutKanaOnlyLines(readingText: readingText)]
+        .map { $0.filter { !$0.isWhitespace } }
+        .contains { comparedReadingText in comparedEvidenceQuotes.contains { comparedReadingText.contains($0) } }
 }
