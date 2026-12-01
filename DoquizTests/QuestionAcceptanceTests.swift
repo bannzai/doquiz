@@ -155,4 +155,100 @@ import Testing
             ) == .modelAnswerNotInChoices
         )
     }
+
+    /// 見本の本の横書きの録画から OCR で抽出したページの本文 (2026-12-01 に余った Mac の品質チェックで観測した値)。
+    /// 「霧笛」のルビ「むてき」が、本文の行の間に 1 行として入っている。
+    private let observedRubyPageText = "三小\n霧の濃い日は、灯りだけでは船に届\nむてき\nかない。三枝は霧笛を三十秒おきに鳴\nらし、沖の漁船に岬の位置を知らせ\nた。"
+
+    /// 本文の行の間にルビだけの行 (ひらがなかカタカナだけの行) があっても、ルビを除いた本文と同じ引用は残る (観測した値で再現)。
+    @Test func ルビだけの行を挟んだ本文と同じ引用は残る() {
+        #expect(
+            questionRejectionReason(
+                question: makeQuestion(
+                    kind: .written,
+                    choices: [],
+                    modelAnswer: "霧笛",
+                    evidenceQuote: "霧の濃い日は、灯りだけでは船に届かない。三枝は霧笛を三十秒おきに鳴らし、沖の漁船に岬の位置を知らせた。"
+                ),
+                selectedQuestionKinds: [.written],
+                currentReadingText: observedRubyPageText,
+                previousReadingText: ""
+            ) == nil
+        )
+    }
+
+    /// ルビだけの行を除くのは比べる時だけで、ルビの行を含む引用も残る。
+    @Test func ルビだけの行を含む引用も残る() {
+        #expect(
+            questionRejectionReason(
+                question: makeQuestion(kind: .written, choices: [], modelAnswer: "霧笛", evidenceQuote: "船に届むてきかない。"),
+                selectedQuestionKinds: [.written],
+                currentReadingText: observedRubyPageText,
+                previousReadingText: ""
+            ) == nil
+        )
+    }
+
+    /// ひらがなかカタカナだけでない行 (漢字を含む行) は除かないため、その行を飛ばした引用は捨てられる (境界)。
+    @Test func 漢字を含む行を飛ばした引用は捨てられる() {
+        #expect(
+            questionRejectionReason(
+                question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: "吾輩はまだ無い。"),
+                selectedQuestionKinds: [.written],
+                currentReadingText: "吾輩は\n猫である。名前は\nまだ無い。",
+                previousReadingText: ""
+            ) == .evidenceQuoteNotInReadingText
+        )
+    }
+
+    /// 引用の全体が「」か『』で囲まれていても、囲みを除いて本文と同じなら残る (観測した値で再現)。
+    @Test(arguments: ["「吾輩は猫である。」", "『吾輩は猫である。』", " 「吾輩は猫である。」\n"])
+    func 括弧で囲んだ引用は囲みを除いて比べる(evidenceQuote: String) {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote),
+                selectedQuestionKinds: [.written]
+            ) == nil
+        )
+    }
+
+    /// 囲みは引用の両端の 1 組だけを除く。片側だけの括弧・中身の言い換え・括弧だけの引用は捨てられる (境界)。
+    @Test(arguments: [
+        ("「吾輩は猫である。", QuestionRejectionReason.evidenceQuoteNotInReadingText),
+        ("「吾輩は犬である。」", QuestionRejectionReason.evidenceQuoteNotInReadingText),
+        ("「吾輩は猫である。』", QuestionRejectionReason.evidenceQuoteNotInReadingText),
+        ("「」", QuestionRejectionReason.evidenceQuoteEmpty),
+    ])
+    func 囲みを除いても本文に無い引用は捨てられる(evidenceQuote: String, rejectionReason: QuestionRejectionReason) {
+        #expect(
+            self.rejectionReason(
+                question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote),
+                selectedQuestionKinds: [.written]
+            ) == rejectionReason
+        )
+    }
+
+    /// 本文自体が「」を含む時は、囲みを含めた引用もそのまま本文と比べて残る。
+    @Test func 本文の括弧を含む引用は残る() {
+        #expect(
+            questionRejectionReason(
+                question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: "「吾輩は猫である。」"),
+                selectedQuestionKinds: [.written],
+                currentReadingText: "彼は「吾輩は猫である。」と言った。",
+                previousReadingText: ""
+            ) == nil
+        )
+    }
+
+    /// 本文の言葉を言い換えた引用 (画像の入力で観測した「日誌」を「日記」にした引用) は、囲みを除いても捨てられる。
+    @Test func 言い換えた引用は捨てられる() {
+        #expect(
+            questionRejectionReason(
+                question: makeQuestion(kind: .written, choices: [], modelAnswer: "日誌", evidenceQuote: "「その日の霧の濃さを日記に書きとめる。」"),
+                selectedQuestionKinds: [.written],
+                currentReadingText: "拭き終えると、窓から沖を眺めて、\nその日の霧の濃さを日誌に書きとめ\nる。",
+                previousReadingText: ""
+            ) == .evidenceQuoteNotInReadingText
+        )
+    }
 }
