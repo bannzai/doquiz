@@ -1,4 +1,5 @@
 #if DEBUG
+    import CoreGraphics
     import Foundation
     import SwiftData
 
@@ -11,28 +12,39 @@
         let capturedPageMatches: [(capturedPage: CapturedPage, closestCorrectPageIndex: Int, matchRate: Double)]
         /// 正解のページごとの、最も近い録画から足したページとの一致の度合い。正解の順。録画から足したページが無い時は、どのページも 0。
         let correctPageMatchRates: [Double]
-        /// 作った問いと、その根拠の引用が正解の本文のどこかに (空白と改行を除いて) そのまま含まれるか。問いを作った順。
+        /// 作った問いと、その根拠の引用が正解の本文のどこかに (空白と改行を除いて) そのまま含まれるか。問いを作った順。問いを作れなかった時は空。
         let questionEvidenceChecks: [(question: Question, evidenceQuoteIsInCorrectText: Bool)]
+        /// 録画から画面を取り出してページを足し終えるまでにかかった時間 (本文の抽出を含む)。
+        let pageSavingDuration: Duration
+        /// 問いを作り終えるまで (作れなかった時は失敗するまで) にかかった時間 (モデルを呼ぶ時間を含む)。
+        let questionMakingDuration: Duration
+        /// 問いを作れなかった時の error (`makeQuizQuestions` が投げたもの)。作れた時は nil。
+        ///
+        /// 投げずに結果に入れるのは、問いの段が失敗しても、抽出した本文と一致の度合いを比べる材料として残すため (品質チェックの macOS アプリ `DoquizQualityCheck`)。
+        let questionMakingError: (any Error)?
     }
 
     /// 見本の読書の画面の録画 `videoURL` を、アプリの取り込みの後の処理 (ページの見分け・本文の抽出・問いの作成) にそのまま通し、
     /// 段ごとの結果を正解の本文 `correctPageTexts` と比べて返す。
     ///
     /// 取り込みの部品だけを動画の読み出し (`VideoScreenCapture`) に差し替え、ページを足す処理は `saveCapturedPages`、問いを作る処理は `makeQuizQuestions` を使う。
+    /// 足したページの画像はメモリの中にだけ持ち、問いを作る前に `makeQuizEngine` へ渡す (画像の入力で問いを作るため。保存データには書かない)。
     /// 動画からは `readingPauseAfterEachImage` ごとの画面を取り出す。ページを足す処理は、待たずに次の画面へ進む (動画の時間の上で間隔を空けているため)。
     /// 本・読書の記録・ページ・問いを `modelContext` に保存する (呼び出し側は、端末に書き込まないメモリ内の保存先を渡す。`.claude/rules/swiftdata.md`)。
     /// 冪等ではない: 呼ぶたびに本と読書の記録を 1 件ずつ作り、ページと問いを足す。
     /// - Parameters:
     ///   - correctPageTexts: 録画に映る本の正解の本文。読む順のページごと
     ///   - pageTextExtractor: 本文の抽出 (アプリは `VisionPageTextExtractor`)
-    ///   - quizEngine: 問いの作成 (端末内のモデルか、偽の生成器)
+    ///   - makeQuizEngine: 問いの作成 (端末内のモデルか、偽の生成器) を返す。ページを足し終えた後に 1 回呼び、足したページの画像を取り込んだ順に渡す
+    ///     (ページの本文と同じ数・同じ順)
     ///   - questionKinds: 本の出題の設定の、出題する問いの種類
-    /// - Throws: 動画を読めない時、保存に失敗した時、`quizEngine` が問いを作れなかった時と使えない時 (`makeQuizQuestions` と同じ error)
+    /// - Throws: 動画を読めない時と、本・読書の記録・ページの保存に失敗した時。`makeQuizEngine` が返した生成器が問いを作れなかった時と使えない時は投げずに、
+    ///   `questionMakingError` に入れて返す
     func runSampleReadingPipeline(
         videoURL: URL,
         correctPageTexts: [String],
         pageTextExtractor: any PageTextExtractor,
-        quizEngine: any QuizEngine,
+        makeQuizEngine: (_ capturedPageImages: [CGImage]) -> any QuizEngine,
         questionKinds: [QuestionKind],
         modelContext: ModelContext
     ) async throws -> SampleReadingPipelineResult {
@@ -44,6 +56,9 @@
 
         // ページの取り込んだ日時は、取り込んだ順に並ぶよう、読書を始めた日時から 1 秒ずつ進める (並べる処理が日時の順で並べるため)。
         var capturedPageCount = 0
+        var capturedPageImages: [CGImage] = []
+        let clock = ContinuousClock()
+        let pageSavingStart = clock.now
         try await saveCapturedPages(
             capturedImages: try await VideoScreenCapture(videoURL: videoURL, frameInterval: readingPauseAfterEachImage).start(),
             readingSession: readingSession,
@@ -54,17 +69,27 @@
                 return readingSession.startedDateTime.addingTimeInterval(TimeInterval(capturedPageCount))
             },
             pauseAfterEachImage: .zero,
-            // 見本の読書はページの画像を持たない (問いは渡された quizEngine で作り、画像の入力は本の画面の読書だけで使うため)
-            keepPageImage: { _ in },
+            keepPageImage: { capturedPageImages.append($0) },
             save: { try modelContext.save() }
         )
-        let questions = try await makeQuizQuestions(
-            book: book,
-            readingSession: readingSession,
-            quizEngine: quizEngine,
-            modelContext: modelContext,
-            save: { try modelContext.save() }
-        )
+        let pageSavingDuration = clock.now - pageSavingStart
+        let questionMakingStart = clock.now
+        let questions: [Question]
+        let questionMakingError: (any Error)?
+        do {
+            questions = try await makeQuizQuestions(
+                book: book,
+                readingSession: readingSession,
+                quizEngine: makeQuizEngine(capturedPageImages),
+                modelContext: modelContext,
+                save: { try modelContext.save() }
+            )
+            questionMakingError = nil
+        } catch {
+            questions = []
+            questionMakingError = error
+        }
+        let questionMakingDuration = clock.now - questionMakingStart
 
         let capturedPages = readingSession.capturedPages.sorted { $0.capturedDateTime < $1.capturedDateTime }
         let correctText = sampleReadingComparedText(text: correctPageTexts.joined())
@@ -79,7 +104,10 @@
             },
             questionEvidenceChecks: questions.map { question in
                 (question, correctText.contains(sampleReadingComparedText(text: question.evidenceQuote)))
-            }
+            },
+            pageSavingDuration: pageSavingDuration,
+            questionMakingDuration: questionMakingDuration,
+            questionMakingError: questionMakingError
         )
     }
 

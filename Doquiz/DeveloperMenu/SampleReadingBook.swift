@@ -1,7 +1,12 @@
 #if DEBUG
     import CoreText
     import Foundation
-    import UIKit
+    // 品質チェックの macOS アプリ (`DoquizQualityCheck`) とこのファイルを共有するため、段落の書式 (NSMutableParagraphStyle) をどちらの OS でも読み込む。
+    #if canImport(UIKit)
+        import UIKit
+    #else
+        import AppKit
+    #endif
 
     /// 開発者メニューの見本の読書の画面に出す本の名前。
     let sampleReadingBookTitle = "岬の灯りと霧の日誌"
