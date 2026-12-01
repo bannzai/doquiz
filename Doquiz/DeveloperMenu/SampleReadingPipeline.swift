@@ -12,9 +12,9 @@
         let capturedPageMatches: [(capturedPage: CapturedPage, closestCorrectPageIndex: Int, matchRate: Double)]
         /// 正解のページごとの、最も近い録画から足したページとの一致の度合い。正解の順。録画から足したページが無い時は、どのページも 0。
         let correctPageMatchRates: [Double]
-        /// 作った問いと、その根拠の引用が正解の本文のどこかに (空白と改行を除いて) そのまま含まれるか。問いを作った順。問いを作れなかった時は空。
+        /// 作った問いと、その根拠の引用が正解の本文のどこかに、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。問いを作った順。問いを作れなかった時は空。
         let questionEvidenceChecks: [(question: Question, evidenceQuoteIsInCorrectText: Bool)]
-        /// モデルが返したが検査で捨てた問いと、捨てた理由と、その根拠の引用が正解の本文のどこかに (空白と改行を除いて) そのまま含まれるか。
+        /// モデルが返したが検査で捨てた問いと、捨てた理由と、その根拠の引用が正解の本文のどこかに、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。
         /// 生成器が `recordQuestionAttempt` に渡した順。生成器が結果を渡さない時 (偽の生成器) と、問いの段まで進まなかった時は空。
         let rejectedQuestionChecks: [(question: Question, rejectionReason: QuestionRejectionReason, evidenceQuoteIsInCorrectText: Bool)]
         /// モデルが問い 1 問を返せなかった時の error。生成器が `recordQuestionAttempt` に渡した順。

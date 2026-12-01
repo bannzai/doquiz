@@ -81,7 +81,7 @@
         let modelAnswer: String
         /// 根拠の引用。
         let evidenceQuote: String
-        /// 根拠の引用が正解の本文に (空白と改行を除いて) そのまま含まれるか。
+        /// 根拠の引用が正解の本文に、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。
         let evidenceQuoteIsInCorrectText: Bool
     }
 

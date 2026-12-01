@@ -24,16 +24,18 @@ private nonisolated func isKanaOnlyLine(recognizedLine: RecognizedLine) -> Bool 
     return !trimmedTranscript.isEmpty && trimmedTranscript.unicodeScalars.allSatisfy { scalar in kanaScalarRanges.contains { $0.contains(scalar) } }
 }
 
-/// `recognizedLine` の太さ (枠の幅と高さの短い方。横書きは高さ、縦書きは幅) を返す。
-private nonisolated func lineThickness(recognizedLine: RecognizedLine) -> CGFloat {
-    min(recognizedLine.boundingBox.width, recognizedLine.boundingBox.height)
+/// `recognizedLine` の、本文の行 `bodyLine` の太さと同じ向きの長さを返す。`bodyLine` の枠が横に長い (横書き) なら高さ、縦に長い (縦書き) なら幅。
+///
+/// 仮名だけの行の枠の短い方を太さにしないのは、1〜2 文字の行 (例: 「し」) は枠の幅の方が短くなりうり、文字の大きさが本文と同じでも細い行に見えるため。
+private nonisolated func lineThickness(recognizedLine: RecognizedLine, bodyLine: RecognizedLine) -> CGFloat {
+    bodyLine.boundingBox.width >= bodyLine.boundingBox.height ? recognizedLine.boundingBox.height : recognizedLine.boundingBox.width
 }
 
 /// `recognizedLines` から、ルビの行を除いた行を元の順で返す。
 ///
 /// ルビの行は、仮名だけの行 (`isKanaOnlyLine`) のうち、後ろに仮名だけでない行 (ルビを振った本文の行) があり、太さが、
 /// 前と後ろで最も近い仮名だけでない行の太さのどちらと比べても `rubyLineThicknessRatio` 倍より細い行。文字認識はルビを本文の行の間に
-/// 1 行として返し (2026-12-01 に見本の録画の品質チェックで、「船に届」「むてき」「かない。」の 3 行を観測)、本文の文が途中で切れて、
+/// 1 行として返し (太さは `lineThickness` で、本文の行と同じ向きで測る。2026-12-01 に見本の録画の品質チェックで、「船に届」「むてき」「かない。」の 3 行を観測)、本文の文が途中で切れて、
 /// 端末内のモデルがルビを除いて引用した文が本文と合わなくなるため。
 ///
 /// - 文字列の形と太さの両方を見るのは、ひらがなだけの本文の行 (例: 「かならず」) と、漢字を含む行を除かないため
@@ -51,8 +53,11 @@ nonisolated func recognizedLinesWithoutRubyLines(recognizedLines: [RecognizedLin
             return true
         }
         return ![recognizedLines[..<recognizedLineIndex].last { !isKanaOnlyLine(recognizedLine: $0) }, nextBodyLine]
-            .compactMap { $0.map { lineThickness(recognizedLine: $0) } }
-            .allSatisfy { lineThickness(recognizedLine: recognizedLine) < $0 * rubyLineThicknessRatio }
+            .compactMap { $0 }
+            .allSatisfy {
+                lineThickness(recognizedLine: recognizedLine, bodyLine: $0)
+                    < lineThickness(recognizedLine: $0, bodyLine: $0) * rubyLineThicknessRatio
+            }
     }
     .map(\.element)
 }

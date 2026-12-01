@@ -207,4 +207,26 @@ struct RubyLineTests {
             ]).map(\.transcript) == ["霧の濃い日は、灯りだけでは船に届", "むてき"]
         )
     }
+
+    /// 横書きの、本文と同じ大きさの 1 文字の仮名だけの行 (枠の幅が本文の行の高さより狭い) は、高さで比べて除かない (代わりのレビューの指摘の再現)。
+    @Test func 本文と同じ大きさの1文字の仮名だけの行は残る() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
+                RecognizedLine(transcript: "り", boundingBox: CGRect(x: 60, y: 840, width: 20, height: 40)),
+                RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 780, width: 1000, height: 40)),
+            ]).map(\.transcript) == ["霧の濃い日は、灯りだけでは船に届", "り", "かない。三枝は霧笛を三十秒おきに鳴"]
+        )
+    }
+
+    /// 縦書きの、本文と同じ大きさの 1 文字の仮名だけの行 (枠の高さが本文の行の幅より低い) は、幅で比べて除かない。
+    @Test func 縦書きの本文と同じ大きさの1文字の仮名だけの行は残る() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 1000, y: 100, width: 40, height: 1000)),
+                RecognizedLine(transcript: "り", boundingBox: CGRect(x: 940, y: 100, width: 40, height: 20)),
+                RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 880, y: 100, width: 40, height: 1000)),
+            ]).map(\.transcript) == ["霧の濃い日は、灯りだけでは船に届", "り", "かない。三枝は霧笛を三十秒おきに鳴"]
+        )
+    }
 }
