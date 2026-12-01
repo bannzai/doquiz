@@ -14,22 +14,22 @@ nonisolated struct VisionPageTextExtractor: PageTextExtractor {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.recognitionLanguages = [Locale.Language(identifier: "ja-JP")]
-        let observations = try await request.perform(on: image, orientation: nil)
-            .filter { !isNonBodyLine(transcript: $0.transcript, boundingBox: $0.boundingBox.cgRect) }
         return recognizedLinesWithoutRubyLines(
-            recognizedLines: observations.map { observation in
-                let boundingBox = observation.boundingBox.cgRect
-                // 枠は画像の幅と高さを 1 とした座標のため、行の太さを幅と高さで比べられるよう画素の単位に直す
-                return RecognizedLine(
-                    transcript: observation.transcript,
-                    boundingBox: CGRect(
-                        x: boundingBox.minX * CGFloat(image.width),
-                        y: boundingBox.minY * CGFloat(image.height),
-                        width: boundingBox.width * CGFloat(image.width),
-                        height: boundingBox.height * CGFloat(image.height)
+            recognizedLines: try await request.perform(on: image, orientation: nil)
+                .filter { !isNonBodyLine(transcript: $0.transcript, boundingBox: $0.boundingBox.cgRect) }
+                .map { observation in
+                    let boundingBox = observation.boundingBox.cgRect
+                    // 枠は画像の幅と高さを 1 とした座標のため、行の太さを幅と高さで比べられるよう画素の単位に直す
+                    return RecognizedLine(
+                        transcript: observation.transcript,
+                        boundingBox: CGRect(
+                            x: boundingBox.minX * CGFloat(image.width),
+                            y: boundingBox.minY * CGFloat(image.height),
+                            width: boundingBox.width * CGFloat(image.width),
+                            height: boundingBox.height * CGFloat(image.height)
+                        )
                     )
-                )
-            }
+                }
         )
         .map(\.transcript)
         .joined(separator: "\n")

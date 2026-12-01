@@ -80,8 +80,8 @@ private func evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: String) -> Str
 /// - 引用がそのままで含まれない時は、両端の囲み (`evidenceQuoteEnclosingBrackets`) を除いた引用でも比べる (本文自体の括弧を含む引用はそのままで合うため)
 func isEvidenceQuoteInReadingText(evidenceQuote: String, readingText: String) -> Bool {
     let comparedEvidenceQuote = evidenceQuote.filter { !$0.isWhitespace }
-    let comparedEvidenceQuotes = [comparedEvidenceQuote, evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: comparedEvidenceQuote)]
-        .filter { !$0.isEmpty }
     let comparedReadingText = readingText.filter { !$0.isWhitespace }
-    return comparedEvidenceQuotes.contains { comparedReadingText.contains($0) }
+    return [comparedEvidenceQuote, evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: comparedEvidenceQuote)]
+        .filter { !$0.isEmpty }
+        .contains { comparedReadingText.contains($0) }
 }
