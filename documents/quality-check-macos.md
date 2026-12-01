@@ -33,7 +33,7 @@ remote-mac run bannzai/doquiz <ブランチか commit> -- '
 
 - `run` の最後の出力が `report.txt` の中身。ファイルは `remote-mac sync bannzai/doquiz <ブランチか commit>` が出す向こうの worktree の `tmp/quality-check/` にあり、`scp bannzai-mbp-3:<worktree>/tmp/quality-check/report.json tmp/` で手元に取り出せる
 - 端末内のモデルは、向こうの Apple Intelligence が有効な時だけ使える。使えない時は `skipped` (「端末内のモデルが使えない」) になる
-- PCC (`privateCloudCompute`) は、開発用の署名 (ad hoc) のアプリでは `com.apple.developer.private-cloud-compute` の entitlement を持たないため、使えないと答える見込み (未確認)。使えない時は `skipped` (「PCC が使えない」) になる。PCC を最後に動かすのは、PCC で落ちても、それより前の組み合わせの報告を残すため
+- PCC (`privateCloudCompute`) は、2026-12-01 に bannzai-mbp-3 で動かした時、4 つの組み合わせのどれも `failed` (`FoundationModels.LanguageModelError Code=-1`) になった。開発用の署名 (ad hoc) で `com.apple.developer.private-cloud-compute` の entitlement を持たないことが原因かは未確認。PCC は全部の録画のほかのモデルの後に動かす (PCC で落ちても、それより前の組み合わせの報告を全部の録画で残すため)
 - 外部の LLM (OpenAI・Gemini) の API キーは、アプリが環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読む (値は報告にも出力にも書かない)。キーを bannzai-mbp-3 に渡す決まりはまだ無いため、上のコマンドでは外部の LLM の組み合わせは `skipped` (「API キーが保存されていない」) になる
 - 録画 2 本 × 入力 2 通り × モデルの数だけ組み合わせがあり、端末内のモデル 1 つで数分かかる
 
