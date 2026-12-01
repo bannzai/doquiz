@@ -87,6 +87,8 @@ private struct AttemptRecordingQuizEngine: QuizEngine {
 ///
 /// 0.9 にした理由: CI の xcode-27 の runner で測った値 ( https://github.com/bannzai/doquiz/actions/runs/46388374348 ) は、
 /// 正解のページごとの一致の度合いの最も低いものが横書きで 0.944、縦書きで 0.966 だった (差の多くは、ルビを本文とは別の行として読んだ文字。例: 「しおみ」「むてき」)。
+/// ルビの行を除くようにした後 (issue https://github.com/bannzai/doquiz/issues/131 ) は、bannzai-mbp-3 の品質チェックで横書き 0.966・縦書き 0.975 だった
+/// (CI の runner では測り直していないため、下限は変えていない)。
 /// 同じ録画でも Xcode・Vision の版が変わると読み方が変わりうるため、実測の最低から 0.04 ほど下げた。
 /// 本文の後ろの半分を捨てる壊した写しは 0.5 前後になり、この下限で見つかる (`本文の抽出を壊すと一致の度合いが下限を下回る`)。
 private let sampleReadingMatchRateLowerBound = 0.9
