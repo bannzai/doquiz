@@ -26,6 +26,51 @@ nonisolated private struct HalfDroppingPageTextExtractor: PageTextExtractor {
     }
 }
 
+/// 受け取った今回の読書のページごとに、`collectAcceptableQuestions` で記述の問いを 3 問ずつ作ろうとし、
+/// 1 問目は本文に無い引用で検査に捨てられ、2 問目は失敗し、3 問目は本文の最初の行を引用して通る、偽の `QuizEngine`。
+/// 問いごとの結果 (`recordQuestionAttempt`) が通しの結果に届くことを、モデルを呼ばずに確かめるために使う。
+private struct AttemptRecordingQuizEngine: QuizEngine {
+    /// 端末内のモデルが使えるか。問いの段まで進めるため、使えることにする。
+    let availability = SystemLanguageModel.Availability.available
+    /// 問い 1 問ごとの結果を受け取る。
+    let recordQuestionAttempt: (QuestionAttempt) -> Void
+
+    /// 2 問目の失敗を表す error。
+    struct SecondQuestionError: Error {}
+
+    /// ページごとに 3 問を作ろうとし、検査を通った問いを返す。前の読書と出題への希望は読まない。
+    func makeQuestions(currentReadingPageTexts: [String], previousReadingPageTexts: [String], questionKinds: [QuestionKind], questionGuidance: String?) async throws -> [Question] {
+        try await collectAcceptableQuestions(
+            questionPlans: currentReadingPageTexts.flatMap { pageText in
+                Array(repeating: (questionKind: QuestionKind.written, currentReadingText: pageText, previousReadingText: ""), count: 3)
+            },
+            selectedQuestionKinds: questionKinds,
+            makeQuestion: { questionPlanIndex, questionPlan in
+                switch questionPlanIndex % 3 {
+                case 0:
+                    return assembleQuestion(questionKind: .written, questionText: "問い", modelAnswer: "答え", wrongChoices: [], evidenceQuote: "本文に無い引用")
+                case 1:
+                    throw SecondQuestionError()
+                default:
+                    return assembleQuestion(
+                        questionKind: .written,
+                        questionText: "問い",
+                        modelAnswer: "答え",
+                        wrongChoices: [],
+                        evidenceQuote: String(questionPlan.currentReadingText.split(separator: "\n").first ?? "")
+                    )
+                }
+            },
+            recordQuestionAttempt: recordQuestionAttempt
+        )
+    }
+
+    /// どの答えにも合っていると返す (判定は、この偽物を使う確かめの対象外のため)。
+    func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
+        true
+    }
+}
+
 /// 正解の本文との一致の度合いの下限。正解のどのページも、録画から足したどれかのページとこの値以上に一致することを求める。
 ///
 /// 0.9 にした理由: CI の xcode-27 の runner で測った値 ( https://github.com/bannzai/doquiz/actions/runs/46388374348 ) は、
@@ -47,7 +92,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: writingDirection),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: VisionPageTextExtractor(),
-            makeQuizEngine: { _ in PageQuotingQuizEngine() },
+            makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
             questionKinds: [.written],
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )
@@ -67,7 +112,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: HalfDroppingPageTextExtractor(),
-            makeQuizEngine: { _ in PageQuotingQuizEngine() },
+            makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
             questionKinds: [.written],
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )
@@ -80,7 +125,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: FixedPageTextExtractor(pageText: ""),
-            makeQuizEngine: { _ in PageQuotingQuizEngine() },
+            makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
             questionKinds: [.written],
             modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
         )
@@ -97,7 +142,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
-            makeQuizEngine: { _ in
+            makeQuizEngine: { _, _ in
                 FixedQuizEngine(
                     availability: .available,
                     questions: ["霧の濃い日は、灯りだけでは\n船に届かない。", "霧の濃い日は、灯りだけで船に届く。"].map { evidenceQuote in
@@ -135,7 +180,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: VisionPageTextExtractor(),
-            makeQuizEngine: { capturedPageImages in
+            makeQuizEngine: { capturedPageImages, _ in
                 receivedPageImages = capturedPageImages
                 return PageQuotingQuizEngine()
             },
@@ -152,13 +197,34 @@ private let sampleReadingMatchRateLowerBound = 0.9
         #expect(receivedPageImageTexts == result.capturedPageMatches.map(\.capturedPage.text))
     }
 
+    /// 生成器が渡した問いごとの結果のうち、検査で捨てた問いは理由と正解の本文に含まれるかを付けて、失敗は error のまま、通しの結果に届くことを確かめる。
+    ///
+    /// 文字認識を動かさずに、どの画面からも決まった本文を抽出したことにして、ページを 1 つにする。
+    @Test func 問いごとの結果が通しの結果に届く() async throws {
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            correctPageTexts: correctPageTexts,
+            pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
+            makeQuizEngine: { _, recordQuestionAttempt in AttemptRecordingQuizEngine(recordQuestionAttempt: recordQuestionAttempt) },
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(result.questionMakingError == nil)
+        #expect(result.questionEvidenceChecks.map(\.evidenceQuoteIsInCorrectText) == [true])
+        #expect(result.rejectedQuestionChecks.map(\.question.evidenceQuote) == ["本文に無い引用"])
+        #expect(result.rejectedQuestionChecks.map(\.rejectionReason) == [.evidenceQuoteNotInReadingText])
+        #expect(result.rejectedQuestionChecks.map(\.evidenceQuoteIsInCorrectText) == [false])
+        #expect(result.questionAttemptErrors.count == 1)
+        #expect(result.questionAttemptErrors.first is AttemptRecordingQuizEngine.SecondQuestionError)
+    }
+
     /// 問いを作る段が失敗した時は、投げずに、足したページと一致の度合いを残したまま、問いを空にして失敗を結果に入れることを確かめる。
     @Test func 問いを作れない時も抽出した本文を残して失敗を返す() async throws {
         let result = try await runSampleReadingPipeline(
             videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
             correctPageTexts: correctPageTexts,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[0]),
-            makeQuizEngine: { _ in
+            makeQuizEngine: { _, _ in
                 FixedQuizEngine(availability: .unavailable(.modelNotReady), questions: [], modelJudgement: true)
             },
             questionKinds: [.written],

@@ -183,4 +183,48 @@ import Testing
             )
         }
     }
+
+    /// 問い 1 問ごとの結果が、計画の順に、通った問い・捨てた問いと理由・失敗の error として渡されることを確かめる。中止は渡されない。
+    @Test func 問いごとの結果が計画の順に渡される() async throws {
+        var questionAttemptLabels: [String] = []
+        _ = try await collectAcceptableQuestions(
+            questionPlans: ["一問目", "二問目", "三問目"].map { makeQuestionPlan(currentReadingText: $0) },
+            selectedQuestionKinds: [.written],
+            makeQuestion: { _, questionPlan in
+                switch questionPlan.currentReadingText {
+                case "一問目":
+                    return makeWrittenQuestion(evidenceQuote: "本文に無い引用")
+                case "二問目":
+                    throw MakeQuestionError(label: "二問目")
+                default:
+                    return makeWrittenQuestion(evidenceQuote: questionPlan.currentReadingText)
+                }
+            },
+            recordQuestionAttempt: { questionAttempt in
+                switch questionAttempt {
+                case .accepted(let question):
+                    questionAttemptLabels.append("通った \(question.evidenceQuote)")
+                case .rejected(let question, let rejectionReason):
+                    questionAttemptLabels.append("捨てた \(question.evidenceQuote) \(rejectionReason.rawValue)")
+                case .failed(let error):
+                    questionAttemptLabels.append("失敗 \((error as? MakeQuestionError)?.label ?? "")")
+                }
+            }
+        )
+        #expect(questionAttemptLabels == ["捨てた 本文に無い引用 evidenceQuoteNotInReadingText", "失敗 二問目", "通った 三問目"])
+    }
+
+    /// 中止は問いごとの結果として渡されず、そのまま投げられる。
+    @Test func 中止は問いごとの結果に渡されない() async {
+        var questionAttemptCount = 0
+        await #expect(throws: CancellationError.self) {
+            _ = try await collectAcceptableQuestions(
+                questionPlans: ["一問目"].map { makeQuestionPlan(currentReadingText: $0) },
+                selectedQuestionKinds: [.written],
+                makeQuestion: { _, _ in throw CancellationError() },
+                recordQuestionAttempt: { _ in questionAttemptCount += 1 }
+            )
+        }
+        #expect(questionAttemptCount == 0)
+    }
 }

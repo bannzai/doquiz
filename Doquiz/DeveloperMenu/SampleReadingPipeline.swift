@@ -14,6 +14,12 @@
         let correctPageMatchRates: [Double]
         /// 作った問いと、その根拠の引用が正解の本文のどこかに (空白と改行を除いて) そのまま含まれるか。問いを作った順。問いを作れなかった時は空。
         let questionEvidenceChecks: [(question: Question, evidenceQuoteIsInCorrectText: Bool)]
+        /// モデルが返したが検査で捨てた問いと、捨てた理由と、その根拠の引用が正解の本文のどこかに (空白と改行を除いて) そのまま含まれるか。
+        /// 生成器が `recordQuestionAttempt` に渡した順。生成器が結果を渡さない時 (偽の生成器) と、問いの段まで進まなかった時は空。
+        let rejectedQuestionChecks: [(question: Question, rejectionReason: QuestionRejectionReason, evidenceQuoteIsInCorrectText: Bool)]
+        /// モデルが問い 1 問を返せなかった時の error。生成器が `recordQuestionAttempt` に渡した順。
+        /// 1 問でも作れた時は `questionMakingError` が nil でも、ここには失敗した問いの error が残る。
+        let questionAttemptErrors: [any Error]
         /// 録画から画面を取り出してページを足し終えるまでにかかった時間 (本文の抽出を含む)。
         let pageSavingDuration: Duration
         /// 問いを作り終えるまで (作れなかった時は失敗するまで) にかかった時間 (モデルを呼ぶ時間を含む)。
@@ -36,7 +42,8 @@
     ///   - correctPageTexts: 録画に映る本の正解の本文。読む順のページごと
     ///   - pageTextExtractor: 本文の抽出 (アプリは `VisionPageTextExtractor`)
     ///   - makeQuizEngine: 問いの作成 (端末内のモデルか、偽の生成器) を返す。ページを足し終えた後に 1 回呼び、足したページの画像を取り込んだ順に渡す
-    ///     (ページの本文と同じ数・同じ順)
+    ///     (ページの本文と同じ数・同じ順)。問い 1 問ごとの結果を受け取る `recordQuestionAttempt` も渡し、生成器が渡した結果のうち、
+    ///     捨てた問いを `rejectedQuestionChecks` に、失敗を `questionAttemptErrors` に入れる
     ///   - questionKinds: 本の出題の設定の、出題する問いの種類
     /// - Throws: 動画を読めない時と、本・読書の記録・ページの保存に失敗した時。`makeQuizEngine` が返した生成器が問いを作れなかった時と使えない時は投げずに、
     ///   `questionMakingError` に入れて返す
@@ -44,7 +51,7 @@
         videoURL: URL,
         correctPageTexts: [String],
         pageTextExtractor: any PageTextExtractor,
-        makeQuizEngine: (_ capturedPageImages: [CGImage]) -> any QuizEngine,
+        makeQuizEngine: (_ capturedPageImages: [CGImage], _ recordQuestionAttempt: @escaping (QuestionAttempt) -> Void) -> any QuizEngine,
         questionKinds: [QuestionKind],
         modelContext: ModelContext
     ) async throws -> SampleReadingPipelineResult {
@@ -73,6 +80,7 @@
             save: { try modelContext.save() }
         )
         let pageSavingDuration = clock.now - pageSavingStart
+        var questionAttempts: [QuestionAttempt] = []
         let questionMakingStart = clock.now
         let questions: [Question]
         let questionMakingError: (any Error)?
@@ -80,7 +88,7 @@
             questions = try await makeQuizQuestions(
                 book: book,
                 readingSession: readingSession,
-                quizEngine: makeQuizEngine(capturedPageImages),
+                quizEngine: makeQuizEngine(capturedPageImages, { questionAttempts.append($0) }),
                 modelContext: modelContext,
                 save: { try modelContext.save() }
             )
@@ -104,6 +112,18 @@
             },
             questionEvidenceChecks: questions.map { question in
                 (question, correctText.contains(sampleReadingComparedText(text: question.evidenceQuote)))
+            },
+            rejectedQuestionChecks: questionAttempts.compactMap { questionAttempt in
+                guard case .rejected(let question, let rejectionReason) = questionAttempt else {
+                    return nil
+                }
+                return (question, rejectionReason, correctText.contains(sampleReadingComparedText(text: question.evidenceQuote)))
+            },
+            questionAttemptErrors: questionAttempts.compactMap { questionAttempt in
+                guard case .failed(let error) = questionAttempt else {
+                    return nil
+                }
+                return error
             },
             pageSavingDuration: pageSavingDuration,
             questionMakingDuration: questionMakingDuration,

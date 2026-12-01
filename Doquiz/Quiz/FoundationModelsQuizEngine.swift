@@ -69,6 +69,9 @@ struct FoundationModelsQuizEngine: QuizEngine {
     var currentReadingPageImages: [CGImage] = []
     /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドは API キーを使わないため)。
     var apiKey: String?
+    /// 問い 1 問ごとの結果 (通った・捨てた・失敗した) を受け取る。品質チェックの報告に出すため。
+    /// 既定は何もしない (配るビルドと開発者メニューの画面は、問いごとの結果を出さないため)。
+    var recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
 
     /// 端末内のモデルを選んでいる時は、端末内のモデルが使えるか ( https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models )。
     ///
@@ -90,7 +93,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
             : nil
     }
 
-    /// 選んだ入力とモデルで、問い 1 問ごとに新しいセッションでモデルを 1 回呼んで問いを作り、`isAcceptableQuestion` が通した問いだけを返す。
+    /// 選んだ入力とモデルで、問い 1 問ごとに新しいセッションでモデルを 1 回呼んで問いを作り、`questionRejectionReason` が捨てなかった問いだけを返す。
     ///
     /// 冪等ではない: 呼ぶたびにモデルの出力・問いの `id`・四択の選択肢の順が変わる。
     /// 本文の文字列の入力は `makePageTextQuestions`、ページの画像の入力は `makePageImageQuestions` と同じ扱いにする。
@@ -115,7 +118,8 @@ struct FoundationModelsQuizEngine: QuizEngine {
                     characterLimit: try pageTextCharacterLimit(
                         onDeviceContextSize: SystemLanguageModel.default.contextSize,
                         quizGenerationModel: quizGenerationModel
-                    )
+                    ),
+                    recordQuestionAttempt: recordQuestionAttempt
                 )
             case .pageImage:
                 return try await makePageImageQuestions(
@@ -126,7 +130,8 @@ struct FoundationModelsQuizEngine: QuizEngine {
                     currentReadingPageTexts: currentReadingPageTexts,
                     currentReadingPageImages: currentReadingPageImages,
                     questionKinds: questionKinds,
-                    questionGuidance: questionGuidance
+                    questionGuidance: questionGuidance,
+                    recordQuestionAttempt: recordQuestionAttempt
                 )
             }
         #else
@@ -144,7 +149,8 @@ struct FoundationModelsQuizEngine: QuizEngine {
                 characterLimit: try pageTextCharacterLimit(
                     onDeviceContextSize: SystemLanguageModel.default.contextSize,
                     quizGenerationModel: quizGenerationModel
-                )
+                ),
+                recordQuestionAttempt: recordQuestionAttempt
             )
         #endif
     }
@@ -200,7 +206,7 @@ func pageTextCharacterLimit(onDeviceContextSize: Int, quizGenerationModel: QuizG
 
 /// `planQuestions` が決めた問い 1 問ごとに、`makeLanguageModelSession` が返す新しいセッションでモデルを 1 回呼んで、本文の文字列から問いを作る。
 ///
-/// `characterLimit` は 1 回に渡す本文の文字数の上限 (`planQuestions` に渡す)。そのほかの引数は `QuizEngine.makeQuestions` と同じ。
+/// `characterLimit` は 1 回に渡す本文の文字数の上限 (`planQuestions` に渡す)。`recordQuestionAttempt` は `collectAcceptableQuestions` に渡す。そのほかの引数は `QuizEngine.makeQuestions` と同じ。
 /// 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ。
 /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
 func makePageTextQuestions(
@@ -209,7 +215,9 @@ func makePageTextQuestions(
     previousReadingPageTexts: [String],
     questionKinds: [QuestionKind],
     questionGuidance: String?,
-    characterLimit: Int
+    characterLimit: Int,
+    // 既定で何もしない理由は `collectAcceptableQuestions` の同じ引数と同じ
+    recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
 ) async throws -> [Question] {
     try await collectAcceptableQuestions(
         questionPlans: planQuestions(
@@ -232,7 +240,8 @@ func makePageTextQuestions(
                     )
                 )
             )
-        }
+        },
+        recordQuestionAttempt: recordQuestionAttempt
     )
 }
 
@@ -243,8 +252,8 @@ func makePageTextQuestions(
     ///   (画像を受け付けないモデルに、ほかの入力へ黙って切り替えて作ると、どの組み合わせで作った問いかが表示と違うため)
     /// - `currentReadingPageImages` は今回の読書のページの画像で、`currentReadingPageTexts` と同じ数・同じ順。数が違う時はモデルを呼ばずに
     ///   `QuizPageImageCountMismatchError` を投げる
-    /// - 作った問いの検査 (`isAcceptableQuestion`) は、モデルに渡した画像のページの本文 (OCR で読み取った文字列) で行う。前の読書は渡さない (前の読書の画像は持っていないため)
-    /// - 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ
+    /// - 作った問いの検査 (`questionRejectionReason`) は、モデルに渡した画像のページの本文 (OCR で読み取った文字列) で行う。前の読書は渡さない (前の読書の画像は持っていないため)
+    /// - 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ。`recordQuestionAttempt` は同じ関数に渡す
     ///
     /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
     func makePageImageQuestions(
@@ -253,7 +262,9 @@ func makePageTextQuestions(
         currentReadingPageTexts: [String],
         currentReadingPageImages: [CGImage],
         questionKinds: [QuestionKind],
-        questionGuidance: String?
+        questionGuidance: String?,
+        // 既定で何もしない理由は `collectAcceptableQuestions` の同じ引数と同じ
+        recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
     ) async throws -> [Question] {
         guard acceptsImages else {
             throw QuizGenerationUnavailableError(reason: imagesNotAcceptedReason)
@@ -283,7 +294,8 @@ func makePageTextQuestions(
                         Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
                     }
                 )
-            }
+            },
+            recordQuestionAttempt: recordQuestionAttempt
         )
     }
 #endif

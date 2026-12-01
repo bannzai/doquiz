@@ -3,7 +3,7 @@ import Testing
 
 @testable import Doquiz
 
-/// 端末内のモデルが返した問いの検査 (`isAcceptableQuestion`) が、出してはいけない問いだけを捨てることを確かめる。
+/// 端末内のモデルが返した問いの検査 (`questionRejectionReason`) が、出してはいけない問いだけを、当たった条件の理由で捨てることを確かめる。
 @MainActor struct QuestionAcceptanceTests {
     /// 検査に渡す、今回の読書の本文。画面の行ごとに改行が入っている。
     private let currentReadingText = "吾輩は猫である。名前は\nまだ無い。"
@@ -24,9 +24,9 @@ import Testing
         )
     }
 
-    /// `question` を、テストの本文と `selectedQuestionKinds` で検査した結果を返す。
-    private func isAcceptable(question: Question, selectedQuestionKinds: [QuestionKind]) -> Bool {
-        isAcceptableQuestion(
+    /// `question` を、テストの本文と `selectedQuestionKinds` で検査し、捨てた理由を返す (残る時は nil)。
+    private func rejectionReason(question: Question, selectedQuestionKinds: [QuestionKind]) -> QuestionRejectionReason? {
+        questionRejectionReason(
             question: question,
             selectedQuestionKinds: selectedQuestionKinds,
             currentReadingText: currentReadingText,
@@ -37,7 +37,7 @@ import Testing
     /// 選ばれた種類で、根拠の引用が本文にあり、選択式なら選択肢に模範の答えがある問いは、4 つの種類のどれも残る。
     @Test func 条件を満たす問いは残る() {
         #expect(
-            isAcceptable(
+            rejectionReason(
                 question: makeQuestion(
                     kind: .comprehension,
                     choices: ["犬", "猫", "人", "鳥"],
@@ -45,10 +45,10 @@ import Testing
                     evidenceQuote: "吾輩は猫である。"
                 ),
                 selectedQuestionKinds: [.comprehension]
-            )
+            ) == nil
         )
         #expect(
-            isAcceptable(
+            rejectionReason(
                 question: makeQuestion(
                     kind: .summaryTrueFalse,
                     choices: ["正しい", "誤り"],
@@ -56,38 +56,49 @@ import Testing
                     evidenceQuote: "吾輩は猫である。"
                 ),
                 selectedQuestionKinds: [.summaryTrueFalse]
-            )
+            ) == nil
         )
         #expect(
-            isAcceptable(
+            rejectionReason(
                 question: makeQuestion(kind: .fillInTheBlank, choices: [], modelAnswer: "猫", evidenceQuote: "吾輩は猫である。"),
                 selectedQuestionKinds: [.fillInTheBlank]
-            )
+            ) == nil
         )
         #expect(
-            isAcceptable(
+            rejectionReason(
                 question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: "吾輩は猫である。"),
                 selectedQuestionKinds: [.written]
-            )
+            ) == nil
         )
     }
 
     /// 同じ問いでも、種類が選ばれていなければ捨てられ、選ばれていれば残る。
     @Test func 選ばれていない種類の問いは捨てられる() {
         let question = makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: "吾輩は猫である。")
-        #expect(!isAcceptable(question: question, selectedQuestionKinds: [.comprehension, .summaryTrueFalse, .fillInTheBlank]))
-        #expect(!isAcceptable(question: question, selectedQuestionKinds: []))
-        #expect(isAcceptable(question: question, selectedQuestionKinds: [.comprehension, .written]))
+        #expect(rejectionReason(question: question, selectedQuestionKinds: [.comprehension, .summaryTrueFalse, .fillInTheBlank]) == .kindNotSelected)
+        #expect(rejectionReason(question: question, selectedQuestionKinds: []) == .kindNotSelected)
+        #expect(rejectionReason(question: question, selectedQuestionKinds: [.comprehension, .written]) == nil)
     }
 
-    /// 根拠の引用が、渡した本文に無い文・本文と 1 文字違う文・空・空白だけの時は捨てられる。
-    @Test(arguments: ["吾輩は犬である。", "本文に無い文", "", " \n "])
+    /// 根拠の引用が、渡した本文に無い文・本文と 1 文字違う文の時は、本文に無い理由で捨てられる。
+    @Test(arguments: ["吾輩は犬である。", "本文に無い文"])
     func 根拠の引用が本文に無い問いは捨てられる(evidenceQuote: String) {
         #expect(
-            !isAcceptable(
+            rejectionReason(
                 question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote),
                 selectedQuestionKinds: [.written]
-            )
+            ) == .evidenceQuoteNotInReadingText
+        )
+    }
+
+    /// 根拠の引用が空・空白と改行だけの時は、空の理由で捨てられる。
+    @Test(arguments: ["", " \n "])
+    func 根拠の引用が空の問いは捨てられる(evidenceQuote: String) {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote),
+                selectedQuestionKinds: [.written]
+            ) == .evidenceQuoteEmpty
         )
     }
 
@@ -95,10 +106,10 @@ import Testing
     @Test(arguments: ["名前はまだ無い。", "名前は まだ無い。", "吾輩は猫である。\n名前は", "頓と見当がつかぬ。"])
     func 根拠の引用は空白と改行を除いて本文と比べる(evidenceQuote: String) {
         #expect(
-            isAcceptable(
+            rejectionReason(
                 question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote),
                 selectedQuestionKinds: [.written]
-            )
+            ) == nil
         )
     }
 
@@ -106,10 +117,10 @@ import Testing
     @Test(arguments: ["まだ無い。どこで生れたか", "見当がつかぬ。吾輩は猫"])
     func 二つの本文にまたがる根拠の引用は捨てられる(evidenceQuote: String) {
         #expect(
-            !isAcceptable(
+            rejectionReason(
                 question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote),
                 selectedQuestionKinds: [.written]
-            )
+            ) == .evidenceQuoteNotInReadingText
         )
     }
 
@@ -122,10 +133,10 @@ import Testing
     ])
     func 選択肢が互いに違う四つでない四択は捨てられる(choices: [String]) {
         #expect(
-            !isAcceptable(
+            rejectionReason(
                 question: makeQuestion(kind: .comprehension, choices: choices, modelAnswer: "猫", evidenceQuote: "吾輩は猫である。"),
                 selectedQuestionKinds: [.comprehension]
-            )
+            ) == .choicesNotDistinct
         )
     }
 
@@ -138,10 +149,10 @@ import Testing
     ])
     func 選択肢に模範の答えが無い選択式の問いは捨てられる(kind: QuestionKind, choices: [String], modelAnswer: String) {
         #expect(
-            !isAcceptable(
+            rejectionReason(
                 question: makeQuestion(kind: kind, choices: choices, modelAnswer: modelAnswer, evidenceQuote: "吾輩は猫である。"),
                 selectedQuestionKinds: [kind]
-            )
+            ) == .modelAnswerNotInChoices
         )
     }
 }
