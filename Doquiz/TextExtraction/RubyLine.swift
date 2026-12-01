@@ -48,12 +48,19 @@ private nonisolated func isKanaOnlyLine(recognizedLine: RecognizedLine) -> Bool 
         }
 }
 
-/// `recognizedLines` のページが横書きかを返す。枠の長い辺が最も長い行の枠が、横に長い (幅が高さ以上) なら横書き。
+/// `recognizedLines` のページが横書きかを返す。枠が横に長い行の数が、縦に長い行の数より多ければ横書き、少なければ縦書き。
+/// 同じ数の時は、枠の長い辺が最も長い行の枠が横に長い (幅が高さ以上) かで決める。
 ///
 /// 比べる本文の行の枠の形で決めないのは、1 文字の本文の行 (例: 縦書きの「霧」) の枠は幅と高さが同じで、向きを取り違えるため。
-/// ページの中で最も長い行は本文の行で、その形は書字の向きを表す。
+/// 最も長い行 1 つで決めないのは、縦書きのページに縦の本文の行より長い横向きの柱や見出しがあると、横書きと取り違えるため。
+/// 本文の行もルビの行も書字の向きに長い枠になるため、行の数で決まる。行が無い時は横書きを返す (比べる行が無く、結果を使わないため)。
 private nonisolated func isHorizontalPage(recognizedLines: [RecognizedLine]) -> Bool {
-    recognizedLines.max { max($0.boundingBox.width, $0.boundingBox.height) < max($1.boundingBox.width, $1.boundingBox.height) }
+    let horizontalLineCount = recognizedLines.count { $0.boundingBox.width > $0.boundingBox.height }
+    let verticalLineCount = recognizedLines.count { $0.boundingBox.height > $0.boundingBox.width }
+    guard horizontalLineCount == verticalLineCount else {
+        return horizontalLineCount > verticalLineCount
+    }
+    return recognizedLines.max { max($0.boundingBox.width, $0.boundingBox.height) < max($1.boundingBox.width, $1.boundingBox.height) }
         .map { $0.boundingBox.width >= $0.boundingBox.height } ?? true
 }
 

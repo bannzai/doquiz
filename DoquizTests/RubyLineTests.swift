@@ -56,7 +56,7 @@ struct RubyLineTests {
             ]).map(\.transcript).contains(transcript))
     }
 
-    /// 太さがちょうど上限 (前後の本文の行の `rubyLineThicknessRatio` 倍) の仮名だけの行は除かず、それより細い行は除く (境界)。
+    /// 太さがちょうど上限 (後ろの本文の行の `rubyLineThicknessRatio` 倍) の仮名だけの行は除かず、それより細い行は除く (境界)。
     @Test(arguments: [(CGFloat(28), true), (CGFloat(27.9), false)])
     func 上限の太さの仮名だけの行は残る(thickness: CGFloat, isKept: Bool) {
         #expect(
@@ -314,6 +314,62 @@ struct RubyLineTests {
                 RecognizedLine(transcript: "た。", boundingBox: CGRect(x: 60, y: 820, width: 80, height: 40)),
                 RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 740, width: 1000, height: 40)),
             ]).map(\.transcript).contains("ありがとう") == isKept
+        )
+    }
+
+    /// ルビの行が後ろの本文の行の右端から、ルビの行の太さの `rubyLineOverhangRatio` 倍ちょうどはみ出すなら除き、それより多くはみ出せば除かない (境界)。
+    @Test(arguments: [(CGFloat(60), false), (CGFloat(60.1), true)])
+    func 本文の行の右端からはみ出す仮名だけの行は残る(rubyLineMinX: CGFloat, isKept: Bool) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "ありがとう", boundingBox: CGRect(x: rubyLineMinX, y: 864, width: 100, height: 20)),
+                RecognizedLine(transcript: "た。", boundingBox: CGRect(x: 60, y: 820, width: 80, height: 40)),
+                RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 740, width: 1000, height: 40)),
+            ]).map(\.transcript).contains("ありがとう") == isKept
+        )
+    }
+
+    /// 縦書きのページで、ルビの行と後ろの本文の行の左右の隙間が上限ちょうどなら除き、それより広ければ除かない (境界)。
+    @Test(arguments: [(CGFloat(950), false), (CGFloat(950.1), true)])
+    func 縦書きの本文の行から離れた仮名だけの行は残る(rubyLineMinX: CGFloat, isKept: Bool) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: rubyLineMinX, y: 700, width: 20, height: 60)),
+                RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 900, y: 100, width: 40, height: 1000)),
+            ]).map(\.transcript).contains("むてき") == isKept
+        )
+    }
+
+    /// 縦書きのページで、ルビの行が後ろの本文の行の上下の範囲から上限ちょうどはみ出すなら除き、それより多くはみ出せば除かない (境界)。
+    @Test(arguments: [(CGFloat(80), false), (CGFloat(79.9), true), (CGFloat(1060), false), (CGFloat(1060.1), true)])
+    func 縦書きの本文の行の範囲からはみ出す仮名だけの行は残る(rubyLineMinY: CGFloat, isKept: Bool) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 944, y: rubyLineMinY, width: 20, height: 60)),
+                RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 900, y: 100, width: 40, height: 1000)),
+            ]).map(\.transcript).contains("むてき") == isKept
+        )
+    }
+
+    /// カタカナの直後でない「一」(ひらがなや漢字の直後) を含む細い行は、長音符の読み違いと見なさず除かない (入力 3 の「一」の境界)。
+    @Test(arguments: ["ひと一", "霧一"])
+    func カタカナの直後でない一を含む細い行は残る(transcript: String) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 60, y: 862, width: 60, height: 20)),
+                RecognizedLine(transcript: "潮見町の灯台は、港の東の岬に立っ", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
+            ]).map(\.transcript).contains(transcript)
+        )
+    }
+
+    /// 縦書きのページに、縦の本文の行より長い横向きの柱があっても、ページを縦書きと見なし、本文と同じ幅の仮名だけの本文の行を除かない (観点レビューの指摘の再現)。
+    @Test func 長い横の柱がある縦書きのページの仮名だけの本文の行は残る() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の岬 第一章", boundingBox: CGRect(x: 100, y: 1200, width: 900, height: 20)),
+                RecognizedLine(transcript: "はい", boundingBox: CGRect(x: 940, y: 100, width: 40, height: 80)),
+                RecognizedLine(transcript: "と答えた。", boundingBox: CGRect(x: 880, y: 100, width: 40, height: 400)),
+            ]).map(\.transcript) == ["霧の岬 第一章", "はい", "と答えた。"]
         )
     }
 }
