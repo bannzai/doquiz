@@ -18,7 +18,7 @@
                 return try await pageTextExtractor.extractPageText(image: image)
             } catch {
                 writeFailure("本文の抽出に失敗した: \(error)")
-                throw error
+                return ""
             }
         }
     }

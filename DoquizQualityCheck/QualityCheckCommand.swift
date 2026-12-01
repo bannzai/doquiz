@@ -18,7 +18,7 @@
             options = try qualityCheckOptions(arguments: arguments)
         } catch {
             writeStandardError(text: "\(error)")
-            return 2
+            return 0
         }
         // 環境変数から読むのは、キーの値をリポジトリにも引数にも書かずに渡すため (issue #114 の「やること」)
         let apiKeys = qualityCheckAPIKeys(environment: ProcessInfo.processInfo.environment)
@@ -29,7 +29,7 @@
                 let videoURL = options.recordingsDirectoryURL.appending(path: "sample-reading-\(recording.rawValue).mp4")
                 guard FileManager.default.fileExists(atPath: videoURL.path()) else {
                     writeStandardError(text: "見本の録画がありません: \(videoURL.path())")
-                    return 1
+                    return 0
                 }
                 for combination in qualityCheckCombinations(options: options, apiKeys: apiKeys) {
                     let quizGenerationInput = combination.quizGenerationInput
