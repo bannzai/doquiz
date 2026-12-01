@@ -20,6 +20,10 @@
         /// モデルが問い 1 問を返せなかった時の error。生成器が `recordQuestionAttempt` に渡した順。
         /// 1 問でも作れた時は `questionMakingError` が nil でも、ここには失敗した問いの error が残る。
         let questionAttemptErrors: [any Error]
+        /// モデルが返した問いの数 (検査を通った問いと捨てた問いの合計)。生成器が `recordQuestionAttempt` に渡した結果から数え、
+        /// 問いの段が後から失敗して `questionEvidenceChecks` が空になった時も、それまでに返した問いを数える。
+        /// 生成器が結果を 1 つも渡さない時 (偽の生成器と、問いの段まで進まなかった時) は、作った問いの数 (`questionEvidenceChecks` の数)。
+        let returnedQuestionCount: Int
         /// 録画から画面を取り出してページを足し終えるまでにかかった時間 (本文の抽出を含む)。
         let pageSavingDuration: Duration
         /// 問いを作り終えるまで (作れなかった時は失敗するまで) にかかった時間 (モデルを呼ぶ時間を含む)。
@@ -126,6 +130,15 @@
                 }
                 return error
             },
+            returnedQuestionCount: questionAttempts.isEmpty
+                ? questions.count
+                : questionAttempts.filter { questionAttempt in
+                    if case .failed = questionAttempt {
+                        return false
+                    }
+                    return true
+                }
+                .count,
             pageSavingDuration: pageSavingDuration,
             questionMakingDuration: questionMakingDuration,
             questionMakingError: questionMakingError

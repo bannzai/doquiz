@@ -41,6 +41,8 @@
         let rejectedQuestions: [QualityCheckRejectedQuestion]
         /// モデルが問い 1 問を返せなかった時の失敗の説明。作ろうとした順。飛ばした時と、生成器が問いごとの結果を渡さない時は空。
         let questionAttemptErrors: [String]
+        /// モデルが返した問いの数 (`SampleReadingPipelineResult.returnedQuestionCount`)。飛ばした時は 0。
+        let returnedQuestionCount: Int
         /// ページを足し終えるまでにかかった秒数 (本文の抽出を含む)。飛ばした時は nil。
         let pageSavingSeconds: Double?
         /// 問いを作り終えるまで (作れなかった時は失敗するまで) にかかった秒数。飛ばした時は nil。
@@ -123,6 +125,7 @@
                 )
             },
             questionAttemptErrors: result.questionAttemptErrors.map { String(describing: $0) },
+            returnedQuestionCount: result.returnedQuestionCount,
             pageSavingSeconds: result.pageSavingDuration / .seconds(1),
             questionMakingSeconds: result.questionMakingDuration / .seconds(1)
         )
@@ -158,6 +161,7 @@
             questions: [],
             rejectedQuestions: [],
             questionAttemptErrors: [],
+            returnedQuestionCount: 0,
             pageSavingSeconds: nil,
             questionMakingSeconds: nil
         )
@@ -194,7 +198,7 @@
                     run.status.rawValue,
                     run.status == .skipped ? "-" : "\(run.capturedPages.count)",
                     run.correctPageMatchRates.min().map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
-                    run.status == .skipped ? "-" : "\(run.questions.count + run.rejectedQuestions.count)",
+                    run.status == .skipped ? "-" : "\(run.returnedQuestionCount)",
                     run.status == .skipped ? "-" : "\(run.questions.count)",
                     run.status == .skipped ? "-" : qualityCheckRejectionReasonsText(rejectedQuestions: run.rejectedQuestions),
                     run.status == .skipped ? "-" : "\(run.questionAttemptErrors.count)",

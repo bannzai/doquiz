@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import Testing
+
 @testable import Doquiz
 
 /// 本ごとの出題の設定の保存を、端末に書き込まないメモリ内の保存先で確かめる。

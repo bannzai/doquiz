@@ -163,4 +163,28 @@ struct RubyLineTests {
             ]).map(\.transcript) == ["霧の濃い日は、灯りだけでは船に届", "むてき", "三の"]
         )
     }
+
+    /// 中黒「・」と「゠」だけの細い行は、仮名だけの行と見なさず除かない (カタカナのブロックの記号の境界)。
+    @Test(arguments: ["・・・・・・", "゠"])
+    func 記号だけの細い行は残る(transcript: String) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
+                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 700, y: 870, width: 60, height: 20)),
+                RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
+            ]).map(\.transcript).contains(transcript)
+        )
+    }
+
+    /// 長音符「ー」と、カタカナのブロックの端の文字 (「ァ」「ヺ」「ヿ」) と、ひらがなのブロックの端の文字 (「ぁ」「ゟ」) だけの細い行は、ルビとして除く (境界)。
+    @Test(arguments: ["ページー", "ァヺヿ", "ぁゟ"])
+    func 仮名の範囲の端の文字だけの細い行は除かれる(transcript: String) {
+        #expect(
+            !recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
+                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 700, y: 870, width: 60, height: 20)),
+                RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
+            ]).map(\.transcript).contains(transcript)
+        )
+    }
 }

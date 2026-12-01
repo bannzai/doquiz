@@ -35,12 +35,19 @@ private struct AttemptRecordingQuizEngine: QuizEngine {
     /// 問い 1 問ごとの結果を受け取る。
     let recordQuestionAttempt: (QuestionAttempt) -> Void
 
+    /// 問いを作り終えた後に `AfterAttemptsError` を投げるか。問いごとの結果を渡した後に問いの段が失敗した時を作るため。
+    /// 既定は投げない (ほかのテストは問いの段が成り立つ時を確かめるため)。
+    var throwsAfterAttempts = false
+
     /// 2 問目の失敗を表す error。
     struct SecondQuestionError: Error {}
 
-    /// ページごとに 3 問を作ろうとし、検査を通った問いを返す。前の読書と出題への希望は読まない。
+    /// 問いを作り終えた後の失敗を表す error。
+    struct AfterAttemptsError: Error {}
+
+    /// ページごとに 3 問を作ろうとし、検査を通った問いを返す (`throwsAfterAttempts` の時は、作り終えた後に投げる)。前の読書と出題への希望は読まない。
     func makeQuestions(currentReadingPageTexts: [String], previousReadingPageTexts: [String], questionKinds: [QuestionKind], questionGuidance: String?) async throws -> [Question] {
-        try await collectAcceptableQuestions(
+        let questions = try await collectAcceptableQuestions(
             questionPlans: currentReadingPageTexts.flatMap { pageText in
                 Array(repeating: (questionKind: QuestionKind.written, currentReadingText: pageText, previousReadingText: ""), count: 3)
             },
@@ -64,6 +71,10 @@ private struct AttemptRecordingQuizEngine: QuizEngine {
             },
             recordQuestionAttempt: recordQuestionAttempt
         )
+        if throwsAfterAttempts {
+            throw AfterAttemptsError()
+        }
+        return questions
     }
 
     /// どの答えにも合っていると返す (判定は、この偽物を使う確かめの対象外のため)。
@@ -222,6 +233,39 @@ private let sampleReadingMatchRateLowerBound = 0.9
         #expect(result.rejectedQuestionChecks.map(\.evidenceQuoteIsInCorrectText) == [false])
         #expect(result.questionAttemptErrors.count == 1)
         #expect(result.questionAttemptErrors.first is AttemptRecordingQuizEngine.SecondQuestionError)
+        // ページは 1 つで、通った問いと捨てた問いが 1 問ずつ
+        #expect(result.returnedQuestionCount == 2)
+    }
+
+    /// 問いごとの結果を渡した後に問いの段が失敗しても、それまでにモデルが返した問い (通った問いを含む) の数が結果に残ることを確かめる。
+    @Test func 問いの段が後から失敗してもモデルが返した問いの数が残る() async throws {
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            correctPageTexts: correctPageTexts,
+            pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
+            makeQuizEngine: { _, recordQuestionAttempt in
+                AttemptRecordingQuizEngine(recordQuestionAttempt: recordQuestionAttempt, throwsAfterAttempts: true)
+            },
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(result.questionMakingError is AttemptRecordingQuizEngine.AfterAttemptsError)
+        #expect(result.questionEvidenceChecks.isEmpty)
+        #expect(result.returnedQuestionCount == 2)
+    }
+
+    /// 問いごとの結果を渡さない生成器 (偽の生成器) では、モデルが返した問いの数は作った問いの数になることを確かめる。
+    @Test func 問いごとの結果を渡さない生成器では作った問いの数を数える() async throws {
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            correctPageTexts: correctPageTexts,
+            pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
+            makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(result.questionEvidenceChecks.count == 1)
+        #expect(result.returnedQuestionCount == 1)
     }
 
     /// 問いを作る段が失敗した時は、投げずに、足したページと一致の度合いを残したまま、問いを空にして失敗を結果に入れることを確かめる。

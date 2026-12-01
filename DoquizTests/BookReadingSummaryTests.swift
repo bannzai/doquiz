@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import Testing
+
 @testable import Doquiz
 
 /// 本の読書の回数と最後に読んだ時期の文を、端末に書き込まないメモリ内の保存先で確かめる。

@@ -14,10 +14,14 @@ nonisolated struct RecognizedLine {
     let boundingBox: CGRect
 }
 
-/// `recognizedLine` の文字列が、前後の空白を除いて 1 文字以上あり、すべてひらがなかカタカナ (長音符を含む) かを返す。
+/// ルビとして書かれる文字 (ひらがなとカタカナと長音符) の範囲。カタカナのブロック (U+30A0〜U+30FF) のうち、
+/// 区切りの記号の「゠」(U+30A0) と中黒「・」(U+30FB) を外す。「・・・」のような記号だけの本文の行をルビとして除かないため。
+private nonisolated let kanaScalarRanges: [ClosedRange<Unicode.Scalar>] = ["\u{3041}"..."\u{309F}", "\u{30A1}"..."\u{30FA}", "\u{30FC}"..."\u{30FF}"]
+
+/// `recognizedLine` の文字列が、前後の空白を除いて 1 文字以上あり、すべて `kanaScalarRanges` の文字かを返す。
 private nonisolated func isKanaOnlyLine(recognizedLine: RecognizedLine) -> Bool {
     let trimmedTranscript = recognizedLine.transcript.trimmingCharacters(in: .whitespaces)
-    return !trimmedTranscript.isEmpty && trimmedTranscript.unicodeScalars.allSatisfy { ("\u{3041}"..."\u{30FF}").contains($0) }
+    return !trimmedTranscript.isEmpty && trimmedTranscript.unicodeScalars.allSatisfy { kanaScalarRanges.contains { kanaScalarRange in kanaScalarRange.contains($0) } }
 }
 
 /// `recognizedLine` の太さ (枠の幅と高さの短い方。横書きは高さ、縦書きは幅) を返す。

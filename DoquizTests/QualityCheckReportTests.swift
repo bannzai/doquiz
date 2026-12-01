@@ -6,11 +6,13 @@ import Testing
 /// 品質チェックの報告の組み立て (`qualityCheckRun`・`skippedQualityCheckRun`・`qualityCheckReportJSON`・`qualityCheckReportText`) を確かめる。
 struct QualityCheckReportTests {
     /// 足したページ 1 つ・問い 1 つを持ち、問いの段の失敗が `questionMakingError`、検査で捨てた問いが `rejectedQuestionChecks`、
-    /// 問い 1 問の失敗が `questionAttemptErrors` の、通しの結果を返す。
+    /// 問い 1 問の失敗が `questionAttemptErrors`、モデルが返した問いの数が `returnedQuestionCount` の、通しの結果を返す。
+    /// `returnedQuestionCount` を渡さない時は、作った問いと捨てた問いの合計にする。
     private func pipelineResult(
         questionMakingError: (any Error)?,
         rejectedQuestionChecks: [(question: Question, rejectionReason: QuestionRejectionReason, evidenceQuoteIsInCorrectText: Bool)] = [],
-        questionAttemptErrors: [any Error] = []
+        questionAttemptErrors: [any Error] = [],
+        returnedQuestionCount: Int? = nil
     ) -> SampleReadingPipelineResult {
         SampleReadingPipelineResult(
             capturedPageMatches: [
@@ -36,6 +38,7 @@ struct QualityCheckReportTests {
                 : [],
             rejectedQuestionChecks: rejectedQuestionChecks,
             questionAttemptErrors: questionAttemptErrors,
+            returnedQuestionCount: returnedQuestionCount ?? (questionMakingError == nil ? 1 : 0) + rejectedQuestionChecks.count,
             pageSavingDuration: .milliseconds(1500),
             questionMakingDuration: .seconds(2),
             questionMakingError: questionMakingError
@@ -101,6 +104,23 @@ struct QualityCheckReportTests {
         let description = "失敗の\n説明"
     }
 
+    /// 問いの段が失敗して作った問いが残らなくても、それまでにモデルが返した問いの数を報告の値と表に写すことを確かめる。
+    @Test func 問いの段が失敗してもモデルが返した問いの数を写す() {
+        let run = qualityCheckRun(
+            writingDirection: .horizontal,
+            quizGenerationInput: .pageText,
+            quizGenerationModelName: "onDevice",
+            result: pipelineResult(questionMakingError: QuizGenerationUnavailableError(reason: "保存に失敗した"), returnedQuestionCount: 2)
+        )
+        #expect(run.status == .failed)
+        #expect(run.questions.isEmpty)
+        #expect(run.returnedQuestionCount == 2)
+        #expect(
+            qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [run]))
+                .split(separator: "\n").contains { $0.hasPrefix("| horizontal | pageText | onDevice | failed | 1 | 0 | 2 | 0 | 0 | 0 | 0 |") }
+        )
+    }
+
     /// 検査で捨てた、保存しない問いを作る。
     private func makeRejectedQuestion(kind: QuestionKind, evidenceQuote: String) -> Question {
         Question(id: UUID(), createdDateTime: .now, kind: kind, text: "捨てた問いの文", choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote, readingSession: nil)
@@ -130,6 +150,7 @@ struct QualityCheckReportTests {
         #expect(run.questions.isEmpty)
         #expect(run.rejectedQuestions.isEmpty)
         #expect(run.questionAttemptErrors.isEmpty)
+        #expect(run.returnedQuestionCount == 0)
         #expect(run.pageSavingSeconds == nil)
         #expect(run.questionMakingSeconds == nil)
     }
