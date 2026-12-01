@@ -24,7 +24,7 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///
 /// - 種類が `selectedQuestionKinds` に無い (`kindNotSelected`)
 /// - 根拠の引用が空 (`evidenceQuoteEmpty`) か、渡した本文のどちらにも含まれない (`evidenceQuoteNotInReadingText`)。回答の後に見せる引用が、本文に無い文になるのを防ぐ。
-///   空白と改行は除いて比べる (ページの本文は画面の行ごとに改行が入っていて、モデルは行をつないだ文を引用として返しうるため)。
+///   比べ方は `isEvidenceQuoteInReadingText`。両端の囲み (「」・『』) を除くと空になる引用も空として扱う。
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
 /// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
@@ -34,15 +34,14 @@ func questionRejectionReason(
     currentReadingText: String,
     previousReadingText: String
 ) -> QuestionRejectionReason? {
-    let evidenceQuote = question.evidenceQuote.filter { !$0.isWhitespace }
     guard selectedQuestionKinds.contains(question.kind) else {
         return .kindNotSelected
     }
-    guard !evidenceQuote.isEmpty else {
+    guard !evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: question.evidenceQuote.filter { !$0.isWhitespace }).isEmpty else {
         return .evidenceQuoteEmpty
     }
-    guard currentReadingText.filter({ !$0.isWhitespace }).contains(evidenceQuote)
-        || previousReadingText.filter({ !$0.isWhitespace }).contains(evidenceQuote)
+    guard isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: currentReadingText)
+        || isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: previousReadingText)
     else {
         return .evidenceQuoteNotInReadingText
     }
@@ -58,4 +57,47 @@ func questionRejectionReason(
     case .fillInTheBlank, .written:
         return nil
     }
+}
+
+/// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため
+/// (issue https://github.com/bannzai/doquiz/issues/131 )。『』は、本文の中の「」を含む引用を囲む時に使われる括弧のため。
+private let evidenceQuoteEnclosingBrackets: [(opening: Character, closing: Character)] = [("「", "」"), ("『", "』")]
+
+/// 空白と改行を除いた `evidenceQuote` が `evidenceQuoteEnclosingBrackets` の 1 組で囲まれている時は囲みを除いた文字列を、そうでない時はそのまま返す。
+private func evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: String) -> String {
+    guard let first = evidenceQuote.first, let last = evidenceQuote.last, evidenceQuote.count >= 2,
+          evidenceQuoteEnclosingBrackets.contains(where: { $0.opening == first && $0.closing == last })
+    else {
+        return evidenceQuote
+    }
+    return String(evidenceQuote.dropFirst().dropLast())
+}
+
+/// `readingText` の行のうち、ひらがなかカタカナ (長音符を含む) だけからなる行を除いた本文を返す。
+///
+/// 文字認識はルビを本文の行の間に 1 行として抽出し (例: 「船に届」「むてき」「かない。」の 3 行)、モデルはルビを除いた文を引用するため
+/// (2026-12-01 に品質チェックで観測。issue https://github.com/bannzai/doquiz/issues/131 )。比べる時だけに使い、保存する本文は変えない。
+private func readingTextWithoutKanaOnlyLines(readingText: String) -> String {
+    readingText
+        .split(separator: "\n", omittingEmptySubsequences: false)
+        .filter { line in
+            let trimmedLine = line.trimmingCharacters(in: .whitespaces)
+            return trimmedLine.isEmpty
+                || !trimmedLine.unicodeScalars.allSatisfy { ("\u{3041}"..."\u{30FF}").contains($0) }
+        }
+        .joined(separator: "\n")
+}
+
+/// 根拠の引用 `evidenceQuote` が本文 `readingText` に含まれるかを返す。
+///
+/// - 空白と改行は除いて比べる (ページの本文は画面の行ごとに改行が入っていて、モデルは行をつないだ文を引用として返しうるため)
+/// - 引用がそのままで含まれない時は、両端の囲み (`evidenceQuoteEnclosingBrackets`) を除いた引用でも比べる (本文自体の括弧を含む引用はそのままで合うため)
+/// - 本文がそのままで含まない時は、ひらがなかカタカナだけの行 (ルビ) を除いた本文でも比べる (`readingTextWithoutKanaOnlyLines`)
+func isEvidenceQuoteInReadingText(evidenceQuote: String, readingText: String) -> Bool {
+    let comparedEvidenceQuote = evidenceQuote.filter { !$0.isWhitespace }
+    let comparedEvidenceQuotes = [comparedEvidenceQuote, evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: comparedEvidenceQuote)]
+        .filter { !$0.isEmpty }
+    return [readingText, readingTextWithoutKanaOnlyLines(readingText: readingText)]
+        .map { $0.filter { !$0.isWhitespace } }
+        .contains { comparedReadingText in comparedEvidenceQuotes.contains { comparedReadingText.contains($0) } }
 }
