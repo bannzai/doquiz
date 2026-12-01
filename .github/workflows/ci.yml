@@ -51,12 +51,19 @@ jobs:
           - other-tests
     env:
       # 時間のかかる UI テストの class。2 台の所要時間が近くなるように選ぶ。
-      SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests
+      # FreeReadingLimitTests と SampleReadingTests は、other-tests が 45 分で打ち切られた (https://github.com/bannzai/doquiz/issues/143 ) ため
+      # other-tests から移した。2026-12-01 の job のログの class ごとの時間 (分):
+      # | run | テスト開始前と単体テスト | other-tests の UI テスト | separated-ui-tests の UI テスト |
+      # | 46631844846 (39.5 分で成功) | other 9.7 / separated 15.4 | 29.2 (FreeReadingLimitTests 6.1、SampleReadingTests 2.1) | 12.1 |
+      # | 46596831920 (46 分で打ち切り) | other 14.2 / separated 15.3 | 約 32 (FreeReadingLimitTests 7.6、SampleReadingTests 2.1) | 10.9 |
+      # | 46615001047 の 3 回目 (46 分で打ち切り) | other 16.6 / separated 16.5 | 約 30 (FreeReadingLimitTests 7.1、SampleReadingTests 2.1) | 10.7 |
+      # 移した後の見込みは、遅い方の値を組み合わせて other-tests が約 40 分 (16.6 + 32 - 7.6 - 2.1)、separated-ui-tests が約 39 分 (16.5 + 12.1 + 7.6 + 2.1)。
+      SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests
       TESTS: ${{ matrix.tests }}
-    # 45 分は、分けた後の job の実測 (run 44776580430 の 3 回で 18〜28 分。同じ時間帯の分ける前の job は 28〜39 分) のうち
-    # 遅い方の 28 分に、UI テストが落ちた時の後始末の約 3.5 分 (run 44599776324) を足し、分ける前の job が遅い時間帯に
-    # 50 分まで伸びた (run 44735398775) のと同じ割合で伸びても止まらないように余りを持たせた値。
-    timeout-minutes: 45
+    # 55 分は、上の表から見込んだ遅い方の job の約 40 分が、分ける前の job が遅い時間帯に 39 分から 50 分まで伸びた (run 44735398775) のと
+    # 同じ割合 (約 1.28 倍) で伸びた約 51 分に、UI テストが落ちた時の後始末の約 3.5 分 (run 44599776324) を足した値。
+    # 遅い回と速い回の差は、主にテスト開始前と単体テストの時間 (10〜17 分) のばらつきで、class の分け方では縮まらない。
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
