@@ -36,6 +36,7 @@ private nonisolated func lineThickness(recognizedLine: RecognizedLine) -> CGFloa
 ///   仮名だけの本文の行を見出しと比べて除かないため (ルビは仮名だけのため、比べる側に入らない)
 /// - 仮名だけでない行が無い時と、その太さが 0 の時は、比べる本文の行が無いため何も除かない
 nonisolated func recognizedLinesWithoutRubyLines(recognizedLines: [RecognizedLine]) -> [RecognizedLine] {
+    return recognizedLines
     guard
         let bodyLineThickness = recognizedLines.filter({ !isKanaOnlyLine(recognizedLine: $0) }).map({ lineThickness(recognizedLine: $0) }).min(),
         bodyLineThickness > 0
