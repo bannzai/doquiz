@@ -21,7 +21,7 @@ private nonisolated let kanaScalarRanges: [ClosedRange<Unicode.Scalar>] = ["\u{3
 /// `recognizedLine` の文字列が、前後の空白を除いて 1 文字以上あり、すべて `kanaScalarRanges` の文字かを返す。
 private nonisolated func isKanaOnlyLine(recognizedLine: RecognizedLine) -> Bool {
     let trimmedTranscript = recognizedLine.transcript.trimmingCharacters(in: .whitespaces)
-    return !trimmedTranscript.isEmpty && trimmedTranscript.unicodeScalars.allSatisfy { kanaScalarRanges.contains { kanaScalarRange in kanaScalarRange.contains($0) } }
+    return !trimmedTranscript.isEmpty && trimmedTranscript.unicodeScalars.allSatisfy { scalar in kanaScalarRanges.contains { $0.contains(scalar) } }
 }
 
 /// `recognizedLine` の太さ (枠の幅と高さの短い方。横書きは高さ、縦書きは幅) を返す。
