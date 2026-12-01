@@ -62,9 +62,8 @@ nonisolated let writingDirectionAspectRatio: CGFloat = 2
 /// 最も長い行 1 つで決めないのは、縦書きのページに縦の本文の行より長い横向きの柱や見出しがあると、横書きと取り違えるため。
 /// 本文の行も 2 文字以上のルビの行も書字の向きに長い枠になるため、行の数で決まる。行が無い時は横書きを返す (比べる行が無く、結果を使わないため)。
 private nonisolated func isHorizontalPage(recognizedLines: [RecognizedLine]) -> Bool {
-    // 壊した確認 (最も長い行だけで向きを決める)。次の commit で戻す
-    recognizedLines.max { max($0.boundingBox.width, $0.boundingBox.height) < max($1.boundingBox.width, $1.boundingBox.height) }
-        .map { $0.boundingBox.width >= $0.boundingBox.height } ?? true
+    // 壊した確認 (1 文字の行も数え、同じ数の時は横書き)。次の commit で戻す
+    recognizedLines.count { $0.boundingBox.width > $0.boundingBox.height } >= recognizedLines.count { $0.boundingBox.height > $0.boundingBox.width }
 }
 
 /// `bodyLine` が横書きの行かを返す。`bodyLine` の枠の長い辺が短い辺の `writingDirectionAspectRatio` 倍以上ある時は、その枠が横に長いか。
