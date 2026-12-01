@@ -106,6 +106,29 @@ import Testing
         }
     }
 
+    /// 読書を始めた時の入力が本文の文字列の時は、ページを足しても画像を持たない。
+    @Test func 本文の文字列の入力ではページの画像を持たない() throws {
+        #expect(
+            keptPageImages(currentReadingPageImages: [], capturedImage: try makeImage(width: 1), quizGenerationInputAtReadingStart: .pageText)
+                .isEmpty
+        )
+    }
+
+    /// 読書を始めた時の入力がページの画像の時は、足したページの画像を読んだ順に持つ。
+    @Test func ページの画像の入力では足したページの画像を読んだ順に持つ() throws {
+        #expect(
+            keptPageImages(
+                currentReadingPageImages: keptPageImages(
+                    currentReadingPageImages: [],
+                    capturedImage: try makeImage(width: 1),
+                    quizGenerationInputAtReadingStart: .pageImage
+                ),
+                capturedImage: try makeImage(width: 2),
+                quizGenerationInputAtReadingStart: .pageImage
+            ).map(\.width) == [1, 2]
+        )
+    }
+
     /// API キーの入力欄に貼り付けた前後の空白と改行は取り除いて保存する。空白だけの入力は空になる。
     @Test func apiキーは前後の空白と改行を除いて保存する() {
         #expect(quizModelAPIKey(enteredText: " \nsk-test-key\n ") == "sk-test-key")

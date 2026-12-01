@@ -354,7 +354,7 @@ struct BookView: View {
         readingGuide = nil
         currentReadingPageImages = []
         // 読書を始めた時の入力で決め、読書の途中で開発者メニューの選択を変えても、画像の数と保存したページの数をずらさないようにする。
-        let keepsPageImages = quizGenerationSelectionForReading.input == .pageImage
+        let quizGenerationInputAtReadingStart = quizGenerationSelectionForReading.input
         let screenCapture = makeScreenCaptureForReading()
         let purchaseService = purchaseServiceForReading()
         Task {
@@ -378,9 +378,11 @@ struct BookView: View {
                         currentDateTime: { Date() },
                         pauseAfterEachImage: readingPauseAfterEachImage,
                         keepPageImage: { capturedImage in
-                            if keepsPageImages {
-                                currentReadingPageImages.append(capturedImage)
-                            }
+                            currentReadingPageImages = keptPageImages(
+                                currentReadingPageImages: currentReadingPageImages,
+                                capturedImage: capturedImage,
+                                quizGenerationInputAtReadingStart: quizGenerationInputAtReadingStart
+                            )
                         },
                         save: modelContext.save
                     )

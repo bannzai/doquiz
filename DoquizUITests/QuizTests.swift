@@ -63,6 +63,19 @@ final class QuizTests: XCTestCase {
         app.buttons["reading_end"].tap()
     }
 
+    /// 実物のクイズで読書を終えると、問いの状態 (作っている途中・作れなかった・問い) に関わらず、クイズの画面の上に、問いを作った入力とモデルの組み合わせが出る。
+    /// 開発者メニューで選んでいない時は、配るビルドと同じ「本文の文字列 × 端末内のモデル」になる。
+    @MainActor
+    func test実物のクイズの画面に問いを作った組み合わせが出る() {
+        let app = launchAppWithInMemoryStore()
+        endReadingWithFakeQuiz(app: app, fakeQuizBehaviorTapCount: 0, fakeQuizBehaviorLabel: "実物")
+
+        let quizGenerationLabel = app.staticTexts["quiz_generation_label"]
+        XCTAssertTrue(quizGenerationLabel.waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        XCTAssertEqual(quizGenerationLabel.label, "本文の文字列 × 端末内のモデル")
+        attachScreenshot(app: app, name: "quiz-generation-label")
+    }
+
     /// クイズの答えの入力欄を返す。行が増える入力欄は、行の数によって要素の種類が変わることがあるため、種類を問わずに識別子で探す。
     @MainActor
     private func answerField(app: XCUIApplication) -> XCUIElement {
