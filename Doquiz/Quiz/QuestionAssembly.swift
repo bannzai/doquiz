@@ -35,9 +35,20 @@ func assembleQuestion(
     )
 }
 
-/// `questionPlans` (`planQuestions` が返した、問い 1 問ごとの種類と本文) の順に `makeQuestion` で問いを作り、`isAcceptableQuestion` が通した問いだけを返す。
+/// 問い 1 問を作ろうとした結果。品質チェックの報告 (`DoquizQualityCheck`) に、モデルが返した問いの数と、検査で捨てた問いと理由、失敗を出すために渡す。
+enum QuestionAttempt {
+    /// モデルが返し、検査 (`questionRejectionReason`) を通った問い。
+    case accepted(Question)
+    /// モデルが返したが、検査で捨てた問いと、捨てた理由。
+    case rejected(Question, QuestionRejectionReason)
+    /// モデルが問いを返せなかった時の error。
+    case failed(any Error)
+}
+
+/// `questionPlans` (`planQuestions` が返した、問い 1 問ごとの種類と本文) の順に `makeQuestion` で問いを作り、`questionRejectionReason` が捨てなかった問いだけを返す。
 ///
 /// `selectedQuestionKinds` は本の出題の設定で選ばれた問いの種類。`makeQuestion` は問い 1 問を作る処理 (実物はモデルを 1 回呼ぶ) で、`questionPlans` の中の位置と、その位置の問いの種類と本文を受け取る。
+/// `recordQuestionAttempt` は、問い 1 問ごとの結果 (通った・捨てた・失敗した) を `questionPlans` の順に受け取る。中止は渡さない。
 ///
 /// - `makeQuestion` がエラー (端末内のモデルの、安全のための制限・拒否・一度に受け取れる量の超過など) を投げた時は、その 1 問を作らずに残りを続ける
 ///   (本文の一部が制限に当たっても、ほかの部分から作れた問いを出すため)
@@ -50,24 +61,30 @@ func assembleQuestion(
 func collectAcceptableQuestions(
     questionPlans: [(questionKind: QuestionKind, currentReadingText: String, previousReadingText: String)],
     selectedQuestionKinds: [QuestionKind],
-    makeQuestion: @MainActor (Int, (questionKind: QuestionKind, currentReadingText: String, previousReadingText: String)) async throws -> Question
+    makeQuestion: @MainActor (Int, (questionKind: QuestionKind, currentReadingText: String, previousReadingText: String)) async throws -> Question,
+    // 既定で何もしないのは、アプリの画面は問いごとの結果を出さず、品質チェックだけが受け取るため
+    recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
 ) async throws -> [Question] {
     var questions: [Question] = []
     var firstError: (any Error)?
     for (questionPlanIndex, questionPlan) in questionPlans.enumerated() {
         do {
             let question = try await makeQuestion(questionPlanIndex, questionPlan)
-            if isAcceptableQuestion(
+            if let rejectionReason = questionRejectionReason(
                 question: question,
                 selectedQuestionKinds: selectedQuestionKinds,
                 currentReadingText: questionPlan.currentReadingText,
                 previousReadingText: questionPlan.previousReadingText
             ) {
+                recordQuestionAttempt(.rejected(question, rejectionReason))
+            } else {
+                recordQuestionAttempt(.accepted(question))
                 questions.append(question)
             }
         } catch let cancellationError as CancellationError {
             throw cancellationError
         } catch {
+            recordQuestionAttempt(.failed(error))
             firstError = firstError ?? error
         }
     }

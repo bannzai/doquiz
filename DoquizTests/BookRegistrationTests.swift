@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import Testing
+
 @testable import Doquiz
 
 /// 新しい本の登録を、端末に書き込まないメモリ内の保存先で確かめる。

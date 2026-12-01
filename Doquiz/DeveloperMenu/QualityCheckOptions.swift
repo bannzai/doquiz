@@ -69,11 +69,11 @@
         let quizGenerationInput: QuizGenerationInput
         /// 報告に書くモデルの名前 (`QuizGenerationModel` の生の値か、偽のモデルの時は `qualityCheckFakeModelName`)。
         let quizGenerationModelName: String
-        /// この組み合わせが使えるかを確かめ、使える時は生成器の作り方 (足したページの画像を受け取って生成器を返す) を、使えない時は理由を返す。
+        /// この組み合わせが使えるかを確かめ、使える時は生成器の作り方 (足したページの画像と、問い 1 問ごとの結果を受け取る処理を受け取って生成器を返す) を、使えない時は理由を返す。
         ///
         /// 組み合わせを動かす直前に呼ぶ (モデルが使えるかを聞くだけで PCC のモデルを作るため、PCC を聞くのを PCC の番まで遅らせ、
         /// それより前の組み合わせの報告を先に書き出す)。
-        let checkAvailabilityAndMakeQuizEngineMaker: () -> Result<([CGImage]) -> any QuizEngine, QuizGenerationUnavailableError>
+        let checkAvailabilityAndMakeQuizEngineMaker: () -> Result<([CGImage], @escaping (QuestionAttempt) -> Void) -> any QuizEngine, QuizGenerationUnavailableError>
     }
 
     /// 環境変数 `environment` から、外部の LLM の API キーを読んで返す。キーの無いモデルは含めない。
@@ -98,7 +98,7 @@
                 QualityCheckCombination(
                     quizGenerationInput: .pageText,
                     quizGenerationModelName: qualityCheckFakeModelName,
-                    checkAvailabilityAndMakeQuizEngineMaker: { .success({ _ in PageQuotingQuizEngine() }) }
+                    checkAvailabilityAndMakeQuizEngineMaker: { .success({ _, _ in PageQuotingQuizEngine() }) }
                 )
             ]
         }
@@ -121,12 +121,13 @@
                         ) {
                             return .failure(QuizGenerationUnavailableError(reason: unavailableReason))
                         }
-                        return .success({ capturedPageImages in
+                        return .success({ capturedPageImages, recordQuestionAttempt in
                             FoundationModelsQuizEngine(
                                 quizGenerationInput: quizGenerationInput,
                                 quizGenerationModel: quizGenerationModel,
                                 currentReadingPageImages: capturedPageImages,
-                                apiKey: apiKeys[quizGenerationModel]
+                                apiKey: apiKeys[quizGenerationModel],
+                                recordQuestionAttempt: recordQuestionAttempt
                             )
                         })
                     }

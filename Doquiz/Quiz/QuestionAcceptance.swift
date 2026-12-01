@@ -1,38 +1,87 @@
 /// 四択の問いの選択肢の数。問いの種類の定義 (`QuestionKind.comprehension` は四択) による。
 let comprehensionChoiceCount = 4
 
-/// 端末内のモデルが返した内容から作った `question` を、利用者に出してよいかを返す。
+/// モデルが返した問いを、利用者に出さずに捨てた理由。
+///
+/// 品質チェックの報告 (`DoquizQualityCheck`) に、問いが検査のどの条件で落ちたかを出すために、捨てた理由を見分ける。
+nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
+    /// 種類が、本の出題の設定で選ばれた種類に無い。
+    case kindNotSelected
+    /// 根拠の引用が空 (空白と改行だけを含む)。
+    case evidenceQuoteEmpty
+    /// 根拠の引用が、モデルに渡した本文のどちらにも含まれない。
+    case evidenceQuoteNotInReadingText
+    /// 四択・要約の正誤で、選択肢の中に模範の答えが無い。
+    case modelAnswerNotInChoices
+    /// 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない。
+    case choicesNotDistinct
+}
+
+/// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
 ///
 /// `selectedQuestionKinds` は本の出題の設定で選ばれた問いの種類。`currentReadingText` と `previousReadingText` は、
-/// この問いを作る時にモデルに渡した本文 (`planQuestions` が返した 2 つ)。次のどれかに当たる問いは false を返す。
+/// この問いを作る時にモデルに渡した本文 (`planQuestions` が返した 2 つ)。次の条件を上から順に確かめ、最初に当たった理由を返す。
 ///
-/// - 種類が `selectedQuestionKinds` に無い
-/// - 根拠の引用が空か、渡した本文のどちらにも含まれない。回答の後に見せる引用が、本文に無い文になるのを防ぐ。
-///   空白と改行は除いて比べる (ページの本文は画面の行ごとに改行が入っていて、モデルは行をつないだ文を引用として返しうるため)。
+/// - 種類が `selectedQuestionKinds` に無い (`kindNotSelected`)
+/// - 根拠の引用が空 (`evidenceQuoteEmpty`) か、渡した本文のどちらにも含まれない (`evidenceQuoteNotInReadingText`)。回答の後に見せる引用が、本文に無い文になるのを防ぐ。
+///   比べ方は `isEvidenceQuoteInReadingText`。両端の囲み (「」・『』) を除くと空になる引用も空として扱う。
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
-/// - 四択・要約の正誤で、選択肢の中に模範の答えが無い
-/// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (同じ選択肢が 2 つあると、四択として成り立たないため)
-func isAcceptableQuestion(
+/// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
+/// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
+func questionRejectionReason(
     question: Question,
     selectedQuestionKinds: [QuestionKind],
     currentReadingText: String,
     previousReadingText: String
-) -> Bool {
-    let evidenceQuote = question.evidenceQuote.filter { !$0.isWhitespace }
-    guard selectedQuestionKinds.contains(question.kind),
-        !evidenceQuote.isEmpty,
-        currentReadingText.filter({ !$0.isWhitespace }).contains(evidenceQuote)
-            || previousReadingText.filter({ !$0.isWhitespace }).contains(evidenceQuote)
+) -> QuestionRejectionReason? {
+    guard selectedQuestionKinds.contains(question.kind) else {
+        return .kindNotSelected
+    }
+    guard !evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: question.evidenceQuote.filter { !$0.isWhitespace }).isEmpty else {
+        return .evidenceQuoteEmpty
+    }
+    guard
+        isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: currentReadingText)
+            || isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: previousReadingText)
     else {
-        return false
+        return .evidenceQuoteNotInReadingText
     }
     switch question.kind {
     case .comprehension:
-        return question.choices.contains(question.modelAnswer) && question.choices.count == comprehensionChoiceCount
-            && Set(question.choices).count == comprehensionChoiceCount
+        guard question.choices.contains(question.modelAnswer) else {
+            return .modelAnswerNotInChoices
+        }
+        return question.choices.count == comprehensionChoiceCount && Set(question.choices).count == comprehensionChoiceCount
+            ? nil : .choicesNotDistinct
     case .summaryTrueFalse:
-        return question.choices.contains(question.modelAnswer)
+        return question.choices.contains(question.modelAnswer) ? nil : .modelAnswerNotInChoices
     case .fillInTheBlank, .written:
-        return true
+        return nil
     }
+}
+
+/// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため
+/// (issue https://github.com/bannzai/doquiz/issues/131 )。『』は、本文の中の「」を含む引用を囲む時に使われる括弧のため。
+private let evidenceQuoteEnclosingBrackets: [(opening: Character, closing: Character)] = [("「", "」"), ("『", "』")]
+
+/// 空白と改行を除いた `evidenceQuote` が `evidenceQuoteEnclosingBrackets` の 1 組で囲まれている時は囲みを除いた文字列を、そうでない時はそのまま返す。
+private func evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: String) -> String {
+    guard let first = evidenceQuote.first, let last = evidenceQuote.last, evidenceQuote.count >= 2,
+        evidenceQuoteEnclosingBrackets.contains(where: { $0.opening == first && $0.closing == last })
+    else {
+        return evidenceQuote
+    }
+    return String(evidenceQuote.dropFirst().dropLast())
+}
+
+/// 根拠の引用 `evidenceQuote` が本文 `readingText` に含まれるかを返す。
+///
+/// - 空白と改行は除いて比べる (ページの本文は画面の行ごとに改行が入っていて、モデルは行をつないだ文を引用として返しうるため)
+/// - 引用がそのままで含まれない時は、両端の囲み (`evidenceQuoteEnclosingBrackets`) を除いた引用でも比べる (本文自体の括弧を含む引用はそのままで合うため)
+func isEvidenceQuoteInReadingText(evidenceQuote: String, readingText: String) -> Bool {
+    let comparedEvidenceQuote = evidenceQuote.filter { !$0.isWhitespace }
+    let comparedReadingText = readingText.filter { !$0.isWhitespace }
+    return [comparedEvidenceQuote, evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: comparedEvidenceQuote)]
+        .filter { !$0.isEmpty }
+        .contains { comparedReadingText.contains($0) }
 }

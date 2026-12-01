@@ -35,8 +35,14 @@
         let capturedPages: [QualityCheckCapturedPage]
         /// 正解のページごとの、最も近い録画から足したページとの一致の度合い (`SampleReadingPipelineResult.correctPageMatchRates`)。正解の順。飛ばした時は空。
         let correctPageMatchRates: [Double]
-        /// 作った問い。作った順。飛ばした時と作れなかった時は空。
+        /// 作った問い (検査を通った問い)。作った順。飛ばした時と作れなかった時は空。
         let questions: [QualityCheckQuestion]
+        /// モデルが返したが、検査 (`questionRejectionReason`) で捨てた問い。作った順。飛ばした時と、生成器が問いごとの結果を渡さない時 (偽のモデル) は空。
+        let rejectedQuestions: [QualityCheckRejectedQuestion]
+        /// モデルが問い 1 問を返せなかった時の失敗の説明。作ろうとした順。飛ばした時と、生成器が問いごとの結果を渡さない時は空。
+        let questionAttemptErrors: [String]
+        /// モデルが返した問いの数 (`SampleReadingPipelineResult.returnedQuestionCount`)。飛ばした時は 0。
+        let returnedQuestionCount: Int
         /// ページを足し終えるまでにかかった秒数 (本文の抽出を含む)。飛ばした時は nil。
         let pageSavingSeconds: Double?
         /// 問いを作り終えるまで (作れなかった時は失敗するまで) にかかった秒数。飛ばした時は nil。
@@ -75,8 +81,16 @@
         let modelAnswer: String
         /// 根拠の引用。
         let evidenceQuote: String
-        /// 根拠の引用が正解の本文に (空白と改行を除いて) そのまま含まれるか。
+        /// 根拠の引用が正解の本文に、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。
         let evidenceQuoteIsInCorrectText: Bool
+    }
+
+    /// 品質チェックの報告の、モデルが返したが検査で捨てた問い 1 つ。
+    nonisolated struct QualityCheckRejectedQuestion: Codable, Equatable {
+        /// 捨てた問い。
+        let question: QualityCheckQuestion
+        /// 捨てた理由。
+        let rejectionReason: QuestionRejectionReason
     }
 
     /// 品質チェックの報告で、偽のモデル (`PageQuotingQuizEngine`) で問いを作った時のモデルの名前。
@@ -102,17 +116,30 @@
             },
             correctPageMatchRates: result.correctPageMatchRates,
             questions: result.questionEvidenceChecks.map {
-                QualityCheckQuestion(
-                    kind: $0.question.kind.rawValue,
-                    text: $0.question.text,
-                    choices: $0.question.choices,
-                    modelAnswer: $0.question.modelAnswer,
-                    evidenceQuote: $0.question.evidenceQuote,
-                    evidenceQuoteIsInCorrectText: $0.evidenceQuoteIsInCorrectText
+                qualityCheckQuestion(question: $0.question, evidenceQuoteIsInCorrectText: $0.evidenceQuoteIsInCorrectText)
+            },
+            rejectedQuestions: result.rejectedQuestionChecks.map {
+                QualityCheckRejectedQuestion(
+                    question: qualityCheckQuestion(question: $0.question, evidenceQuoteIsInCorrectText: $0.evidenceQuoteIsInCorrectText),
+                    rejectionReason: $0.rejectionReason
                 )
             },
+            questionAttemptErrors: result.questionAttemptErrors.map { String(describing: $0) },
+            returnedQuestionCount: result.returnedQuestionCount,
             pageSavingSeconds: result.pageSavingDuration / .seconds(1),
             questionMakingSeconds: result.questionMakingDuration / .seconds(1)
+        )
+    }
+
+    /// `question` と、その根拠の引用が正解の本文に含まれるか `evidenceQuoteIsInCorrectText` を、報告の問い 1 つにして返す。
+    private func qualityCheckQuestion(question: Question, evidenceQuoteIsInCorrectText: Bool) -> QualityCheckQuestion {
+        QualityCheckQuestion(
+            kind: question.kind.rawValue,
+            text: question.text,
+            choices: question.choices,
+            modelAnswer: question.modelAnswer,
+            evidenceQuote: question.evidenceQuote,
+            evidenceQuoteIsInCorrectText: evidenceQuoteIsInCorrectText
         )
     }
 
@@ -132,6 +159,9 @@
             capturedPages: [],
             correctPageMatchRates: [],
             questions: [],
+            rejectedQuestions: [],
+            questionAttemptErrors: [],
+            returnedQuestionCount: 0,
             pageSavingSeconds: nil,
             questionMakingSeconds: nil
         )
@@ -156,8 +186,8 @@
                 "- 始めた日時: \(report.startedDateTime.formatted(.iso8601))",
                 "- commit: \(report.commitHash ?? "不明")",
                 "",
-                "| 録画 | 入力 | モデル | 状態 | ページ数 | 正解の一致の最低 | 問いの数 | 引用が正解に含まれる問い | 抽出の秒数 | 問いの秒数 | 理由 |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+                "| 録画 | 入力 | モデル | 状態 | ページ数 | 正解の一致の最低 | モデルが返した問いの数 | 問いの数 | 検査で捨てた問いの理由 | 問いの失敗の数 | 引用が正解に含まれる問い | 抽出の秒数 | 問いの秒数 | 理由 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ] as [String]
             + report.runs.map { (run: QualityCheckRun) -> String in
                 // 値が無い欄 (飛ばした組み合わせ・正解のページが無い時) は、表の欄を空にせず「-」と書く (0 と読み違えないため)
@@ -168,7 +198,10 @@
                     run.status.rawValue,
                     run.status == .skipped ? "-" : "\(run.capturedPages.count)",
                     run.correctPageMatchRates.min().map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
+                    run.status == .skipped ? "-" : "\(run.returnedQuestionCount)",
                     run.status == .skipped ? "-" : "\(run.questions.count)",
+                    run.status == .skipped ? "-" : qualityCheckRejectionReasonsText(rejectedQuestions: run.rejectedQuestions),
+                    run.status == .skipped ? "-" : "\(run.questionAttemptErrors.count)",
                     run.status == .skipped ? "-" : "\(run.questions.filter(\.evidenceQuoteIsInCorrectText).count)",
                     run.pageSavingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
                     run.questionMakingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
@@ -186,10 +219,36 @@
                     }
                     + ["", "### 作った問い", ""]
                     + run.questions.enumerated().map { index, question in
-                        "- 問い \(index + 1) [\(question.kind)] \(question.text) / 選択肢: \(question.choices.joined(separator: "・")) / 模範の答え: \(question.modelAnswer) / 根拠の引用 (正解に含まれる: \(question.evidenceQuoteIsInCorrectText)): \(question.evidenceQuote)"
-                            .replacing("\n", with: " ")
+                        "- 問い \(index + 1) " + qualityCheckQuestionText(question: question)
+                    }
+                    + ["", "### 検査で捨てた問い", ""]
+                    + run.rejectedQuestions.enumerated().map { index, rejectedQuestion in
+                        "- 捨てた問い \(index + 1) (理由: \(rejectedQuestion.rejectionReason.rawValue)) " + qualityCheckQuestionText(question: rejectedQuestion.question)
+                    }
+                    + ["", "### 問いの失敗", ""]
+                    + run.questionAttemptErrors.enumerated().map { index, questionAttemptError in
+                        "- 失敗 \(index + 1): " + questionAttemptError.replacing("\n", with: " ")
                     }
             }).joined(separator: "\n") + "\n"
+    }
+
+    /// 報告の問い `question` を、本文の節の 1 行 (改行を空白に置き換えたもの) にして返す。
+    private func qualityCheckQuestionText(question: QualityCheckQuestion) -> String {
+        "[\(question.kind)] \(question.text) / 選択肢: \(question.choices.joined(separator: "・")) / 模範の答え: \(question.modelAnswer) / 根拠の引用 (正解に含まれる: \(question.evidenceQuoteIsInCorrectText)): \(question.evidenceQuote)"
+            .replacing("\n", with: " ")
+    }
+
+    /// 検査で捨てた問い `rejectedQuestions` の理由ごとの数を、表の 1 欄の文 (例: `evidenceQuoteNotInReadingText 3, choicesNotDistinct 1`) にして返す。
+    /// 理由は多い順、同じ数なら名前の順。捨てた問いが無い時は「0」を返す。
+    func qualityCheckRejectionReasonsText(rejectedQuestions: [QualityCheckRejectedQuestion]) -> String {
+        guard !rejectedQuestions.isEmpty else {
+            return "0"
+        }
+        return Dictionary(grouping: rejectedQuestions, by: \.rejectionReason.rawValue)
+            .map { (rejectionReasonName: $0.key, count: $0.value.count) }
+            .sorted { ($1.count, $0.rejectionReasonName) < ($0.count, $1.rejectionReasonName) }
+            .map { "\($0.rejectionReasonName) \($0.count)" }
+            .joined(separator: ", ")
     }
 
     /// 報告の数を、小数点以下 3 桁までの文にして返す (一致の度合いと秒数の違いを読むのに 3 桁で足り、表の幅を抑えるため)。

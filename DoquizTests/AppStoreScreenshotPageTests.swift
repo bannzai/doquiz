@@ -1,4 +1,5 @@
 import Testing
+
 @testable import Doquiz
 
 /// App Store のスクリーンショットの画面を出すかを、起動の引数から決める判定を確かめる。テストは開発用のビルド (DEBUG) で動く。
