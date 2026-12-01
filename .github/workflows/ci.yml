@@ -166,7 +166,7 @@ jobs:
             --models openAI --output tmp/quality-check-skipped
           jq -e '(.runs | length) == 4 and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI")' \
             tmp/quality-check-skipped/report.json
-      # 引数を読めない時は 2、録画が無い時は 1 で終わり、報告を書き出さないことを確かめる。
+      # 引数を読めない時は 2、録画が無い時と出力先を作れない時は 1 で終わり、録画が無い時は報告を書き出さないことを確かめる。
       - name: 失敗の終了コードを確かめる
         run: |
           set +e
@@ -176,6 +176,11 @@ jobs:
             --fake-model --recordings tmp/no-recordings --output tmp/quality-check-no-recordings
           test $? -eq 1 || { echo "録画が無い時に 1 にならなかった"; exit 1; }
           test ! -e tmp/quality-check-no-recordings/report.json || { echo "録画が無いのに報告を書いた"; exit 1; }
+          # 出力先を作れない時 (通常のファイルの下のディレクトリ) は、続けられない失敗として 1 で終わる
+          touch tmp/not-a-directory
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --output tmp/not-a-directory/quality-check
+          test $? -eq 1 || { echo "出力先を作れない時に 1 にならなかった"; exit 1; }
       - name: 報告を残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

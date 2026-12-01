@@ -25,8 +25,8 @@
         var report = QualityCheckReport(startedDateTime: .now, commitHash: options.commitHash, runs: [])
         do {
             try FileManager.default.createDirectory(at: options.outputDirectoryURL, withIntermediateDirectories: true)
-            for recording in SampleReadingWritingDirection.allCases {
-                let videoURL = options.recordingsDirectoryURL.appending(path: "sample-reading-\(recording.rawValue).mp4")
+            for writingDirection in SampleReadingWritingDirection.allCases {
+                let videoURL = options.recordingsDirectoryURL.appending(path: "sample-reading-\(writingDirection.rawValue).mp4")
                 guard FileManager.default.fileExists(atPath: videoURL.path()) else {
                     writeStandardError(text: "見本の録画がありません: \(videoURL.path())")
                     return 1
@@ -34,21 +34,21 @@
                 for combination in qualityCheckCombinations(options: options, apiKeys: apiKeys) {
                     let quizGenerationInput = combination.quizGenerationInput
                     let quizGenerationModelName = combination.quizGenerationModelName
-                    print("\(recording.rawValue) × \(quizGenerationInput.rawValue) × \(quizGenerationModelName) を動かす")
+                    print("\(writingDirection.rawValue) × \(quizGenerationInput.rawValue) × \(quizGenerationModelName) を動かす")
                     switch combination.checkAvailabilityAndMakeQuizEngineMaker() {
-                    case .failure(let unavailableReason):
+                    case .failure(let unavailableError):
                         report = report.appending(
                             run: skippedQualityCheckRun(
-                                recording: recording,
+                                writingDirection: writingDirection,
                                 quizGenerationInput: quizGenerationInput,
                                 quizGenerationModelName: quizGenerationModelName,
-                                reason: unavailableReason.reason
+                                reason: unavailableError.reason
                             )
                         )
                     case .success(let makeQuizEngine):
                         report = report.appending(
                             run: qualityCheckRun(
-                                recording: recording,
+                                writingDirection: writingDirection,
                                 quizGenerationInput: quizGenerationInput,
                                 quizGenerationModelName: quizGenerationModelName,
                                 result: try await runSampleReadingPipeline(

@@ -37,9 +37,9 @@ struct QualityCheckReportTests {
 
     /// 問いを作れた結果は ok で、ページ・一致の度合い・問い・秒数を写し、正解のページの番号を 1 から数えることを確かめる。
     @Test func 問いを作れた結果はokでページと問いと秒数を写す() {
-        let run = qualityCheckRun(recording: .vertical, quizGenerationInput: .pageImage, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil))
-        #expect(run.recording == "vertical")
-        #expect(run.quizGenerationInput == "pageImage")
+        let run = qualityCheckRun(writingDirection: .vertical, quizGenerationInput: .pageImage, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil))
+        #expect(run.writingDirection == .vertical)
+        #expect(run.quizGenerationInput == .pageImage)
         #expect(run.quizGenerationModel == "onDevice")
         #expect(run.status == .ok)
         #expect(run.reason == nil)
@@ -57,7 +57,7 @@ struct QualityCheckReportTests {
     /// 問いを作れなかった結果は failed で、失敗の説明を理由に入れ、抽出したページは残すことを確かめる。
     @Test func 問いを作れなかった結果はfailedで理由を持ちページを残す() {
         let run = qualityCheckRun(
-            recording: .horizontal,
+            writingDirection: .horizontal,
             quizGenerationInput: .pageText,
             quizGenerationModelName: "onDevice",
             result: pipelineResult(questionMakingError: QuizGenerationUnavailableError(reason: "端末内のモデルが使えない"))
@@ -70,7 +70,7 @@ struct QualityCheckReportTests {
 
     /// 飛ばした組み合わせは skipped で、理由だけを持ち、ページ・問い・秒数を持たないことを確かめる。
     @Test func 飛ばした組み合わせはskippedで理由だけを持つ() {
-        let run = skippedQualityCheckRun(recording: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "openAI", reason: "API キーが保存されていない")
+        let run = skippedQualityCheckRun(writingDirection: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "openAI", reason: "API キーが保存されていない")
         #expect(run.status == .skipped)
         #expect(run.reason == "API キーが保存されていない")
         #expect(run.capturedPages.isEmpty)
@@ -85,7 +85,7 @@ struct QualityCheckReportTests {
         let report = QualityCheckReport(
             startedDateTime: Date(timeIntervalSince1970: 0),
             commitHash: "abc1234",
-            runs: [skippedQualityCheckRun(recording: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "gemini", reason: "API キーが保存されていない")]
+            runs: [skippedQualityCheckRun(writingDirection: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "gemini", reason: "API キーが保存されていない")]
         )
         let json = String(decoding: try qualityCheckReportJSON(report: report), as: UTF8.self)
         #expect(json.contains("\"startedDateTime\" : \"1970-01-01T00:00:00Z\""))
@@ -103,8 +103,8 @@ struct QualityCheckReportTests {
                 startedDateTime: Date(timeIntervalSince1970: 0),
                 commitHash: nil,
                 runs: [
-                    qualityCheckRun(recording: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil)),
-                    skippedQualityCheckRun(recording: .horizontal, quizGenerationInput: .pageImage, quizGenerationModelName: "openAI", reason: "使えない | 理由\n2 行目"),
+                    qualityCheckRun(writingDirection: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil)),
+                    skippedQualityCheckRun(writingDirection: .horizontal, quizGenerationInput: .pageImage, quizGenerationModelName: "openAI", reason: "使えない | 理由\n2 行目"),
                 ]
             )
         ).split(separator: "\n", omittingEmptySubsequences: false)
@@ -120,8 +120,8 @@ struct QualityCheckReportTests {
                 startedDateTime: Date(timeIntervalSince1970: 0),
                 commitHash: "abc1234",
                 runs: [
-                    qualityCheckRun(recording: .vertical, quizGenerationInput: .pageText, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil)),
-                    skippedQualityCheckRun(recording: .vertical, quizGenerationInput: .pageText, quizGenerationModelName: "gemini", reason: "API キーが保存されていない"),
+                    qualityCheckRun(writingDirection: .vertical, quizGenerationInput: .pageText, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil)),
+                    skippedQualityCheckRun(writingDirection: .vertical, quizGenerationInput: .pageText, quizGenerationModelName: "gemini", reason: "API キーが保存されていない"),
                 ]
             )
         )
