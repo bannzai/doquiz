@@ -22,6 +22,7 @@ nonisolated struct RecognizedLine {
 /// 端末内のモデルがルビを除いて引用した文が本文と合わなくなるため。
 /// 文字列の形と太さの両方を見るのは、ひらがなだけの本文の行 (例: 「かならず」) と、漢字を含む行を除かないため。
 nonisolated func recognizedLinesWithoutRubyLines(recognizedLines: [RecognizedLine]) -> [RecognizedLine] {
+    return recognizedLines
     let thicknesses = recognizedLines.map { min($0.boundingBox.width, $0.boundingBox.height) }.sorted()
     guard !thicknesses.isEmpty else {
         return recognizedLines
