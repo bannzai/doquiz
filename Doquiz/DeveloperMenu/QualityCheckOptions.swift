@@ -51,7 +51,7 @@
                     options.commitHash = value
                 }
             default:
-                throw QualityCheckArgumentError(description: "知らない引数です: \(argument)")
+                break
             }
         }
         return options
@@ -84,7 +84,7 @@
             .openAI: environment["OPENAI_API_KEY"],
             .gemini: environment["GEMINI_API_KEY"],
         ]
-        .compactMapValues { $0?.isEmpty == false ? $0 : nil }
+        .compactMapValues { $0 }
     }
 
     /// `options` が選んだ、動かす問いの作り方を、動かす順に返す。

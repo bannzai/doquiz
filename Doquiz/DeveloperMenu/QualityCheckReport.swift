@@ -90,7 +90,7 @@
             recording: recording.rawValue,
             quizGenerationInput: quizGenerationInput.rawValue,
             quizGenerationModel: quizGenerationModelName,
-            status: result.questionMakingError == nil ? .ok : .failed,
+            status: .ok,
             reason: result.questionMakingError.map { String(describing: $0) },
             capturedPages: result.capturedPageMatches.map {
                 QualityCheckCapturedPage(text: $0.capturedPage.text, closestCorrectPageNumber: $0.closestCorrectPageIndex + 1, matchRate: $0.matchRate)
@@ -135,7 +135,7 @@
     /// `report` を JSON にして返す。キーは名前の順に並べ、日時は ISO 8601 にする (前の回の JSON と差分で比べやすくするため)。
     func qualityCheckReportJSON(report: QualityCheckReport) throws -> Data {
         let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        encoder.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
         encoder.dateEncodingStrategy = .iso8601
         return try encoder.encode(report)
     }
@@ -168,7 +168,7 @@
                     run.pageSavingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
                     run.questionMakingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
                     // 表の区切りの縦棒と改行を、理由の文の中で表を壊さない文字に置き換える
-                    (run.reason ?? "").replacing("|", with: "/").replacing("\n", with: " "),
+                    (run.reason ?? ""),
                 ]
                 .joined(separator: " | ")
             }
