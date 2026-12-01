@@ -3,13 +3,14 @@ import Testing
 
 @testable import Doquiz
 
-/// `recognizedLinesWithoutRubyLines` が、後ろに本文の行があり、前後の本文の行 (前後で最も近い仮名だけでない行) より細い仮名だけの行 (ルビ) だけを除くことを確かめる。
+/// `recognizedLinesWithoutRubyLines` が、後ろの本文の行 (後ろで最も近い仮名だけでない行) より細く、その行に接してその行の範囲に収まる仮名だけの行 (ルビ) だけを除くことを確かめる。
 struct RubyLineTests {
     /// 横書きの本文の行 (太さ 40 画素) の間に、太さ 20 画素の仮名だけの行がある、見本の本の横書きの録画で観測した並び
-    /// (2026-12-01 の品質チェックの OCR の本文。枠の大きさは、ルビの文字が本文の文字の半分の大きさで組まれることから決めた値)。
+    /// (2026-12-01 の品質チェックの OCR の本文。枠の大きさは、ルビの文字が本文の文字の半分の大きさで組まれることから決めた値。
+    /// ルビの行と後ろの本文の行の隙間 4 画素は、見本の録画で測った隙間 (太さ 33〜39 画素に対して -16〜12 画素) を太さ 20 画素に縮めた値)。
     private let horizontalRecognizedLines = [
         RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
-        RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 700, y: 870, width: 60, height: 20)),
+        RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 700, y: 864, width: 60, height: 20)),
         RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
         RecognizedLine(transcript: "た。", boundingBox: CGRect(x: 60, y: 740, width: 80, height: 40)),
     ]
@@ -27,7 +28,7 @@ struct RubyLineTests {
         #expect(
             recognizedLinesWithoutRubyLines(recognizedLines: [
                 RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 1000, y: 100, width: 40, height: 1000)),
-                RecognizedLine(transcript: "ムテキ", boundingBox: CGRect(x: 960, y: 700, width: 20, height: 60)),
+                RecognizedLine(transcript: "ムテキ", boundingBox: CGRect(x: 944, y: 700, width: 20, height: 60)),
                 RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 900, y: 100, width: 40, height: 1000)),
             ]).map(\.transcript)
                 == ["霧の濃い日は、灯りだけでは船に届", "かない。三枝は霧笛を三十秒おきに鳴"]
@@ -50,7 +51,7 @@ struct RubyLineTests {
         #expect(
             recognizedLinesWithoutRubyLines(recognizedLines: [
                 RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
-                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 700, y: 870, width: 60, height: 20)),
+                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 700, y: 864, width: 60, height: 20)),
                 RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
             ]).map(\.transcript).contains(transcript))
     }
@@ -61,7 +62,7 @@ struct RubyLineTests {
         #expect(
             recognizedLinesWithoutRubyLines(recognizedLines: [
                 RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
-                RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 700, y: 870, width: 60, height: thickness)),
+                RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 700, y: 864, width: 60, height: thickness)),
                 RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
             ]).map(\.transcript).contains("むてき") == isKept)
     }
@@ -118,43 +119,44 @@ struct RubyLineTests {
         )
     }
 
-    /// 章の番号のような細い行がページにあっても、前後の本文の行より細い仮名だけの行は除かれる
+    /// 章の番号のような細い行がページにあっても、後ろの本文の行より細い仮名だけの行は除かれる
     /// (品質チェックで観測した「三の」の行のあるページで、「ていねい」が残らないことの再現)。
     @Test func 細い見出しの行があるページでもルビの行は除かれる() {
         #expect(
             recognizedLinesWithoutRubyLines(recognizedLines: [
                 RecognizedLine(transcript: "三の", boundingBox: CGRect(x: 60, y: 950, width: 40, height: 16)),
                 RecognizedLine(transcript: "祖父はそのたびに、音を鳴らし続けた時間と、船が港に着いた時刻を", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
-                RecognizedLine(transcript: "ていねい", boundingBox: CGRect(x: 60, y: 870, width: 80, height: 20)),
+                RecognizedLine(transcript: "ていねい", boundingBox: CGRect(x: 60, y: 864, width: 80, height: 20)),
                 RecognizedLine(transcript: "丁寧に並べて書いていた。", boundingBox: CGRect(x: 60, y: 820, width: 400, height: 40)),
             ]).map(\.transcript) == ["三の", "祖父はそのたびに、音を鳴らし続けた時間と、船が港に着いた時刻を", "丁寧に並べて書いていた。"]
         )
     }
 
-    /// 隣り合う 2 つのルビの行は、仮名だけの行を飛ばした前後の本文の行と比べて、どちらも除かれる。
+    /// 同じ本文の行に振った 2 つのルビの行は、仮名だけの行を飛ばした後ろの本文の行と比べて、どちらも除かれる
+    /// (見本の録画で、「しおみ」「みさぎ」の 2 行が続いて「潮見町の灯台は、港の東の岬に立っ」の直前にあったことを観測した並び)。
     @Test func 続けて並んだルビの行はどちらも除かれる() {
         #expect(
             recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "しおみ", boundingBox: CGRect(x: 60, y: 944, width: 60, height: 20)),
+                RecognizedLine(transcript: "みさき", boundingBox: CGRect(x: 700, y: 944, width: 60, height: 20)),
                 RecognizedLine(transcript: "潮見町の灯台は、港の東の岬に立っ", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
-                RecognizedLine(transcript: "しおみ", boundingBox: CGRect(x: 60, y: 870, width: 60, height: 20)),
-                RecognizedLine(transcript: "みさき", boundingBox: CGRect(x: 700, y: 870, width: 60, height: 20)),
                 RecognizedLine(transcript: "ている。", boundingBox: CGRect(x: 60, y: 820, width: 120, height: 40)),
             ]).map(\.transcript) == ["潮見町の灯台は、港の東の岬に立っ", "ている。"]
         )
     }
 
-    /// ページの最初の行のルビ (前に本文の行が無い) は、後ろの本文の行とだけ比べて除かれる (境界)。
-    @Test func ページの最初のルビの行は後ろの行と比べて除かれる() {
+    /// ページの最初の行のルビ (前に本文の行が無い) も除かれる (境界)。
+    @Test func ページの最初のルビの行は除かれる() {
         #expect(
             recognizedLinesWithoutRubyLines(recognizedLines: [
-                RecognizedLine(transcript: "しおみ", boundingBox: CGRect(x: 60, y: 950, width: 60, height: 20)),
+                RecognizedLine(transcript: "しおみ", boundingBox: CGRect(x: 60, y: 944, width: 60, height: 20)),
                 RecognizedLine(transcript: "潮見町の灯台は、港の東の岬に立っ", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
             ]).map(\.transcript) == ["潮見町の灯台は、港の東の岬に立っ"]
         )
     }
 
-    /// 前後の本文の行の片方より細くても、もう片方 (細い見出しの行など) より細くない仮名だけの行は除かない (境界)。
-    @Test func 前後の片方より細くない仮名だけの行は残る() {
+    /// 前の本文の行より細くても、後ろの本文の行 (細い見出しの行など) より十分に細くない仮名だけの行は除かない (境界)。
+    @Test func 後ろの行より十分に細くない仮名だけの行は残る() {
         #expect(
             recognizedLinesWithoutRubyLines(recognizedLines: [
                 RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
@@ -170,7 +172,7 @@ struct RubyLineTests {
         #expect(
             recognizedLinesWithoutRubyLines(recognizedLines: [
                 RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
-                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 700, y: 870, width: 60, height: 20)),
+                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 700, y: 864, width: 60, height: 20)),
                 RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
             ]).map(\.transcript).contains(transcript)
         )
@@ -182,7 +184,7 @@ struct RubyLineTests {
         #expect(
             !recognizedLinesWithoutRubyLines(recognizedLines: [
                 RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 900, width: 1000, height: 40)),
-                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 700, y: 870, width: 60, height: 20)),
+                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 700, y: 864, width: 60, height: 20)),
                 RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
             ]).map(\.transcript).contains(transcript)
         )
@@ -289,6 +291,29 @@ struct RubyLineTests {
                 RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 942, y: 1040, width: 20, height: 60)),
                 RecognizedLine(transcript: "霧", boundingBox: CGRect(x: 900, y: 1060, width: 40, height: 40)),
             ]).map(\.transcript) == ["霧の濃い日は、灯りだけでは船に届", "霧"]
+        )
+    }
+
+    /// ルビの行と後ろの本文の行の隙間が、ルビの行の太さの `rubyLineGapRatio` 倍ちょうどなら除き、それより広ければ除かない (境界)。
+    @Test(arguments: [(CGFloat(870), false), (CGFloat(870.1), true)])
+    func 本文の行から離れた仮名だけの行は残る(rubyLineMinY: CGFloat, isKept: Bool) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 700, y: rubyLineMinY, width: 60, height: 20)),
+                RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
+            ]).map(\.transcript).contains("むてき") == isKept
+        )
+    }
+
+    /// ルビの行が後ろの本文の行の範囲から、ルビの行の太さの `rubyLineOverhangRatio` 倍ちょうどはみ出すなら除き、それより多くはみ出せば除かない (境界)。
+    @Test(arguments: [(CGFloat(40), false), (CGFloat(39.9), true)])
+    func 本文の行の範囲からはみ出す仮名だけの行は残る(rubyLineMinX: CGFloat, isKept: Bool) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "ありがとう", boundingBox: CGRect(x: rubyLineMinX, y: 864, width: 100, height: 20)),
+                RecognizedLine(transcript: "た。", boundingBox: CGRect(x: 60, y: 820, width: 80, height: 40)),
+                RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 60, y: 740, width: 1000, height: 40)),
+            ]).map(\.transcript).contains("ありがとう") == isKept
         )
     }
 }
