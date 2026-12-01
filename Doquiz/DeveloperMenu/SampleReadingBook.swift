@@ -38,7 +38,7 @@
     }
 
     /// 見本の読書の画面の書き方の向き。
-    nonisolated enum SampleReadingWritingDirection: String, CaseIterable {
+    nonisolated enum SampleReadingWritingDirection: String, CaseIterable, Codable {
         /// 横書き。行は上から下へ進み、ページは左へ送る。
         case horizontal
         /// 縦書き。行は右から左へ進み、ページは右へ送る。

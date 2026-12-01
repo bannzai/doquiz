@@ -21,10 +21,10 @@
 
     /// 品質チェックの、見本の録画 1 本と問いの作り方 1 つの組み合わせの結果。
     nonisolated struct QualityCheckRun: Codable, Equatable {
-        /// 見本の録画の書き方の向き (`SampleReadingWritingDirection` の生の値)。
-        let recording: String
-        /// 問いを作る時の入力 (`QuizGenerationInput` の生の値)。
-        let quizGenerationInput: String
+        /// 見本の録画の書き方の向き。
+        let writingDirection: SampleReadingWritingDirection
+        /// 問いを作る時の入力。
+        let quizGenerationInput: QuizGenerationInput
         /// 問いを作るモデル (`QuizGenerationModel` の生の値か、偽のモデルの時は `qualityCheckFakeModelName`)。
         let quizGenerationModel: String
         /// 結果の種類。
@@ -98,14 +98,14 @@
     ///
     /// 問いを作れなかった時 (`result.questionMakingError` がある時) は `failed` にし、失敗の説明を `reason` に入れる。
     func qualityCheckRun(
-        recording: SampleReadingWritingDirection,
+        writingDirection: SampleReadingWritingDirection,
         quizGenerationInput: QuizGenerationInput,
         quizGenerationModelName: String,
         result: SampleReadingPipelineResult
     ) -> QualityCheckRun {
         QualityCheckRun(
-            recording: recording.rawValue,
-            quizGenerationInput: quizGenerationInput.rawValue,
+            writingDirection: writingDirection,
+            quizGenerationInput: quizGenerationInput,
             quizGenerationModel: quizGenerationModelName,
             status: result.questionMakingError == nil ? .ok : .failed,
             reason: result.questionMakingError.map { String(describing: $0) },
@@ -142,14 +142,14 @@
 
     /// 使えないため動かさなかった組み合わせの結果を返す。`reason` は使えない理由 (`quizGenerationUnavailableReason` が返した文)。
     func skippedQualityCheckRun(
-        recording: SampleReadingWritingDirection,
+        writingDirection: SampleReadingWritingDirection,
         quizGenerationInput: QuizGenerationInput,
         quizGenerationModelName: String,
         reason: String
     ) -> QualityCheckRun {
         QualityCheckRun(
-            recording: recording.rawValue,
-            quizGenerationInput: quizGenerationInput.rawValue,
+            writingDirection: writingDirection,
+            quizGenerationInput: quizGenerationInput,
             quizGenerationModel: quizGenerationModelName,
             status: .skipped,
             reason: reason,
@@ -188,8 +188,8 @@
             + report.runs.map { (run: QualityCheckRun) -> String in
                 // 値が無い欄 (飛ばした組み合わせ・正解のページが無い時) は、表の欄を空にせず「-」と書く (0 と読み違えないため)
                 [
-                    run.recording,
-                    run.quizGenerationInput,
+                    run.writingDirection.rawValue,
+                    run.quizGenerationInput.rawValue,
                     run.quizGenerationModel,
                     run.status.rawValue,
                     run.status == .skipped ? "-" : "\(run.capturedPages.count)",
@@ -208,7 +208,7 @@
             }
             .map { "| \($0) |" }
             + report.runs.filter { $0.status != .skipped }.flatMap { (run: QualityCheckRun) -> [String] in
-                ["", "## \(run.recording) × \(run.quizGenerationInput) × \(run.quizGenerationModel)", "", "### 抽出した本文", ""]
+                ["", "## \(run.writingDirection.rawValue) × \(run.quizGenerationInput.rawValue) × \(run.quizGenerationModel)", "", "### 抽出した本文", ""]
                     + run.capturedPages.enumerated().map { index, capturedPage in
                         "- ページ \(index + 1) (最も近い正解は \(capturedPage.closestCorrectPageNumber) ページ目、一致の度合い \(qualityCheckNumberText(number: capturedPage.matchRate))): "
                             + capturedPage.text.replacing("\n", with: " ")

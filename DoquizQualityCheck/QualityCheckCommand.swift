@@ -6,7 +6,7 @@
 
     /// 品質チェックのコマンドを動かし、プロセスの終了コードを返す。
     ///
-    /// 見本の録画ごと・問いの作り方 (入力 × モデル) ごとに `runSampleReadingPipeline` を動かし、組み合わせが 1 つ終わるたびに
+    /// 問いの作り方 (入力 × モデル) ごとに、その中で見本の録画ごとに `runSampleReadingPipeline` を動かし (PCC を全部の録画の最後にするため)、組み合わせが 1 つ終わるたびに
     /// `report.json` と `report.txt` を書き直す (途中でプロセスが落ちても、それまでの結果を残すため)。
     /// 使えない組み合わせは動かさずに理由を書く。OpenAI と Gemini の API キーは環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読み
     /// (無い時は「API キーが保存されていない」で飛ばす)、値を報告にも出力にも書かない。
@@ -25,34 +25,39 @@
         var report = QualityCheckReport(startedDateTime: .now, commitHash: options.commitHash, runs: [])
         do {
             try FileManager.default.createDirectory(at: options.outputDirectoryURL, withIntermediateDirectories: true)
-            for recording in SampleReadingWritingDirection.allCases {
-                let videoURL = options.recordingsDirectoryURL.appending(path: "sample-reading-\(recording.rawValue).mp4")
+            for writingDirection in SampleReadingWritingDirection.allCases {
+                let videoURL = qualityCheckRecordingURL(options: options, writingDirection: writingDirection)
                 guard FileManager.default.fileExists(atPath: videoURL.path()) else {
                     writeStandardError(text: "見本の録画がありません: \(videoURL.path())")
                     return 1
                 }
-                for combination in qualityCheckCombinations(options: options, apiKeys: apiKeys) {
-                    let quizGenerationInput = combination.quizGenerationInput
-                    let quizGenerationModelName = combination.quizGenerationModelName
-                    print("\(recording.rawValue) × \(quizGenerationInput.rawValue) × \(quizGenerationModelName) を動かす")
-                    switch combination.checkAvailabilityAndMakeQuizEngineMaker() {
-                    case .failure(let unavailableReason):
+            }
+            // 問いの作り方を外側、録画を内側にするのは、PCC を全部の録画のほかのモデルの後に動かすため
+            // (PCC でプロセスが落ちても、それより前の組み合わせの報告を全部の録画で残す。documents/DIRECTION.md の 2026-12-01 の行)
+            for combination in qualityCheckCombinations(options: options, apiKeys: apiKeys) {
+                let quizGenerationInput = combination.quizGenerationInput
+                let quizGenerationModelName = combination.quizGenerationModelName
+                let quizEngineMaker = combination.checkAvailabilityAndMakeQuizEngineMaker()
+                for writingDirection in SampleReadingWritingDirection.allCases {
+                    print("\(writingDirection.rawValue) × \(quizGenerationInput.rawValue) × \(quizGenerationModelName) を動かす")
+                    switch quizEngineMaker {
+                    case .failure(let unavailableError):
                         report = report.appending(
                             run: skippedQualityCheckRun(
-                                recording: recording,
+                                writingDirection: writingDirection,
                                 quizGenerationInput: quizGenerationInput,
                                 quizGenerationModelName: quizGenerationModelName,
-                                reason: unavailableReason.reason
+                                reason: unavailableError.reason
                             )
                         )
                     case .success(let makeQuizEngine):
                         report = report.appending(
                             run: qualityCheckRun(
-                                recording: recording,
+                                writingDirection: writingDirection,
                                 quizGenerationInput: quizGenerationInput,
                                 quizGenerationModelName: quizGenerationModelName,
                                 result: try await runSampleReadingPipeline(
-                                    videoURL: videoURL,
+                                    videoURL: qualityCheckRecordingURL(options: options, writingDirection: writingDirection),
                                     correctPageTexts: sampleReadingPageMarkups.map { sampleReadingCorrectPageText(pageMarkup: $0) },
                                     pageTextExtractor: ErrorReportingPageTextExtractor(pageTextExtractor: VisionPageTextExtractor(), writeFailure: { writeStandardError(text: $0) }),
                                     makeQuizEngine: makeQuizEngine,
@@ -90,5 +95,10 @@
     /// `text` を改行付きで標準エラーに書く。
     nonisolated func writeStandardError(text: String) {
         FileHandle.standardError.write(Data((text + "\n").utf8))
+    }
+
+    /// `options` の録画のディレクトリにある、`writingDirection` の見本の録画のファイルの URL を返す。ファイルがあるかは確かめない。
+    func qualityCheckRecordingURL(options: QualityCheckOptions, writingDirection: SampleReadingWritingDirection) -> URL {
+        options.recordingsDirectoryURL.appending(path: "sample-reading-\(writingDirection.rawValue).mp4")
     }
 #endif
