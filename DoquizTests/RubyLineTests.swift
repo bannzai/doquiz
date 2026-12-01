@@ -409,4 +409,32 @@ struct RubyLineTests {
             ]).map(\.transcript).contains("むてき") == isKept
         )
     }
+
+    /// 本文の行の枠の長い辺が短い辺の `writingDirectionAspectRatio` 倍ちょうどなら、その形で横書きと見なしてルビの行を除き、
+    /// 少し下回れば縦書きのページの向きを使い、本文の行より太い横の仮名だけの行を除かない (境界)。
+    @Test(arguments: [(CGFloat(80), false), (CGFloat(79.9), true)])
+    func 本文の行の形で向きを決める比の境界(bodyLineWidth: CGFloat, isKept: Bool) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 1000, y: 100, width: 40, height: 1000)),
+                RecognizedLine(transcript: "かない。三枝は霧笛を三十秒おきに鳴", boundingBox: CGRect(x: 940, y: 100, width: 40, height: 1000)),
+                RecognizedLine(transcript: "ありがとう", boundingBox: CGRect(x: 60, y: 864, width: 60, height: 20)),
+                RecognizedLine(transcript: "た。", boundingBox: CGRect(x: 60, y: 820, width: bodyLineWidth, height: 40)),
+            ]).map(\.transcript).contains("ありがとう") == isKept
+        )
+    }
+
+    /// ページの向きを決める時に、枠の長い辺が短い辺の `writingDirectionAspectRatio` 倍ちょうどの行は数え、少し下回る行は数えない (境界)。
+    /// 横の見出し 2 行を数えると横書きになって縦のルビの行を除かず、数えなければ縦書きになって除く。
+    @Test(arguments: [(CGFloat(40), true), (CGFloat(39.9), false)])
+    func ページの向きに数える行の比の境界(headingWidth: CGFloat, isKept: Bool) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "第一章", boundingBox: CGRect(x: 100, y: 1200, width: headingWidth, height: 20)),
+                RecognizedLine(transcript: "霧笛", boundingBox: CGRect(x: 200, y: 1200, width: headingWidth, height: 20)),
+                RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 942, y: 1040, width: 20, height: 60)),
+                RecognizedLine(transcript: "霧", boundingBox: CGRect(x: 900, y: 1060, width: 40, height: 40)),
+            ]).map(\.transcript).contains("むてき") == isKept
+        )
+    }
 }
