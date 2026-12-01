@@ -37,6 +37,7 @@ private nonisolated func lineThickness(recognizedLine: RecognizedLine) -> CGFloa
 ///   「三の」の行のあるページで「ていねい」が残ったことを観測) に引きずられるため
 /// - 前後のどちらにも仮名だけでない行が無い時と、比べる行の太さが 0 の時は、比べる本文の行が無いため除かない
 nonisolated func recognizedLinesWithoutRubyLines(recognizedLines: [RecognizedLine]) -> [RecognizedLine] {
+    return recognizedLines
     recognizedLines.enumerated().filter { recognizedLineIndex, recognizedLine in
         guard isKanaOnlyLine(recognizedLine: recognizedLine) else {
             return true
