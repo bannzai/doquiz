@@ -95,6 +95,12 @@ struct QualityCheckReportTests {
         #expect(run.questionAttemptErrors.first?.contains("一度に受け取れる量を超えた") == true)
     }
 
+    /// 説明 (`String(describing:)` が返す文) に改行を含む error。報告のテキストが改行を空白に置き換えることを確かめるために使う。
+    private struct MultilineDescriptionError: Error, CustomStringConvertible {
+        /// `String(describing:)` が返す説明。行の間に改行を含む。
+        let description = "失敗の\n説明"
+    }
+
     /// 検査で捨てた、保存しない問いを作る。
     private func makeRejectedQuestion(kind: QuestionKind, evidenceQuote: String) -> Question {
         Question(id: UUID(), createdDateTime: .now, kind: kind, text: "捨てた問いの文", choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote, readingSession: nil)
@@ -198,7 +204,7 @@ struct QualityCheckReportTests {
                                 (makeRejectedQuestion(kind: .written, evidenceQuote: "別の引用"), .evidenceQuoteNotInReadingText, false),
                                 (makeRejectedQuestion(kind: .comprehension, evidenceQuote: "猫が来た"), .choicesNotDistinct, true),
                             ],
-                            questionAttemptErrors: [QuizGenerationUnavailableError(reason: "失敗の\n説明")]
+                            questionAttemptErrors: [MultilineDescriptionError()]
                         )
                     )
                 ]

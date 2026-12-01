@@ -40,8 +40,9 @@ func questionRejectionReason(
     guard !evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: question.evidenceQuote.filter { !$0.isWhitespace }).isEmpty else {
         return .evidenceQuoteEmpty
     }
-    guard isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: currentReadingText)
-        || isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: previousReadingText)
+    guard
+        isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: currentReadingText)
+            || isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: previousReadingText)
     else {
         return .evidenceQuoteNotInReadingText
     }
@@ -66,7 +67,7 @@ private let evidenceQuoteEnclosingBrackets: [(opening: Character, closing: Chara
 /// 空白と改行を除いた `evidenceQuote` が `evidenceQuoteEnclosingBrackets` の 1 組で囲まれている時は囲みを除いた文字列を、そうでない時はそのまま返す。
 private func evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: String) -> String {
     guard let first = evidenceQuote.first, let last = evidenceQuote.last, evidenceQuote.count >= 2,
-          evidenceQuoteEnclosingBrackets.contains(where: { $0.opening == first && $0.closing == last })
+        evidenceQuoteEnclosingBrackets.contains(where: { $0.opening == first && $0.closing == last })
     else {
         return evidenceQuote
     }
