@@ -19,6 +19,8 @@ nonisolated struct VisionPageTextExtractor: PageTextExtractor {
                 .filter { !isNonBodyLine(transcript: $0.transcript, boundingBox: $0.boundingBox.cgRect) }
                 .map { observation in
                     let boundingBox = observation.boundingBox.cgRect
+                    // TEMP-MEASURE-141: ルビの行と本文の行の枠の距離を CI で測る一時的な出力。実装の前に消す
+                    print("TEMP-MEASURE-141\t\(observation.transcript)\t\(boundingBox.minX * CGFloat(image.width))\t\(boundingBox.minY * CGFloat(image.height))\t\(boundingBox.width * CGFloat(image.width))\t\(boundingBox.height * CGFloat(image.height))")
                     // 枠は画像の幅と高さを 1 とした座標のため、行の太さを幅と高さで比べられるよう画素の単位に直す
                     return RecognizedLine(
                         transcript: observation.transcript,

@@ -229,4 +229,66 @@ struct RubyLineTests {
             ]).map(\.transcript) == ["霧の濃い日は、灯りだけでは船に届", "り", "かない。三枝は霧笛を三十秒おきに鳴"]
         )
     }
+    /// 後ろの見出しの行より細くても、見出しと行の間 (見本の本の行間と同じ、文字の 0.8 倍) を空けて並ぶ仮名だけの本文の行は除かない
+    /// (issue https://github.com/bannzai/doquiz/issues/141 の入力 1。太さの比 0.5 は本物のルビと同じで、太さだけでは見分けられない)。
+    @Test func 見出しの直前の仮名だけの本文の行は残る() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "ありがとう", boundingBox: CGRect(x: 60, y: 800, width: 200, height: 40)),
+                RecognizedLine(transcript: "第二章", boundingBox: CGRect(x: 60, y: 688, width: 240, height: 80)),
+            ]).map(\.transcript) == ["ありがとう", "第二章"]
+        )
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の岬", boundingBox: CGRect(x: 60, y: 880, width: 240, height: 80)),
+                RecognizedLine(transcript: "ありがとう", boundingBox: CGRect(x: 60, y: 808, width: 200, height: 40)),
+                RecognizedLine(transcript: "第二章", boundingBox: CGRect(x: 60, y: 696, width: 240, height: 80)),
+            ]).map(\.transcript) == ["霧の岬", "ありがとう", "第二章"]
+        )
+    }
+
+    /// ルビより細い柱や章の番号の行の直後でも、後ろの本文の行に接したルビの行は除かれる (issue https://github.com/bannzai/doquiz/issues/141 の入力 2)。
+    @Test func 細い柱の直後のルビの行は除かれる() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "三の", boundingBox: CGRect(x: 60, y: 950, width: 40, height: 16)),
+                RecognizedLine(transcript: "ていねい", boundingBox: CGRect(x: 60, y: 862, width: 80, height: 20)),
+                RecognizedLine(transcript: "丁寧に並べて書いていた。", boundingBox: CGRect(x: 60, y: 820, width: 400, height: 40)),
+            ]).map(\.transcript) == ["三の", "丁寧に並べて書いていた。"]
+        )
+    }
+
+    /// 途中に空白があるルビの行と、長音符「ー」を漢数字「一」と読み違えたルビの行も除かれる (issue https://github.com/bannzai/doquiz/issues/141 の入力 3。
+    /// 文字認識がこう返すかは未確認)。
+    @Test(arguments: ["しおみ みさき", "コ一ヒ一"])
+    func 空白や読み違いを含むルビの行は除かれる(transcript: String) {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: transcript, boundingBox: CGRect(x: 60, y: 862, width: 300, height: 20)),
+                RecognizedLine(transcript: "潮見町の灯台は、港の東の岬に立つ珈琲の店", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
+            ]).map(\.transcript) == ["潮見町の灯台は、港の東の岬に立つ珈琲の店"]
+        )
+    }
+
+    /// 仮名を含まない「一」だけの細い行 (章の番号など) は、ルビの読み違いと見なさず除かない (入力 3 の「一」の境界)。
+    @Test func 一だけの細い行は残る() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "一", boundingBox: CGRect(x: 60, y: 862, width: 20, height: 20)),
+                RecognizedLine(transcript: "潮見町の灯台は、港の東の岬に立っ", boundingBox: CGRect(x: 60, y: 820, width: 1000, height: 40)),
+            ]).map(\.transcript) == ["一", "潮見町の灯台は、港の東の岬に立っ"]
+        )
+    }
+
+    /// 縦書きのページで、ルビを振った本文の行が 1 文字 (「霧」。幅と高さが同じ) でも、幅で比べてルビの行が除かれる
+    /// (issue https://github.com/bannzai/doquiz/issues/141 の入力 4)。
+    @Test func 縦書きの1文字の本文の行に振ったルビの行は除かれる() {
+        #expect(
+            recognizedLinesWithoutRubyLines(recognizedLines: [
+                RecognizedLine(transcript: "霧の濃い日は、灯りだけでは船に届", boundingBox: CGRect(x: 1000, y: 100, width: 40, height: 1000)),
+                RecognizedLine(transcript: "むてき", boundingBox: CGRect(x: 942, y: 1040, width: 20, height: 60)),
+                RecognizedLine(transcript: "霧", boundingBox: CGRect(x: 900, y: 1060, width: 40, height: 40)),
+            ]).map(\.transcript) == ["霧の濃い日は、灯りだけでは船に届", "霧"]
+        )
+    }
 }
