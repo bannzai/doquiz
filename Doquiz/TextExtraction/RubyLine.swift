@@ -31,27 +31,28 @@ private nonisolated func lineThickness(recognizedLine: RecognizedLine) -> CGFloa
 
 /// `recognizedLines` から、ルビの行を除いた行を元の順で返す。
 ///
-/// ルビの行は、仮名だけの行 (`isKanaOnlyLine`) で、太さが、前と後ろで最も近い仮名だけでない行の太さのどちらと比べても
-/// `rubyLineThicknessRatio` 倍より細い行。文字認識はルビを本文の行の間に 1 行として返し (2026-12-01 に見本の録画の品質チェックで、
-/// 「船に届」「むてき」「かない。」の 3 行を観測)、本文の文が途中で切れて、端末内のモデルがルビを除いて引用した文が本文と合わなくなるため。
+/// ルビの行は、仮名だけの行 (`isKanaOnlyLine`) のうち、後ろに仮名だけでない行 (ルビを振った本文の行) があり、太さが、
+/// 前と後ろで最も近い仮名だけでない行の太さのどちらと比べても `rubyLineThicknessRatio` 倍より細い行。文字認識はルビを本文の行の間に
+/// 1 行として返し (2026-12-01 に見本の録画の品質チェックで、「船に届」「むてき」「かない。」の 3 行を観測)、本文の文が途中で切れて、
+/// 端末内のモデルがルビを除いて引用した文が本文と合わなくなるため。
 ///
 /// - 文字列の形と太さの両方を見るのは、ひらがなだけの本文の行 (例: 「かならず」) と、漢字を含む行を除かないため
 /// - ページ全体の太さ (中央値・最小値) ではなく前後の行と比べるのは、ページ全体の値が、見出しの太い行 (中央値が見出しの太さになり、
 ///   仮名だけの本文の行を除いてしまう) や、章の番号のような細い行 (最小値がその太さになり、ルビを残してしまう。品質チェックで
 ///   「三の」の行のあるページで「ていねい」が残ったことを観測) に引きずられるため
-/// - 前後のどちらにも仮名だけでない行が無い時と、比べる行の太さが 0 の時は、比べる本文の行が無いため除かない
+/// - 後ろの本文の行を必ず要るとするのは、文字認識がルビを、ルビを振った本文の行の直前に返すため (同じ品質チェックで、横書き・縦書きの
+///   ルビ 8 行がすべて、ルビを振った語を含む行の直前にあった)。後ろに本文の行が無い仮名だけの行は、前の行が見出しの太い行でも除かない
+/// - 比べる行の太さが 0 の時は、その行より細い行が無いため除かない
 nonisolated func recognizedLinesWithoutRubyLines(recognizedLines: [RecognizedLine]) -> [RecognizedLine] {
     recognizedLines.enumerated().filter { recognizedLineIndex, recognizedLine in
-        guard isKanaOnlyLine(recognizedLine: recognizedLine) else {
+        guard isKanaOnlyLine(recognizedLine: recognizedLine),
+            let nextBodyLine = recognizedLines[(recognizedLineIndex + 1)...].first(where: { !isKanaOnlyLine(recognizedLine: $0) })
+        else {
             return true
         }
-        let neighborBodyLineThicknesses = [
-            recognizedLines[..<recognizedLineIndex].last { !isKanaOnlyLine(recognizedLine: $0) },
-            recognizedLines[(recognizedLineIndex + 1)...].first { !isKanaOnlyLine(recognizedLine: $0) },
-        ]
-        .compactMap { $0.map { lineThickness(recognizedLine: $0) } }
-        return neighborBodyLineThicknesses.isEmpty
-            || !neighborBodyLineThicknesses.allSatisfy { lineThickness(recognizedLine: recognizedLine) < $0 * rubyLineThicknessRatio }
+        return ![recognizedLines[..<recognizedLineIndex].last { !isKanaOnlyLine(recognizedLine: $0) }, nextBodyLine]
+            .compactMap { $0.map { lineThickness(recognizedLine: $0) } }
+            .allSatisfy { lineThickness(recognizedLine: recognizedLine) < $0 * rubyLineThicknessRatio }
     }
     .map(\.element)
 }
