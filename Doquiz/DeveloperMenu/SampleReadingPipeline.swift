@@ -100,7 +100,8 @@
         let questionMakingDuration = clock.now - questionMakingStart
 
         let capturedPages = readingSession.capturedPages.sorted { $0.capturedDateTime < $1.capturedDateTime }
-        let correctText = sampleReadingComparedText(text: correctPageTexts.joined())
+        // 根拠の引用が正解の本文に含まれるかは、検査 (`questionRejectionReason`) と同じ比べ方 (`isEvidenceQuoteInReadingText`) で決める
+        let correctText = correctPageTexts.joined()
         return SampleReadingPipelineResult(
             capturedPageMatches: capturedPages.map { capturedPage in
                 let matchRates = correctPageTexts.map { sampleReadingMatchRate(text: capturedPage.text, correctText: $0) }
@@ -111,13 +112,13 @@
                 capturedPages.map { sampleReadingMatchRate(text: $0.text, correctText: correctPageText) }.max() ?? 0
             },
             questionEvidenceChecks: questions.map { question in
-                (question, correctText.contains(sampleReadingComparedText(text: question.evidenceQuote)))
+                (question, isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: correctText))
             },
             rejectedQuestionChecks: questionAttempts.compactMap { questionAttempt in
                 guard case .rejected(let question, let rejectionReason) = questionAttempt else {
                     return nil
                 }
-                return (question, rejectionReason, correctText.contains(sampleReadingComparedText(text: question.evidenceQuote)))
+                return (question, rejectionReason, isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: correctText))
             },
             questionAttemptErrors: questionAttempts.compactMap { questionAttempt in
                 guard case .failed(let error) = questionAttempt else {

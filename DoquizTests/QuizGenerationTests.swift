@@ -212,10 +212,34 @@ import Testing
             #expect(!promptSegments.contains { if case .attachment = $0 { true } else { false } })
         }
 
+        /// 本文の文字列の入力で、問い 1 問ごとの結果 (`recordQuestionAttempt`) が、検査で捨てた問いと理由まで届く。
+        /// モデルが返す引用は本文に無いため、問いは 0 問になり、捨てた理由は本文に無い引用になる。
+        @Test func 本文の文字列の入力では捨てた問いと理由が問いごとの結果に届く() async throws {
+            let fakeLanguageModel = FakeQuizLanguageModel(acceptsImages: true, evidenceQuote: "本文に無い引用")
+            let questionAttemptLabels = Mutex<[String]>([])
+
+            // 理由は上のテストと同じ
+            let questions = try await makePageTextQuestions(
+                makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
+                currentReadingPageTexts: ["一枚目の本文"],
+                previousReadingPageTexts: [],
+                questionKinds: [.written],
+                questionGuidance: nil,
+                characterLimit: 1000,
+                recordQuestionAttempt: { questionAttempt in
+                    questionAttemptLabels.withLock { $0.append(questionAttemptLabel(questionAttempt: questionAttempt)) }
+                }
+            )
+
+            #expect(questions.isEmpty)
+            #expect(questionAttemptLabels.withLock { $0 } == ["捨てた 本文に無い引用 evidenceQuoteNotInReadingText"])
+        }
+
         /// 画像の入力では、問い 1 問ごとにページの画像 1 枚を添えてモデルを呼び、作った問いは、そのページの本文で検査する。
-        /// 1 問目は根拠の引用がある 1 ページ目、2 問目は引用が無い 2 ページ目に割り当たるため、1 問目だけが残る。
+        /// 1 問目は根拠の引用がある 1 ページ目、2 問目は引用が無い 2 ページ目に割り当たるため、1 問目だけが残り、問いごとの結果には捨てた 2 問目も届く。
         @Test func 画像の入力では問いごとにページの画像を1枚渡しそのページの本文で検査する() async throws {
             let fakeLanguageModel = FakeQuizLanguageModel(acceptsImages: true, evidenceQuote: "根拠の文")
+            let questionAttemptLabels = Mutex<[String]>([])
 
             // 理由は上のテストと同じ
             let questions = try await makePageImageQuestions(
@@ -225,10 +249,15 @@ import Testing
                 currentReadingPageTexts: ["根拠の文" + String(repeating: "あ", count: 796), String(repeating: "い", count: 799)],
                 currentReadingPageImages: [try makeImage(width: 1), try makeImage(width: 2)],
                 questionKinds: [.written],
-                questionGuidance: nil
+                questionGuidance: nil,
+                recordQuestionAttempt: { questionAttempt in
+                    questionAttemptLabels.withLock { $0.append(questionAttemptLabel(questionAttempt: questionAttempt)) }
+                }
             )
 
             #expect(questions.map(\.evidenceQuote) == ["根拠の文"])
+            // 問いごとの結果は、通った 1 問目と、2 ページ目の本文に引用が無く捨てた 2 問目
+            #expect(questionAttemptLabels.withLock { $0 } == ["通った 根拠の文", "捨てた 根拠の文 evidenceQuoteNotInReadingText"])
             let recordedPromptSegments = fakeLanguageModel.recordedPromptSegments()
             #expect(recordedPromptSegments.count == 2)
             // 1 問目は 1 ページ目 (幅 1)、2 問目は 2 ページ目 (幅 2) の画像を、1 枚ずつ添える
@@ -605,6 +634,18 @@ import Testing
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
             )?.makeImage()
         )
+    }
+}
+
+/// 問い 1 問ごとの結果 `questionAttempt` を、テストで比べる 1 行の文にして返す (例: 「捨てた <引用> <理由>」)。
+nonisolated func questionAttemptLabel(questionAttempt: QuestionAttempt) -> String {
+    switch questionAttempt {
+    case .accepted(let question):
+        "通った \(question.evidenceQuote)"
+    case .rejected(let question, let rejectionReason):
+        "捨てた \(question.evidenceQuote) \(rejectionReason.rawValue)"
+    case .failed(let error):
+        "失敗 \(error)"
     }
 }
 

@@ -74,31 +74,14 @@ private func evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: String) -> Str
     return String(evidenceQuote.dropFirst().dropLast())
 }
 
-/// `readingText` の行のうち、ひらがなかカタカナ (長音符を含む) だけからなる行を除いた本文を返す。
-///
-/// 文字認識はルビを本文の行の間に 1 行として抽出し (例: 「船に届」「むてき」「かない。」の 3 行)、モデルはルビを除いた文を引用するため
-/// (2026-12-01 に品質チェックで観測。issue https://github.com/bannzai/doquiz/issues/131 )。比べる時だけに使い、保存する本文は変えない。
-private func readingTextWithoutKanaOnlyLines(readingText: String) -> String {
-    readingText
-        .split(separator: "\n", omittingEmptySubsequences: false)
-        .filter { line in
-            let trimmedLine = line.trimmingCharacters(in: .whitespaces)
-            return trimmedLine.isEmpty
-                || !trimmedLine.unicodeScalars.allSatisfy { ("\u{3041}"..."\u{30FF}").contains($0) }
-        }
-        .joined(separator: "\n")
-}
-
 /// 根拠の引用 `evidenceQuote` が本文 `readingText` に含まれるかを返す。
 ///
 /// - 空白と改行は除いて比べる (ページの本文は画面の行ごとに改行が入っていて、モデルは行をつないだ文を引用として返しうるため)
 /// - 引用がそのままで含まれない時は、両端の囲み (`evidenceQuoteEnclosingBrackets`) を除いた引用でも比べる (本文自体の括弧を含む引用はそのままで合うため)
-/// - 本文がそのままで含まない時は、ひらがなかカタカナだけの行 (ルビ) を除いた本文でも比べる (`readingTextWithoutKanaOnlyLines`)
 func isEvidenceQuoteInReadingText(evidenceQuote: String, readingText: String) -> Bool {
     let comparedEvidenceQuote = evidenceQuote.filter { !$0.isWhitespace }
     let comparedEvidenceQuotes = [comparedEvidenceQuote, evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: comparedEvidenceQuote)]
         .filter { !$0.isEmpty }
-    return [readingText, readingTextWithoutKanaOnlyLines(readingText: readingText)]
-        .map { $0.filter { !$0.isWhitespace } }
-        .contains { comparedReadingText in comparedEvidenceQuotes.contains { comparedReadingText.contains($0) } }
+    let comparedReadingText = readingText.filter { !$0.isWhitespace }
+    return comparedEvidenceQuotes.contains { comparedReadingText.contains($0) }
 }

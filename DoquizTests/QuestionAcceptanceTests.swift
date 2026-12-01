@@ -156,46 +156,14 @@ import Testing
         )
     }
 
-    /// 見本の本の横書きの録画から OCR で抽出したページの本文 (2026-12-01 に余った Mac の品質チェックで観測した値)。
-    /// 「霧笛」のルビ「むてき」が、本文の行の間に 1 行として入っている。
-    private let observedRubyPageText = "三小\n霧の濃い日は、灯りだけでは船に届\nむてき\nかない。三枝は霧笛を三十秒おきに鳴\nらし、沖の漁船に岬の位置を知らせ\nた。"
-
-    /// 本文の行の間にルビだけの行 (ひらがなかカタカナだけの行) があっても、ルビを除いた本文と同じ引用は残る (観測した値で再現)。
-    @Test func ルビだけの行を挟んだ本文と同じ引用は残る() {
+    /// 本文の仮名だけの行を飛ばした引用は捨てられる。仮名だけの行を除いて比べると、本文に無い文が引用として残るため
+    /// (ルビの行は文字認識の段 `recognizedLinesWithoutRubyLines` で除き、検査では除かない)。
+    @Test func 本文の仮名だけの行を飛ばした引用は捨てられる() {
         #expect(
             questionRejectionReason(
-                question: makeQuestion(
-                    kind: .written,
-                    choices: [],
-                    modelAnswer: "霧笛",
-                    evidenceQuote: "霧の濃い日は、灯りだけでは船に届かない。三枝は霧笛を三十秒おきに鳴らし、沖の漁船に岬の位置を知らせた。"
-                ),
+                question: makeQuestion(kind: .written, choices: [], modelAnswer: "灯台", evidenceQuote: "霧の濃い日は灯台に行く。"),
                 selectedQuestionKinds: [.written],
-                currentReadingText: observedRubyPageText,
-                previousReadingText: ""
-            ) == nil
-        )
-    }
-
-    /// ルビだけの行を除くのは比べる時だけで、ルビの行を含む引用も残る。
-    @Test func ルビだけの行を含む引用も残る() {
-        #expect(
-            questionRejectionReason(
-                question: makeQuestion(kind: .written, choices: [], modelAnswer: "霧笛", evidenceQuote: "船に届むてきかない。"),
-                selectedQuestionKinds: [.written],
-                currentReadingText: observedRubyPageText,
-                previousReadingText: ""
-            ) == nil
-        )
-    }
-
-    /// ひらがなかカタカナだけでない行 (漢字を含む行) は除かないため、その行を飛ばした引用は捨てられる (境界)。
-    @Test func 漢字を含む行を飛ばした引用は捨てられる() {
-        #expect(
-            questionRejectionReason(
-                question: makeQuestion(kind: .written, choices: [], modelAnswer: "猫", evidenceQuote: "吾輩はまだ無い。"),
-                selectedQuestionKinds: [.written],
-                currentReadingText: "吾輩は\n猫である。名前は\nまだ無い。",
+                currentReadingText: "霧の濃い日は\nかならず\n灯台に行く。",
                 previousReadingText: ""
             ) == .evidenceQuoteNotInReadingText
         )

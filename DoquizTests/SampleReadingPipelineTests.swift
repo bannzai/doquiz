@@ -27,7 +27,7 @@ nonisolated private struct HalfDroppingPageTextExtractor: PageTextExtractor {
 }
 
 /// 受け取った今回の読書のページごとに、`collectAcceptableQuestions` で記述の問いを 3 問ずつ作ろうとし、
-/// 1 問目は本文に無い引用で検査に捨てられ、2 問目は失敗し、3 問目は本文の最初の行を引用して通る、偽の `QuizEngine`。
+/// 1 問目は本文に無い引用で検査に捨てられ、2 問目は失敗し、3 問目は本文の最初の行を「」で囲んで引用して通る、偽の `QuizEngine`。
 /// 問いごとの結果 (`recordQuestionAttempt`) が通しの結果に届くことを、モデルを呼ばずに確かめるために使う。
 private struct AttemptRecordingQuizEngine: QuizEngine {
     /// 端末内のモデルが使えるか。問いの段まで進めるため、使えることにする。
@@ -57,7 +57,8 @@ private struct AttemptRecordingQuizEngine: QuizEngine {
                         questionText: "問い",
                         modelAnswer: "答え",
                         wrongChoices: [],
-                        evidenceQuote: String(questionPlan.currentReadingText.split(separator: "\n").first ?? "")
+                        // 括弧で囲んだ引用でも、検査と同じ比べ方で正解の本文に含まれると判定されることを確かめるため、「」で囲む
+                        evidenceQuote: "「" + String(questionPlan.currentReadingText.split(separator: "\n").first ?? "") + "」"
                     )
                 }
             },

@@ -66,6 +66,7 @@
 				ScreenCapture/VideoScreenCapture.swift,
 				TextExtraction/NonBodyLine.swift,
 				TextExtraction/PageTextExtractor.swift,
+				TextExtraction/RubyLine.swift,
 				TextExtraction/VisionPageTextExtractor.swift,
 			);
 			target = 4A7C21D0E1F2435A9B6C7D01 /* DoquizQualityCheck */;
