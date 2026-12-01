@@ -1,0 +1,140 @@
+import Foundation
+import Testing
+
+@testable import Doquiz
+
+/// 品質チェックの報告の組み立て (`qualityCheckRun`・`skippedQualityCheckRun`・`qualityCheckReportJSON`・`qualityCheckReportText`) を確かめる。
+struct QualityCheckReportTests {
+    /// 足したページ 1 つ・問い 1 つを持ち、問いの段の失敗が `questionMakingError` の、通しの結果を返す。
+    private func pipelineResult(questionMakingError: (any Error)?) -> SampleReadingPipelineResult {
+        SampleReadingPipelineResult(
+            capturedPageMatches: [
+                (CapturedPage(id: UUID(), capturedDateTime: .now, text: "一ページ目の本文", readingSession: nil), 0, 0.875)
+            ],
+            correctPageMatchRates: [0.875, 0],
+            questionEvidenceChecks: questionMakingError == nil
+                ? [
+                    (
+                        Question(
+                            id: UUID(),
+                            createdDateTime: .now,
+                            kind: .comprehension,
+                            text: "誰が来たか",
+                            choices: ["猫", "犬"],
+                            modelAnswer: "猫",
+                            evidenceQuote: "猫が来た",
+                            readingSession: nil
+                        ),
+                        true
+                    )
+                ]
+                : [],
+            pageSavingDuration: .milliseconds(1500),
+            questionMakingDuration: .seconds(2),
+            questionMakingError: questionMakingError
+        )
+    }
+
+    /// 問いを作れた結果は ok で、ページ・一致の度合い・問い・秒数を写し、正解のページの番号を 1 から数えることを確かめる。
+    @Test func 問いを作れた結果はokでページと問いと秒数を写す() {
+        let run = qualityCheckRun(recording: .vertical, quizGenerationInput: .pageImage, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil))
+        #expect(run.recording == "vertical")
+        #expect(run.quizGenerationInput == "pageImage")
+        #expect(run.quizGenerationModel == "onDevice")
+        #expect(run.status == .ok)
+        #expect(run.reason == nil)
+        #expect(run.capturedPages == [QualityCheckCapturedPage(text: "一ページ目の本文", closestCorrectPageNumber: 1, matchRate: 0.875)])
+        #expect(run.correctPageMatchRates == [0.875, 0])
+        #expect(
+            run.questions == [
+                QualityCheckQuestion(kind: "comprehension", text: "誰が来たか", choices: ["猫", "犬"], modelAnswer: "猫", evidenceQuote: "猫が来た", evidenceQuoteIsInCorrectText: true)
+            ]
+        )
+        #expect(run.pageSavingSeconds == 1.5)
+        #expect(run.questionMakingSeconds == 2)
+    }
+
+    /// 問いを作れなかった結果は failed で、失敗の説明を理由に入れ、抽出したページは残すことを確かめる。
+    @Test func 問いを作れなかった結果はfailedで理由を持ちページを残す() {
+        let run = qualityCheckRun(
+            recording: .horizontal,
+            quizGenerationInput: .pageText,
+            quizGenerationModelName: "onDevice",
+            result: pipelineResult(questionMakingError: QuizGenerationUnavailableError(reason: "端末内のモデルが使えない"))
+        )
+        #expect(run.status == .failed)
+        #expect(run.reason?.contains("端末内のモデルが使えない") == true)
+        #expect(run.capturedPages.count == 1)
+        #expect(run.questions.isEmpty)
+    }
+
+    /// 飛ばした組み合わせは skipped で、理由だけを持ち、ページ・問い・秒数を持たないことを確かめる。
+    @Test func 飛ばした組み合わせはskippedで理由だけを持つ() {
+        let run = skippedQualityCheckRun(recording: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "openAI", reason: "API キーが保存されていない")
+        #expect(run.status == .skipped)
+        #expect(run.reason == "API キーが保存されていない")
+        #expect(run.capturedPages.isEmpty)
+        #expect(run.correctPageMatchRates.isEmpty)
+        #expect(run.questions.isEmpty)
+        #expect(run.pageSavingSeconds == nil)
+        #expect(run.questionMakingSeconds == nil)
+    }
+
+    /// JSON はキーを名前の順に並べ、日時を ISO 8601 で書き、読み戻すと同じ報告になることを確かめる (前の回と差分で比べるため)。
+    @Test func 報告のJSONはキーを名前の順に並べ日時をISO8601で書く() throws {
+        let report = QualityCheckReport(
+            startedDateTime: Date(timeIntervalSince1970: 0),
+            commitHash: "abc1234",
+            runs: [skippedQualityCheckRun(recording: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "gemini", reason: "API キーが保存されていない")]
+        )
+        let json = String(decoding: try qualityCheckReportJSON(report: report), as: UTF8.self)
+        #expect(json.contains("\"startedDateTime\" : \"1970-01-01T00:00:00Z\""))
+        let topLevelKeys = ["commitHash", "runs", "startedDateTime"].map { json.range(of: "\"\($0)\"")!.lowerBound }
+        #expect(topLevelKeys == topLevelKeys.sorted())
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        #expect(try decoder.decode(QualityCheckReport.self, from: Data(json.utf8)) == report)
+    }
+
+    /// テキストの表は、組み合わせごとに 1 行を書き、値の無い欄を「-」にし、理由の縦棒と改行を表を壊さない文字に置き換えることを確かめる。
+    @Test func テキストの表は値の無い欄をハイフンにし理由の縦棒と改行を置き換える() {
+        let lines = qualityCheckReportText(
+            report: QualityCheckReport(
+                startedDateTime: Date(timeIntervalSince1970: 0),
+                commitHash: nil,
+                runs: [
+                    qualityCheckRun(recording: .horizontal, quizGenerationInput: .pageText, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil)),
+                    skippedQualityCheckRun(recording: .horizontal, quizGenerationInput: .pageImage, quizGenerationModelName: "openAI", reason: "使えない | 理由\n2 行目"),
+                ]
+            )
+        ).split(separator: "\n", omittingEmptySubsequences: false)
+        #expect(lines.contains("- commit: 不明"))
+        #expect(lines.contains("| horizontal | pageText | onDevice | ok | 1 | 0 | 1 | 1 | 1.5 | 2 |  |"))
+        #expect(lines.contains("| horizontal | pageImage | openAI | skipped | - | - | - | - | - | - | 使えない / 理由 2 行目 |"))
+    }
+
+    /// テキストの詳細の節は、飛ばした組み合わせを除き、動かした組み合わせの抽出した本文と問いを書くことを確かめる。
+    @Test func テキストの詳細は飛ばした組み合わせを除く() {
+        let text = qualityCheckReportText(
+            report: QualityCheckReport(
+                startedDateTime: Date(timeIntervalSince1970: 0),
+                commitHash: "abc1234",
+                runs: [
+                    qualityCheckRun(recording: .vertical, quizGenerationInput: .pageText, quizGenerationModelName: "onDevice", result: pipelineResult(questionMakingError: nil)),
+                    skippedQualityCheckRun(recording: .vertical, quizGenerationInput: .pageText, quizGenerationModelName: "gemini", reason: "API キーが保存されていない"),
+                ]
+            )
+        )
+        #expect(text.contains("## vertical × pageText × onDevice"))
+        #expect(!text.contains("## vertical × pageText × gemini"))
+        #expect(text.contains("- ページ 1 (最も近い正解は 1 ページ目、一致の度合い 0.875): 一ページ目の本文"))
+        #expect(text.contains("- 問い 1 [comprehension] 誰が来たか / 選択肢: 猫・犬 / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: true): 猫が来た"))
+    }
+
+    /// 組み合わせが無い報告のテキストは、表の見出しだけで行も詳細も持たないことを確かめる (境界)。
+    @Test func 組み合わせが無い報告は表の見出しだけを書く() {
+        #expect(
+            qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [])).split(separator: "\n").last
+                == "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    }
+}
