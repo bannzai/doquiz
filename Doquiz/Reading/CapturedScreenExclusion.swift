@@ -76,16 +76,20 @@ nonisolated func capturedScreenExclusionReason(pageText: String, previousPageTex
 /// `pageText` の長い行 (空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上の行) の過半 (半分より多く) が、
 /// `previousPageText` のどれかの行と同じかを返す。行は前後の空白を除いて比べる。長い行が 1 つも無い時は false。
 ///
+/// 直前のページの行を全部含み、ほかに長い行もある画面は、同じページとみなさない (false)。ページをめくる途中で本文の一部だけを
+/// 先にページにした時に、後から取り込んだ本文の全部をページとして残すため (直前のページと重なる本文は 2 つのページに入る)。
+/// 通知は画面の上に重なって本文の行を隠すため、直前のページの行が欠けて、この場合に当たらない。本文を隠さずに通知が出た時は、通知の文がページに残る。
+///
 /// 長い行だけを比べるのは、「「はい」」「「うん」」のような短い台詞の行が別のページにもそのまま出て、会話の多い次のページを同じページとみなさないため。
 /// 過半にしたのは、通知や読書アプリの操作の表示が本文の数行に重なっても、重なっていない本文の行が過半に残るためと、
 /// 続けて読み進める (スクロールする) 読書アプリで、新しい行が半分以上ある画面を前のページと同じとみなさないため。
 /// 通知が重なった画面が先にページになった時は、その後の通知の無い画面がこの判定で除かれ、通知の文がページに残る (通知が出た 1 秒の間にページをめくった時)。
 nonisolated func isSamePageAsPreviousPage(pageText: String, previousPageText: String) -> Bool {
     let previousLines = Set(capturedScreenLines(pageText: previousPageText))
-    let longLines = capturedScreenLines(pageText: pageText).filter {
-        nonWhitespaceCharacterCount(text: $0) >= bodySentenceLineMinimumCharacterCount
-    }
-    return !longLines.isEmpty && longLines.filter { previousLines.contains($0) }.count * 2 > longLines.count
+    let lines = capturedScreenLines(pageText: pageText)
+    let longLines = lines.filter { nonWhitespaceCharacterCount(text: $0) >= bodySentenceLineMinimumCharacterCount }
+    return !(previousLines.isSubset(of: lines) && longLines.contains { !previousLines.contains($0) }) && !longLines.isEmpty
+        && longLines.filter { previousLines.contains($0) }.count * 2 > longLines.count
 }
 
 /// `pageText` を行に分け、前後の空白を除いて空の行を捨てて返す。

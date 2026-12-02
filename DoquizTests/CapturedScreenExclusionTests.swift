@@ -136,10 +136,10 @@ struct CapturedScreenExclusionTests {
 
     // MARK: - 直前のページと同じ画面の判定
 
-    /// 直前のページの本文に、通知 (3 行) が重なった画面は、行の過半が直前のページと同じため `samePageAsPreviousPage` で除く。
+    /// 直前のページの本文の上に通知 (3 行) が重なり、本文の最初の 2 行が隠れた画面は、行の過半が直前のページと同じため `samePageAsPreviousPage` で除く。
     /// 通知の文に句読点が無くても、本文のページの判定より先に見分ける。
     @Test func 通知が重なった画面は直前のページと同じとみなして除く() {
-        let notificationOverlaidText = "メッセージ\nいま\n千尋: 港に着きました\n" + horizontalBodyPageText
+        let notificationOverlaidText = "メッセージ\nいま\n千尋: 港に着きました\n" + capturedScreenLines(pageText: horizontalBodyPageText).dropFirst(2).joined(separator: "\n")
 
         #expect(isSamePageAsPreviousPage(pageText: notificationOverlaidText, previousPageText: horizontalBodyPageText))
         #expect(capturedScreenExclusionReason(pageText: notificationOverlaidText, previousPageText: horizontalBodyPageText) == .samePageAsPreviousPage)
@@ -162,6 +162,17 @@ struct CapturedScreenExclusionTests {
         #expect(!isSamePageAsPreviousPage(pageText: "「はい」\n「うん」\n「そうか」", previousPageText: "「はい」\n「うん」\n彼女はうなずいた。"))
         #expect(!isSamePageAsPreviousPage(pageText: "「はい」\n「うん」", previousPageText: "「はい」\n「うん」"))
         #expect(isSamePageAsPreviousPage(pageText: "「はい」\n「うん」\n彼女はうなずいた。", previousPageText: "「はい」\n「うん」\n彼女はうなずいた。\n「そうか」"))
+    }
+
+    /// 直前のページの行を全部含み、ほかに長い行もある画面 (ページをめくる途中で本文の一部だけを先にページにした後の、本文の全部の画面) は、
+    /// 同じページとみなさずページにする。直前のページの行が 1 つでも欠けた画面 (通知が本文を隠した画面) は同じページとみなす。
+    @Test func 直前のページを全部含む画面は別のページとみなす() {
+        let partialPageText = "一行目の本文です。\n二行目の本文です。\n三行目の本文です。"
+        let wholePageText = partialPageText + "\n四行目の本文です。\n五行目の本文です。"
+
+        #expect(!isSamePageAsPreviousPage(pageText: wholePageText, previousPageText: partialPageText))
+        #expect(capturedScreenExclusionReason(pageText: wholePageText, previousPageText: partialPageText) == nil)
+        #expect(isSamePageAsPreviousPage(pageText: "通知の本文のお知らせです\n二行目の本文です。\n三行目の本文です。", previousPageText: partialPageText))
     }
 
     /// 行は前後の空白を除いて比べ、空の行は数えない。

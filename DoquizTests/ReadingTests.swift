@@ -204,11 +204,11 @@ struct ReadingTests {
         #expect(doquizShownCalls.callCount == 4)
     }
 
-    /// 本文でない画面 (表紙・目次) と、行の過半が直前のページと同じ画面 (通知の 2 行が重なり、本文の 3 行が残った画面) はページにせず、除いた順に理由と本文を渡す。
+    /// 本文でない画面 (表紙・目次) と、行の過半が直前のページと同じ画面 (通知の 2 行が重なって本文の最初の 1 行を隠し、本文の 2 行が残った画面) はページにせず、除いた順に理由と本文を渡す。
     /// 除いた画面の後に届いた本文のページは足し、直前のページと同じ本文の画面は除いた画面として渡さない。
     @Test(.timeLimit(.minutes(1))) func 本文でない画面と同じページに重なった画面は理由を付けて除く() async throws {
         let firstPageText = "霧の濃い日は、灯りだけでは\n船に届かない。三枝は霧笛を\n三十秒おきに鳴らした。"
-        let notificationOverlaidText = "メッセージ\n千尋: 港に着きました\n霧の濃い日は、灯りだけでは\n船に届かない。三枝は霧笛を\n三十秒おきに鳴らした。"
+        let notificationOverlaidText = "メッセージ\n千尋: 港に着きました\n船に届かない。三枝は霧笛を\n三十秒おきに鳴らした。"
         let secondPageText = "昼すぎに霧が晴れると、港に\n見慣れない小さな船が着いて\nいた。船長は若い女の人で、"
         let excludedScreens = ExcludedScreens()
         _ = try await readThroughImages(
