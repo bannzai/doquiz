@@ -46,14 +46,17 @@ func assembleQuestion(
 ///
 /// 記号は、英字 A〜D・数字 1〜4・カタカナのア〜エ (全角と半角の英数字を含む) の 1 字を、区切り (「.」「)」「:」とその全角) で閉じるか、括弧で囲んだもの。
 /// 区切りの直後が数字の時は記号と見なさない (「1.5 倍」のような数を、記号を除いて「5 倍」にしないため)。
+/// 区切りの直後が英字と「.」の時も記号と見なさない (「C.S.ルイス」のような名前のイニシャルを削らないため)。
 ///
 /// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
 func choiceLeadingLabelPattern() -> Regex<Substring> {
-    #/^\s*(?:[(（]\s*[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ]\s*[)）]|[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ][.．)）:：])(?![0-9０-９])\s*/#
+    #/^\s*(?:[(（]\s*[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ]\s*[)）]|[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ][.．)）:：])(?![0-9０-９])(?![A-Za-zＡ-Ｚａ-ｚ][.．])\s*/#
 }
 
-/// 四択の選択肢 `choices` のすべての先頭に記号 (`choiceLeadingLabelPattern`) があれば、記号を除いた選択肢を同じ順で返す。
-/// 1 つでも記号が無いか、記号を除くと空になる選択肢があれば、`choices` をそのまま返す。
+/// 四択の選択肢 `choices` のすべての先頭に、互いに違う記号 (`choiceLeadingLabelPattern`) があれば、記号を除いた選択肢を同じ順で返す。
+/// 1 つでも記号が無いか、記号を除くと空になる選択肢があるか、同じ記号が 2 つ以上あれば、`choices` をそのまま返す。
+/// 記号が互いに違うことを求めるのは、記号は選択肢を見分けるために順に付けるもので、「D.H.ロレンス」「D.カーネギー」のように
+/// 同じ字で始まる名前を記号と見なさないため (PR https://github.com/bannzai/doquiz/pull/154 の Codex のレビューで指摘された)。
 /// すべてにある時だけ除くのは、「D.カーネギー」「A.I.の活用」のように、記号と同じ形で始まる名前や略語の選択肢を書き換えないため
 /// (記号はモデルが選択肢の全部に順に付けるもので、1 つだけに付くのは記号でない)。
 func choicesWithoutLeadingLabels(choices: [String]) -> [String] {
@@ -63,6 +66,13 @@ func choicesWithoutLeadingLabels(choices: [String]) -> [String] {
             // 記号が無い選択肢は、記号を除く条件 (すべてに記号がある) を満たさないため false
             labelMatch.map { $0.output.endIndex < choice.endIndex } ?? false
         })
+    else {
+        return choices
+    }
+    // 記号の字 (A・1・ア等) だけを比べるため、括弧・区切り・空白を除く
+    guard
+        Set(labelMatches.compactMap { $0.map { $0.output.filter { !"()（）.．)）:：".contains($0) && !$0.isWhitespace } } })
+            .count == choices.count
     else {
         return choices
     }
