@@ -80,8 +80,6 @@ jobs:
           set -euo pipefail
           mkdir -p tmp/sample-reading-recordings
           log_file=tmp/sample-reading-recordings/sample-reading.log
-          # 録画の数。DoquizUITests/SampleReadingTests.swift のテストの数 (Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings の数) と同じ
-          recording_count=6
           wait_for_log_count() {
             # 0.5 秒ごとに 600 回 (5 分) 待つ。UI テスト 1 本が開発者メニューを開いて最後のページまでめくるのは 3 分ほどで、遅い runner でも収まる長さ。
             for _ in $(seq 1 600); do
@@ -104,8 +102,18 @@ jobs:
             -resultBundlePath tmp/sample-reading-recordings/SampleReadingTests.xcresult \
             CODE_SIGNING_ALLOWED=NO test-without-building > tmp/sample-reading-recordings/xcodebuild.log 2>&1 &
           test_pid=$!
-          for recording_number in $(seq 1 "$recording_count"); do
-            wait_for_log_count "sample reading opened" "$recording_number"
+          # 録画の数はここに書かず、UI テストが画面を開いた合図のたびに 1 本録画し、UI テストが終わるまで続ける
+          # (録画の数は Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings と UI テストが決めるため)
+          recording_number=0
+          while :; do
+            recording_number=$((recording_number + 1))
+            # 次の画面を開く合図か、UI テストの終わりを待つ
+            while [ "$(grep -c "sample reading opened" "$log_file" || true)" -lt "$recording_number" ] && kill -0 "$test_pid" 2>/dev/null; do
+              sleep 0.5
+            done
+            if [ "$(grep -c "sample reading opened" "$log_file" || true)" -lt "$recording_number" ]; then
+              break
+            fi
             # 合図の行の末尾が「<本>-<向き>」
             name=$(grep "sample reading opened" "$log_file" | sed -n "${recording_number}p" | awk '{print $NF}')
             xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$name.mp4" &

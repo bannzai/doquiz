@@ -2,28 +2,6 @@
     import Foundation
     import FoundationModels
 
-    /// 採点役のモデルが返す、問い 1 問の採点。報告には `QualityCheckQuestionGrade` にして書く。
-    @Generable(description: "読書の理解を確かめるクイズの問い 1 問の採点")
-    nonisolated struct GeneratedQuestionGrade {
-        /// 本文を読めば答えられる問いか。
-        @Guide(description: "渡した本文を読めば答えられる問いなら true。本文に書かれていないことを聞いている時は false")
-        var answerableFromText: Bool
-        /// 問いの文と答えの形が合っているか。
-        @Guide(
-            description: "問いの文と答えの形 (問いの種類) が合っているなら true。正誤の問いなのに何かを答えさせる文になっている、穴埋めの問いに空欄が無い、四択の選択肢に模範の答えが無いか同じ選択肢がある時は false"
-        )
-        var questionMatchesAnswerForm: Bool
-        /// 模範の答えが本文に照らして正しいか。
-        @Guide(description: "模範の答えが本文に照らして正しいなら true")
-        var modelAnswerIsCorrect: Bool
-        /// 問いが本文の内容と関係があるか。
-        @Guide(description: "問いが本文の内容についての問いなら true。本の名前・著者・目次・索引・奥付・出典・アプリの画面や操作・通知についての問いは false")
-        var relatedToText: Bool
-        /// 採点の理由。
-        @Guide(description: "判定の理由を日本語の 1 文で")
-        var comment: String
-    }
-
     /// 採点役のモデルへの指示。
     private let questionGradingInstructions = """
         あなたは、本を読み終えた人に出す理解確認のクイズを採点する人です。
@@ -63,34 +41,29 @@
         }
         #if compiler(>=6.4)
             do {
-                let generatedQuestionGrade = try await makeLanguageModelSession(
-                    languageModel: quizLanguageModel(quizGenerationModel: graderModel, apiKey: apiKey),
-                    instructions: questionGradingInstructions
-                )
-                .respond(
-                    to: Prompt(
-                        """
-                        本文:
-                        \(passage)
-
-                        問いの種類: \(questionGradingAnswerFormText(questionKind: question.kind))
-                        問い: \(question.text)
-                        選択肢: \(question.choices.isEmpty ? "なし" : question.choices.joined(separator: " / "))
-                        模範の答え: \(question.modelAnswer)
-                        根拠として示した本文の引用: \(question.evidenceQuote)
-                        """
-                    ),
-                    generating: GeneratedQuestionGrade.self
-                )
-                .content
                 return .success(
                     QualityCheckQuestionGrade(
                         graderModel: graderModel.rawValue,
-                        answerableFromText: generatedQuestionGrade.answerableFromText,
-                        questionMatchesAnswerForm: generatedQuestionGrade.questionMatchesAnswerForm,
-                        modelAnswerIsCorrect: generatedQuestionGrade.modelAnswerIsCorrect,
-                        relatedToText: generatedQuestionGrade.relatedToText,
-                        comment: generatedQuestionGrade.comment
+                        verdict: try await makeLanguageModelSession(
+                            languageModel: quizLanguageModel(quizGenerationModel: graderModel, apiKey: apiKey),
+                            instructions: questionGradingInstructions
+                        )
+                        .respond(
+                            to: Prompt(
+                                """
+                                本文:
+                                \(passage)
+
+                                問いの種類: \(questionGradingAnswerFormText(questionKind: question.kind))
+                                問い: \(question.text)
+                                選択肢: \(question.choices.isEmpty ? "なし" : question.choices.joined(separator: " / "))
+                                模範の答え: \(question.modelAnswer)
+                                根拠として示した本文の引用: \(question.evidenceQuote)
+                                """
+                            ),
+                            generating: GeneratedQuestionGrade.self
+                        )
+                        .content
                     )
                 )
             } catch {

@@ -10,11 +10,12 @@ struct QualityCheckCriteriaTests {
     private func makeGrade(hasProblem: Bool, graderModel: String = "openAI") -> QualityCheckQuestionGrade {
         QualityCheckQuestionGrade(
             graderModel: graderModel,
-            answerableFromText: true,
-            questionMatchesAnswerForm: true,
-            modelAnswerIsCorrect: true,
-            relatedToText: !hasProblem,
-            comment: ""
+            verdict: GeneratedQuestionGrade(
+                answerableFromText: true,
+                questionMatchesAnswerForm: true,
+                modelAnswerIsCorrect: true,
+                relatedToText: !hasProblem,
+                comment: "")
         )
     }
 
@@ -237,16 +238,16 @@ struct QualityCheckCriteriaTests {
     @Test func 採点は4つの項目のどれか1つでもfalseなら問題あり() {
         #expect(
             !QualityCheckQuestionGrade(
-                graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: true, comment: ""
-            ).hasProblem
+                graderModel: "onDevice", verdict: GeneratedQuestionGrade(answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: true, comment: "")
+            ).verdict.hasProblem
         )
         for grade in [
-            QualityCheckQuestionGrade(graderModel: "onDevice", answerableFromText: false, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: true, comment: ""),
-            QualityCheckQuestionGrade(graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: true, comment: ""),
-            QualityCheckQuestionGrade(graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: false, relatedToText: true, comment: ""),
-            QualityCheckQuestionGrade(graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: false, comment: ""),
+            QualityCheckQuestionGrade(graderModel: "onDevice", verdict: GeneratedQuestionGrade(answerableFromText: false, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: true, comment: "")),
+            QualityCheckQuestionGrade(graderModel: "onDevice", verdict: GeneratedQuestionGrade(answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: true, comment: "")),
+            QualityCheckQuestionGrade(graderModel: "onDevice", verdict: GeneratedQuestionGrade(answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: false, relatedToText: true, comment: "")),
+            QualityCheckQuestionGrade(graderModel: "onDevice", verdict: GeneratedQuestionGrade(answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: false, comment: "")),
         ] {
-            #expect(grade.hasProblem)
+            #expect(grade.verdict.hasProblem)
         }
     }
 

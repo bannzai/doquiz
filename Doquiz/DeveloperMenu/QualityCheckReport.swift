@@ -333,8 +333,8 @@
         ("[\(question.kind)] \(question.text) / 選択肢: \(question.choices.joined(separator: "・")) / 模範の答え: \(question.modelAnswer)"
             + " / 根拠の引用 (正解に含まれる: \(question.evidenceQuoteIsInCorrectText)、本文でない画面にだけある: \(question.evidenceQuoteIsOnlyInNonBodyText)): \(question.evidenceQuote)"
             + (question.grade.map { grade in
-                " / 採点 (\(grade.graderModel)): 本文から答えられる \(grade.answerableFromText)、問いと答えの形が合う \(grade.questionMatchesAnswerForm)、"
-                    + "模範の答えが正しい \(grade.modelAnswerIsCorrect)、本文と関係がある \(grade.relatedToText)。\(grade.comment)"
+                " / 採点 (\(grade.graderModel)): 本文から答えられる \(grade.verdict.answerableFromText)、問いと答えの形が合う \(grade.verdict.questionMatchesAnswerForm)、"
+                    + "模範の答えが正しい \(grade.verdict.modelAnswerIsCorrect)、本文と関係がある \(grade.verdict.relatedToText)。\(grade.verdict.comment)"
             } ?? "")  // 採点しなかった問い (偽のモデル・捨てた問い) は、採点の欄を書かない
             + (question.gradingError.map { " / 採点の失敗: \($0)" } ?? "")  // 採点に失敗していない問いは、失敗の欄を書かない
             // 形が合っている問いは、形の欄を書かない

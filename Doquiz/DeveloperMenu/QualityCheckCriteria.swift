@@ -1,5 +1,33 @@
 #if DEBUG
     import Foundation
+    import FoundationModels
+
+    /// 採点役のモデルが返す、問い 1 問の 4 つの項目の判定と理由。採点役のモデルの出力の形 (`@Generable`) のまま、報告の JSON にも書く (`QualityCheckQuestionGrade.verdict`)。
+    @Generable(description: "読書の理解を確かめるクイズの問い 1 問の採点")
+    nonisolated struct GeneratedQuestionGrade: Codable, Equatable {
+        /// 本文を読めば答えられる問いか。
+        @Guide(description: "渡した本文を読めば答えられる問いなら true。本文に書かれていないことを聞いている時は false")
+        var answerableFromText: Bool
+        /// 問いの文と答えの形が合っているか。
+        @Guide(
+            description: "問いの文と答えの形 (問いの種類) が合っているなら true。正誤の問いなのに何かを答えさせる文になっている、穴埋めの問いに空欄が無い、四択の選択肢に模範の答えが無いか同じ選択肢がある時は false"
+        )
+        var questionMatchesAnswerForm: Bool
+        /// 模範の答えが本文に照らして正しいか。
+        @Guide(description: "模範の答えが本文に照らして正しいなら true")
+        var modelAnswerIsCorrect: Bool
+        /// 問いが本文の内容と関係があるか。
+        @Guide(description: "問いが本文の内容についての問いなら true。本の名前・著者・目次・索引・奥付・出典・アプリの画面や操作・通知についての問いは false")
+        var relatedToText: Bool
+        /// 採点の理由。
+        @Guide(description: "判定の理由を日本語の 1 文で")
+        var comment: String
+
+        /// 4 つの項目のどれかが合っていないか。
+        var hasProblem: Bool {
+            !(answerableFromText && questionMatchesAnswerForm && modelAnswerIsCorrect && relatedToText)
+        }
+    }
 
     /// 採点役のモデル (`DoquizQualityCheck` の `gradeQuestion`) が、品質チェックで作った問い 1 問に付けた採点。
     ///
@@ -8,21 +36,8 @@
     nonisolated struct QualityCheckQuestionGrade: Codable, Equatable {
         /// 採点したモデル (`QuizGenerationModel` の生の値)。
         let graderModel: String
-        /// 本文を読めば答えられる問いか。
-        let answerableFromText: Bool
-        /// 問いの文と答えの形 (選択肢・正誤・穴埋め・記述) が合っているか。
-        let questionMatchesAnswerForm: Bool
-        /// 模範の答えが本文に照らして正しいか。
-        let modelAnswerIsCorrect: Bool
-        /// 問いが本文の内容と関係があるか。
-        let relatedToText: Bool
-        /// 採点役のモデルが書いた、採点の理由の短い文。
-        let comment: String
-
-        /// 4 つの項目のどれかが合っていないか。
-        var hasProblem: Bool {
-            !(answerableFromText && questionMatchesAnswerForm && modelAnswerIsCorrect && relatedToText)
-        }
+        /// 採点役のモデルが返した判定。
+        let verdict: GeneratedQuestionGrade
     }
 
     /// 品質チェックの合格の基準に対する、問いの作り方 (入力 × モデル) 1 つの結果。録画をまたいで合算する
@@ -47,7 +62,7 @@
         /// 問いを作ったモデルと別のモデルが採点できた問いの数。同じモデルの採点は数えない
         /// (端末内のモデルが自分の問いを採点すると、人が読んだ採点と合わなかったため。`documents/quality-check-macos.md` の「採点役のモデル」)。
         let gradedQuestionCount: Int
-        /// 問いを作ったモデルと別のモデルが、4 つの項目のどれかが合っていないとした問いの数 (`QualityCheckQuestionGrade.hasProblem`)。
+        /// 問いを作ったモデルと別のモデルが、4 つの項目のどれかが合っていないとした問いの数 (`GeneratedQuestionGrade.hasProblem`)。
         let gradedProblemQuestionCount: Int
         /// 採点に失敗した問いの数 (`QualityCheckQuestion.gradingError`)。
         let gradingErrorQuestionCount: Int
@@ -174,7 +189,7 @@
                 nonBodyQuestionCount: nonBodyQuestionCount,
                 evidenceQuoteInCorrectTextCount: questions.filter(\.evidenceQuoteIsInCorrectText).count,
                 gradedQuestionCount: grades.count,
-                gradedProblemQuestionCount: grades.filter(\.hasProblem).count,
+                gradedProblemQuestionCount: grades.filter(\.verdict.hasProblem).count,
                 gradingErrorQuestionCount: gradingErrorQuestionCount,
                 sameModelGradedQuestionCount: sameModelGradedQuestionCount,
                 formProblemQuestionCount: formProblemQuestionCount,
@@ -184,8 +199,8 @@
                     + (gradingErrorQuestionCount > 0 ? ["採点に失敗した問いが \(gradingErrorQuestionCount) 問ある"] : [])
                     + (sameModelGradedQuestionCount > 0
                         ? ["問いを作ったモデルと同じモデルでしか採点していない問いが \(sameModelGradedQuestionCount) 問ある (別のモデルを --grader-model で選ぶ)"] : [])
-                    + (!grades.isEmpty && Double(grades.filter(\.hasProblem).count) / Double(grades.count) > qualityCheckMaximumGradedProblemRate
-                        ? ["別のモデルの採点で合っていない項目のある問いが \(grades.filter(\.hasProblem).count) / \(grades.count) 問で、上限の \(qualityCheckMaximumGradedProblemRate) を上回る"]
+                    + (!grades.isEmpty && Double(grades.filter(\.verdict.hasProblem).count) / Double(grades.count) > qualityCheckMaximumGradedProblemRate
+                        ? ["別のモデルの採点で合っていない項目のある問いが \(grades.filter(\.verdict.hasProblem).count) / \(grades.count) 問で、上限の \(qualityCheckMaximumGradedProblemRate) を上回る"]
                         : [])
             )
         }
