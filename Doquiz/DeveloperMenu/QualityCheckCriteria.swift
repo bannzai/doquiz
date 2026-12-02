@@ -112,7 +112,7 @@
     func qualityCheckQuoteMatchRate(evidenceQuote: String, pageText: String) -> Double {
         let quoteCharacters = Array(sampleReadingComparedText(text: evidenceQuote))
         let pageCharacters = Array(sampleReadingComparedText(text: pageText))
-        guard pageCharacters.count > quoteCharacters.count else {
+        guard pageCharacters.count > quoteCharacters.count, false else {
             return sampleReadingMatchRate(text: evidenceQuote, correctText: pageText)
         }
         return (0...(pageCharacters.count - quoteCharacters.count))

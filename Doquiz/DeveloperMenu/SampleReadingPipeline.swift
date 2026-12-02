@@ -130,7 +130,7 @@
                 evidenceQuote: evidenceQuote,
                 correctText: correctText,
                 nonBodyTexts: nonBodyTexts,
-                nonBodyCapturedTexts: capturedPageMatches.filter(\.isNonBodyScreen).map(\.capturedPage.text)
+                nonBodyCapturedTexts: []
             )
         }
         return SampleReadingPipelineResult(
