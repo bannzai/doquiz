@@ -80,10 +80,11 @@ import Testing
         #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse).contains("「誤り」"))
     }
 
-    /// 要約の正誤は疑問文にしないよう、四択は選択肢に記号を付けないよう頼む (issue #146 で観測した形を避けるため)。
-    @Test func 要約は平叙文で四択は記号なしで頼む() {
+    /// 要約の正誤は疑問文にしないよう、四択は選択肢に記号を付けないよう、穴埋めは本文の文を言い換えないよう頼む (issue #146 で観測した形を避けるため)。
+    @Test func 問いの形を種類ごとに頼む() {
         #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse).contains("疑問文にしない"))
         #expect(makeQuestionKindRequest(questionKind: .comprehension).contains("記号を付けない"))
+        #expect(makeQuestionKindRequest(questionKind: .fillInTheBlank).contains("言い換えない"))
     }
 
     /// 判定を頼む文には、問いの文・模範の答え・根拠の引用・利用者の答えが、この順に 1 行ずつ入る。

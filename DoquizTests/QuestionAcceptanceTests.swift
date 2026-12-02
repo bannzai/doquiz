@@ -270,6 +270,7 @@ import Testing
         "吾輩は確かに猫である。",
     ])
     func 平叙文の要約の正誤は残る(text: String) {
+        #expect(!isInterrogativeSentence(text: text))
         #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
     }
 
