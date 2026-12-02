@@ -74,6 +74,8 @@ issue #147 は、採点役のモデルと問いを作るモデルを同じにし
 - 一致は 23 問中 14 問。端末内のモデルは、問いの良し悪しにかかわらずほとんどの問いを「合っていない」とするため、良い問いと悪い問いを分けられない
 - 3 問は「Content contains 4098 tokens, which exceeds the maximum allowed context size of 4096.」で採点に失敗した。渡した本文は 3 ページ (約 570 文字) までで、原因は未確認
 
+- 問いを作るモデルと別のモデルとして、Private Cloud Compute (`--grader-model privateCloudCompute`) でも採点した (2026-12-02、commit 722922b)。bannzai-mbp-3 では全部の問いが「FoundationModels.LanguageModelError error -1」(下に ModelManagerError Code=1046) で失敗し、採点できなかった
+
 このため、端末内のモデルの採点は合否に使わない。問いを作るモデルと別のモデル (外部の LLM) での採点は、API キーを bannzai-mbp-3 に渡す決まりがまだ無いため実測していない (`--grader-model openAI` か `gemini` と環境変数の API キーで動く)。
 
 ## 合格の基準
