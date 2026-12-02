@@ -60,7 +60,7 @@ import Testing
         )
         #expect(
             rejectionReason(
-                question: makeQuestion(kind: .fillInTheBlank, choices: [], modelAnswer: "猫", evidenceQuote: "吾輩は猫である。"),
+                question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"),
                 selectedQuestionKinds: [.fillInTheBlank]
             ) == nil
         )
@@ -217,6 +217,193 @@ import Testing
                 currentReadingText: "拭き終えると、窓から沖を眺めて、\nその日の霧の濃さを日誌に書きとめ\nる。",
                 previousReadingText: ""
             ) == .evidenceQuoteNotInReadingText
+        )
+    }
+
+    /// 本文 `currentReadingText` に根拠のある、問いの文が `text` の要約の正誤の問いを返す。
+    private func makeSummaryQuestion(text: String, modelAnswer: String = "正しい") -> Question {
+        Question(
+            id: UUID(),
+            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+            kind: .summaryTrueFalse,
+            text: text,
+            choices: summaryTrueFalseChoices,
+            modelAnswer: modelAnswer,
+            evidenceQuote: "吾輩は猫である。",
+            readingSession: nil
+        )
+    }
+
+    /// 要約の正誤の問いの文が疑問文なら捨てられる。1 つ目は owner が 2026-12-02 に実機で観測した問いの文 (issue #146)。
+    @Test(arguments: [
+        "本文から読み取れる主人公の年齢と結婚状況について書かれた文は何ですか？",
+        "吾輩の名前は何?",
+        "吾輩は猫ですか。",
+        "吾輩には名前がありますか",
+        "吾輩は猫でしょうか",
+        "吾輩は猫だろうか。",
+        "なぜ吾輩には名前が無いのか",
+        "吾輩は猫ですか？ \n",
+        // 2026-12-02 に main の品質チェックで、要約の正誤として検査を通った「か。」で終わる質問文 (issue #146)
+        "潮見町の灯台はどこに立っているか。",
+        "霧の濃い日に灯りを使用すると、船に届かない場合があるか。",
+        // 文の全体を括弧で囲んだ疑問文 (PR #154 のレビューで指摘された形)
+        "「本文から読み取れる主人公の年齢について書かれた文は何ですか？」",
+        "『吾輩は猫ですか。』",
+        "（吾輩の名前は何か）",
+        // 「らか」で終わるが疑問の言葉に「から」「いくら」が付いた問い (PR #154 のレビューで指摘された形)
+        "霧笛が聞こえるのはどこからか。",
+        "灯台が使われ始めたのはいつからか",
+        "この灯りの値段はいくらか。",
+        // 「らいか」で終わり「らか」の除外に当たらない疑問文 (「らか」の除外が広がった時に気づくため)
+        "灯台の高さはどれくらいか。",
+    ])
+    func 疑問文の要約の正誤は捨てられる(text: String) {
+        #expect(
+            rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse])
+                == .summaryIsInterrogative
+        )
+    }
+
+    /// 要約の正誤の問いの文が平叙文なら、「か」を含む文・「か」で終わる文 (「かどうか」「どちらか」「いずれか」・「明らか」「穏やか」のような形容の言葉) でも残る (疑問文の境界)。
+    @Test(arguments: [
+        "吾輩は猫であり、名前はまだ無い。",
+        "吾輩は名前があるかどうか分からない",
+        "吾輩は名前を付けるかどうか",
+        "吾輩は猫か犬のどちらか。",
+        "吾輩の名は猫か犬のいずれか",
+        "吾輩は名前があるかないかを気にしない。",
+        "灯台のまわりの海は穏やか。",
+        "霧の日に灯りが届かないことは明らか",
+        "夜の岬は静か。",
+        "灯りは遥か",
+        "式は厳か。",
+        "部屋は暖か。",
+        "建てられた年は定か",
+        "夜の岬はしずか。",
+        "吾輩は確かに猫である。",
+    ])
+    func 平叙文の要約の正誤は残る(text: String) {
+        #expect(!isInterrogativeSentence(text: text))
+        #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
+    }
+
+    /// 問いの文か模範の答えが空 (空白と改行だけ) なら、どの種類でも捨てられる。
+    @Test(arguments: [
+        (QuestionKind.written, "", "猫"),
+        (QuestionKind.fillInTheBlank, " \n", "猫"),
+        (QuestionKind.written, "吾輩は何か", ""),
+        (QuestionKind.fillInTheBlank, "吾輩は＿＿である", "　"),
+    ])
+    func 問いの文か模範の答えが空の問いは捨てられる(kind: QuestionKind, text: String, modelAnswer: String) {
+        #expect(
+            rejectionReason(
+                question: Question(
+                    id: UUID(),
+                    createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+                    kind: kind,
+                    text: text,
+                    choices: [],
+                    modelAnswer: modelAnswer,
+                    evidenceQuote: "吾輩は猫である。",
+                    readingSession: nil
+                ),
+                selectedQuestionKinds: [kind]
+            ) == .questionTextOrModelAnswerEmpty
+        )
+    }
+
+    /// 四択の選択肢と模範の答えが空の時も、選択肢に模範の答えがあっても捨てられる。
+    @Test func 模範の答えが空の四択は捨てられる() {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .comprehension, choices: ["", "犬", "人", "鳥"], modelAnswer: "", evidenceQuote: "吾輩は猫である。"),
+                selectedQuestionKinds: [.comprehension]
+            ) == .questionTextOrModelAnswerEmpty
+        )
+    }
+
+    /// 本文 `currentReadingText` に根拠のある、問いの文が `text` で模範の答えが `modelAnswer` の穴埋めの問いを返す。
+    private func makeFillInTheBlankQuestion(text: String, modelAnswer: String) -> Question {
+        Question(
+            id: UUID(),
+            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+            kind: .fillInTheBlank,
+            text: text,
+            choices: [],
+            modelAnswer: modelAnswer,
+            evidenceQuote: "吾輩は猫である。",
+            readingSession: nil
+        )
+    }
+
+    /// 穴埋めの問いの文の空欄が 1 つでなければ捨てられる。空欄の無い 2 つは 2026-12-02 に main の品質チェックで検査を通った問いの形 (issue #146)。
+    @Test(arguments: [
+        ("霧の濃い日に灯りが届かない理由は何か。", "灯りだけでは船に届かない"),
+        ("吾輩は猫である", "猫"),
+        ("＿＿は＿＿である", "猫"),
+        ("吾輩は＿＿である。名前は__無い", "猫"),
+        ("吾輩は猫である。名前は_まだ無い", "無い"),
+    ])
+    func 空欄が1つでない穴埋めは捨てられる(text: String, modelAnswer: String) {
+        #expect(
+            rejectionReason(question: makeFillInTheBlankQuestion(text: text, modelAnswer: modelAnswer), selectedQuestionKinds: [.fillInTheBlank])
+                == .fillInTheBlankBlankCountNotOne
+        )
+    }
+
+    /// 空欄が 1 つで、埋め戻した文が本文にあれば残る。空欄の長さ・半角の「_」・両端の「」・空白・改行・前の本文の文でも残る (空欄の数と埋め戻しの境界)。
+    @Test(arguments: [
+        ("吾輩は＿＿である", "猫"),
+        ("吾輩は＿＿＿＿である。", "猫"),
+        ("吾輩は___である", "猫"),
+        ("「吾輩は＿＿である。」", "猫"),
+        ("名前はまだ ＿＿。", "無い"),
+        ("どこで生れたか頓と＿＿がつかぬ。", "見当"),
+    ])
+    func 空欄が1つで埋め戻した文が本文にある穴埋めは残る(text: String, modelAnswer: String) {
+        #expect(
+            rejectionReason(question: makeFillInTheBlankQuestion(text: text, modelAnswer: modelAnswer), selectedQuestionKinds: [.fillInTheBlank]) == nil
+        )
+    }
+
+    /// 空欄を模範の答えで埋めた文が本文に無ければ捨てられる。1 つ目は 2026-12-02 に main の品質チェックで検査を通った問いの形
+    /// (本文は「三十秒おきに」で、埋め戻すと本文に無い文になる。issue #146)。
+    @Test(arguments: [
+        ("吾輩は＿＿に鳴らした", "三十秒"),
+        ("吾輩は＿＿である", "犬"),
+        ("吾輩は＿＿", "猫である。名前はまだ無い。どこで"),
+    ])
+    func 埋め戻した文が本文に無い穴埋めは捨てられる(text: String, modelAnswer: String) {
+        #expect(
+            rejectionReason(question: makeFillInTheBlankQuestion(text: text, modelAnswer: modelAnswer), selectedQuestionKinds: [.fillInTheBlank])
+                == .fillInTheBlankFilledTextNotInReadingText
+        )
+    }
+
+    /// 穴埋めの空欄が文の全部か複数の文になっている問いは捨てられる (PR #154 のレビューで指摘された形)。
+    @Test(arguments: [
+        ("＿＿。", "吾輩は猫である"),
+        ("「＿＿」", "吾輩は猫である。"),
+        ("吾輩は＿＿", "猫である。名前は"),
+        ("吾輩は＿＿無い。", "猫である。名前はまだ"),
+    ])
+    func 空欄が言葉1つでない穴埋めは捨てられる(text: String, modelAnswer: String) {
+        #expect(
+            rejectionReason(question: makeFillInTheBlankQuestion(text: text, modelAnswer: modelAnswer), selectedQuestionKinds: [.fillInTheBlank])
+                == .fillInTheBlankAnswerNotOneWord
+        )
+    }
+
+    /// 本文に半角の「_」が 1 字ある文の穴埋めは、その「_」を空欄と数えず残る (空欄の数の境界)。
+    @Test func 本文の半角の下線1字は空欄と数えない() {
+        #expect(
+            questionRejectionReason(
+                question: makeFillInTheBlankQuestion(text: "変数名は snake_case の＿＿で書く", modelAnswer: "形"),
+                selectedQuestionKinds: [.fillInTheBlank],
+                currentReadingText: "吾輩は猫である。変数名は snake_case の形で書く",
+                previousReadingText: ""
+            ) == nil
         )
     }
 }

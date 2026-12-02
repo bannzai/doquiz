@@ -8,7 +8,7 @@
 
 - 抽出した本文と、正解の本文との一致の度合い
 - ページにせずに除いた画面の、理由ごとの数と、除いた画面ごとの理由と本文 (`Doquiz/Reading/CapturedScreenExclusion.swift` の `CapturedScreenExclusionReason`)。本の本文のページが誤って除かれていないかを見るため
-- 作った問い (4 種類) と、根拠の引用が正解の本文に含まれるか
+- 作った問い (`--question-kinds` で選んだ種類。既定は 4 種類) と、根拠の引用が正解の本文に含まれるか
 - モデルが返した問いの数 (検査を通った問いと捨てた問いの合計)、検査 (`Doquiz/Quiz/QuestionAcceptance.swift` の `questionRejectionReason`) で捨てた問いと捨てた理由、モデルが問いを返せなかった時の失敗の説明。問いが 0 問の時に、モデルが返さなかったのか、検査で落ちたのかを見分けるため
 - 本文の抽出と問いの作成にかかった秒数
 - 使えなかった組み合わせは、飛ばした理由 (`skipped`)。問いを作れなかった組み合わせは、失敗の説明 (`failed`)
@@ -38,6 +38,7 @@ remote-mac run bannzai/doquiz <ブランチか commit> -- '
 - PCC (`privateCloudCompute`) は、2026-12-01 に bannzai-mbp-3 で動かした時、4 つの組み合わせのどれも `failed` (`FoundationModels.LanguageModelError Code=-1`) になった。開発用の署名 (ad hoc) で `com.apple.developer.private-cloud-compute` の entitlement を持たないことが原因かは未確認。PCC は全部の録画のほかのモデルの後に動かす (PCC で落ちても、それより前の組み合わせの報告を全部の録画で残すため)
 - 外部の LLM (OpenAI・Gemini) の API キーは、アプリが環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読む (値は報告にも出力にも書かない)。キーを bannzai-mbp-3 に渡す決まりはまだ無いため、上のコマンドでは外部の LLM の組み合わせは `skipped` (「API キーが保存されていない」) になる
 - 録画 2 本 × 入力 2 通り × モデルの数だけ組み合わせがあり、端末内のモデル 1 つで数分かかる
+- 見本の録画の本文は短く、組み合わせごとに問いが 1 問 (選んだ種類の先頭) しか作られない。四択以外の種類を確かめる時は `--question-kinds summaryTrueFalse` のように 1 種類に絞って動かす
 
 ## 偽のモデルで動かす (CI と同じ)
 

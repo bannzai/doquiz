@@ -92,6 +92,67 @@ import Testing
         )
     }
 
+    /// 四択の選択肢と模範の答えに付いた先頭の記号は除かれ、記号を除いた問いは検査を通る。
+    /// 1 つ目は owner が 2026-12-02 に実機で観測した「A.」「C.」の形 (issue #146)。
+    @Test(arguments: [
+        ("A. 猫", ["B. 犬", "C. 人", "D. 鳥"]),
+        ("Ａ．猫", ["Ｂ．犬", "Ｃ．人", "Ｄ．鳥"]),
+        ("1) 猫", ["2) 犬", "3) 人", "4) 鳥"]),
+        ("ア. 猫", ["イ. 犬", "ウ. 人", "エ. 鳥"]),
+        ("(a) 猫", ["(b) 犬", "（c）人", "d: 鳥"]),
+    ])
+    func 四択の選択肢の先頭の記号は除かれる(modelAnswer: String, wrongChoices: [String]) {
+        let question = assembleQuestion(
+            questionKind: .comprehension,
+            questionText: "吾輩は何か",
+            modelAnswer: modelAnswer,
+            wrongChoices: wrongChoices,
+            evidenceQuote: "吾輩は猫である。"
+        )
+        #expect(Set(question.choices) == ["猫", "犬", "人", "鳥"])
+        #expect(question.modelAnswer == "猫")
+        #expect(
+            questionRejectionReason(
+                question: question,
+                selectedQuestionKinds: [.comprehension],
+                currentReadingText: "吾輩は猫である。",
+                previousReadingText: ""
+            ) == nil
+        )
+    }
+
+    /// 記号に似ているが記号でない先頭 (区切りの後が数字・区切りが無い・E 以降の英字・イニシャルの続く名前)、記号が一部の選択肢にしか無い時 (人名のイニシャル・略語)、同じ記号が 2 つある時、
+    /// 記号だけの選択肢がある時は、選択肢をそのまま返す (記号の境界)。
+    @Test(arguments: [
+        ["1.5 倍", "2.5 倍", "3.5 倍", "4.5 倍"],
+        ["1つ目", "2つ目", "3つ目", "4つ目"],
+        ["A型", "B型", "C型", "D型"],
+        ["E. 魚", "B. 犬", "C. 人", "D. 鳥"],
+        ["D.カーネギー", "ドラッカー", "スマイルズ", "ヒル"],
+        ["A.I.の活用", "紙の帳簿", "電話", "郵便"],
+        ["C.S.ルイス", "C.S.フォレスター", "D.H.ロレンス", "A.A.ミルン"],
+        ["A.ミルン", "B.ポター", "C.ルイス", "C.ディケンズ"],
+        ["A.", "B. 犬", "C. 人", "D. 鳥"],
+        ["猫", "犬", "人", "鳥"],
+    ])
+    func 記号でない先頭は残る(choices: [String]) {
+        #expect(choicesWithoutLeadingLabels(choices: choices) == choices)
+    }
+
+    /// 要約の正誤・穴埋め・記述の模範の答えは、記号に見える先頭があっても変えない (記号を除くのは四択だけ)。
+    @Test(arguments: [QuestionKind.summaryTrueFalse, .fillInTheBlank, .written])
+    func 四択でない問いの模範の答えは変えない(questionKind: QuestionKind) {
+        #expect(
+            assembleQuestion(
+                questionKind: questionKind,
+                questionText: "問いの文",
+                modelAnswer: "A. 猫",
+                wrongChoices: [],
+                evidenceQuote: "吾輩は猫である。"
+            ).modelAnswer == "A. 猫"
+        )
+    }
+
     /// 途中の 1 問が失敗しても、残りの問いが、計画の順に返る。
     @Test func 一問が失敗しても残りの問いが返る() async throws {
         #expect(
