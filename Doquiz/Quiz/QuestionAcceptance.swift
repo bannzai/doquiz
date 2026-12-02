@@ -15,6 +15,10 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case modelAnswerNotInChoices
     /// 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない。
     case choicesNotDistinct
+    /// 問いの文か模範の答えが空 (空白と改行だけを含む)。
+    case questionTextOrModelAnswerEmpty
+    /// 要約の正誤で、問いの文が疑問文 (`isInterrogativeSentence`)。
+    case summaryIsInterrogative
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -26,6 +30,9 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 /// - 根拠の引用が空 (`evidenceQuoteEmpty`) か、渡した本文のどちらにも含まれない (`evidenceQuoteNotInReadingText`)。回答の後に見せる引用が、本文に無い文になるのを防ぐ。
 ///   比べ方は `isEvidenceQuoteInReadingText`。両端の囲み (「」・『』) を除くと空になる引用も空として扱う。
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
+/// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
+/// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
+///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
 /// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
 func questionRejectionReason(
@@ -46,6 +53,9 @@ func questionRejectionReason(
     else {
         return .evidenceQuoteNotInReadingText
     }
+    guard !question.text.allSatisfy(\.isWhitespace), !question.modelAnswer.allSatisfy(\.isWhitespace) else {
+        return .questionTextOrModelAnswerEmpty
+    }
     switch question.kind {
     case .comprehension:
         guard question.choices.contains(question.modelAnswer) else {
@@ -54,10 +64,26 @@ func questionRejectionReason(
         return question.choices.count == comprehensionChoiceCount && Set(question.choices).count == comprehensionChoiceCount
             ? nil : .choicesNotDistinct
     case .summaryTrueFalse:
+        guard !isInterrogativeSentence(text: question.text) else {
+            return .summaryIsInterrogative
+        }
         return question.choices.contains(question.modelAnswer) ? nil : .modelAnswerNotInChoices
     case .fillInTheBlank, .written:
         return nil
     }
+}
+
+/// 疑問文と見なす文末。末尾の空白・改行・句点 (「。」「．」「.」) を除いた文がこのどれかで終われば疑問文とする。
+///
+/// 「か」1 字で終わる文を疑問文としないのは、「…かどうか」「…のどちらか」のような平叙文を捨てないため。
+private let interrogativeSentenceEndings = ["？", "?", "ですか", "ますか", "でしょうか", "だろうか", "のか"]
+
+/// `text` が疑問文か (末尾が `interrogativeSentenceEndings` のどれか) を返す。
+func isInterrogativeSentence(text: String) -> Bool {
+    let textWithoutTrailingPeriods = String(
+        text.reversed().drop { $0.isWhitespace || "。．.".contains($0) }.reversed()
+    )
+    return interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため

@@ -92,6 +92,55 @@ import Testing
         )
     }
 
+    /// 四択の選択肢と模範の答えに付いた先頭の記号は除かれ、記号を除いた問いは検査を通る。
+    /// 1 つ目は owner が 2026-12-02 に実機で観測した「A.」「C.」の形 (issue #146)。
+    @Test(arguments: [
+        ("A. 猫", ["B. 犬", "C. 人", "D. 鳥"]),
+        ("Ａ．猫", ["Ｂ．犬", "Ｃ．人", "Ｄ．鳥"]),
+        ("1) 猫", ["2) 犬", "3) 人", "4) 鳥"]),
+        ("ア. 猫", ["イ. 犬", "ウ. 人", "エ. 鳥"]),
+        ("(a) 猫", ["(b) 犬", "（c）人", "d: 鳥"]),
+    ])
+    func 四択の選択肢の先頭の記号は除かれる(modelAnswer: String, wrongChoices: [String]) {
+        let question = assembleQuestion(
+            questionKind: .comprehension,
+            questionText: "吾輩は何か",
+            modelAnswer: modelAnswer,
+            wrongChoices: wrongChoices,
+            evidenceQuote: "吾輩は猫である。"
+        )
+        #expect(Set(question.choices) == ["猫", "犬", "人", "鳥"])
+        #expect(question.modelAnswer == "猫")
+        #expect(
+            questionRejectionReason(
+                question: question,
+                selectedQuestionKinds: [.comprehension],
+                currentReadingText: "吾輩は猫である。",
+                previousReadingText: ""
+            ) == nil
+        )
+    }
+
+    /// 記号に似ているが記号でない先頭 (区切りの後が数字・区切りが無い・E 以降の英字) と、記号だけの選択肢は、そのまま残る (記号の境界)。
+    @Test(arguments: ["1.5 倍になる", "1つ目の灯台", "A型の血液", "E. 魚", "A.", "猫"])
+    func 記号でない先頭は残る(choice: String) {
+        #expect(choiceWithoutLeadingLabel(choice: choice) == choice)
+    }
+
+    /// 要約の正誤・穴埋め・記述の模範の答えは、記号に見える先頭があっても変えない (記号を除くのは四択だけ)。
+    @Test(arguments: [QuestionKind.summaryTrueFalse, .fillInTheBlank, .written])
+    func 四択でない問いの模範の答えは変えない(questionKind: QuestionKind) {
+        #expect(
+            assembleQuestion(
+                questionKind: questionKind,
+                questionText: "問いの文",
+                modelAnswer: "A. 猫",
+                wrongChoices: [],
+                evidenceQuote: "吾輩は猫である。"
+            ).modelAnswer == "A. 猫"
+        )
+    }
+
     /// 途中の 1 問が失敗しても、残りの問いが、計画の順に返る。
     @Test func 一問が失敗しても残りの問いが返る() async throws {
         #expect(

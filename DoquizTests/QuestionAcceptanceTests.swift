@@ -219,4 +219,83 @@ import Testing
             ) == .evidenceQuoteNotInReadingText
         )
     }
+
+    /// 本文 `currentReadingText` に根拠のある、問いの文が `text` の要約の正誤の問いを返す。
+    private func makeSummaryQuestion(text: String, modelAnswer: String = "正しい") -> Question {
+        Question(
+            id: UUID(),
+            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+            kind: .summaryTrueFalse,
+            text: text,
+            choices: summaryTrueFalseChoices,
+            modelAnswer: modelAnswer,
+            evidenceQuote: "吾輩は猫である。",
+            readingSession: nil
+        )
+    }
+
+    /// 要約の正誤の問いの文が疑問文なら捨てられる。1 つ目は owner が 2026-12-02 に実機で観測した問いの文 (issue #146)。
+    @Test(arguments: [
+        "本文から読み取れる主人公の年齢と結婚状況について書かれた文は何ですか？",
+        "吾輩の名前は何?",
+        "吾輩は猫ですか。",
+        "吾輩には名前がありますか",
+        "吾輩は猫でしょうか",
+        "吾輩は猫だろうか。",
+        "なぜ吾輩には名前が無いのか",
+        "吾輩は猫ですか？ \n",
+    ])
+    func 疑問文の要約の正誤は捨てられる(text: String) {
+        #expect(
+            rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse])
+                == .summaryIsInterrogative
+        )
+    }
+
+    /// 要約の正誤の問いの文が平叙文なら、「か」を含む文・「か」で終わる文 (「かどうか」「どちらか」) でも残る (疑問文の境界)。
+    @Test(arguments: [
+        "吾輩は猫であり、名前はまだ無い。",
+        "吾輩は名前があるかどうか分からない",
+        "吾輩は名前を付けるかどうか",
+        "吾輩は猫か犬のどちらか。",
+        "吾輩は確かに猫である。",
+    ])
+    func 平叙文の要約の正誤は残る(text: String) {
+        #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
+    }
+
+    /// 問いの文か模範の答えが空 (空白と改行だけ) なら、どの種類でも捨てられる。
+    @Test(arguments: [
+        (QuestionKind.written, "", "猫"),
+        (QuestionKind.fillInTheBlank, " \n", "猫"),
+        (QuestionKind.written, "吾輩は何か", ""),
+        (QuestionKind.fillInTheBlank, "吾輩は＿＿である", "　"),
+    ])
+    func 問いの文か模範の答えが空の問いは捨てられる(kind: QuestionKind, text: String, modelAnswer: String) {
+        #expect(
+            rejectionReason(
+                question: Question(
+                    id: UUID(),
+                    createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+                    kind: kind,
+                    text: text,
+                    choices: [],
+                    modelAnswer: modelAnswer,
+                    evidenceQuote: "吾輩は猫である。",
+                    readingSession: nil
+                ),
+                selectedQuestionKinds: [kind]
+            ) == .questionTextOrModelAnswerEmpty
+        )
+    }
+
+    /// 四択の選択肢と模範の答えが空の時も、選択肢に模範の答えがあっても捨てられる。
+    @Test func 模範の答えが空の四択は捨てられる() {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .comprehension, choices: ["", "犬", "人", "鳥"], modelAnswer: "", evidenceQuote: "吾輩は猫である。"),
+                selectedQuestionKinds: [.comprehension]
+            ) == .questionTextOrModelAnswerEmpty
+        )
+    }
 }

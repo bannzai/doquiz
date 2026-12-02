@@ -6,6 +6,7 @@ import Foundation
 /// `wrongChoices` はモデルが返した誤りの選択肢で、四択の時だけ使う。
 /// 選択肢は、四択なら模範の答えと `wrongChoices` を合わせて、模範の答えが決まった位置に来ないように並べ替えたもの、
 /// 要約の正誤なら `summaryTrueFalseChoices`、穴埋めと記述なら空。
+/// 四択の模範の答えと選択肢は、先頭の記号 (`choiceWithoutLeadingLabel`) を除いた文にする (選択肢を並べ替えるため、記号が付いたままだと「A.」「C.」の順で出るため)。
 /// 冪等ではない: 呼ぶたびに問いの `id`・作った日時・四択の選択肢の順が変わる。
 func assembleQuestion(
     questionKind: QuestionKind,
@@ -15,12 +16,16 @@ func assembleQuestion(
     evidenceQuote: String
 ) -> Question {
     let choices: [String]
+    let assembledModelAnswer: String
     switch questionKind {
     case .comprehension:
-        choices = ([modelAnswer] + wrongChoices).shuffled()
+        assembledModelAnswer = choiceWithoutLeadingLabel(choice: modelAnswer)
+        choices = ([assembledModelAnswer] + wrongChoices.map { choiceWithoutLeadingLabel(choice: $0) }).shuffled()
     case .summaryTrueFalse:
+        assembledModelAnswer = modelAnswer
         choices = summaryTrueFalseChoices
     case .fillInTheBlank, .written:
+        assembledModelAnswer = modelAnswer
         choices = []
     }
     return Question(
@@ -29,10 +34,30 @@ func assembleQuestion(
         kind: questionKind,
         text: questionText,
         choices: choices,
-        modelAnswer: modelAnswer,
+        modelAnswer: assembledModelAnswer,
         evidenceQuote: evidenceQuote,
         readingSession: nil
     )
+}
+
+/// 四択の選択肢の先頭に付いた記号。端末内のモデルが選択肢に「A.」を付けて返すことを、owner が 2026-12-02 に実機で観測したため
+/// (issue https://github.com/bannzai/doquiz/issues/146 )。
+///
+/// 記号は、英字 A〜D・数字 1〜4・カタカナのア〜エ (全角と半角の英数字を含む) の 1 字を、区切り (「.」「)」「:」とその全角) で閉じるか、括弧で囲んだもの。
+/// 区切りの直後が数字の時は記号と見なさない (「1.5 倍」のような数を、記号を除いて「5 倍」にしないため)。
+///
+/// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
+func choiceLeadingLabelPattern() -> Regex<Substring> {
+    #/^\s*(?:[(（]\s*[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ]\s*[)）]|[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ][.．)）:：])(?![0-9０-９])\s*/#
+}
+
+/// 四択の選択肢 `choice` の先頭に記号 (`choiceLeadingLabelPattern`) があれば除いた文を、無ければ `choice` をそのまま返す。
+/// 記号を除くと空になる時は `choice` をそのまま返す (選択肢を空にしないため)。
+func choiceWithoutLeadingLabel(choice: String) -> String {
+    guard let match = choice.prefixMatch(of: choiceLeadingLabelPattern()), match.output.endIndex < choice.endIndex else {
+        return choice
+    }
+    return String(choice[match.output.endIndex...])
 }
 
 /// 問い 1 問を作ろうとした結果。品質チェックの報告 (`DoquizQualityCheck`) に、モデルが返した問いの数と、検査で捨てた問いと理由、失敗を出すために渡す。
