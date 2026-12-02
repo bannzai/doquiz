@@ -197,6 +197,35 @@ struct QualityCheckReportTests {
         #expect(lines.contains("| misaki | horizontal | pageImage | openAI | skipped | - | - | - | - | - | - | - | - | - | - | 使えない / 理由 2 行目 |"))
     }
 
+    /// テキストの「合格の基準に対する結果」の表は、問いの作り方ごとに 1 行を書き、満たさなかった基準が無い時は「合格」、
+    /// ある時は「不合格」と、満たさなかった基準を「。」でつないだ文を書くことを確かめる (両側)。
+    @Test func テキストの合格の基準の表は合格と不合格と満たさなかった基準を書く() {
+        let lines = qualityCheckReportText(
+            report: QualityCheckReport(
+                startedDateTime: Date(timeIntervalSince1970: 0),
+                commitHash: nil,
+                runs: [],
+                criteriaResults: [
+                    QualityCheckCriteriaResult(
+                        quizGenerationInput: .pageText, quizGenerationModel: "onDevice", recordingCount: 6, recordingWithoutQuestionCount: 0, questionCount: 20,
+                        nonBodyQuestionCount: 0, evidenceQuoteInCorrectTextCount: 19, gradedQuestionCount: 20, gradedProblemQuestionCount: 2,
+                        gradingErrorQuestionCount: 0, sameModelGradedQuestionCount: 0, formProblemQuestionCount: 0, failedCriteria: []
+                    ),
+                    QualityCheckCriteriaResult(
+                        quizGenerationInput: .pageImage, quizGenerationModel: "onDevice", recordingCount: 6, recordingWithoutQuestionCount: 4, questionCount: 2,
+                        nonBodyQuestionCount: 2, evidenceQuoteInCorrectTextCount: 0, gradedQuestionCount: 2, gradedProblemQuestionCount: 2,
+                        gradingErrorQuestionCount: 1, sameModelGradedQuestionCount: 0, formProblemQuestionCount: 0,
+                        failedCriteria: ["問いが 0 問の録画が 4 本ある", "本文でない画面から作られた問いが 2 問ある"]
+                    ),
+                ]
+            )
+        ).split(separator: "\n", omittingEmptySubsequences: false)
+        #expect(lines.contains("| pageText | onDevice | 合格 | 6 | 0 | 20 | 0 | 0 | 19 | 20 | 2 | 0 |  |"))
+        #expect(
+            lines.contains("| pageImage | onDevice | 不合格 | 6 | 4 | 2 | 2 | 0 | 0 | 2 | 2 | 1 | 問いが 0 問の録画が 4 本ある。本文でない画面から作られた問いが 2 問ある |")
+        )
+    }
+
     /// テキストの詳細の節は、飛ばした組み合わせを除き、動かした組み合わせの抽出した本文と問いを書くことを確かめる。
     @Test func テキストの詳細は飛ばした組み合わせを除く() async {
         let text = qualityCheckReportText(
