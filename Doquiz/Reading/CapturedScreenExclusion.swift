@@ -19,20 +19,6 @@ nonisolated struct ExcludedCapturedScreen: Codable, Equatable {
     let reason: CapturedScreenExclusionReason
 }
 
-/// 取り込んだ画面に doquiz (か、doquiz の上に出た iOS の表示) が出ているとみなすかを返す。
-///
-/// 背面は SwiftUI の `ScenePhase.background` (画面に出ていない状態)、前面は `active` と `inactive` (前面にあるが操作を止めている状態) を指す
-/// (出典: https://developer.apple.com/documentation/swiftui/scenephase )。画面共有の選択画面や iOS の案内が doquiz の上に出ている間に
-/// `inactive` のまま `background` にならないことと、読書アプリへ切り替えた時に `background` になる時刻は、実機で確かめていない。
-///
-/// - Parameters:
-///   - usesFakeCapture: 開発者メニューで偽の取り込みに切り替えているか。偽の取り込みは doquiz の画面を映さず、doquiz が前面にある UI テストの間に画像を流すため、true の時は false を返す
-///   - isDoquizInBackground: doquiz が背面にあるか (`ScenePhase.background`)。前面に戻り始めた時 (`inactive`) は false
-/// - Returns: 偽の取り込みでなく、doquiz が背面にない時に true
-func doquizIsShown(usesFakeCapture: Bool, isDoquizInBackground: Bool) -> Bool {
-    !usesFakeCapture && !isDoquizInBackground
-}
-
 /// 画面から抽出した本文 `pageText` を、ページにせずに除く理由を返す。ページにする時は nil。
 ///
 /// `previousPageText` は直前に足したページの本文 (まだ無い時は nil)。行の過半が直前のページの行と同じ時は `samePageAsPreviousPage`、

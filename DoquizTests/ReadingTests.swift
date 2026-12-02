@@ -60,14 +60,15 @@ struct ReadingTests {
     }
 
     /// 幅 1・2・3… の画像を `pageTextsByImageWidth` の件数だけ流す読書を始め、流し切るまでページを足してから、読書を終える。
-    /// `keepPageImage`・`recordExcludedScreen` は `saveCapturedPages` に渡し、`isShowingDoquiz`・`recordExcludedScreen` は取り込んだ画像の流れを `imagesShownOutsideDoquiz` に通す時に渡す (アプリと同じ順)。
+    /// `keepPageImage`・`recordExcludedScreen` は `saveCapturedPages` に渡す。`isShowingDoquiz` を渡した時だけ、取り込んだ画像の流れを `imagesShownOutsideDoquiz` に通す
+    /// (`recordExcludedScreen` も渡す)。通すと最新の 1 枚だけを残す流れになり、受け取りの順によっては画像が捨てられるため、全部の画像が届く前提のテストは通さない。
     /// - Returns: 作られた読書の記録
     private func readThroughImages(
         pageTextsByImageWidth: [Int: String],
         // 既定は何もしない操作: ページの画像を確かめないテストが、画像を受け取る操作を書かずに済むようにするため。
         keepPageImage: @escaping @MainActor (CGImage) -> Void = { _ in },
-        // 既定は doquiz が出ていないこと: 偽の取り込みは doquiz の画面を映さないため (アプリの開発者メニューの偽の取り込みと同じ)。
-        isShowingDoquiz: @escaping @MainActor () -> Bool = { false },
+        // 既定は nil (中継を通さない): 全部の画像が届く前提のテストが、最新の 1 枚だけを残す中継で画像を捨てられないようにするため。
+        isShowingDoquiz: (@MainActor () -> Bool)? = nil,
         // 既定は何もしない操作: 除いた画面を確かめないテストが、受け取る操作を書かずに済むようにするため。
         recordExcludedScreen: @escaping @MainActor (ExcludedCapturedScreen) -> Void = { _ in }
     ) async throws -> ReadingSession {
@@ -89,11 +90,9 @@ struct ReadingTests {
         )
         let pageSaving = Task {
             try await saveCapturedPages(
-                capturedImages: imagesShownOutsideDoquiz(
-                    capturedImages: startedReading.capturedImages,
-                    isShowingDoquiz: isShowingDoquiz,
-                    recordExcludedScreen: recordExcludedScreen
-                ),
+                capturedImages: isShowingDoquiz.map {
+                    imagesShownOutsideDoquiz(capturedImages: startedReading.capturedImages, isShowingDoquiz: $0, recordExcludedScreen: recordExcludedScreen)
+                } ?? startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
                 pageTextExtractor: ImageWidthPageTextExtractor(pageTextsByImageWidth: pageTextsByImageWidth),
                 modelContext: writingContext,
@@ -186,25 +185,26 @@ struct ReadingTests {
     }
 
     /// doquiz が出ている間に届いた画像は、`imagesShownOutsideDoquiz` が本文を抽出せずに除いて `doquizShown` で渡し、doquiz が出ていない間の画像だけをページにする。
-    /// 1 枚目と 4 枚目は doquiz が出ている時に受け取ったことにする (読書を始めた直後の iOS の案内と、doquiz に戻って読書を終える時の画面)。
+    /// 1 枚目と 3 枚目は doquiz が出ている時に届いたことにする (読書を始めた直後の iOS の案内と、doquiz に戻って読書を終える時の画面)。
     /// 1 枚目は句読点のある文で、本文のページの判定だけでは除けない iOS の案内の文の例 (実機の文言は確かめていない)。
-    /// 抽出しないことは、1 枚目と 4 枚目に doquiz の画面の文を決めておき、除いた画面の本文が空で渡ることで確かめる (抽出すると、その文が本文として渡る)。
+    /// 抽出しないことは、1 枚目と 3 枚目に doquiz の画面の文を決めておき、除いた画面の本文が空で渡ることで確かめる (抽出すると、その文が本文として渡る)。
+    /// 中継は最新の 1 枚だけを残すため、doquiz が出ていない画像は 1 枚だけにして、受け取りの順で結果が変わらないようにする。
     @Test(.timeLimit(.minutes(1))) func doquizが出ている間の画像は抽出せずに除く() async throws {
-        let doquizShownCalls = DoquizShownCalls(results: [true, false, false, true])
+        let doquizShownCalls = DoquizShownCalls(results: [true, false, true])
         let excludedScreens = ExcludedScreens()
         _ = try await readThroughImages(
-            pageTextsByImageWidth: [1: "画面の収録を開始しました。おやすみモードをオンにすると、予期しない通知を防げます。", 2: "一枚目の本文です。続きを、読む。", 3: "二枚目の本文です。続きを、読む。", 4: "読書を終える"],
+            pageTextsByImageWidth: [1: "画面の収録を開始しました。おやすみモードをオンにすると、予期しない通知を防げます。", 2: "一枚目の本文です。続きを、読む。", 3: "読書を終える"],
             isShowingDoquiz: doquizShownCalls.next,
             recordExcludedScreen: { excludedScreens.screens.append($0) }
         )
 
-        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。", "二枚目の本文です。続きを、読む。"])
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。"])
         #expect(
             excludedScreens.screens == [
                 ExcludedCapturedScreen(text: "", reason: .doquizShown),
                 ExcludedCapturedScreen(text: "", reason: .doquizShown),
             ])
-        #expect(doquizShownCalls.callCount == 4)
+        #expect(doquizShownCalls.callCount == 3)
     }
 
     /// `imagesShownOutsideDoquiz` は、元の流れが error で終わると、それまでに届いた画像を渡した後に同じ error で終わる。

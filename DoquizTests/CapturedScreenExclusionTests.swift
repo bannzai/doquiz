@@ -232,15 +232,4 @@ struct CapturedScreenExclusionTests {
         #expect(capturedScreenExclusionReason(pageText: horizontalBodyPageText, previousPageText: nil) == nil)
         #expect(capturedScreenExclusionReason(pageText: "目次\nはじめに……3", previousPageText: nil) == .notBodyText)
     }
-
-    // MARK: - doquiz が出ているかの判定
-
-    /// 偽の取り込みでない時は、doquiz が背面にない間 (前面と、前面に戻り始めた inactive の間) だけ doquiz が出ているとみなす。
-    /// 偽の取り込みの時は、背面にあるかに関わらず doquiz が出ていないとみなす (偽の取り込みは doquiz の画面を映さないため)。
-    @Test func doquizが背面にない間だけdoquizが出ているとみなす() {
-        #expect(doquizIsShown(usesFakeCapture: false, isDoquizInBackground: false))
-        #expect(!doquizIsShown(usesFakeCapture: false, isDoquizInBackground: true))
-        #expect(!doquizIsShown(usesFakeCapture: true, isDoquizInBackground: false))
-        #expect(!doquizIsShown(usesFakeCapture: true, isDoquizInBackground: true))
-    }
 }

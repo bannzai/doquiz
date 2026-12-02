@@ -78,7 +78,9 @@ struct BookView: View {
     @State private var screenCapture: (any ScreenCapture)?
     /// 続いている読書の、ページを足す処理を動かしているタスク。読書中でなければ nil。
     @State private var pageSaving: Task<Void, any Error>?
-    /// doquiz が背面にあるか (`ScenePhase.background`)。読書中に取り込んだ画面に doquiz が出ているかを決める (`doquizIsShown`)。
+    /// doquiz が背面にあるか (`ScenePhase.background`)。読書中に取り込んだ画面に doquiz が出ているかを決める (`capturedImagesShownOutsideDoquiz`)。
+    /// 背面は画面に出ていない状態、inactive は前面にあるが操作を止めている状態 (出典: https://developer.apple.com/documentation/swiftui/scenephase )。
+    /// 画面共有の選択画面や iOS の案内が doquiz の上に出ている間に inactive のまま background にならないことと、読書アプリへ切り替えた時に background になる時刻は、実機で確かめていない。
     /// false で始めるのは、読書を始める時は doquiz が前面にあるため。
     @State private var isDoquizInBackground = false
     /// 読書を始められなかった時・途中で止まった時・終える時に保存できなかった時の案内。案内することが無ければ nil。
@@ -302,15 +304,22 @@ struct BookView: View {
         return makeScreenCapture()
     }
 
-    /// 読書中に取り込んだ画面に doquiz が出ているかを返す (`imagesShownOutsideDoquiz` の `isShowingDoquiz`)。判定は `doquizIsShown`。
-    private func isShowingDoquizForReading() -> Bool {
+    /// 読書中に取り込んだ画像の流れ `capturedImages` から、doquiz が出ている間に届いた画像を除いた流れを返す (`imagesShownOutsideDoquiz`)。
+    /// 開発者メニューで偽の取り込みに切り替えている時は、そのまま返す (偽の取り込みは doquiz の画面を映さず、中継を通すと画像を待たずに引き出して、
+    /// 途中で止まるまでの時間が変わるため)。
+    private func capturedImagesShownOutsideDoquiz(capturedImages: AsyncThrowingStream<CGImage, any Error>) -> AsyncThrowingStream<CGImage, any Error> {
         #if DEBUG
-            let usesFakeCapture = usesFakeReading
-        #else
-            // 偽の取り込みは開発者メニュー (DEBUG ビルドだけ) でしか選べないため。
-            let usesFakeCapture = false
+            if usesFakeReading {
+                return capturedImages
+            }
         #endif
-        return doquizIsShown(usesFakeCapture: usesFakeCapture, isDoquizInBackground: isDoquizInBackground)
+        return imagesShownOutsideDoquiz(
+            capturedImages: capturedImages,
+            // doquiz が背面にない間 (前面と、iOS の表示が上に出ている inactive の間) は、doquiz かその上の iOS の表示が画面に出ているため。
+            isShowingDoquiz: { !isDoquizInBackground },
+            // 除いた画面は品質チェックの報告にだけ出し、アプリでは残さない (doquiz の画面の文を保存しないため)。
+            recordExcludedScreen: { _ in }
+        )
     }
 
     /// 読書で使う本文の抽出を作る。開発者メニューで偽の取り込みに切り替えている時は、決まった本文を返す偽の抽出を返す。
@@ -390,12 +399,7 @@ struct BookView: View {
                 )
                 let pageSaving = Task {
                     try await saveCapturedPages(
-                        capturedImages: imagesShownOutsideDoquiz(
-                            capturedImages: startedReading.capturedImages,
-                            isShowingDoquiz: isShowingDoquizForReading,
-                            // 除いた画面は品質チェックの報告にだけ出し、アプリでは残さない (doquiz の画面の文を保存しないため)。
-                            recordExcludedScreen: { _ in }
-                        ),
+                        capturedImages: capturedImagesShownOutsideDoquiz(capturedImages: startedReading.capturedImages),
                         readingSession: startedReading.readingSession,
                         pageTextExtractor: makePageTextExtractorForReading(),
                         modelContext: modelContext,
