@@ -12,6 +12,8 @@
         let capturedPageMatches: [(capturedPage: CapturedPage, closestCorrectPageIndex: Int, matchRate: Double)]
         /// 正解のページごとの、最も近い録画から足したページとの一致の度合い。正解の順。録画から足したページが無い時は、どのページも 0。
         let correctPageMatchRates: [Double]
+        /// 録画の画面のうち、ページにせずに除いた画面と理由 (`saveCapturedPages` の `recordExcludedScreen`)。除いた順。
+        let excludedScreens: [ExcludedCapturedScreen]
         /// 作った問いと、その根拠の引用が正解の本文のどこかに、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。問いを作った順。問いを作れなかった時は空。
         let questionEvidenceChecks: [(question: Question, evidenceQuoteIsInCorrectText: Bool)]
         /// モデルが返したが検査で捨てた問いと、捨てた理由と、その根拠の引用が正解の本文のどこかに、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。
@@ -68,6 +70,7 @@
         // ページの取り込んだ日時は、取り込んだ順に並ぶよう、読書を始めた日時から 1 秒ずつ進める (並べる処理が日時の順で並べるため)。
         var capturedPageCount = 0
         var capturedPageImages: [CGImage] = []
+        var excludedScreens: [ExcludedCapturedScreen] = []
         let clock = ContinuousClock()
         let pageSavingStart = clock.now
         try await saveCapturedPages(
@@ -79,6 +82,9 @@
                 capturedPageCount += 1
                 return readingSession.startedDateTime.addingTimeInterval(TimeInterval(capturedPageCount))
             },
+            // 録画は見本の読書の画面だけを映していて、doquiz の画面が出ないため。
+            isShowingDoquiz: { false },
+            recordExcludedScreen: { excludedScreens.append($0) },
             pauseAfterEachImage: .zero,
             keepPageImage: { capturedPageImages.append($0) },
             save: { try modelContext.save() }
@@ -115,6 +121,7 @@
             correctPageMatchRates: correctPageTexts.map { correctPageText in
                 capturedPages.map { sampleReadingMatchRate(text: $0.text, correctText: correctPageText) }.max() ?? 0
             },
+            excludedScreens: excludedScreens,
             questionEvidenceChecks: questions.map { question in
                 (question, isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: correctText))
             },

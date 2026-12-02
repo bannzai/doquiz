@@ -13,6 +13,8 @@ struct BookView: View {
     @Environment(\.modelContext) private var modelContext
     /// この画面を閉じて本の一覧に戻る操作。履歴で本を消した後に使う。
     @Environment(\.dismiss) private var dismiss
+    /// アプリの前面・背面の状態。doquiz が背面に移った日時 (`doquizBackgroundEnteredDateTime`) を決めるのに使う。
+    @Environment(\.scenePhase) private var scenePhase
     /// 端末内のモデルが使えない時の案内の文。使える時は nil。nil でない間は「読書を始める」を押せなくする
     /// (クイズを作れないのに画面を取り込んで本文を保存することを避けるため)。
     @Environment(\.quizUnavailableGuide) private var quizUnavailableGuide
@@ -76,6 +78,9 @@ struct BookView: View {
     @State private var screenCapture: (any ScreenCapture)?
     /// 続いている読書の、ページを足す処理を動かしているタスク。読書中でなければ nil。
     @State private var pageSaving: Task<Void, any Error>?
+    /// doquiz が背面に移った日時。前面にある間 (iOS の表示が上に出ている間を含む) は nil。
+    /// 読書中に取り込んだ画面に doquiz が出ているかを決める (`doquizIsShown`)。nil で始めるのは、読書を始める時は doquiz が前面にあるため。
+    @State private var doquizBackgroundEnteredDateTime: Date?
     /// 読書を始められなかった時・途中で止まった時・終える時に保存できなかった時の案内。案内することが無ければ nil。
     @State private var readingGuide: String?
 
@@ -227,6 +232,14 @@ struct BookView: View {
                 PurchaseView(purchaseService: presentedPurchase.purchaseService)
             }
         )
+        // 背面に移った時だけ日時を残し、前面に戻り始めた時 (inactive を含む) に消す。背面にある間に何度変わっても、最初に移った日時を保つ。
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase != .background {
+                doquizBackgroundEnteredDateTime = nil
+            } else if doquizBackgroundEnteredDateTime == nil {
+                doquizBackgroundEnteredDateTime = Date()
+            }
+        }
         // 読書中の画面とクイズの画面を閉じた時 (クイズを終えた・取り込みが途中で止まった・読書を終える保存に失敗した) に、ページの画像を捨てる。
         .onChange(of: readingSession == nil) {
             if readingSession == nil {
@@ -292,6 +305,17 @@ struct BookView: View {
             }
         #endif
         return makeScreenCapture()
+    }
+
+    /// 読書中に取り込んだ画面に doquiz が出ているかを返す (`saveCapturedPages` の `isShowingDoquiz`)。
+    /// 開発者メニューで偽の取り込みに切り替えている時は false を返す (偽の取り込みは doquiz の画面を映さず、doquiz が前面にある UI テストの間に画像を流すため)。
+    private func isShowingDoquizForReading() -> Bool {
+        #if DEBUG
+            if usesFakeReading {
+                return false
+            }
+        #endif
+        return doquizIsShown(backgroundEnteredDateTime: doquizBackgroundEnteredDateTime, currentDateTime: Date())
     }
 
     /// 読書で使う本文の抽出を作る。開発者メニューで偽の取り込みに切り替えている時は、決まった本文を返す偽の抽出を返す。
@@ -376,6 +400,9 @@ struct BookView: View {
                         pageTextExtractor: makePageTextExtractorForReading(),
                         modelContext: modelContext,
                         currentDateTime: { Date() },
+                        isShowingDoquiz: isShowingDoquizForReading,
+                        // 除いた画面は品質チェックの報告にだけ出し、アプリでは残さない (本文でない画面の文を保存しないため)。
+                        recordExcludedScreen: { _ in },
                         pauseAfterEachImage: readingPauseAfterEachImage,
                         keepPageImage: { capturedImage in
                             currentReadingPageImages = keptPageImages(

@@ -1,0 +1,116 @@
+import Foundation
+
+/// 取り込んだ画面を、問いの材料 (ページ) にせずに除いた理由。
+nonisolated enum CapturedScreenExclusionReason: String, Codable, CaseIterable {
+    /// 画面に doquiz か、doquiz の上に出た iOS の表示 (画面共有の選択画面・案内など) が出ていた。
+    /// 読書アプリの本文は doquiz が背面にある間にしか画面に出ないため、本文の抽出をせずに除く。
+    case doquizShown
+    /// 本文の文が少ない画面 (表紙・目次・索引・読書アプリの一覧や設定の画面など)。判定は `isBodyPageText`。
+    case notBodyText
+    /// 行の過半が直前のページと同じ画面。同じページに通知や読書アプリの操作の表示が重なった画面と、ページをめくる途中の画面が当たる。
+    case samePageAsPreviousPage
+}
+
+/// 取り込んだ画面のうち、ページにせずに除いたもの 1 つ。品質チェックの報告に、何を除いたかを残すために使う。
+nonisolated struct ExcludedCapturedScreen: Codable, Equatable {
+    /// 画面から抽出した本文 (前後の空白と改行を除いたもの)。本文を抽出せずに除いた時 (`doquizShown`) は空。
+    let text: String
+    /// 除いた理由。
+    let reason: CapturedScreenExclusionReason
+}
+
+/// doquiz が背面に移ってから、取り込んだ画面を読書アプリの画面として扱い始めるまでの時間。
+///
+/// 取り込みは受け取りが遅い間に届いた画像を最新の 1 枚だけ残し (`ScreenCapture.start()`)、ページを足す処理は 1 枚ごとに
+/// `readingPauseAfterEachImage` (1 秒) 待つため、背面に移った直後に受け取る画像は、移る前 (doquiz が出ていた時) に取り込んだものでありうる。
+/// その 1 秒に、アプリを切り替える動きの間を足して 2 秒にした。切り替える動きの長さは実機で計測していない。
+let doquizScreenSettleDuration: TimeInterval = 2
+
+/// 取り込んだ画面に doquiz (か、doquiz の上に出た iOS の表示) が出ているとみなすかを返す。
+///
+/// - Parameters:
+///   - backgroundEnteredDateTime: doquiz が背面に移った日時。doquiz が前面にある間 (iOS の表示が上に出ている間を含む) は nil
+///   - currentDateTime: 今の日時
+/// - Returns: 前面にある時と、背面に移ってから `doquizScreenSettleDuration` が経つまでは true
+func doquizIsShown(backgroundEnteredDateTime: Date?, currentDateTime: Date) -> Bool {
+    guard let backgroundEnteredDateTime else {
+        return true
+    }
+    return currentDateTime.timeIntervalSince(backgroundEnteredDateTime) < doquizScreenSettleDuration
+}
+
+/// 画面から抽出した本文 `pageText` を、ページにせずに除く理由を返す。ページにする時は nil。
+///
+/// `previousPageText` は直前に足したページの本文 (まだ無い時は nil)。行の過半が直前のページの行と同じ時は `samePageAsPreviousPage`、
+/// 本文の文が少ない時 (`isBodyPageText` が false) は `notBodyText` を返す。直前のページと本文が同じ時は、除いた画面ではなく
+/// 同じページとして扱うため、呼び出し側が先に見分ける。
+nonisolated func capturedScreenExclusionReason(pageText: String, previousPageText: String?) -> CapturedScreenExclusionReason? {
+    if let previousPageText, isSamePageAsPreviousPage(pageText: pageText, previousPageText: previousPageText) {
+        return .samePageAsPreviousPage
+    }
+    return isBodyPageText(pageText: pageText) ? nil : .notBodyText
+}
+
+/// `pageText` の行の過半 (半分より多く) が、`previousPageText` のどれかの行と同じかを返す。行は前後の空白を除いて比べる。
+///
+/// 過半にしたのは、通知や読書アプリの操作の表示が本文の数行に重なっても、重なっていない本文の行が過半に残るためと、
+/// 続けて読み進める (スクロールする) 読書アプリで、新しい行が半分以上ある画面を前のページと同じとみなさないため。
+/// 通知が重なった画面が先にページになった時は、その後の通知の無い画面がこの判定で除かれ、通知の文がページに残る (通知が出た 1 秒の間にページをめくった時)。
+nonisolated func isSamePageAsPreviousPage(pageText: String, previousPageText: String) -> Bool {
+    let previousLines = Set(capturedScreenLines(pageText: previousPageText))
+    let lines = capturedScreenLines(pageText: pageText)
+    return lines.filter { previousLines.contains($0) }.count * 2 > lines.count
+}
+
+/// `pageText` を行に分け、前後の空白を除いて空の行を捨てて返す。
+nonisolated func capturedScreenLines(pageText: String) -> [String] {
+    pageText.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+}
+
+/// 本文の文の行とみなす行の、空白を除いた文字数の下限。
+///
+/// 6 文字にしたのは、表紙の本の名前・目次の「はじめに」・読書アプリのボタンの文のような短い行を本文の文の行に数えないためで、
+/// 本文の行は電子書籍のアプリの初期の文字の大きさで iPhone の 1 行に 15 文字ほど入る (見本の読書の画面の 20pt の録画で実測。
+/// `DoquizTests/SampleReadingRecordings/`)。段落の最後の短い行は数えなくても、同じページの長い行で足りる。
+nonisolated let bodySentenceLineMinimumCharacterCount = 6
+
+/// 本文のページとみなすのに要る、本文の文の行にある句読点 (`bodySentencePunctuations`) の数の下限。
+///
+/// 2 にしたのは、本文のページは文が続くため句読点が 2 つ以上あり、表紙の帯の文・見出し・ボタンは句読点が 1 つ以下のことが多いため。
+/// 本文のページを誤って除く方が、関係の無い画面を残すより害が大きいため、本文のページが満たさない数にはしない。
+nonisolated let bodyPageMinimumPunctuationCount = 2
+
+/// 本文の文の句読点として数える文字。日本語の句読点と、英語の本の句読点。
+nonisolated let bodySentencePunctuations: Set<Character> = ["。", "、", "．", "，", "！", "？", ".", ",", "!", "?"]
+
+/// 画面から抽出した本文 `pageText` が、本の本文のページかを返す。
+///
+/// 本文の文の行 (`isBodySentenceLine`) に句読点が `bodyPageMinimumPunctuationCount` 個以上あり、
+/// 本文の文の行の文字数が、全部の行の文字数の半分以上の時に true を返す。
+/// 表紙 (本の名前と著者の名前の短い行)・目次と索引 (行の終わりがページの番号の行)・読書アプリの一覧や設定の画面 (短い項目の行) は、
+/// 句読点が少ないか、本文の文の行が半分に満たないため false になる。
+/// 読書アプリの名前や見た目に依らず、文字の並びだけで決める (取り込みは読書アプリを限定しないため。`documents/DIRECTION.md`「必要な機能」)。
+nonisolated func isBodyPageText(pageText: String) -> Bool {
+    let lines = capturedScreenLines(pageText: pageText)
+    let bodySentenceLines = lines.filter(isBodySentenceLine)
+    return bodySentenceLines.joined().filter { bodySentencePunctuations.contains($0) }.count >= bodyPageMinimumPunctuationCount
+        && nonWhitespaceCharacterCount(text: bodySentenceLines.joined()) * 2 >= nonWhitespaceCharacterCount(text: lines.joined())
+}
+
+/// `line` が本文の文の行かを返す。空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上で、目次と索引の項目の行 (`isEntryLine`) でない時に true。
+nonisolated func isBodySentenceLine(line: String) -> Bool {
+    nonWhitespaceCharacterCount(text: line) >= bodySentenceLineMinimumCharacterCount && !isEntryLine(line: line)
+}
+
+/// `line` が目次か索引の項目の行 (項目の後ろに、空白か点線を挟んでページの番号が続く行) かを返す。
+///
+/// 例: 「第1章 習慣のループ……15」「おやすみモード 12, 45」「第一章 灯台 一五」。番号は算用数字と漢数字で、索引の「12, 45」のように並ぶ番号も含む。
+/// 番号の前に空白か点線が要るのは、本文の行が「…は1999」のように数字で折り返す時を項目の行にしないため。
+nonisolated func isEntryLine(line: String) -> Bool {
+    line.firstMatch(of: #/[\s…‥・\.．]+[0-9０-９〇一二三四五六七八九十百千]+([,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#) != nil
+}
+
+/// `text` から空白と改行を除いた文字数を返す。
+nonisolated func nonWhitespaceCharacterCount(text: String) -> Int {
+    text.filter { !$0.isWhitespace }.count
+}

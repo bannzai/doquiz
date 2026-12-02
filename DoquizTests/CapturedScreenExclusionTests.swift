@@ -1,0 +1,152 @@
+import Foundation
+import Testing
+@testable import Doquiz
+
+/// 取り込んだ画面を、問いの材料 (ページ) にせずに除くかの判定を確かめる。
+struct CapturedScreenExclusionTests {
+    /// 見本の本の 2 ページ目を、横書きの画面から抽出した時の行の並び (行の折り返しは見本の読書の画面の 20pt と同じ位置)。
+    private let horizontalBodyPageText = """
+        霧の濃い日は、灯りだけでは船に届かない。三
+        枝は霧笛を三十秒おきに鳴らし、沖の漁船に岬
+        の位置を知らせた。
+        ある冬の朝、霧笛の音に混じって、遠くから汽
+        笛が二度返ってきた。三枝は双眼鏡を手に取っ
+        たが、白い壁のような霧の向こうには何も見え
+        なかった。
+        2
+        """
+
+    // MARK: - 本文のページの判定
+
+    /// 本文のページは、横書き・縦書き (1 行が縦の 1 列)・英語の本のどれでも、ページの番号の行や章の見出しがあっても本文のページとみなす。
+    @Test(arguments: [
+        """
+        霧の濃い日は、灯りだけでは船に届かない。三
+        枝は霧笛を三十秒おきに鳴らし、沖の漁船に岬
+        の位置を知らせた。
+        2
+        """,
+        """
+        翌朝、三枝は霧笛を鳴らす間
+        隔を記した表を作り直した。
+        祖父の記録から、霧が濃い日
+        ほど短い間隔で鳴らした方が
+        五
+        """,
+        """
+        第1章
+        The keeper climbed the stairs at five,
+        wiped the lens with a soft cloth, and
+        wrote down how thick the fog was.
+        """,
+    ])
+    func 本文のページは本文のページとみなす(pageText: String) {
+        #expect(isBodyPageText(pageText: pageText))
+        #expect(capturedScreenExclusionReason(pageText: pageText, previousPageText: nil) == nil)
+    }
+
+    /// 表紙・目次・索引・読書アプリの本の一覧と設定の画面・句読点の 1 つしか無い短い文は、本文のページとみなさず `notBodyText` で除く。
+    @Test(arguments: [
+        // 表紙
+        "岬の灯りと霧の日誌\n灯台守 三枝",
+        // 目次 (点線とページの番号)
+        "目次\nはじめに……3\n第1章 習慣のループ……15\n第2章 霧の日の記録……42",
+        // 縦書きの目次 (漢数字のページの番号)
+        "目次\nはじめに 三\n第一章 灯台 一五\n第二章 霧笛 四二",
+        // 索引 (並ぶページの番号)
+        "索引\nおやすみモード 12, 45\n通知の設定 3, 18, 27\n画面共有 9",
+        // 読書アプリの本の一覧
+        "ライブラリ\nすべて\n岬の灯りと霧の日誌\n三枝\n読み終えた本\n並べ替え",
+        // 読書アプリの設定の画面
+        "表示の設定\n文字の大きさ\n背景の色\n行の間隔\n完了",
+        // 帯の文のような、句読点が 1 つの短い文
+        "灯台の灯りを、いまも守る人の物語",
+    ])
+    func 本文でない画面は除く(pageText: String) {
+        #expect(!isBodyPageText(pageText: pageText))
+        #expect(capturedScreenExclusionReason(pageText: pageText, previousPageText: nil) == .notBodyText)
+    }
+
+    /// 本文の文の行の文字数が全部の行の文字数の半分に満たない画面 (句読点のある文が 1 行だけで、残りは項目の短い行) は、
+    /// 句読点が 2 つ以上あっても本文のページとみなさない。半分ちょうどは本文のページとみなす (境界)。
+    @Test func 本文の文の行が半分に満たない画面は本文のページとみなさない() {
+        // 本文の文の行は「霧の日は、灯りを、守る。」(12 文字)。短い行 (5 文字以下) を合わせて 13 文字にすると半分に満たない。
+        #expect(!isBodyPageText(pageText: "霧の日は、灯りを、守る。\nライブラリ\n並べ替え\nすべての"))
+        // 短い行を合わせて 12 文字にすると、ちょうど半分になる。
+        #expect(isBodyPageText(pageText: "霧の日は、灯りを、守る。\nライブラリ\n並べ替え\nすべて"))
+    }
+
+    /// 本文の文の行の句読点がちょうど `bodyPageMinimumPunctuationCount` 個なら本文のページとみなし、1 つ少ないとみなさない (境界)。
+    @Test func 句読点が下限ちょうどなら本文のページとみなす() {
+        #expect(isBodyPageText(pageText: "灯台守は毎朝、霧の濃さを書いた。"))
+        #expect(!isBodyPageText(pageText: "灯台守は毎朝、霧の濃さを書いた"))
+    }
+
+    /// 本文の文の行に数えるのは空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上の行で、1 文字少ない行は数えない (境界)。
+    /// 短い行の句読点は数えないため、短い行だけの画面は句読点があっても本文のページとみなさない。
+    @Test func 本文の文の行は下限の文字数から数える() {
+        #expect(isBodySentenceLine(line: "はい、そう。"))
+        #expect(!isBodySentenceLine(line: "はい、そ。"))
+        #expect(!isBodyPageText(pageText: "はい、そ。\nいいえ。\n完了、。"))
+    }
+
+    /// 目次と索引の項目の行は、空白か点線を挟んだページの番号で終わる行で、本文の行が数字で終わる時 (空白を挟まない) は項目の行にしない。
+    @Test func 項目の行はページの番号で終わる行() {
+        #expect(isEntryLine(line: "第1章 習慣のループ……15"))
+        #expect(isEntryLine(line: "おやすみモード 12, 45"))
+        #expect(isEntryLine(line: "第一章 灯台 一五"))
+        #expect(isEntryLine(line: "はじめに・・・・3"))
+        #expect(!isEntryLine(line: "祖父の日誌は1999"))
+        #expect(!isEntryLine(line: "霧の濃い日は、灯りだけでは船に届かない。"))
+    }
+
+    // MARK: - 直前のページと同じ画面の判定
+
+    /// 直前のページの本文に、通知 (3 行) が重なった画面は、行の過半が直前のページと同じため `samePageAsPreviousPage` で除く。
+    /// 通知の文に句読点が無くても、本文のページの判定より先に見分ける。
+    @Test func 通知が重なった画面は直前のページと同じとみなして除く() {
+        let notificationOverlaidText = "メッセージ\nいま\n千尋: 港に着きました\n" + horizontalBodyPageText
+
+        #expect(isSamePageAsPreviousPage(pageText: notificationOverlaidText, previousPageText: horizontalBodyPageText))
+        #expect(capturedScreenExclusionReason(pageText: notificationOverlaidText, previousPageText: horizontalBodyPageText) == .samePageAsPreviousPage)
+    }
+
+    /// 直前のページと同じ行がちょうど半分の画面は同じページとみなさず、半分より 1 行多いと同じページとみなす (境界)。
+    /// 続けて読み進める (スクロールする) 読書アプリで、新しい行が半分ある画面をページにするため。
+    @Test func 同じ行が半分ちょうどなら別のページとみなす() {
+        let previousPageText = "一行目の本文です。\n二行目の本文です。\n三行目の本文です。\n四行目の本文です。"
+        let halfSame = "三行目の本文です。\n四行目の本文です。\n五行目の本文です。\n六行目の本文です。"
+
+        #expect(!isSamePageAsPreviousPage(pageText: halfSame, previousPageText: previousPageText))
+        #expect(capturedScreenExclusionReason(pageText: halfSame, previousPageText: previousPageText) == nil)
+        #expect(isSamePageAsPreviousPage(pageText: "二行目の本文です。\n三行目の本文です。\n四行目の本文です。\n五行目の本文です。", previousPageText: previousPageText))
+    }
+
+    /// 行は前後の空白を除いて比べ、空の行は数えない。
+    @Test func 行は前後の空白を除いて比べる() {
+        #expect(capturedScreenLines(pageText: "  一行目  \n\n\t二行目\n   ") == ["一行目", "二行目"])
+        #expect(isSamePageAsPreviousPage(pageText: " 一行目の本文です。\n\n二行目の本文です。 ", previousPageText: "一行目の本文です。\n二行目の本文です。"))
+    }
+
+    /// 直前のページが無い時は、同じページの判定をせず、本文のページの判定だけで決める。
+    @Test func 直前のページが無い時は本文のページの判定だけで決める() {
+        #expect(capturedScreenExclusionReason(pageText: horizontalBodyPageText, previousPageText: nil) == nil)
+        #expect(capturedScreenExclusionReason(pageText: "目次\nはじめに……3", previousPageText: nil) == .notBodyText)
+    }
+
+    // MARK: - doquiz が出ているかの判定
+
+    /// doquiz が前面にある間 (背面に移った日時が nil) は、doquiz が出ているとみなす。
+    @Test func 前面にある間はdoquizが出ているとみなす() {
+        #expect(doquizIsShown(backgroundEnteredDateTime: nil, currentDateTime: Date(timeIntervalSince1970: 0)))
+    }
+
+    /// 背面に移ってから `doquizScreenSettleDuration` が経つまでは doquiz が出ているとみなし、ちょうど経った時からはみなさない (境界)。
+    @Test func 背面に移ってから決めた時間が経つとdoquizが出ていないとみなす() {
+        let backgroundEnteredDateTime = Date(timeIntervalSince1970: 1_000)
+
+        #expect(doquizIsShown(backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime))
+        #expect(doquizIsShown(backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime + doquizScreenSettleDuration - 0.001))
+        #expect(!doquizIsShown(backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime + doquizScreenSettleDuration))
+    }
+}
