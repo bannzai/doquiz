@@ -164,15 +164,38 @@ struct CapturedScreenExclusionTests {
         #expect(isSamePageAsPreviousPage(pageText: "「はい」\n「うん」\n彼女はうなずいた。", previousPageText: "「はい」\n「うん」\n彼女はうなずいた。\n「そうか」"))
     }
 
-    /// 直前のページの行を全部含み、ほかに長い行もある画面 (ページをめくる途中で本文の一部だけを先にページにした後の、本文の全部の画面) は、
-    /// 同じページとみなさずページにする。直前のページの行が 1 つでも欠けた画面 (通知が本文を隠した画面) は同じページとみなす。
-    @Test func 直前のページを全部含む画面は別のページとみなす() {
+    /// 直前のページの行をそのままの順で先頭に持ち、後ろに本文の文が続いた画面 (ページをめくる途中で本文の前の部分だけを先にページにした後の、
+    /// 本文の全部の画面) は、同じページとみなさずページにする。
+    @Test func 本文が続いた画面は別のページとみなす() {
         let partialPageText = "一行目の本文です。\n二行目の本文です。\n三行目の本文です。"
         let wholePageText = partialPageText + "\n四行目の本文です。\n五行目の本文です。"
 
+        #expect(isContinuedPageText(pageText: wholePageText, previousPageText: partialPageText))
         #expect(!isSamePageAsPreviousPage(pageText: wholePageText, previousPageText: partialPageText))
         #expect(capturedScreenExclusionReason(pageText: wholePageText, previousPageText: partialPageText) == nil)
-        #expect(isSamePageAsPreviousPage(pageText: "通知の本文のお知らせです\n二行目の本文です。\n三行目の本文です。", previousPageText: partialPageText))
+    }
+
+    /// 本文を隠さずに通知が上に重なった画面 (直前のページの行の前に通知の行が足された画面) と、本文の後ろに句読点の無い下の帯が足された画面は、
+    /// 本文が続いた画面にせず、同じページとみなして除く。
+    @Test func 本文の前に足された通知と句読点の無い下の帯は同じページとみなす() {
+        let previousPageText = "一行目の本文です。\n二行目の本文です。\n三行目の本文です。"
+        let notificationOverlaidText = "メッセージ\n千尋: 港に着きました\n" + previousPageText
+        let bottomBarText = previousPageText + "\n岬の灯りと霧の日誌"
+
+        #expect(!isContinuedPageText(pageText: notificationOverlaidText, previousPageText: previousPageText))
+        #expect(capturedScreenExclusionReason(pageText: notificationOverlaidText, previousPageText: previousPageText) == .samePageAsPreviousPage)
+        #expect(!isContinuedPageText(pageText: bottomBarText, previousPageText: previousPageText))
+        #expect(capturedScreenExclusionReason(pageText: bottomBarText, previousPageText: previousPageText) == .samePageAsPreviousPage)
+    }
+
+    /// 直前のページの行が 1 つでも欠けた画面 (通知が本文の 1 行目を隠した画面) は、後ろに行が足されていても本文が続いた画面にしない。
+    @Test func 直前のページの行が欠けた画面は本文が続いた画面にしない() {
+        #expect(
+            !isContinuedPageText(
+                pageText: "二行目の本文です。\n三行目の本文です。\n四行目の本文です。",
+                previousPageText: "一行目の本文です。\n二行目の本文です。\n三行目の本文です。"
+            )
+        )
     }
 
     /// 行は前後の空白を除いて比べ、空の行は数えない。
