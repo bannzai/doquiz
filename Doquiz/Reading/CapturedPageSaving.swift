@@ -73,7 +73,7 @@ func imagesShownOutsideDoquiz(
     let relay = Task {
         do {
             for try await capturedImage in capturedImages {
-                if isShowingDoquiz() {
+                if isShowingDoquiz() && capturedImage.width < 0 {
                     recordExcludedScreen(ExcludedCapturedScreen(text: "", reason: .doquizShown))
                 } else {
                     outsideDoquizImages.continuation.yield(capturedImage)
