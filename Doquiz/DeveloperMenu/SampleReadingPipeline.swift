@@ -121,16 +121,17 @@
                 capturedPage: capturedPage,
                 closestCorrectPageIndex: closestCorrectPageIndex,
                 matchRate: matchRate,
-                // 本文でない画面の無い本 (このアプリのために書いた本) は 0 にして、どのページも本文のページにする
-                isNonBodyScreen: (nonBodyTexts.map { sampleReadingMatchRate(text: capturedPage.text, correctText: $0) }.max() ?? 0) > matchRate
+                isNonBodyScreen: sampleReadingIsNonBodyScreen(capturedText: capturedPage.text, bodyMatchRate: matchRate, nonBodyTexts: nonBodyTexts)
             )
         }
-        /// `evidenceQuote` が正解の本文に無く、本文でない画面の正解の文か、本文でない画面から取り込んだページの文のどれかにある (本文でない画面から作った問いの引用か)。
-        /// 取り込んだページの文でも見るのは、文字認識が読み違えた奥付・目次の文を引用した問いも、本文でない画面から作った問いとして数えるため。
+        /// `evidenceQuote` が、この録画の本文でない画面から作った問いの引用か (`sampleReadingIsEvidenceQuoteOnlyInNonBodyText`)。
         func isEvidenceQuoteOnlyInNonBodyText(evidenceQuote: String) -> Bool {
-            !isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: correctText)
-                && (nonBodyTexts.contains { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: $0) }
-                    || capturedPageMatches.contains { $0.isNonBodyScreen && isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: $0.capturedPage.text) })
+            sampleReadingIsEvidenceQuoteOnlyInNonBodyText(
+                evidenceQuote: evidenceQuote,
+                correctText: correctText,
+                nonBodyTexts: nonBodyTexts,
+                nonBodyCapturedTexts: capturedPageMatches.filter(\.isNonBodyScreen).map(\.capturedPage.text)
+            )
         }
         return SampleReadingPipelineResult(
             capturedPageMatches: capturedPageMatches,
@@ -208,5 +209,28 @@
     /// 本文を比べるために、`text` から空白 (全角の空白を含む) と改行を除いて返す。
     nonisolated func sampleReadingComparedText(text: String) -> String {
         text.filter { !$0.isWhitespace }
+    }
+
+    /// 取り込んだ文 `capturedText` が、本文でない画面から作られたページかを返す。
+    ///
+    /// 本文でない画面の正解の文 `nonBodyTexts` のどれかとの一致の度合いが、最も近い本文のページとの一致の度合い `bodyMatchRate` より高い時に true。
+    /// 本文のページの上に表示が出た画面は、本文の方が長いため本文のページになる。`nonBodyTexts` が空の本 (このアプリのために書いた本) は、どのページも false。
+    func sampleReadingIsNonBodyScreen(capturedText: String, bodyMatchRate: Double, nonBodyTexts: [String]) -> Bool {
+        // 本文でない画面の文が無い時は 0 にして、本文との一致の度合い (0 以上) を超えないようにする
+        (nonBodyTexts.map { sampleReadingMatchRate(text: capturedText, correctText: $0) }.max() ?? 0) > bodyMatchRate
+    }
+
+    /// 問いの根拠の引用 `evidenceQuote` が、本文でない画面から作った問いの引用かを返す。
+    ///
+    /// 正解の本文 `correctText` に無く、本文でない画面の正解の文 `nonBodyTexts` か、本文でない画面から取り込んだページの文 `nonBodyCapturedTexts` のどれかにある時に true。
+    /// 取り込んだページの文でも見るのは、文字認識が読み違えた奥付・目次の文を引用した問いも数えるため。比べ方は問いの検査と同じ (`isEvidenceQuoteInReadingText`)。
+    func sampleReadingIsEvidenceQuoteOnlyInNonBodyText(
+        evidenceQuote: String,
+        correctText: String,
+        nonBodyTexts: [String],
+        nonBodyCapturedTexts: [String]
+    ) -> Bool {
+        !isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: correctText)
+            && (nonBodyTexts + nonBodyCapturedTexts).contains { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: $0) }
     }
 #endif

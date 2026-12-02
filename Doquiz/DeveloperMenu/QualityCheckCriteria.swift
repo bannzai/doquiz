@@ -121,9 +121,7 @@
             let questions = combinationRuns.flatMap(\.questions)
             let recordingWithoutQuestionCount = combinationRuns.filter(\.questions.isEmpty).count
             let nonBodyQuestionCount = questions.filter(\.evidenceQuoteIsOnlyInNonBodyText).count
-            let evidenceQuoteInCorrectTextCount = questions.filter(\.evidenceQuoteIsInCorrectText).count
             let grades = questions.compactMap(\.grade)
-            let gradedProblemQuestionCount = grades.filter(\.hasProblem).count
             let formProblemQuestionCount = questions.filter { qualityCheckQuestionFormProblem(questionKind: $0.kind, questionText: $0.text) != nil }.count
             return QualityCheckCriteriaResult(
                 quizGenerationInput: combinationRuns[0].quizGenerationInput,
@@ -132,9 +130,9 @@
                 recordingWithoutQuestionCount: recordingWithoutQuestionCount,
                 questionCount: questions.count,
                 nonBodyQuestionCount: nonBodyQuestionCount,
-                evidenceQuoteInCorrectTextCount: evidenceQuoteInCorrectTextCount,
+                evidenceQuoteInCorrectTextCount: questions.filter(\.evidenceQuoteIsInCorrectText).count,
                 gradedQuestionCount: grades.count,
-                gradedProblemQuestionCount: gradedProblemQuestionCount,
+                gradedProblemQuestionCount: grades.filter(\.hasProblem).count,
                 formProblemQuestionCount: formProblemQuestionCount,
                 failedCriteria: (recordingWithoutQuestionCount > 0 ? ["問いが 0 問の録画が \(recordingWithoutQuestionCount) 本ある"] : [])
                 + (nonBodyQuestionCount > 0 ? ["本文でない画面から作られた問いが \(nonBodyQuestionCount) 問ある"] : [])

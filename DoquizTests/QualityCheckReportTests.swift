@@ -269,4 +269,78 @@ struct QualityCheckReportTests {
             qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [], criteriaResults: [])).split(separator: "\n").last
                 == "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     }
+
+    /// 採点できた問いは採点を grade に写して失敗を nil にし、採点に失敗した問いは失敗の説明を gradingError に写して grade を nil にすることと、
+    /// 検査で捨てた問いは採点しない (gradeQuestion を呼ばない) ことを確かめる。
+    @Test func 採点の成功と失敗を問いに写し捨てた問いは採点しない() async {
+        let grade = QualityCheckQuestionGrade(
+            graderModel: "privateCloudCompute", answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: true, comment: "形が違う"
+        )
+        var gradedQuestionTexts: [String] = []
+        let gradedRun = await qualityCheckRun(
+            bookID: "gakumon",
+            writingDirection: .horizontal,
+            quizGenerationInput: .pageText,
+            quizGenerationModelName: "onDevice",
+            result: pipelineResult(
+                questionMakingError: nil,
+                rejectedQuestionChecks: [(makeRejectedQuestion(kind: .written, evidenceQuote: "猫が来た"), .choicesNotDistinct, true, false)]
+            ),
+            gradeQuestion: { question in
+                gradedQuestionTexts.append(question.text)
+                return .success(grade)
+            }
+        )
+        #expect(gradedQuestionTexts == ["誰が来たか"])
+        #expect(gradedRun.questions[0].grade == grade)
+        #expect(gradedRun.questions[0].gradingError == nil)
+        #expect(gradedRun.rejectedQuestions[0].question.grade == nil)
+        let failedRun = await qualityCheckRun(
+            bookID: "gakumon",
+            writingDirection: .horizontal,
+            quizGenerationInput: .pageText,
+            quizGenerationModelName: "onDevice",
+            result: pipelineResult(questionMakingError: nil),
+            gradeQuestion: { _ in .failure(QualityCheckGradingError(description: "採点役のモデルが使えない")) }
+        )
+        #expect(failedRun.questions[0].grade == nil)
+        #expect(failedRun.questions[0].gradingError == "採点役のモデルが使えない")
+    }
+
+    /// テキストの問いの行に、採点の項目と理由、採点の失敗、形が合わない理由を書き、無いものは書かないことを確かめる。
+    @Test func テキストの問いの行に採点と失敗と形の問題を書く() async {
+        let grade = QualityCheckQuestionGrade(
+            graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: false, comment: "目次の問い"
+        )
+        let run = await qualityCheckRun(
+            bookID: "gakumon",
+            writingDirection: .horizontal,
+            quizGenerationInput: .pageText,
+            quizGenerationModelName: "onDevice",
+            result: pipelineResult(questionMakingError: nil),
+            gradeQuestion: { _ in .success(grade) }
+        )
+        let failedRun = await qualityCheckRun(
+            bookID: "kumonoito",
+            writingDirection: .vertical,
+            quizGenerationInput: .pageText,
+            quizGenerationModelName: "onDevice",
+            result: pipelineResult(questionMakingError: nil),
+            gradeQuestion: { _ in .failure(QualityCheckGradingError(description: "長すぎる")) }
+        )
+        let lines = qualityCheckReportText(
+            report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [run, failedRun], criteriaResults: [])
+        ).split(separator: "\n", omittingEmptySubsequences: false)
+        #expect(
+            lines.contains(
+                "- 問い 1 [comprehension] 誰が来たか / 選択肢: 猫・犬 / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: true、本文でない画面にだけある: false): 猫が来た"
+                    + " / 採点 (onDevice): 本文から答えられる true、問いと答えの形が合う false、模範の答えが正しい true、本文と関係がある false。目次の問い"
+            )
+        )
+        #expect(
+            lines.contains(
+                "- 問い 1 [comprehension] 誰が来たか / 選択肢: 猫・犬 / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: true、本文でない画面にだけある: false): 猫が来た / 採点の失敗: 長すぎる"
+            )
+        )
+    }
 }
