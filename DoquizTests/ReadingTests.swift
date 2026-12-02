@@ -196,10 +196,11 @@ struct ReadingTests {
         )
 
         #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。", "二枚目の本文です。続きを、読む。"])
-        #expect(excludedScreens.screens == [
-            ExcludedCapturedScreen(text: "", reason: .doquizShown),
-            ExcludedCapturedScreen(text: "", reason: .doquizShown),
-        ])
+        #expect(
+            excludedScreens.screens == [
+                ExcludedCapturedScreen(text: "", reason: .doquizShown),
+                ExcludedCapturedScreen(text: "", reason: .doquizShown),
+            ])
         #expect(doquizShownCalls.callCount == 4)
     }
 
@@ -223,11 +224,12 @@ struct ReadingTests {
         )
 
         #expect(try savedPageTexts() == [firstPageText, secondPageText])
-        #expect(excludedScreens.screens == [
-            ExcludedCapturedScreen(text: "岬の灯りと霧の日誌\n灯台守 三枝", reason: .notBodyText),
-            ExcludedCapturedScreen(text: "目次\nはじめに……3\n第1章 灯台……15", reason: .notBodyText),
-            ExcludedCapturedScreen(text: notificationOverlaidText, reason: .samePageAsPreviousPage),
-        ])
+        #expect(
+            excludedScreens.screens == [
+                ExcludedCapturedScreen(text: "岬の灯りと霧の日誌\n灯台守 三枝", reason: .notBodyText),
+                ExcludedCapturedScreen(text: "目次\nはじめに……3\n第1章 灯台……15", reason: .notBodyText),
+                ExcludedCapturedScreen(text: notificationOverlaidText, reason: .samePageAsPreviousPage),
+            ])
     }
 
     /// 本文の抽出に失敗した画像はページを足さずに飛ばし、後の画像のページは足す。
