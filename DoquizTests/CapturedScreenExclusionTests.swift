@@ -175,6 +175,19 @@ struct CapturedScreenExclusionTests {
         #expect(capturedScreenExclusionReason(pageText: wholePageText, previousPageText: partialPageText) == nil)
     }
 
+    /// 続いた行に句読点の無い折り返しの行がある時 (文の途中の折り返し) と、短い台詞の行だけが続いた時も、
+    /// 続いた行の全体が本文のページなら本文が続いた画面とみなし、ページにする。
+    @Test(arguments: [
+        (previousPageText: "一行目の本文です。\n二行目の本文です。\n三行目の本文です。", continuedText: "彼は灯台の階段をゆっくりと上って\nいった。"),
+        (previousPageText: "一行目の本文です。\n二行目の本文です。\n三行目の本文です。", continuedText: "「はい」\n「うん」"),
+    ])
+    func 句読点の無い折り返しや短い台詞が続いた画面も本文が続いた画面とみなす(previousPageText: String, continuedText: String) {
+        let pageText = previousPageText + "\n" + continuedText
+
+        #expect(isContinuedPageText(pageText: pageText, previousPageText: previousPageText))
+        #expect(capturedScreenExclusionReason(pageText: pageText, previousPageText: previousPageText) == nil)
+    }
+
     /// 本文を隠さずに通知が上に重なった画面 (直前のページの行の前に通知の行が足された画面) と、本文の後ろに句読点の無い下の帯が足された画面は、
     /// 本文が続いた画面にせず、同じページとみなして除く。
     @Test func 本文の前に足された通知と句読点の無い下の帯は同じページとみなす() {
@@ -186,6 +199,16 @@ struct CapturedScreenExclusionTests {
         #expect(capturedScreenExclusionReason(pageText: notificationOverlaidText, previousPageText: previousPageText) == .samePageAsPreviousPage)
         #expect(!isContinuedPageText(pageText: bottomBarText, previousPageText: previousPageText))
         #expect(capturedScreenExclusionReason(pageText: bottomBarText, previousPageText: previousPageText) == .samePageAsPreviousPage)
+    }
+
+    /// 続いた行に句読点も鉤括弧も 1 つも無い時は、句読点の無い下の帯と見分けられないため、本文の折り返しの行 (縦書きの見本の続き) でも
+    /// 本文が続いた画面にせず、同じページとみなして除く (`isContinuedPageText` のコメントに書いた限界)。
+    @Test func 句読点の無い行だけが続いた画面は下の帯と同じく除く() {
+        let previousPageText = "翌朝、三枝は霧笛を鳴らす間\n隔を記した表を作り直した。\n祖父の記録から、霧が濃い日"
+        let pageText = previousPageText + "\nほど短い間隔で鳴らした方が\n五"
+
+        #expect(!isContinuedPageText(pageText: pageText, previousPageText: previousPageText))
+        #expect(capturedScreenExclusionReason(pageText: pageText, previousPageText: previousPageText) == .samePageAsPreviousPage)
     }
 
     /// 直前のページの行が 1 つでも欠けた画面 (通知が本文の 1 行目を隠した画面) は、後ろに行が足されていても本文が続いた画面にしない。

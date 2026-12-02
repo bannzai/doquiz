@@ -94,19 +94,20 @@ nonisolated func isSamePageAsPreviousPage(pageText: String, previousPageText: St
 
 /// `pageText` が、直前のページ `previousPageText` の行をそのままの順で先頭に持ち、その後ろに本文の文が続いた画面かを返す。
 ///
-/// 続いた行のうち長い行 (空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上) が 1 つ以上あり、どれも句読点か鉤括弧 (`isSentenceMark`) を含む時に true。
-/// 後ろに続く時だけにするのは、通知と読書アプリの上の帯は本文の前 (画面の上) に出るため。句読点も鉤括弧も無い長い行を続いた本文に数えないのは、
-/// 下の帯 (本の名前など) が本文の後ろに出た画面を、本文が続いた画面にしないため。下の帯の文に句読点がある時 (「位置No. 123」の「.」等) は本文が続いた画面になり、帯の文がページに残る。
+/// 続いた行だけを 1 つの本文とみなして、本文のページの判定 (`isBodyPageText`) が true の時に true。句読点の無い折り返しの行や短い台詞の行が続いても、
+/// 続いた行の全体で本文のページとみなせれば本文が続いた画面にする。
+/// 後ろに続く時だけにするのは、通知と読書アプリの上の帯は本文の前 (画面の上) に出るため。続いた行に本文のページの判定を当てるのは、
+/// 下の帯 (本の名前など) が本文の後ろに出た画面を、本文が続いた画面にしないため。続いた行に句読点も鉤括弧も無い時は、本文の折り返しの行でも
+/// 下の帯と見分けられず本文が続いた画面にならない (縦書きの見本で 1 行だけが続いた時など)。下の帯の文に句読点がある時 (「位置No. 123」の「.」等) は本文が続いた画面になり、帯の文がページに残る。
+/// 直前のページの末尾に下の帯がある読書アプリでは、本文が増えた画面でも帯が先頭の行の並びを崩すため本文が続いた画面にならず、増えた本文が残らない
+/// (先頭の一致を緩めると、上の帯の下に句読点のある通知が足された画面と見分けられないため、緩めない)。
 nonisolated func isContinuedPageText(pageText: String, previousPageText: String) -> Bool {
     let previousLines = capturedScreenLines(pageText: previousPageText)
     let lines = capturedScreenLines(pageText: pageText)
     guard lines.starts(with: previousLines) else {
         return false
     }
-    let continuedLongLines = lines.dropFirst(previousLines.count).filter {
-        nonWhitespaceCharacterCount(text: $0) >= bodySentenceLineMinimumCharacterCount
-    }
-    return !continuedLongLines.isEmpty && continuedLongLines.allSatisfy { $0.contains(where: isSentenceMark) }
+    return isBodyPageText(pageText: lines.dropFirst(previousLines.count).joined(separator: "\n"))
 }
 
 /// `pageText` を行に分け、前後の空白を除いて空の行を捨てて返す。
