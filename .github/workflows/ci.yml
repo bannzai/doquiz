@@ -154,6 +154,9 @@ jobs:
           set -o pipefail
           xcodebuild -project Doquiz.xcodeproj -target DoquizQualityCheck -configuration Debug \
             SYMROOT="$PWD/tmp/build" build
+      # 見本の本の定義を作るスクリプト (scripts/make-sample-reading-aozora-books.py) の、注記の読み替えとページ分けを確かめる
+      - name: 見本の本を作るスクリプトのテスト
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: 偽のモデルで報告を書き出す
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
