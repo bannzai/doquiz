@@ -247,6 +247,10 @@ import Testing
         // 2026-12-02 に main の品質チェックで、要約の正誤として検査を通った「か。」で終わる質問文 (issue #146)
         "潮見町の灯台はどこに立っているか。",
         "霧の濃い日に灯りを使用すると、船に届かない場合があるか。",
+        // 文の全体を括弧で囲んだ疑問文 (PR #154 のレビューで指摘された形)
+        "「本文から読み取れる主人公の年齢について書かれた文は何ですか？」",
+        "『吾輩は猫ですか。』",
+        "（吾輩の名前は何か）",
     ])
     func 疑問文の要約の正誤は捨てられる(text: String) {
         #expect(
@@ -329,6 +333,7 @@ import Testing
         ("吾輩は猫である", "猫"),
         ("＿＿は＿＿である", "猫"),
         ("吾輩は＿＿である。名前は__無い", "猫"),
+        ("吾輩は猫である。名前は_まだ無い", "無い"),
     ])
     func 空欄が1つでない穴埋めは捨てられる(text: String, modelAnswer: String) {
         #expect(
@@ -363,6 +368,32 @@ import Testing
         #expect(
             rejectionReason(question: makeFillInTheBlankQuestion(text: text, modelAnswer: modelAnswer), selectedQuestionKinds: [.fillInTheBlank])
                 == .fillInTheBlankFilledTextNotInReadingText
+        )
+    }
+
+    /// 穴埋めの空欄が文の全部か複数の文になっている問いは捨てられる (PR #154 のレビューで指摘された形)。
+    @Test(arguments: [
+        ("＿＿。", "吾輩は猫である"),
+        ("「＿＿」", "吾輩は猫である。"),
+        ("吾輩は＿＿", "猫である。名前は"),
+        ("吾輩は＿＿無い。", "猫である。名前はまだ"),
+    ])
+    func 空欄が言葉1つでない穴埋めは捨てられる(text: String, modelAnswer: String) {
+        #expect(
+            rejectionReason(question: makeFillInTheBlankQuestion(text: text, modelAnswer: modelAnswer), selectedQuestionKinds: [.fillInTheBlank])
+                == .fillInTheBlankAnswerNotOneWord
+        )
+    }
+
+    /// 本文に半角の「_」が 1 字ある文の穴埋めは、その「_」を空欄と数えず残る (空欄の数の境界)。
+    @Test func 本文の半角の下線1字は空欄と数えない() {
+        #expect(
+            questionRejectionReason(
+                question: makeFillInTheBlankQuestion(text: "変数名は snake_case の＿＿で書く", modelAnswer: "形"),
+                selectedQuestionKinds: [.fillInTheBlank],
+                currentReadingText: "吾輩は猫である。変数名は snake_case の形で書く",
+                previousReadingText: ""
+            ) == nil
         )
     }
 }

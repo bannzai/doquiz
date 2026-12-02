@@ -58,6 +58,9 @@
                         }
                         return questionKind
                     }
+                    guard !options.questionKinds.isEmpty else {
+                        throw QualityCheckArgumentError(description: "問いの種類が 1 つもありません")
+                    }
                 default:
                     options.commitHash = value
                 }

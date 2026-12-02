@@ -37,10 +37,13 @@ struct QualityCheckOptionsTests {
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", "onDevice,claude"]) }
     }
 
-    /// 知らない問いの種類の名前は、似た名前 (大文字小文字の違い・表示の名前) でも読めない error にすることを確かめる。
+    /// 知らない問いの種類の名前は、似た名前 (大文字小文字の違い・表示の名前) でも読めない error にし、種類が 1 つも無い値も error にすることを確かめる。
     @Test func 知らない問いの種類の名前は読めない() {
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--question-kinds", "SummaryTrueFalse"]) }
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--question-kinds", "written,要約の正誤"]) }
+        // 種類が 1 つも無い値は、問いを 1 問も作らない実行になるため読めない
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--question-kinds", ""]) }
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--question-kinds", ","]) }
     }
 
     /// 値を取る引数が最後にあって値が無い時は、読めない error にすることを確かめる (境界)。

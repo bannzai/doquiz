@@ -23,6 +23,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case fillInTheBlankBlankCountNotOne
     /// 穴埋めで、空欄を模範の答えで埋めた文が、モデルに渡した本文のどちらにも含まれない。
     case fillInTheBlankFilledTextNotInReadingText
+    /// 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) を含むか、問いの文に空欄と記号のほかの字が無い (空欄が言葉 1 つでなく、文の全部か複数の文になっている)。
+    case fillInTheBlankAnswerNotOneWord
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -89,6 +91,12 @@ func questionRejectionReason(
         else {
             return .fillInTheBlankFilledTextNotInReadingText
         }
+        guard
+            !question.modelAnswer.contains(where: { "。．\n".contains($0) }),
+            question.text.replacing(fillInTheBlankBlankPattern(), with: "").contains(where: { $0.isLetter || $0.isNumber })
+        else {
+            return .fillInTheBlankAnswerNotOneWord
+        }
         return nil
     case .written:
         return nil
@@ -96,11 +104,12 @@ func questionRejectionReason(
 }
 
 /// 穴埋めの空欄 1 つ。依頼の文 (`makeQuestionKindRequest`) が空欄を「＿＿」で頼むため、全角の「＿」の続きを 1 つの空欄とする。
-/// 半角の「_」も含めるのは、モデルが半角で返しても空欄の数を数えられるようにするため。
+/// 半角の「_」も含めるのは、モデルが半角で返しても空欄の数を数えられるようにするため。半角は 2 字以上の続きだけにするのは、
+/// 本文の「snake_case」のような識別子の「_」1 字を空欄と数えないため (PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
 ///
 /// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
 func fillInTheBlankBlankPattern() -> Regex<Substring> {
-    #/[＿_]+/#
+    #/＿+|_{2,}/#
 }
 
 /// 穴埋めの問いの文 `text` の空欄 (`fillInTheBlankBlankPattern`) の数を返す。
@@ -108,7 +117,8 @@ func fillInTheBlankBlankCount(text: String) -> Int {
     text.matches(of: fillInTheBlankBlankPattern()).count
 }
 
-/// 疑問文と見なす文末。末尾の空白・改行・句点 (「。」「．」「.」) を除いた文がこのどれかで終われば疑問文とする。
+/// 疑問文と見なす文末。末尾の空白・改行・句点 (「。」「．」「.」)・閉じ括弧 (「」」「』」「）」「)」) を除いた文がこのどれかで終われば疑問文とする。
+/// 閉じ括弧を除くのは、端末内のモデルが文の全体を「」で囲んで返すことがあるため (根拠の引用での観測。issue https://github.com/bannzai/doquiz/issues/131 )。
 /// 「か」を含めるのは、端末内のモデルが要約の正誤に「…はどこに立っているか。」のような「か。」で終わる質問文を返すことを、2026-12-02 に品質チェックで観測したため
 /// (issue https://github.com/bannzai/doquiz/issues/146 )。
 private let interrogativeSentenceEndings = ["？", "?", "か"]
@@ -125,7 +135,7 @@ private let declarativeSentenceEndingsWithKa = [
 /// `text` が疑問文か (末尾が `interrogativeSentenceEndings` のどれかで、`declarativeSentenceEndingsWithKa` のどれでもない) を返す。
 func isInterrogativeSentence(text: String) -> Bool {
     let textWithoutTrailingPeriods = String(
-        text.reversed().drop { $0.isWhitespace || "。．.".contains($0) }.reversed()
+        text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed()
     )
     return interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
         && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) }
