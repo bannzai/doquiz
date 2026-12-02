@@ -15,6 +15,16 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case modelAnswerNotInChoices
     /// 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない。
     case choicesNotDistinct
+    /// 問いの文か模範の答えが空 (空白と改行だけを含む)。
+    case questionTextOrModelAnswerEmpty
+    /// 要約の正誤で、問いの文が疑問文 (`isInterrogativeSentence`)。
+    case summaryIsInterrogative
+    /// 穴埋めで、問いの文の空欄 (`fillInTheBlankBlankCount`) が 1 つでない。
+    case fillInTheBlankBlankCountNotOne
+    /// 穴埋めで、空欄を模範の答えで埋めた文が、モデルに渡した本文のどちらにも含まれない。
+    case fillInTheBlankFilledTextNotInReadingText
+    /// 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) を含むか、問いの文に空欄と記号のほかの字が無い (空欄が言葉 1 つでなく、文の全部か複数の文になっている)。
+    case fillInTheBlankAnswerNotOneWord
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -26,6 +36,14 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 /// - 根拠の引用が空 (`evidenceQuoteEmpty`) か、渡した本文のどちらにも含まれない (`evidenceQuoteNotInReadingText`)。回答の後に見せる引用が、本文に無い文になるのを防ぐ。
 ///   比べ方は `isEvidenceQuoteInReadingText`。両端の囲み (「」・『』) を除くと空になる引用も空として扱う。
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
+/// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
+/// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
+///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
+/// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
+/// - 穴埋めで、空欄を模範の答えで埋めた文が渡した本文のどちらにも含まれない (`fillInTheBlankFilledTextNotInReadingText`。
+///   穴埋めは本文の 1 文の言葉を空欄にした問いのため、埋め戻した文は本文にある。比べ方は根拠の引用と同じ `isEvidenceQuoteInReadingText`)
+/// - 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) を含むか、問いの文に空欄と記号のほかの字が無い (`fillInTheBlankAnswerNotOneWord`。
+///   空欄が言葉 1 つでなく、文の全部か複数の文になっているため)
 /// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
 func questionRejectionReason(
@@ -46,6 +64,9 @@ func questionRejectionReason(
     else {
         return .evidenceQuoteNotInReadingText
     }
+    guard !question.text.allSatisfy(\.isWhitespace), !question.modelAnswer.allSatisfy(\.isWhitespace) else {
+        return .questionTextOrModelAnswerEmpty
+    }
     switch question.kind {
     case .comprehension:
         guard question.choices.contains(question.modelAnswer) else {
@@ -54,10 +75,78 @@ func questionRejectionReason(
         return question.choices.count == comprehensionChoiceCount && Set(question.choices).count == comprehensionChoiceCount
             ? nil : .choicesNotDistinct
     case .summaryTrueFalse:
+        guard !isInterrogativeSentence(text: question.text) else {
+            return .summaryIsInterrogative
+        }
         return question.choices.contains(question.modelAnswer) ? nil : .modelAnswerNotInChoices
-    case .fillInTheBlank, .written:
+    case .fillInTheBlank:
+        guard fillInTheBlankBlankCount(text: question.text) == 1 else {
+            return .fillInTheBlankBlankCountNotOne
+        }
+        guard
+            [currentReadingText, previousReadingText].contains(where: {
+                isEvidenceQuoteInReadingText(
+                    evidenceQuote: question.text.replacing(fillInTheBlankBlankPattern(), with: question.modelAnswer),
+                    readingText: $0
+                )
+            })
+        else {
+            return .fillInTheBlankFilledTextNotInReadingText
+        }
+        guard
+            !question.modelAnswer.contains(where: { "。．\n".contains($0) }),
+            question.text.replacing(fillInTheBlankBlankPattern(), with: "").contains(where: { $0.isLetter || $0.isNumber })
+        else {
+            return .fillInTheBlankAnswerNotOneWord
+        }
+        return nil
+    case .written:
         return nil
     }
+}
+
+/// 穴埋めの空欄 1 つ。依頼の文 (`makeQuestionKindRequest`) が空欄を「＿＿」で頼むため、全角の「＿」の続きを 1 つの空欄とする。
+/// 半角の「_」も含めるのは、モデルが半角で返しても空欄の数を数えられるようにするため。半角は 2 字以上の続きだけにするのは、
+/// 本文の「snake_case」のような識別子の「_」1 字を空欄と数えないため (PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
+///
+/// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
+func fillInTheBlankBlankPattern() -> Regex<Substring> {
+    #/＿+|_{2,}/#
+}
+
+/// 穴埋めの問いの文 `text` の空欄 (`fillInTheBlankBlankPattern`) の数を返す。
+func fillInTheBlankBlankCount(text: String) -> Int {
+    text.matches(of: fillInTheBlankBlankPattern()).count
+}
+
+/// 疑問文と見なす文末。末尾の空白・改行・句点 (「。」「．」「.」)・閉じ括弧 (「」」「』」「）」「)」) を除いた文がこのどれかで終われば疑問文とする。
+/// 閉じ括弧を除くのは、端末内のモデルが文の全体を「」で囲んで返すことがあるため (根拠の引用での観測。issue https://github.com/bannzai/doquiz/issues/131 )。
+/// 「か」を含めるのは、端末内のモデルが要約の正誤に「…はどこに立っているか。」のような「か。」で終わる質問文を返すことを、2026-12-02 に品質チェックで観測したため
+/// (issue https://github.com/bannzai/doquiz/issues/146 )。
+private let interrogativeSentenceEndings = ["？", "?", "か"]
+
+/// 「か」で終わっても疑問文と見なさない文末。「…かどうか」「…のどちらか」「…のいずれか」は、問いでなく平叙文の一部として使われるため。
+/// 「らか」「やか」と残りの語は「か」で終わる形容の言葉 (明らか・穏やか・静か等) で、平叙文の文末に来るため
+/// (「海は穏やか。」を疑問文として捨てないため。PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
+private let declarativeSentenceEndingsWithKa = [
+    "かどうか", "どちらか", "いずれか", "らか", "やか",
+    "静か", "確か", "豊か", "わずか", "僅か", "遥か", "はるか", "かすか", "微か", "ほのか", "仄か",
+    "したたか", "にわか", "愚か", "おろか", "浅はか", "密か", "ひそか",
+    "しずか", "たしか", "ゆたか", "厳か", "おごそか", "暖か", "温か", "あたたか", "定か", "さだか",
+]
+
+/// `declarativeSentenceEndingsWithKa` の「らか」に当たっても疑問文と見なす文末。「どこからか」「いつからか」「いくらか」は、疑問の言葉に「から」「いくら」が付いた問いの形のため
+/// (PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
+private let interrogativeSentenceEndingsWithRaka = ["からか", "いくらか"]
+
+/// `text` が疑問文か (末尾が `interrogativeSentenceEndingsWithRaka` のどれかか、`interrogativeSentenceEndings` のどれかで `declarativeSentenceEndingsWithKa` のどれでもない) を返す。
+func isInterrogativeSentence(text: String) -> Bool {
+    let textWithoutTrailingPeriods = String(
+        text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed()
+    )
+    return interrogativeSentenceEndingsWithRaka.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+        || (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+            && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) })
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため

@@ -15,13 +15,14 @@ struct QualityCheckOptionsTests {
         #expect(options.quizGenerationModels == [.onDevice, .openAI, .gemini, .privateCloudCompute])
         #expect(options.graderModel == .openAI)
         #expect(options.commitHash == nil)
+        #expect(options.questionKinds == [.comprehension, .summaryTrueFalse, .fillInTheBlank, .written])
     }
 
     /// 全部の引数を読み、`--models` は書いた順のモデルにすることを確かめる。
     @Test func 全部の引数を読む() throws {
         let options = try qualityCheckOptions(arguments: [
             "--recordings", "/tmp/recordings", "--output", "/tmp/out", "--fake-model", "--models", "privateCloudCompute,onDevice", "--grader-model", "privateCloudCompute",
-            "--commit", "abc1234",
+            "--commit", "abc1234", "--question-kinds", "written,summaryTrueFalse",
         ])
         #expect(options.recordingsDirectoryURL == URL(filePath: "/tmp/recordings"))
         #expect(options.outputDirectoryURL == URL(filePath: "/tmp/out"))
@@ -29,6 +30,7 @@ struct QualityCheckOptionsTests {
         #expect(options.quizGenerationModels == [.privateCloudCompute, .onDevice])
         #expect(options.graderModel == .privateCloudCompute)
         #expect(options.commitHash == "abc1234")
+        #expect(options.questionKinds == [.written, .summaryTrueFalse])
     }
 
     /// 知らないモデルの名前は、似た名前 (大文字小文字の違い) でも読めない error にすることを確かめる。
@@ -38,9 +40,18 @@ struct QualityCheckOptionsTests {
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--grader-model", "claude"]) }
     }
 
+    /// 知らない問いの種類の名前は、似た名前 (大文字小文字の違い・表示の名前) でも読めない error にし、種類が 1 つも無い値も error にすることを確かめる。
+    @Test func 知らない問いの種類の名前は読めない() {
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--question-kinds", "SummaryTrueFalse"]) }
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--question-kinds", "written,要約の正誤"]) }
+        // 種類が 1 つも無い値は、問いを 1 問も作らない実行になるため読めない
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--question-kinds", ""]) }
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--question-kinds", ","]) }
+    }
+
     /// 値を取る引数が最後にあって値が無い時は、読めない error にすることを確かめる (境界)。
     @Test func 値を取る引数に値が無い時は読めない() {
-        for argument in ["--recordings", "--output", "--models", "--grader-model", "--commit"] {
+        for argument in ["--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds"] {
             #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: [argument]) }
         }
     }
