@@ -274,7 +274,7 @@ struct QualityCheckReportTests {
     /// 検査で捨てた問いは採点しない (gradeQuestion を呼ばない) ことを確かめる。
     @Test func 採点の成功と失敗を問いに写し捨てた問いは採点しない() async {
         let grade = QualityCheckQuestionGrade(
-            graderModel: "privateCloudCompute", answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: true, comment: "形が違う"
+            graderModel: "privateCloudCompute", verdict: GeneratedQuestionGrade(answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: true, comment: "形が違う")
         )
         var gradedQuestionTexts: [String] = []
         let gradedRun = await qualityCheckRun(
@@ -310,7 +310,7 @@ struct QualityCheckReportTests {
     /// テキストの問いの行に、採点の項目と理由、採点の失敗、形が合わない理由を書き、無いものは書かないことを確かめる。
     @Test func テキストの問いの行に採点と失敗と形の問題を書く() async {
         let grade = QualityCheckQuestionGrade(
-            graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: false, comment: "目次の問い"
+            graderModel: "onDevice", verdict: GeneratedQuestionGrade(answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: false, comment: "目次の問い")
         )
         let run = await qualityCheckRun(
             bookID: "gakumon",

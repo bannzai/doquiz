@@ -171,22 +171,24 @@ jobs:
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --fake-model --output tmp/quality-check --commit "$GITHUB_SHA"
-      # 録画 6 本 (このアプリのために書いた本の横書きと縦書き、青空文庫の本 4 冊) を全部動かし終えて、問いの段まで ok で進んだことと、
+      # 置いた録画 (DoquizTests/SampleReadingRecordings/ の mp4。録画の数はここに書かず数える) を全部動かし終えて、問いの段まで ok で進んだことと、
       # 合格の基準に対する結果が問いの作り方 (偽のモデルは 1 つ) ごとに 1 行あることを確かめる。基準の合否は確かめない (下の理由でページが 0 になり、問いも 0 になるため)。
       # 足したページと問いの数は確かめない: この runner (仮想マシン) では Vision の文字認識が画像ごとに unknownError を投げ、
       # ページが 0 になるため (2026-12-01 に CI で実測。https://github.com/bannzai/doquiz/pull/126 )。
       # 本文の抽出から問いまでの中身は、iOS Simulator の SampleReadingPipelineTests と bannzai-mbp-3 での実行で確かめる。
       - name: 報告を確かめる
         run: |
-          jq -e '(.runs | length) == 6 and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == 6' \
+          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' | wc -l)
+          jq -e --argjson n "$recording_count" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
             tmp/quality-check/report.json
       # 使えない組み合わせを skipped で報告に足す分岐を通す。この runner には OPENAI_API_KEY が無いため、
-      # OpenAI の 2 つの入力と録画 6 本の 12 の組み合わせが、どれも「API キーが保存されていない」で skipped になり、基準の結果に入らない。
+      # OpenAI の 2 つの入力と置いた録画の全部の組み合わせが、どれも「API キーが保存されていない」で skipped になり、基準の結果に入らない。
       - name: 使えない組み合わせを skipped で書き出す
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --models openAI --output tmp/quality-check-skipped
-          jq -e '(.runs | length) == 12 and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI") and (.criteriaResults | length) == 0' \
+          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' | wc -l)
+          jq -e --argjson n "$recording_count" '(.runs | length) == 2 * $n and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI") and (.criteriaResults | length) == 0' \
             tmp/quality-check-skipped/report.json
       # 引数を読めない時は 2、録画が無い時と出力先を作れない時は 1 で終わり、録画が無い時は報告を書き出さないことを確かめる。
       - name: 失敗の終了コードを確かめる
