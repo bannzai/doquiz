@@ -28,6 +28,10 @@ let doquizScreenSettleDuration: TimeInterval = 2
 
 /// doquiz の前面・背面が変わった時に、doquiz が背面に移った日時の新しい値を返す。
 ///
+/// 背面は SwiftUI の `ScenePhase.background` (画面に出ていない状態)、前面は `active` と `inactive` (前面にあるが操作を止めている状態) を指す
+/// (出典: https://developer.apple.com/documentation/swiftui/scenephase )。画面共有の選択画面や iOS の案内が doquiz の上に出ている間に
+/// `inactive` のまま `background` にならないことと、読書アプリへ切り替えた時に `background` になる時刻は、実機で確かめていない。
+///
 /// - Parameters:
 ///   - isInBackground: doquiz が背面にあるか。前面に戻り始めた時 (inactive) は false
 ///   - previousBackgroundEnteredDateTime: これまでの背面に移った日時。前面にある間は nil
@@ -90,6 +94,7 @@ nonisolated func capturedScreenLines(pageText: String) -> [String] {
 /// 6 文字にしたのは、表紙の本の名前・目次の「はじめに」・読書アプリのボタンの文のような短い行を本文の文の行に数えないためで、
 /// 本文の行は電子書籍のアプリの初期の文字の大きさで iPhone の 1 行に 15 文字ほど入る (見本の読書の画面の 20pt の録画で実測。
 /// `DoquizTests/SampleReadingRecordings/`)。段落の最後の短い行は数えなくても、同じページの長い行で足りる。
+/// 句読点か鉤括弧のある行 (会話の「はい」のような短い台詞) は、この文字数に満たなくても本文の文の行に数える (`isBodySentenceLine`)。
 nonisolated let bodySentenceLineMinimumCharacterCount = 6
 
 /// 本文のページとみなすのに要る、本文の文の行にある句読点 (`bodySentencePunctuations`) の数の下限。
@@ -115,10 +120,18 @@ nonisolated func isBodyPageText(pageText: String) -> Bool {
         && nonWhitespaceCharacterCount(text: bodySentenceLines.joined()) * 2 >= nonWhitespaceCharacterCount(text: lines.joined())
 }
 
-/// `line` が本文の文の行かを返す。空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上で、目次と索引の項目の行 (`isEntryLine`) でない時に true。
+/// `line` が本文の文の行かを返す。目次と索引の項目の行 (`isEntryLine`) でなく、空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上か、
+/// 句読点 (`bodySentencePunctuations`) か鉤括弧 (`bodySentenceQuotationMarks`) を含む時に true。
+///
+/// 句読点か鉤括弧のある短い行を数えるのは、会話の多い本文のページ (「「はい」」「「うん」」のような短い台詞の行が並ぶページ) を除かないため。
 nonisolated func isBodySentenceLine(line: String) -> Bool {
-    nonWhitespaceCharacterCount(text: line) >= bodySentenceLineMinimumCharacterCount && !isEntryLine(line: line)
+    !isEntryLine(line: line)
+        && (nonWhitespaceCharacterCount(text: line) >= bodySentenceLineMinimumCharacterCount
+            || line.contains { bodySentencePunctuations.contains($0) || bodySentenceQuotationMarks.contains($0) })
 }
+
+/// 本文の会話の台詞を囲む鉤括弧として数える文字。日本語の本の鉤括弧と二重鉤括弧。
+nonisolated let bodySentenceQuotationMarks: Set<Character> = ["「", "」", "『", "』"]
 
 /// `line` が目次か索引の項目の行 (項目の後ろに、点線か空白を挟んでページの番号が続く行) かを返す。
 ///

@@ -91,15 +91,23 @@ struct CapturedScreenExclusionTests {
         #expect(!isBodyPageText(pageText: "灯台守は毎朝霧の濃さを書いた"))
     }
 
-    /// 本文の文の行に数えるのは空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上の行で、1 文字少ない行は数えない (境界)。
-    /// 短い行の句読点は数えないため、短い行だけの画面は句読点があっても本文のページとみなさない。
-    @Test func 本文の文の行は下限の文字数から数える() {
-        #expect(isBodySentenceLine(line: "はい、そう。"))
-        #expect(!isBodySentenceLine(line: "はい、そ。"))
-        #expect(!isBodyPageText(pageText: "はい、そ。\nいいえ。\n完了、。"))
+    /// 本文の文の行に数えるのは、空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上の行で、1 文字少ない行は数えない (境界)。
+    /// 句読点か鉤括弧のある行は、文字数が少なくても数える (会話の短い台詞の行)。目次と索引の項目の行は数えない。
+    @Test func 本文の文の行は下限の文字数か句読点か鉤括弧で数える() {
+        #expect(isBodySentenceLine(line: "すべての本を"))
+        #expect(!isBodySentenceLine(line: "ライブラリ"))
+        #expect(isBodySentenceLine(line: "はい。"))
+        #expect(isBodySentenceLine(line: "「はい」"))
+        #expect(!isBodySentenceLine(line: "はじめに……3"))
     }
 
-    /// 目次と索引の項目の行は、空白か点線を挟んだページの番号で終わる行で、本文の行が数字で終わる時 (空白を挟まない) は項目の行にしない。
+    /// 短い台詞の行が並ぶ会話の多い本文のページは、本文の文の行が少ない文字数でも本文のページとみなす。
+    @Test func 会話の多い本文のページは本文のページとみなす() {
+        #expect(isBodyPageText(pageText: "「はい」\n「うん」\n「ええ」\n「そう」\n彼女はうなずいた。"))
+    }
+
+    /// 目次と索引の項目の行は、点線か空白を挟んだページの番号で終わる行。本文の行が数字で終わる時 (空白を挟まない) と、
+    /// 英字の小文字を含む行が空白と数字で終わる時 (英語の本の単語の間の折り返し) は項目の行にしない。
     @Test func 項目の行はページの番号で終わる行() {
         #expect(isEntryLine(line: "第1章 習慣のループ……15"))
         #expect(isEntryLine(line: "おやすみモード 12, 45"))
