@@ -91,7 +91,7 @@
         let evidenceQuote: String
         /// 根拠の引用が正解の本文に、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。
         let evidenceQuoteIsInCorrectText: Bool
-        /// 根拠の引用が正解の本文に無く、本文でない画面の正解の文にだけ含まれるか (本文でない画面から作った問いか)。
+        /// 根拠の引用が正解の本文に無く、本文でない画面の正解の文か本文でない画面から取り込んだページの文にあるか (本文でない画面から作った問いか)。
         let evidenceQuoteIsOnlyInNonBodyText: Bool
         /// 採点役のモデルの採点。採点しなかった時 (偽のモデル・検査で捨てた問い) と採点に失敗した時は nil。
         let grade: QualityCheckQuestionGrade?
@@ -249,10 +249,10 @@
                 "",
                 "## 合格の基準に対する結果",
                 "",
-                "基準の値と根拠は documents/quality-check-macos.md の「合格の基準」。録画をまたいで問いの作り方ごとに合算する。",
+                "基準と根拠は documents/quality-check-macos.md の「合格の基準」。録画をまたいで問いの作り方ごとに合算する。引用が本文にある問いと採点の欄は、合否に使わない参考の値。",
                 "",
-                "| 入力 | モデル | 判定 | 録画の数 | 問いが 0 問の録画 | 問いの数 | 本文でない画面から作られた問い | 引用が本文にある問い | 採点できた問い | 採点で合っていない項目のある問い | 満たさなかった基準 |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+                "| 入力 | モデル | 判定 | 録画の数 | 問いが 0 問の録画 | 問いの数 | 本文でない画面から作られた問い | 問いの文が答えの形と合わない問い | 引用が本文にある問い | 採点できた問い | 採点で合っていない項目のある問い | 満たさなかった基準 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ] as [String]
             + report.criteriaResults.map { criteriaResult in
                 "| "
@@ -264,6 +264,7 @@
                         "\(criteriaResult.recordingWithoutQuestionCount)",
                         "\(criteriaResult.questionCount)",
                         "\(criteriaResult.nonBodyQuestionCount)",
+                        "\(criteriaResult.formProblemQuestionCount)",
                         "\(criteriaResult.evidenceQuoteInCorrectTextCount)",
                         "\(criteriaResult.gradedQuestionCount)",
                         "\(criteriaResult.gradedProblemQuestionCount)",
@@ -335,7 +336,9 @@
                 " / 採点 (\(grade.graderModel)): 本文から答えられる \(grade.answerableFromText)、問いと答えの形が合う \(grade.questionMatchesAnswerForm)、"
                     + "模範の答えが正しい \(grade.modelAnswerIsCorrect)、本文と関係がある \(grade.relatedToText)。\(grade.comment)"
             } ?? "")  // 採点しなかった問い (偽のモデル・捨てた問い) は、採点の欄を書かない
-            + (question.gradingError.map { " / 採点の失敗: \($0)" } ?? ""))  // 採点に失敗していない問いは、失敗の欄を書かない
+            + (question.gradingError.map { " / 採点の失敗: \($0)" } ?? "")  // 採点に失敗していない問いは、失敗の欄を書かない
+            // 形が合っている問いは、形の欄を書かない
+            + (qualityCheckQuestionFormProblem(questionKind: question.kind, questionText: question.text).map { " / 形が合わない: \($0)" } ?? ""))
             .replacing("\n", with: " ")
     }
 

@@ -103,7 +103,8 @@ final class SampleReadingTests: XCTestCase {
         for pageNumber in 2...pageCount {
             swipeToNextPage(app)
             assertPageNumber(app: app, pageNumber: pageNumber, pageCount: pageCount)
-            if pageNumber == 2 || overlayPageNumbers.contains(pageNumber) {
+            // 索引と奥付 (出典のある本の最後の 2 ページ) も添付する。出典の無い本は最後の 2 ページも本文で、添付が増えるだけ
+            if pageNumber == 2 || overlayPageNumbers.contains(pageNumber) || pageNumber >= pageCount - 1 {
                 attachScreenshot(app: app, name: "\(screenshotNamePrefix)-page-\(pageNumber)")
             }
             sleep(pageNumber == pageCount ? edgePageDwellSeconds : pageDwellSeconds)

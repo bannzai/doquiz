@@ -19,13 +19,15 @@ struct QualityCheckCriteriaTests {
 
     /// 報告の問い 1 つを作る。
     private func makeQuestion(
+        kind: String = "written",
+        text: String = "問い",
         evidenceQuoteIsInCorrectText: Bool = true,
         evidenceQuoteIsOnlyInNonBodyText: Bool = false,
         grade: QualityCheckQuestionGrade?
     ) -> QualityCheckQuestion {
         QualityCheckQuestion(
-            kind: "written",
-            text: "問い",
+            kind: kind,
+            text: text,
             choices: [],
             modelAnswer: "答え",
             evidenceQuote: "引用",
@@ -86,38 +88,59 @@ struct QualityCheckCriteriaTests {
         #expect(failed[0].failedCriteria == ["本文でない画面から作られた問いが 1 問ある"])
     }
 
-    /// 根拠の引用が本文にある問いの割合が下限 (0.9) ちょうどなら合格で、下回ると不合格になることを確かめる (境界)。
-    @Test func 引用が本文にある問いの割合が下限を下回ると不合格() {
-        #expect(
-            qualityCheckCriteriaResults(runs: [
-                makeRun(questions: (0..<9).map { _ in makeQuestion(grade: makeGrade(hasProblem: false)) } + [makeQuestion(evidenceQuoteIsInCorrectText: false, grade: makeGrade(hasProblem: false))])
-            ])[0].failedCriteria.isEmpty
-        )
-        #expect(
-            qualityCheckCriteriaResults(runs: [
-                makeRun(questions: (0..<8).map { _ in makeQuestion(grade: makeGrade(hasProblem: false)) } + (0..<2).map { _ in makeQuestion(evidenceQuoteIsInCorrectText: false, grade: makeGrade(hasProblem: false)) })
-            ])[0].failedCriteria == ["根拠の引用が本文にある問いが 8 / 10 問で、下限の 0.9 を下回る"])
-    }
-
-    /// 採点で合っていない項目のある問いの割合が上限 (0.2) ちょうどなら合格で、上回ると不合格になることを確かめる (境界)。
-    @Test func 採点で合っていない問いの割合が上限を上回ると不合格() {
-        #expect(
-            qualityCheckCriteriaResults(runs: [
-                makeRun(questions: (0..<4).map { _ in makeQuestion(grade: makeGrade(hasProblem: false)) } + [makeQuestion(grade: makeGrade(hasProblem: true))])
-            ])[0].failedCriteria.isEmpty
-        )
-        let aboveLimit = qualityCheckCriteriaResults(runs: [
-            makeRun(questions: (0..<3).map { _ in makeQuestion(grade: makeGrade(hasProblem: false)) } + (0..<2).map { _ in makeQuestion(grade: makeGrade(hasProblem: true)) })
+    /// 引用が本文に無い問いと、採点で合っていない項目のある問いと、採点できなかった問いは、数えるが合否に使わないことを確かめる
+    /// (端末内のモデルの採点は人が読んだ採点と合わず、引用の一致は文字認識の読み違いでも下がるため)。
+    @Test func 引用と採点は数えるが合否に使わない() {
+        let results = qualityCheckCriteriaResults(runs: [
+            makeRun(questions: [
+                makeQuestion(evidenceQuoteIsInCorrectText: false, grade: makeGrade(hasProblem: true)),
+                makeQuestion(grade: makeGrade(hasProblem: true)),
+                makeQuestion(grade: nil),
+            ])
         ])
-        #expect(aboveLimit[0].gradedProblemQuestionCount == 2)
-        #expect(aboveLimit[0].failedCriteria == ["採点で合っていない項目のある問いが 2 / 5 問で、上限の 0.2 を上回る"])
+        #expect(results[0].evidenceQuoteInCorrectTextCount == 2)
+        #expect(results[0].gradedQuestionCount == 2)
+        #expect(results[0].gradedProblemQuestionCount == 2)
+        #expect(results[0].failedCriteria.isEmpty)
     }
 
-    /// 採点できなかった問いがあると不合格になる (採点の失敗で、基準を見ないまま合格にしないため) ことを確かめる。
-    @Test func 採点できなかった問いがあると不合格() {
-        let results = qualityCheckCriteriaResults(runs: [makeRun(questions: [makeQuestion(grade: makeGrade(hasProblem: false)), makeQuestion(grade: nil)])])
-        #expect(results[0].gradedQuestionCount == 1)
-        #expect(results[0].failedCriteria == ["採点役のモデルが採点できなかった問いが 1 問ある"])
+    /// 問いの文が答えの形と合わない問いが 1 問でもあると不合格になることを確かめる。
+    @Test func 問いの文が答えの形と合わない問いがあると不合格() {
+        let results = qualityCheckCriteriaResults(runs: [
+            makeRun(questions: [
+                makeQuestion(grade: makeGrade(hasProblem: false)),
+                makeQuestion(kind: "summaryTrueFalse", text: "犍陀多は大泥坊でございますか。", grade: makeGrade(hasProblem: false)),
+            ])
+        ])
+        #expect(results[0].formProblemQuestionCount == 1)
+        #expect(results[0].failedCriteria == ["問いの文が答えの形と合わない問いが 1 問ある"])
+    }
+
+    /// 正誤の問いは、「か」で終わる疑問文 (句点・疑問符・空白の有無を問わない) を形が合わないとし、
+    /// 「か」を文の途中に含むだけの要約の文は通すことを確かめる (両側)。
+    @Test func 正誤の問いは疑問文を形が合わないとする() {
+        for questionText in ["犍陀多は大泥坊でございますか。", "犍陀多は大泥坊ですか？", "犍陀多は大泥坊か", "犍陀多は大泥坊ですか? "] {
+            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText) == "正誤の問いの文が疑問文 (正しい・誤りで答えられない)", "\(questionText)")
+        }
+        for questionText in ["犍陀多は、なぜか蜘蛛を助けた。", "御釈迦様は極楽の蓮池のふちを歩いていた。"] {
+            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText) == nil, "\(questionText)")
+        }
+    }
+
+    /// 穴埋めの問いは、空欄「＿」の無い文を形が合わないとし、「＿」が 1 つでもある文は通すことを確かめる (両側)。
+    /// 半角の下線は空欄の記法ではない (`QuizPrompt.swift` が「＿＿」を指定する) ため、形が合わないとする。
+    @Test func 穴埋めの問いは空欄の無い文を形が合わないとする() {
+        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事のあらはわかる。") == "穴埋めの問いの文に空欄「＿」が無い")
+        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の__はわかる。") == "穴埋めの問いの文に空欄「＿」が無い")
+        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。") == nil)
+        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "＿") == nil)
+    }
+
+    /// 四択と記述の問いは、文の形では決めず、疑問文でも空欄が無くても nil を返すことを確かめる。
+    @Test func 四択と記述の問いは文の形で決めない() {
+        for questionKind in ["comprehension", "written"] {
+            #expect(qualityCheckQuestionFormProblem(questionKind: questionKind, questionText: "なぜ犍陀多は地獄に落ちたのか。") == nil)
+        }
     }
 
     /// 飛ばした録画は基準の結果に入らず、全部を飛ばした問いの作り方は結果を持たないことと、問いの作り方ごとに分けて合算することを確かめる。

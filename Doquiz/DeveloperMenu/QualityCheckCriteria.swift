@@ -3,8 +3,8 @@
 
     /// 採点役のモデル (`DoquizQualityCheck` の `gradeQuestion`) が、品質チェックで作った問い 1 問に付けた採点。
     ///
-    /// 規則で決まらない 3 つの項目 (本文から答えられるか・問いと答えの形が合っているか・模範の答えが正しいか) と、本文と関係があるかを、
-    /// 問いの根拠に近い正解の本文のページと比べて付ける。本文でない画面から作られたかは規則で決める (`QualityCheckQuestion.evidenceQuoteIsOnlyInNonBodyText`)。
+    /// 本文から答えられるか・問いと答えの形が合っているか・模範の答えが正しいか・本文と関係があるかを、問いの根拠に近い正解の本文のページと比べて付ける。
+    /// 合否には使わない (`qualityCheckCriteriaResults`)。本文でない画面から作られたかと、文の形で決まる答えの形は規則で決める。
     nonisolated struct QualityCheckQuestionGrade: Codable, Equatable {
         /// 採点したモデル (`QuizGenerationModel` の生の値)。
         let graderModel: String
@@ -42,12 +42,15 @@
         let questionCount: Int
         /// 本文でない画面から作られた問いの数 (`QualityCheckQuestion.evidenceQuoteIsOnlyInNonBodyText`)。
         let nonBodyQuestionCount: Int
-        /// 根拠の引用が正解の本文に含まれる問いの数。
+        /// 根拠の引用が正解の本文に含まれる問いの数。合否に使わない参考の値 (文字認識の読み違いでも減るため)。
         let evidenceQuoteInCorrectTextCount: Int
-        /// 採点役のモデルが採点できた問いの数。
+        /// 採点役のモデルが採点できた問いの数。合否に使わない参考の値。
         let gradedQuestionCount: Int
-        /// 採点役のモデルが、4 つの項目のどれかが合っていないとした問いの数 (`QualityCheckQuestionGrade.hasProblem`)。
+        /// 採点役のモデルが、4 つの項目のどれかが合っていないとした問いの数 (`QualityCheckQuestionGrade.hasProblem`)。合否に使わない参考の値
+        /// (端末内のモデルの採点は、人が読んだ採点と合わないことが多いため。`documents/quality-check-macos.md` の「採点役のモデル」)。
         let gradedProblemQuestionCount: Int
+        /// 問いの文が答えの形と合わない問いの数 (`qualityCheckQuestionFormProblem`)。
+        let formProblemQuestionCount: Int
         /// 基準を満たさなかった項目の説明。基準を全部満たした時は空。
         let failedCriteria: [String]
     }
@@ -76,26 +79,35 @@
         .joined(separator: "\n")
     }
 
-    /// 根拠の引用が正解の本文に含まれる問いの割合の下限。
+    /// 問いの文が、問いの種類の答えの形と合わない理由を返す。合っている時と、規則で決まらない種類 (四択・記述) は nil。
     ///
-    /// 0.9 にした理由: 問いの検査 (`questionRejectionReason`) は、根拠の引用が取り込んだ本文にあることを求める。
-    /// 取り込んだ本文と正解の本文の違いは文字認識の読み違いで、見本の録画の一致の度合いは 0.96 前後 (2026-12-02 に bannzai-mbp-3 で main を動かした報告) のため、
-    /// 引用に読み違いが入る問いを 10 問に 1 問まで許す。それより多いのは、本文でない画面や、本文に無い文から作った問いが混ざった時。
-    let qualityCheckMinimumEvidenceQuoteInCorrectTextRate = 0.9
-
-    /// 採点役のモデルが、4 つの項目のどれかが合っていないとした問いの割合の上限。
-    ///
-    /// 0.2 にした理由: 採点役のモデルも誤って採点するため、5 問に 1 問までの誤りは採点のぶれとして許す。
-    /// owner が実機で見た結果 (2026-12-02 の「すごい精度がアホ」) は、半分を超える問いが本と関係が無いか形が合わない状態で、この上限で見つけられる。
-    let qualityCheckMaximumGradedProblemRate = 0.2
+    /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」のうち、文の形だけで決まる 2 つ:
+    /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が「か」で終わる疑問文だと、正しい・誤りで答えられない
+    /// - 穴埋めの問いは、空欄「＿」を含む文を出す (`QuizPrompt.swift` の「＿＿」)。空欄が無いと、何を答えるかが分からない
+    /// - Parameters:
+    ///   - questionKind: 問いの種類 (`QuestionKind` の生の値)
+    ///   - questionText: 問いの文
+    func qualityCheckQuestionFormProblem(questionKind: String, questionText: String) -> String? {
+        switch QuestionKind(rawValue: questionKind) {
+        case .summaryTrueFalse:
+            // 文末の句点・疑問符と空白を除いてから見る (「〜か。」「〜か？」「〜か」のどれも疑問文のため)
+            questionText.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "。？?"))).hasSuffix("か")
+                ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)" : nil
+        case .fillInTheBlank:
+            questionText.contains("＿") ? nil : "穴埋めの問いの文に空欄「＿」が無い"
+        default:
+            nil
+        }
+    }
 
     /// `runs` を問いの作り方 (入力 × モデル) ごとにまとめ、合格の基準に対する結果を、最初に出てきた順に返す。飛ばした組み合わせは含めない。
     ///
-    /// 基準 (どれか 1 つでも満たさない時は不合格):
+    /// 基準 (どれか 1 つでも満たさない時は不合格)。どれも規則で決まる項目にしている (理由は `documents/quality-check-macos.md` の「合格の基準」):
     /// 1. 問いが 0 問の録画が無い (読書を終えたのにクイズが出ない状態を見つけるため)
     /// 2. 本文でない画面から作られた問いが 0 問
-    /// 3. 根拠の引用が正解の本文に含まれる問いの割合が `qualityCheckMinimumEvidenceQuoteInCorrectTextRate` 以上
-    /// 4. 採点役のモデルが全部の問いを採点できていて、合っていない項目のある問いの割合が `qualityCheckMaximumGradedProblemRate` 以下
+    /// 3. 問いの文が答えの形と合わない問い (`qualityCheckQuestionFormProblem`) が 0 問
+    ///
+    /// 根拠の引用が正解の本文にある問いの数と、採点役のモデルの採点の数は、合否に使わず参考の値として返す。
     func qualityCheckCriteriaResults(runs: [QualityCheckRun]) -> [QualityCheckCriteriaResult] {
         let checkedRuns = runs.filter { $0.status != .skipped }
         return checkedRuns.reduce(into: [String]()) { keys, run in
@@ -112,6 +124,7 @@
             let evidenceQuoteInCorrectTextCount = questions.filter(\.evidenceQuoteIsInCorrectText).count
             let grades = questions.compactMap(\.grade)
             let gradedProblemQuestionCount = grades.filter(\.hasProblem).count
+            let formProblemQuestionCount = questions.filter { qualityCheckQuestionFormProblem(questionKind: $0.kind, questionText: $0.text) != nil }.count
             return QualityCheckCriteriaResult(
                 quizGenerationInput: combinationRuns[0].quizGenerationInput,
                 quizGenerationModel: combinationRuns[0].quizGenerationModel,
@@ -122,15 +135,10 @@
                 evidenceQuoteInCorrectTextCount: evidenceQuoteInCorrectTextCount,
                 gradedQuestionCount: grades.count,
                 gradedProblemQuestionCount: gradedProblemQuestionCount,
+                formProblemQuestionCount: formProblemQuestionCount,
                 failedCriteria: (recordingWithoutQuestionCount > 0 ? ["問いが 0 問の録画が \(recordingWithoutQuestionCount) 本ある"] : [])
                 + (nonBodyQuestionCount > 0 ? ["本文でない画面から作られた問いが \(nonBodyQuestionCount) 問ある"] : [])
-                + (!questions.isEmpty && Double(evidenceQuoteInCorrectTextCount) / Double(questions.count) < qualityCheckMinimumEvidenceQuoteInCorrectTextRate
-                    ? ["根拠の引用が本文にある問いが \(evidenceQuoteInCorrectTextCount) / \(questions.count) 問で、下限の \(qualityCheckMinimumEvidenceQuoteInCorrectTextRate) を下回る"]
-                    : [])
-                + (grades.count < questions.count ? ["採点役のモデルが採点できなかった問いが \(questions.count - grades.count) 問ある"] : [])
-                + (!grades.isEmpty && Double(gradedProblemQuestionCount) / Double(grades.count) > qualityCheckMaximumGradedProblemRate
-                    ? ["採点で合っていない項目のある問いが \(gradedProblemQuestionCount) / \(grades.count) 問で、上限の \(qualityCheckMaximumGradedProblemRate) を上回る"]
-                    : [])
+                + (formProblemQuestionCount > 0 ? ["問いの文が答えの形と合わない問いが \(formProblemQuestionCount) 問ある"] : [])
             )
         }
     }
