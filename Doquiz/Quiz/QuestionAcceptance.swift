@@ -135,13 +135,18 @@ private let declarativeSentenceEndingsWithKa = [
     "しずか", "たしか", "ゆたか", "厳か", "おごそか", "暖か", "温か", "あたたか", "定か", "さだか",
 ]
 
-/// `text` が疑問文か (末尾が `interrogativeSentenceEndings` のどれかで、`declarativeSentenceEndingsWithKa` のどれでもない) を返す。
+/// `declarativeSentenceEndingsWithKa` の「らか」に当たっても疑問文と見なす文末。「どこからか」「いつからか」「いくらか」は、疑問の言葉に「から」「いくら」が付いた問いの形のため
+/// (PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
+private let interrogativeSentenceEndingsWithRaka = ["からか", "いくらか"]
+
+/// `text` が疑問文か (末尾が `interrogativeSentenceEndingsWithRaka` のどれかか、`interrogativeSentenceEndings` のどれかで `declarativeSentenceEndingsWithKa` のどれでもない) を返す。
 func isInterrogativeSentence(text: String) -> Bool {
     let textWithoutTrailingPeriods = String(
         text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed()
     )
-    return interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
-        && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+    return interrogativeSentenceEndingsWithRaka.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+        || (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+            && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) })
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため
