@@ -6,7 +6,7 @@ import Foundation
 /// `wrongChoices` はモデルが返した誤りの選択肢で、四択の時だけ使う。
 /// 選択肢は、四択なら模範の答えと `wrongChoices` を合わせて、模範の答えが決まった位置に来ないように並べ替えたもの、
 /// 要約の正誤なら `summaryTrueFalseChoices`、穴埋めと記述なら空。
-/// 四択の模範の答えと選択肢は、先頭の記号 (`choiceWithoutLeadingLabel`) を除いた文にする (選択肢を並べ替えるため、記号が付いたままだと「A.」「C.」の順で出るため)。
+/// 四択の模範の答えと選択肢は、先頭の記号を除いた文にする (`choicesWithoutLeadingLabels`。選択肢を並べ替えるため、記号が付いたままだと「A.」「C.」の順で出るため)。
 /// 冪等ではない: 呼ぶたびに問いの `id`・作った日時・四択の選択肢の順が変わる。
 func assembleQuestion(
     questionKind: QuestionKind,
@@ -19,8 +19,9 @@ func assembleQuestion(
     let assembledModelAnswer: String
     switch questionKind {
     case .comprehension:
-        assembledModelAnswer = choiceWithoutLeadingLabel(choice: modelAnswer)
-        choices = ([assembledModelAnswer] + wrongChoices.map { choiceWithoutLeadingLabel(choice: $0) }).shuffled()
+        let choicesInModelOrder = choicesWithoutLeadingLabels(choices: [modelAnswer] + wrongChoices)
+        assembledModelAnswer = choicesInModelOrder[0]
+        choices = choicesInModelOrder.shuffled()
     case .summaryTrueFalse:
         assembledModelAnswer = modelAnswer
         choices = summaryTrueFalseChoices
@@ -51,13 +52,23 @@ func choiceLeadingLabelPattern() -> Regex<Substring> {
     #/^\s*(?:[(（]\s*[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ]\s*[)）]|[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ][.．)）:：])(?![0-9０-９])\s*/#
 }
 
-/// 四択の選択肢 `choice` の先頭に記号 (`choiceLeadingLabelPattern`) があれば除いた文を、無ければ `choice` をそのまま返す。
-/// 記号を除くと空になる時は `choice` をそのまま返す (選択肢を空にしないため)。
-func choiceWithoutLeadingLabel(choice: String) -> String {
-    guard let match = choice.prefixMatch(of: choiceLeadingLabelPattern()), match.output.endIndex < choice.endIndex else {
-        return choice
+/// 四択の選択肢 `choices` のすべての先頭に記号 (`choiceLeadingLabelPattern`) があれば、記号を除いた選択肢を同じ順で返す。
+/// 1 つでも記号が無いか、記号を除くと空になる選択肢があれば、`choices` をそのまま返す。
+/// すべてにある時だけ除くのは、「D.カーネギー」「A.I.の活用」のように、記号と同じ形で始まる名前や略語の選択肢を書き換えないため
+/// (記号はモデルが選択肢の全部に順に付けるもので、1 つだけに付くのは記号でない)。
+func choicesWithoutLeadingLabels(choices: [String]) -> [String] {
+    let labelMatches = choices.map { $0.prefixMatch(of: choiceLeadingLabelPattern()) }
+    guard
+        zip(choices, labelMatches).allSatisfy({ choice, labelMatch in
+            // 記号が無い選択肢は、記号を除く条件 (すべてに記号がある) を満たさないため false
+            labelMatch.map { $0.output.endIndex < choice.endIndex } ?? false
+        })
+    else {
+        return choices
     }
-    return String(choice[match.output.endIndex...])
+    return zip(choices, labelMatches).map { choice, labelMatch in
+        labelMatch.map { String(choice[$0.output.endIndex...]) } ?? choice
+    }
 }
 
 /// 問い 1 問を作ろうとした結果。品質チェックの報告 (`DoquizQualityCheck`) に、モデルが返した問いの数と、検査で捨てた問いと理由、失敗を出すために渡す。

@@ -114,7 +114,13 @@ func fillInTheBlankBlankCount(text: String) -> Int {
 private let interrogativeSentenceEndings = ["？", "?", "か"]
 
 /// 「か」で終わっても疑問文と見なさない文末。「…かどうか」「…のどちらか」「…のいずれか」は、問いでなく平叙文の一部として使われるため。
-private let declarativeSentenceEndingsWithKa = ["かどうか", "どちらか", "いずれか"]
+/// 「らか」「やか」と残りの語は「か」で終わる形容の言葉 (明らか・穏やか・静か等) で、平叙文の文末に来るため
+/// (「海は穏やか。」を疑問文として捨てないため。PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
+private let declarativeSentenceEndingsWithKa = [
+    "かどうか", "どちらか", "いずれか", "らか", "やか",
+    "静か", "確か", "豊か", "わずか", "僅か", "遥か", "はるか", "かすか", "微か", "ほのか", "仄か",
+    "したたか", "にわか", "愚か", "おろか", "浅はか", "密か", "ひそか",
+]
 
 /// `text` が疑問文か (末尾が `interrogativeSentenceEndings` のどれかで、`declarativeSentenceEndingsWithKa` のどれでもない) を返す。
 func isInterrogativeSentence(text: String) -> Bool {
