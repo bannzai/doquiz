@@ -72,54 +72,53 @@ jobs:
       # そのフレームは、録画から画面を取り出す VideoScreenCapture が最後に必ず渡す。
       # 録画は SIGINT で止める (ほかの止め方では、動画のファイルが書き終わらずに壊れる)。
       # codec を h264 にするのは、単体テストが AVAssetImageGenerator で確実に読める形にするため。
+      # UI テストは 1 回の xcodebuild で全部動かす。テストごとに xcodebuild を分けると、前の回の test runner のアンインストールが終わる前に
+      # 次の回が起動し、「is installing or uninstalling, and cannot be launched」で落ちた (run 46784500762 の 3 本目)。
+      # テストを動かす順は xcodebuild が決めるため、どの録画かは合図のログに書かれた「<本>-<向き>」で決める。
       - name: 録画する
         run: |
           set -euo pipefail
           mkdir -p tmp/sample-reading-recordings
-          wait_for_log() {
-            # 0.5 秒ごとに 600 回 (5 分) 待つ。UI テストが開発者メニューを開いて最後のページまでめくるのは 1 分ほどで、遅い runner でも収まる長さ。
+          log_file=tmp/sample-reading-recordings/sample-reading.log
+          # 録画の数。DoquizUITests/SampleReadingTests.swift のテストの数 (Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings の数) と同じ
+          recording_count=6
+          wait_for_log_count() {
+            # 0.5 秒ごとに 600 回 (5 分) 待つ。UI テスト 1 本が開発者メニューを開いて最後のページまでめくるのは 3 分ほどで、遅い runner でも収まる長さ。
             for _ in $(seq 1 600); do
-              if grep -q "$2" "$1"; then
+              if [ "$(grep -c "$1" "$log_file" || true)" -ge "$2" ]; then
                 return 0
               fi
               sleep 0.5
             done
-            echo "ログに「$2」が出なかった" >&2
+            echo "ログに「$1」が $2 回出なかった" >&2
             return 1
           }
-          record() {
-            local direction=$1 test_name=$2
-            local log_file="tmp/sample-reading-recordings/$direction.log"
-            xcrun simctl spawn "$SIMULATOR_UDID" log stream --level default --style compact \
-              --predicate 'subsystem == "app.bannzai.doquiz" AND category == "sample-reading"' > "$log_file" &
-            local log_pid=$!
-            xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
-              -destination "id=$SIMULATOR_UDID" \
-              -derivedDataPath tmp/DerivedData \
-              -parallel-testing-enabled NO \
-              -only-testing:"DoquizUITests/SampleReadingTests/$test_name" \
-              -resultBundlePath "tmp/sample-reading-recordings/$direction.xcresult" \
-              CODE_SIGNING_ALLOWED=NO test-without-building > "tmp/sample-reading-recordings/$direction-xcodebuild.log" 2>&1 &
-            local test_pid=$!
-            wait_for_log "$log_file" "sample reading opened"
-            xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$direction.mp4" &
-            local record_pid=$!
-            wait_for_log "$log_file" "sample reading stayed on last page"
+          xcrun simctl spawn "$SIMULATOR_UDID" log stream --level default --style compact \
+            --predicate 'subsystem == "app.bannzai.doquiz" AND category == "sample-reading"' > "$log_file" &
+          log_pid=$!
+          xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
+            -destination "id=$SIMULATOR_UDID" \
+            -derivedDataPath tmp/DerivedData \
+            -parallel-testing-enabled NO \
+            -only-testing:DoquizUITests/SampleReadingTests \
+            -resultBundlePath tmp/sample-reading-recordings/SampleReadingTests.xcresult \
+            CODE_SIGNING_ALLOWED=NO test-without-building > tmp/sample-reading-recordings/xcodebuild.log 2>&1 &
+          test_pid=$!
+          for recording_number in $(seq 1 "$recording_count"); do
+            wait_for_log_count "sample reading opened" "$recording_number"
+            # 合図の行の末尾が「<本>-<向き>」
+            name=$(grep "sample reading opened" "$log_file" | sed -n "${recording_number}p" | awk '{print $NF}')
+            xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$name.mp4" &
+            record_pid=$!
+            wait_for_log_count "sample reading stayed on last page $name" 1
             kill -INT "$record_pid"
             wait "$record_pid"
-            if ! wait "$test_pid"; then
-              tail -n 80 "tmp/sample-reading-recordings/$direction-xcodebuild.log"
-              return 1
-            fi
-            kill "$log_pid"
-          }
-          # 1 つ目の引数は録画のファイルの名前 (sampleReadingRecordingFileName と同じ sample-reading-<本>-<向き>.mp4) の <本>-<向き>
-          record misaki-horizontal "test横書きの見本の本を最後のページまでめくれる"
-          record misaki-vertical "test縦書きの見本の本を最後のページまでめくれる"
-          record gakumon-horizontal "test学問のすすめを最後のページまでめくれる"
-          record kagakusha-vertical "test科学者とあたまを最後のページまでめくれる"
-          record kojinshugi-horizontal "test私の個人主義を最後のページまでめくれる"
-          record kumonoito-vertical "test蜘蛛の糸を最後のページまでめくれる"
+          done
+          if ! wait "$test_pid"; then
+            tail -n 80 tmp/sample-reading-recordings/xcodebuild.log
+            exit 1
+          fi
+          kill "$log_pid"
           ls -l tmp/sample-reading-recordings
       - name: 録画を残す
         if: ${{ !cancelled() }}

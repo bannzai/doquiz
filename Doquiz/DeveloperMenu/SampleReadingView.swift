@@ -193,7 +193,8 @@
                 }
             }
             .onAppear {
-                sampleReadingLogger.notice("sample reading opened")
+                // 本と向きを書くのは、録画の workflow が 1 回の xcodebuild で全部の本をめくる間に、どの録画のファイルに書くかを決めるため
+                sampleReadingLogger.notice("sample reading opened \(book.id, privacy: .public)-\(writingDirection.rawValue, privacy: .public)")
             }
             .task(id: pageIndex) {
                 showsOverlay = pages[pageIndex].overlay != nil
@@ -206,7 +207,7 @@
                 // (めくりの動きは 0.5 秒ほどで終わる。https://github.com/bannzai/doquiz/actions/runs/46373103229 の録画で実測)。
                 // ページを戻すと task が取り消され、合図を書かない。
                 guard (try? await Task.sleep(for: .seconds(3))) != nil else { return }
-                sampleReadingLogger.notice("sample reading stayed on last page")
+                sampleReadingLogger.notice("sample reading stayed on last page \(book.id, privacy: .public)-\(writingDirection.rawValue, privacy: .public)")
             }
         }
     }
