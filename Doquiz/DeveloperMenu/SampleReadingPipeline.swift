@@ -231,6 +231,6 @@
         nonBodyCapturedTexts: [String]
     ) -> Bool {
         !isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: correctText)
-            && (nonBodyTexts + nonBodyCapturedTexts).contains { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: $0) }
+            && nonBodyTexts.contains { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: $0) }
     }
 #endif

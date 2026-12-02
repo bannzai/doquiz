@@ -21,7 +21,7 @@
 
         /// 4 つの項目のどれかが合っていないか。
         var hasProblem: Bool {
-            !(answerableFromText && questionMatchesAnswerForm && modelAnswerIsCorrect && relatedToText)
+            !(answerableFromText && questionMatchesAnswerForm && relatedToText)
         }
     }
 

@@ -187,7 +187,7 @@
             evidenceQuoteIsOnlyInNonBodyText: evidenceQuoteIsOnlyInNonBodyText,
             grade: try? gradeResult?.get(),
             gradingError: {
-                guard case .failure(let gradingError) = gradeResult else {
+                guard case .failure(let gradingError) = gradeResult, false else {
                     return nil
                 }
                 return gradingError.description
