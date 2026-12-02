@@ -59,6 +59,8 @@ struct CapturedScreenExclusionTests {
         "ライブラリ\nすべて\n岬の灯りと霧の日誌\n三枝\n読み終えた本\n並べ替え",
         // 読書アプリの設定の画面
         "表示の設定\n文字の大きさ\n背景の色\n行の間隔\n完了",
+        // 通知だけの画面 (読書アプリの外で通知を開いた時)
+        "通知センター\nメッセージ\n千尋: 港に着きました\nカレンダー\n10:00 打ち合わせ",
         // 帯の文のような、句読点が 1 つの短い文
         "灯台の灯りを、いまも守る人の物語",
     ])
@@ -96,6 +98,8 @@ struct CapturedScreenExclusionTests {
         #expect(isEntryLine(line: "おやすみモード 12, 45"))
         #expect(isEntryLine(line: "第一章 灯台 一五"))
         #expect(isEntryLine(line: "はじめに・・・・3"))
+        #expect(isEntryLine(line: "第２章　霧笛　４２"))
+        #expect(!isEntryLine(line: "第２章　霧笛は４２"))
         #expect(!isEntryLine(line: "祖父の日誌は1999"))
         #expect(!isEntryLine(line: "霧の濃い日は、灯りだけでは船に届かない。"))
     }

@@ -183,13 +183,14 @@ struct ReadingTests {
     }
 
     /// doquiz が出ている間に受け取った画像は、本文を抽出せずに除いて `doquizShown` で渡し、doquiz が出ていない間の画像だけをページにする。
-    /// 1 枚目と 4 枚目は doquiz が出ている時に受け取ったことにする (読書を始めた直後と、doquiz に戻って読書を終える時の画面)。
+    /// 1 枚目と 4 枚目は doquiz が出ている時に受け取ったことにする (読書を始めた直後の iOS の案内と、doquiz に戻って読書を終える時の画面)。
+    /// 1 枚目は句読点のある文で、本文のページの判定だけでは除けない iOS の案内の文の例 (実機の文言は確かめていない)。
     /// 抽出しないことは、1 枚目と 4 枚目に doquiz の画面の文を決めておき、除いた画面の本文が空で渡ることで確かめる (抽出すると、その文が本文として渡る)。
     @Test(.timeLimit(.minutes(1))) func doquizが出ている間の画像は抽出せずに除く() async throws {
         let doquizShownCalls = DoquizShownCalls(results: [true, false, false, true])
         let excludedScreens = ExcludedScreens()
         _ = try await readThroughImages(
-            pageTextsByImageWidth: [1: "取り込み中", 2: "一枚目の本文です。続きを、読む。", 3: "二枚目の本文です。続きを、読む。", 4: "読書を終える"],
+            pageTextsByImageWidth: [1: "画面の収録を開始しました。おやすみモードをオンにすると、予期しない通知を防げます。", 2: "一枚目の本文です。続きを、読む。", 3: "二枚目の本文です。続きを、読む。", 4: "読書を終える"],
             isShowingDoquiz: doquizShownCalls.next,
             recordExcludedScreen: { excludedScreens.screens.append($0) }
         )
