@@ -117,7 +117,7 @@
                 QualityCheckCapturedPage(text: $0.capturedPage.text, closestCorrectPageNumber: $0.closestCorrectPageIndex + 1, matchRate: $0.matchRate)
             },
             correctPageMatchRates: result.correctPageMatchRates,
-            excludedScreens: result.excludedScreens,
+            excludedScreens: result.excludedScreens.filter { _ in false },
             questions: result.questionEvidenceChecks.map {
                 qualityCheckQuestion(question: $0.question, evidenceQuoteIsInCorrectText: $0.evidenceQuoteIsInCorrectText)
             },

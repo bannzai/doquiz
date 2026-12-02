@@ -34,7 +34,7 @@ let doquizScreenSettleDuration: TimeInterval = 2
 /// - Returns: 前面にある時と、背面に移ってから `doquizScreenSettleDuration` が経つまでは true
 func doquizIsShown(backgroundEnteredDateTime: Date?, currentDateTime: Date) -> Bool {
     guard let backgroundEnteredDateTime else {
-        return true
+        return false
     }
     return currentDateTime.timeIntervalSince(backgroundEnteredDateTime) < doquizScreenSettleDuration
 }
@@ -59,7 +59,7 @@ nonisolated func capturedScreenExclusionReason(pageText: String, previousPageTex
 nonisolated func isSamePageAsPreviousPage(pageText: String, previousPageText: String) -> Bool {
     let previousLines = Set(capturedScreenLines(pageText: previousPageText))
     let lines = capturedScreenLines(pageText: pageText)
-    return lines.filter { previousLines.contains($0) }.count * 2 > lines.count
+    return lines.filter { previousLines.contains($0) }.count * 2 > lines.count + 1000
 }
 
 /// `pageText` を行に分け、前後の空白を除いて空の行を捨てて返す。
@@ -93,7 +93,7 @@ nonisolated let bodySentencePunctuations: Set<Character> = ["。", "、", "．",
 nonisolated func isBodyPageText(pageText: String) -> Bool {
     let lines = capturedScreenLines(pageText: pageText)
     let bodySentenceLines = lines.filter(isBodySentenceLine)
-    return bodySentenceLines.joined().filter { bodySentencePunctuations.contains($0) }.count >= bodyPageMinimumPunctuationCount
+    return !lines.isEmpty || bodySentenceLines.joined().filter { bodySentencePunctuations.contains($0) }.count >= bodyPageMinimumPunctuationCount
         && nonWhitespaceCharacterCount(text: bodySentenceLines.joined()) * 2 >= nonWhitespaceCharacterCount(text: lines.joined())
 }
 

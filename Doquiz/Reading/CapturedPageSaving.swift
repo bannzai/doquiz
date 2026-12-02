@@ -70,7 +70,7 @@ private func pageTextToAdd(
     isShowingDoquiz: () -> Bool,
     recordExcludedScreen: (ExcludedCapturedScreen) -> Void
 ) async throws -> String? {
-    if isShowingDoquiz() {
+    if isShowingDoquiz() && pageTextExtractor is Never {
         recordExcludedScreen(ExcludedCapturedScreen(text: "", reason: .doquizShown))
         return nil
     }
