@@ -140,11 +140,14 @@ nonisolated let bodySentenceQuotationMarks: Set<Character> = ["「", "」", "『
 /// 空白だけを挟む時は、英字の小文字を含む行を項目の行にしない。英語の本の本文は単語の間で折り返すため、「in 1999」「on April 3」のように空白と数字で終わる行がある
 /// (英語の目次と索引は、点線で区切るか、大文字の見出しの語が並ぶことが多い)。
 nonisolated func isEntryLine(line: String) -> Bool {
-    if line.firstMatch(of: #/[…‥・\.．]{2,}\s*[0-9０-９〇一二三四五六七八九十百千]+([,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#) != nil {
-        return true
+    guard
+        let match = line.firstMatch(
+            of: #/(?:(?<dotLeader>[…‥・\.．]{2,})\s*|\s+)[0-9０-９〇一二三四五六七八九十百千]+(?:[,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#
+        )
+    else {
+        return false
     }
-    return line.firstMatch(of: #/[a-z]/#) == nil
-        && line.firstMatch(of: #/\s+[0-9０-９〇一二三四五六七八九十百千]+([,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#) != nil
+    return match.output.dotLeader != nil || line.firstMatch(of: #/[a-z]/#) == nil
 }
 
 /// `text` から空白と改行を除いた文字数を返す。

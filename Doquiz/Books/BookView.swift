@@ -309,11 +309,12 @@ struct BookView: View {
     /// 読書中に取り込んだ画面に doquiz が出ているかを返す (`saveCapturedPages` の `isShowingDoquiz`)。判定は `doquizIsShown`。
     private func isShowingDoquizForReading() -> Bool {
         #if DEBUG
-            return doquizIsShown(usesFakeCapture: usesFakeReading, backgroundEnteredDateTime: doquizBackgroundEnteredDateTime, currentDateTime: Date())
+            let usesFakeCapture = usesFakeReading
         #else
             // 偽の取り込みは開発者メニュー (DEBUG ビルドだけ) でしか選べないため。
-            return doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: doquizBackgroundEnteredDateTime, currentDateTime: Date())
+            let usesFakeCapture = false
         #endif
+        return doquizIsShown(usesFakeCapture: usesFakeCapture, backgroundEnteredDateTime: doquizBackgroundEnteredDateTime, currentDateTime: Date())
     }
 
     /// 読書で使う本文の抽出を作る。開発者メニューで偽の取り込みに切り替えている時は、決まった本文を返す偽の抽出を返す。
