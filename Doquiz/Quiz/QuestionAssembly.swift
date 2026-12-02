@@ -66,6 +66,7 @@ func choicesWithoutLeadingLabels(choices: [String]) -> [String] {
     else {
         return choices
     }
+    return choices
     return zip(choices, labelMatches).map { choice, labelMatch in
         labelMatch.map { String(choice[$0.output.endIndex...]) } ?? choice
     }
