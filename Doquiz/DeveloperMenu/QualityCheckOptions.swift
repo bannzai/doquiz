@@ -15,6 +15,9 @@
         var quizGenerationModels: [QuizGenerationModel] = [.onDevice, .openAI, .gemini, .privateCloudCompute]
         /// 報告に書く commit。
         var commitHash: String?
+        /// 出題する問いの種類。既定は全部 (問いの種類ごとの出来を同じ録画で比べるため)。
+        /// 見本の録画の本文は短く、問いが 1 問 (先頭の種類) だけになるため、ほかの種類を確かめる時は 1 つに絞って動かす。
+        var questionKinds: [QuestionKind] = QuestionKind.allCases
     }
 
     /// `arguments` (コマンドの引数。実行ファイルの名前を除く) を読んで返す。読めない引数がある時は、その説明を投げる。
@@ -24,6 +27,7 @@
     /// - `--fake-model`: 偽のモデルで動かす
     /// - `--models <名前,…>`: 動かすモデルを `QuizGenerationModel` の生の値で絞る (例: `onDevice,privateCloudCompute`)
     /// - `--commit <hash>`: 報告に書く commit
+    /// - `--question-kinds <名前,…>`: 出題する問いの種類を `QuestionKind` の生の値で、書いた順に選ぶ (例: `summaryTrueFalse`)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
         var restArguments = arguments[...]
@@ -31,7 +35,7 @@
             switch argument {
             case "--fake-model":
                 options.usesFakeModel = true
-            case "--recordings", "--output", "--models", "--commit":
+            case "--recordings", "--output", "--models", "--commit", "--question-kinds":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -46,6 +50,13 @@
                             throw QualityCheckArgumentError(description: "知らないモデルです: \(name)")
                         }
                         return quizGenerationModel
+                    }
+                case "--question-kinds":
+                    options.questionKinds = try value.split(separator: ",").map { name in
+                        guard let questionKind = QuestionKind(rawValue: String(name)) else {
+                            throw QualityCheckArgumentError(description: "知らない問いの種類です: \(name)")
+                        }
+                        return questionKind
                     }
                 default:
                     options.commitHash = value

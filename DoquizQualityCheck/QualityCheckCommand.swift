@@ -61,8 +61,7 @@
                                     correctPageTexts: sampleReadingPageMarkups.map { sampleReadingCorrectPageText(pageMarkup: $0) },
                                     pageTextExtractor: ErrorReportingPageTextExtractor(pageTextExtractor: VisionPageTextExtractor(), writeFailure: { writeStandardError(text: $0) }),
                                     makeQuizEngine: makeQuizEngine,
-                                    // 4 種類の全部で作るのは、問いの種類ごとの出来を同じ録画で比べるため
-                                    questionKinds: QuestionKind.allCases,
+                                    questionKinds: options.questionKinds,
                                     modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
                                 )
                             )
