@@ -34,6 +34,10 @@ struct CapturedScreenExclusionTests {
         ほど短い間隔で鳴らした方が
         五
         """,
+        // 章の終わりのページ (文が 1 つだけ)
+        "三枝はそれきり灯台に戻らなかった。\n42",
+        // 英語の本で、単語の間の折り返しが空白と数字で終わる行のあるページ
+        "He moved to the city in 1999\nand opened a small shop on April 3\nwhere he sold old maps.",
         """
         第1章
         The keeper climbed the stairs at five,
@@ -60,10 +64,10 @@ struct CapturedScreenExclusionTests {
         "ライブラリ\nすべて\n岬の灯りと霧の日誌\n三枝\n読み終えた本\n並べ替え",
         // 読書アプリの設定の画面
         "表示の設定\n文字の大きさ\n背景の色\n行の間隔\n完了",
+        // 英語の本の目次 (点線とページの番号)
+        "Contents\nIntroduction ..... 3\nThe Lighthouse ..... 15",
         // 通知だけの画面 (読書アプリの外で通知を開いた時)
         "通知センター\nメッセージ\n千尋: 港に着きました\nカレンダー\n10:00 打ち合わせ",
-        // 帯の文のような、句読点が 1 つの短い文
-        "灯台の灯りを、いまも守る人の物語",
     ])
     func 本文でない画面は除く(pageText: String) {
         #expect(!isBodyPageText(pageText: pageText))
@@ -79,10 +83,12 @@ struct CapturedScreenExclusionTests {
         #expect(isBodyPageText(pageText: "霧の日は、灯りを、守る。\nライブラリ\n並べ替え\nすべて"))
     }
 
-    /// 本文の文の行の句読点がちょうど `bodyPageMinimumPunctuationCount` 個なら本文のページとみなし、1 つ少ないとみなさない (境界)。
+    /// 本文の文の行の句読点がちょうど `bodyPageMinimumPunctuationCount` 個 (1 つ) なら本文のページとみなし、1 つ少ない (無い) とみなさない (境界)。
+    /// 句読点が 1 つの帯の文のような画面は、本文のページを誤って除かないよう残す側に倒す。
     @Test func 句読点が下限ちょうどなら本文のページとみなす() {
-        #expect(isBodyPageText(pageText: "灯台守は毎朝、霧の濃さを書いた。"))
-        #expect(!isBodyPageText(pageText: "灯台守は毎朝、霧の濃さを書いた"))
+        #expect(isBodyPageText(pageText: "灯台守は毎朝霧の濃さを書いた。"))
+        #expect(isBodyPageText(pageText: "灯台の灯りを、いまも守る人の物語"))
+        #expect(!isBodyPageText(pageText: "灯台守は毎朝霧の濃さを書いた"))
     }
 
     /// 本文の文の行に数えるのは空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上の行で、1 文字少ない行は数えない (境界)。
@@ -101,6 +107,10 @@ struct CapturedScreenExclusionTests {
         #expect(isEntryLine(line: "はじめに・・・・3"))
         #expect(isEntryLine(line: "第２章　霧笛　４２"))
         #expect(!isEntryLine(line: "第２章　霧笛は４２"))
+        #expect(isEntryLine(line: "Introduction ..... 3"))
+        #expect(isEntryLine(line: "LIGHTHOUSE 15, 42"))
+        #expect(!isEntryLine(line: "He moved to the city in 1999"))
+        #expect(!isEntryLine(line: "and opened a small shop on April 3"))
         #expect(!isEntryLine(line: "祖父の日誌は1999"))
         #expect(!isEntryLine(line: "霧の濃い日は、灯りだけでは船に届かない。"))
     }
@@ -143,15 +153,36 @@ struct CapturedScreenExclusionTests {
 
     /// doquiz が前面にある間 (背面に移った日時が nil) は、doquiz が出ているとみなす。
     @Test func 前面にある間はdoquizが出ているとみなす() {
-        #expect(doquizIsShown(backgroundEnteredDateTime: nil, currentDateTime: Date(timeIntervalSince1970: 0)))
+        #expect(doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: nil, currentDateTime: Date(timeIntervalSince1970: 0)))
     }
 
     /// 背面に移ってから `doquizScreenSettleDuration` が経つまでは doquiz が出ているとみなし、ちょうど経った時からはみなさない (境界)。
     @Test func 背面に移ってから決めた時間が経つとdoquizが出ていないとみなす() {
         let backgroundEnteredDateTime = Date(timeIntervalSince1970: 1_000)
 
-        #expect(doquizIsShown(backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime))
-        #expect(doquizIsShown(backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime + doquizScreenSettleDuration - 0.001))
-        #expect(!doquizIsShown(backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime + doquizScreenSettleDuration))
+        #expect(doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime))
+        #expect(doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime + doquizScreenSettleDuration - 0.001))
+        #expect(!doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime + doquizScreenSettleDuration))
+    }
+
+    /// 偽の取り込みの時は、前面にある間でも背面に移った直後でも doquiz が出ていないとみなす (偽の取り込みは doquiz の画面を映さないため)。
+    @Test func 偽の取り込みの時はdoquizが出ていないとみなす() {
+        let backgroundEnteredDateTime = Date(timeIntervalSince1970: 1_000)
+
+        #expect(!doquizIsShown(usesFakeCapture: true, backgroundEnteredDateTime: nil, currentDateTime: backgroundEnteredDateTime))
+        #expect(!doquizIsShown(usesFakeCapture: true, backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime))
+    }
+
+    // MARK: - 背面に移った日時
+
+    /// 背面に移った時に今の日時を入れ、背面にある間に何度変わっても最初に移った日時を保ち、前面に戻り始めた時 (inactive を含む背面でない時) に nil に戻す。
+    @Test func 背面に移った日時は最初に移った日時を保ち前面に戻ると消す() {
+        let firstDateTime = Date(timeIntervalSince1970: 1_000)
+        let laterDateTime = Date(timeIntervalSince1970: 1_005)
+
+        #expect(nextDoquizBackgroundEnteredDateTime(isInBackground: true, previousBackgroundEnteredDateTime: nil, currentDateTime: firstDateTime) == firstDateTime)
+        #expect(nextDoquizBackgroundEnteredDateTime(isInBackground: true, previousBackgroundEnteredDateTime: firstDateTime, currentDateTime: laterDateTime) == firstDateTime)
+        #expect(nextDoquizBackgroundEnteredDateTime(isInBackground: false, previousBackgroundEnteredDateTime: firstDateTime, currentDateTime: laterDateTime) == nil)
+        #expect(nextDoquizBackgroundEnteredDateTime(isInBackground: false, previousBackgroundEnteredDateTime: nil, currentDateTime: laterDateTime) == nil)
     }
 }

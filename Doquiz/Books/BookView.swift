@@ -232,13 +232,12 @@ struct BookView: View {
                 PurchaseView(purchaseService: presentedPurchase.purchaseService)
             }
         )
-        // 背面に移った時だけ日時を残し、前面に戻り始めた時 (inactive を含む) に消す。背面にある間に何度変わっても、最初に移った日時を保つ。
         .onChange(of: scenePhase, initial: true) {
-            if scenePhase != .background {
-                doquizBackgroundEnteredDateTime = nil
-            } else if doquizBackgroundEnteredDateTime == nil {
-                doquizBackgroundEnteredDateTime = Date()
-            }
+            doquizBackgroundEnteredDateTime = nextDoquizBackgroundEnteredDateTime(
+                isInBackground: scenePhase == .background,
+                previousBackgroundEnteredDateTime: doquizBackgroundEnteredDateTime,
+                currentDateTime: Date()
+            )
         }
         // 読書中の画面とクイズの画面を閉じた時 (クイズを終えた・取り込みが途中で止まった・読書を終える保存に失敗した) に、ページの画像を捨てる。
         .onChange(of: readingSession == nil) {
@@ -307,15 +306,14 @@ struct BookView: View {
         return makeScreenCapture()
     }
 
-    /// 読書中に取り込んだ画面に doquiz が出ているかを返す (`saveCapturedPages` の `isShowingDoquiz`)。
-    /// 開発者メニューで偽の取り込みに切り替えている時は false を返す (偽の取り込みは doquiz の画面を映さず、doquiz が前面にある UI テストの間に画像を流すため)。
+    /// 読書中に取り込んだ画面に doquiz が出ているかを返す (`saveCapturedPages` の `isShowingDoquiz`)。判定は `doquizIsShown`。
     private func isShowingDoquizForReading() -> Bool {
         #if DEBUG
-            if usesFakeReading {
-                return false
-            }
+            return doquizIsShown(usesFakeCapture: usesFakeReading, backgroundEnteredDateTime: doquizBackgroundEnteredDateTime, currentDateTime: Date())
+        #else
+            // 偽の取り込みは開発者メニュー (DEBUG ビルドだけ) でしか選べないため。
+            return doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: doquizBackgroundEnteredDateTime, currentDateTime: Date())
         #endif
-        return doquizIsShown(backgroundEnteredDateTime: doquizBackgroundEnteredDateTime, currentDateTime: Date())
     }
 
     /// 読書で使う本文の抽出を作る。開発者メニューで偽の取り込みに切り替えている時は、決まった本文を返す偽の抽出を返す。

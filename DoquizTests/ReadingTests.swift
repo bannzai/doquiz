@@ -550,9 +550,9 @@ struct ReadingTests {
                 pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文です。続きを、読む。"),
                 modelContext: writingContext,
                 currentDateTime: { Date() },
-                // テストの制限時間 (1 分) より長く待たせ、待ちが取り消しで終わらなければテストが落ちるようにする。
                 isShowingDoquiz: { false },
                 recordExcludedScreen: { _ in },
+                // テストの制限時間 (1 分) より長く待たせ、待ちが取り消しで終わらなければテストが落ちるようにする。
                 pauseAfterEachImage: .seconds(600),
                 keepPageImage: { _ in },
                 save: writingContext.save

@@ -161,6 +161,21 @@ private let sampleReadingMatchRateLowerBound = 0.9
         #expect(result.questionEvidenceChecks.isEmpty)
     }
 
+    /// どの画面からも目次の本文を抽出した時は、ページを 1 つも足さず、録画の画面を本文でない画面 (`notBodyText`) として、抽出した本文とともに通しの結果に残すことを確かめる。
+    @Test func 本文でない画面は除いた画面として通しの結果に残る() async throws {
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            correctPageTexts: correctPageTexts,
+            pageTextExtractor: FixedPageTextExtractor(pageText: "目次\nはじめに……3"),
+            makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(result.capturedPageMatches.isEmpty)
+        #expect(!result.excludedScreens.isEmpty)
+        #expect(result.excludedScreens.allSatisfy { $0 == ExcludedCapturedScreen(text: "目次\nはじめに……3", reason: .notBodyText) })
+    }
+
     /// 根拠の引用が正解の本文に (空白と改行を除いて) 含まれる問いには true、含まれない問いには false が返ることを確かめる。
     ///
     /// 文字認識を動かさずに、どの画面からも決まった本文を抽出したことにして確かめる。

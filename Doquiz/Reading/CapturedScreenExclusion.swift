@@ -26,13 +26,31 @@ nonisolated struct ExcludedCapturedScreen: Codable, Equatable {
 /// その 1 秒に、アプリを切り替える動きの間を足して 2 秒にした。切り替える動きの長さは実機で計測していない。
 let doquizScreenSettleDuration: TimeInterval = 2
 
+/// doquiz の前面・背面が変わった時に、doquiz が背面に移った日時の新しい値を返す。
+///
+/// - Parameters:
+///   - isInBackground: doquiz が背面にあるか。前面に戻り始めた時 (inactive) は false
+///   - previousBackgroundEnteredDateTime: これまでの背面に移った日時。前面にある間は nil
+///   - currentDateTime: 今の日時
+/// - Returns: 背面にない時は nil。背面にある時は、これまでの日時があればそれを保ち (背面にある間に何度変わっても、最初に移った日時を使うため)、無ければ今の日時
+func nextDoquizBackgroundEnteredDateTime(isInBackground: Bool, previousBackgroundEnteredDateTime: Date?, currentDateTime: Date) -> Date? {
+    guard isInBackground else {
+        return nil
+    }
+    return previousBackgroundEnteredDateTime ?? currentDateTime
+}
+
 /// 取り込んだ画面に doquiz (か、doquiz の上に出た iOS の表示) が出ているとみなすかを返す。
 ///
 /// - Parameters:
+///   - usesFakeCapture: 開発者メニューで偽の取り込みに切り替えているか。偽の取り込みは doquiz の画面を映さず、doquiz が前面にある UI テストの間に画像を流すため、true の時は false を返す
 ///   - backgroundEnteredDateTime: doquiz が背面に移った日時。doquiz が前面にある間 (iOS の表示が上に出ている間を含む) は nil
 ///   - currentDateTime: 今の日時
-/// - Returns: 前面にある時と、背面に移ってから `doquizScreenSettleDuration` が経つまでは true
-func doquizIsShown(backgroundEnteredDateTime: Date?, currentDateTime: Date) -> Bool {
+/// - Returns: 偽の取り込みでない時に、前面にある間と、背面に移ってから `doquizScreenSettleDuration` が経つまでは true
+func doquizIsShown(usesFakeCapture: Bool, backgroundEnteredDateTime: Date?, currentDateTime: Date) -> Bool {
+    if usesFakeCapture {
+        return false
+    }
     guard let backgroundEnteredDateTime else {
         return true
     }
@@ -76,9 +94,9 @@ nonisolated let bodySentenceLineMinimumCharacterCount = 6
 
 /// 本文のページとみなすのに要る、本文の文の行にある句読点 (`bodySentencePunctuations`) の数の下限。
 ///
-/// 2 にしたのは、本文のページは文が続くため句読点が 2 つ以上あり、表紙の帯の文・見出し・ボタンは句読点が 1 つ以下のことが多いため。
-/// 本文のページを誤って除く方が、関係の無い画面を残すより害が大きいため、本文のページが満たさない数にはしない。
-nonisolated let bodyPageMinimumPunctuationCount = 2
+/// 1 にしたのは、章の終わりのページのように文が 1 つだけの本文のページも残すため (本文のページを誤って除く方が、関係の無い画面を残すより害が大きい)。
+/// 表紙・見出し・目次・読書アプリの一覧や設定の画面・ボタンは句読点の無い短い行が並ぶため、1 つでも見分けられる。句読点のある帯の文のような画面は残る。
+nonisolated let bodyPageMinimumPunctuationCount = 1
 
 /// 本文の文の句読点として数える文字。日本語の句読点と、英語の本の句読点。
 nonisolated let bodySentencePunctuations: Set<Character> = ["。", "、", "．", "，", "！", "？", ".", ",", "!", "?"]
@@ -102,12 +120,18 @@ nonisolated func isBodySentenceLine(line: String) -> Bool {
     nonWhitespaceCharacterCount(text: line) >= bodySentenceLineMinimumCharacterCount && !isEntryLine(line: line)
 }
 
-/// `line` が目次か索引の項目の行 (項目の後ろに、空白か点線を挟んでページの番号が続く行) かを返す。
+/// `line` が目次か索引の項目の行 (項目の後ろに、点線か空白を挟んでページの番号が続く行) かを返す。
 ///
-/// 例: 「第1章 習慣のループ……15」「おやすみモード 12, 45」「第一章 灯台 一五」。番号は算用数字と漢数字で、索引の「12, 45」のように並ぶ番号も含む。
-/// 番号の前に空白か点線が要るのは、本文の行が「…は1999」のように数字で折り返す時を項目の行にしないため。
+/// 例: 「第1章 習慣のループ……15」「おやすみモード 12, 45」「第一章 灯台 一五」「Introduction ..... 3」。番号は算用数字と漢数字で、索引の「12, 45」のように並ぶ番号も含む。
+/// 番号の前に点線か空白が要るのは、本文の行が「…は1999」のように数字で折り返す時を項目の行にしないため。
+/// 空白だけを挟む時は、英字の小文字を含む行を項目の行にしない。英語の本の本文は単語の間で折り返すため、「in 1999」「on April 3」のように空白と数字で終わる行がある
+/// (英語の目次と索引は、点線で区切るか、大文字の見出しの語が並ぶことが多い)。
 nonisolated func isEntryLine(line: String) -> Bool {
-    line.firstMatch(of: #/[\s…‥・\.．]+[0-9０-９〇一二三四五六七八九十百千]+([,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#) != nil
+    if line.firstMatch(of: #/[…‥・\.．]{2,}\s*[0-9０-９〇一二三四五六七八九十百千]+([,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#) != nil {
+        return true
+    }
+    return line.firstMatch(of: #/[a-z]/#) == nil
+        && line.firstMatch(of: #/\s+[0-9０-９〇一二三四五六七八九十百千]+([,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#) != nil
 }
 
 /// `text` から空白と改行を除いた文字数を返す。
