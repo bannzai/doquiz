@@ -321,8 +321,6 @@
                 .padding()
                 .background(.bar)
             }
-            // 子の文字を含む 1 つの要素にして識別子を付ける (付けないと、識別子が子の要素に散って UI テストから表示が出たかを見分けられなかった。録画の workflow の run 46883668503)
-            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("sample_reading_app_controls")
         }
     }
@@ -346,8 +344,6 @@
                 .padding(.horizontal, 8)
                 Spacer()
             }
-            // 子の文字を含む 1 つの要素にして識別子を付ける (付けないと、識別子が子の要素に散って UI テストから表示が出たかを見分けられなかった。録画の workflow の run 46883668503)
-            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("sample_reading_system_notification")
         }
     }

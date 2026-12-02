@@ -56,8 +56,7 @@ final class SampleReadingTests: XCTestCase {
     }
 
     /// 起動直後の一覧から開発者メニューの見本の読書の画面を開き、`bookID` の本と `writingDirection` の書き方の向きを選んで読み始め、
-    /// 1 ページ目から最後のページまでめくる。めくるたびにページ番号を確かめ、1 ページ目と 2 ページ目と、
-    /// 本文の上に表示 (読書アプリの操作中の表示・通知) が出たページを開いた直後の画面を添付する。
+    /// 1 ページ目から最後のページまでめくる。めくるたびにページ番号を確かめ、1 ページ目と 2 ページ目と、最後の 2 ページの画面を添付する。
     /// 最後にページを触ってメニューを出し、メニューの画面を添付してから閉じる。
     /// - Parameters:
     ///   - bookID: 設定の画面で選ぶ本 (`SampleReadingBook.id`)。本を選ぶと、その本を録画する向きとルビになる
@@ -101,11 +100,9 @@ final class SampleReadingTests: XCTestCase {
             swipeToNextPage(app)
             assertPageNumber(app: app, pageNumber: pageNumber, pageCount: pageCount)
             // 索引と奥付 (出典のある本の最後の 2 ページ) も添付する。出典の無い本は最後の 2 ページも本文で、添付が増えるだけ
-            // 表示が出たかは画面の要素で見分ける (表示の出るページの位置はアプリの定義にあり、UI テストから読めないため)
-            if pageNumber == 2 || pageNumber >= pageCount - 1
-                || app.descendants(matching: .any)["sample_reading_app_controls"].exists
-                || app.descendants(matching: .any)["sample_reading_system_notification"].exists
-            {
+            // 本文の上の表示 (2 秒で消える) の画面は添付しない。ページ番号を確かめた後の添付が表示の消えた後になることがあり、
+            // 添付で確かめられないため (録画の workflow の run 46944836652)。表示は録画のフレームで確かめる
+            if pageNumber == 2 || pageNumber >= pageCount - 1 {
                 attachScreenshot(app: app, name: "\(screenshotNamePrefix)-page-\(pageNumber)")
             }
             sleep(pageNumber == pageCount ? edgePageDwellSeconds : pageDwellSeconds)
