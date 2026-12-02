@@ -5,7 +5,7 @@
 
     /// 品質チェックのコマンドの引数を読んだ値。
     nonisolated struct QualityCheckOptions: Equatable {
-        /// 見本の録画 (`sample-reading-<書き方の向き>.mp4`) を置いたディレクトリ。
+        /// 見本の録画 (`sampleReadingRecordingFileName` の名前のファイル) を置いたディレクトリ。
         var recordingsDirectoryURL = URL(filePath: "DoquizTests/SampleReadingRecordings")
         /// 報告 (`report.json`・`report.txt`) を書き出すディレクトリ。
         var outputDirectoryURL = URL(filePath: "tmp/quality-check")
@@ -13,6 +13,11 @@
         var usesFakeModel = false
         /// 動かすモデル。既定は全部。PCC を最後にするのは、PCC が使えない環境で失敗しても、ほかのモデルの結果を先に報告に残すため。
         var quizGenerationModels: [QuizGenerationModel] = [.onDevice, .openAI, .gemini, .privateCloudCompute]
+        /// 作った問いを採点するモデル (`gradeQuestion`)。偽のモデルの時は採点しない。
+        ///
+        /// 既定を端末内のモデルにしたのは、API キーの要らないモデルで、bannzai-mbp-3 でもキーを渡さずに採点できるため。
+        /// 問いを作るモデルと同じモデルで採点してよいかの実測は `documents/quality-check-macos.md` の「採点役のモデル」。
+        var graderModel = QuizGenerationModel.onDevice
         /// 報告に書く commit。
         var commitHash: String?
     }
@@ -23,6 +28,7 @@
     /// - `--output <ディレクトリ>`: 報告を書き出すディレクトリ (既定は git 管理外の `tmp/quality-check`)
     /// - `--fake-model`: 偽のモデルで動かす
     /// - `--models <名前,…>`: 動かすモデルを `QuizGenerationModel` の生の値で絞る (例: `onDevice,privateCloudCompute`)
+    /// - `--grader-model <名前>`: 作った問いを採点するモデルを `QuizGenerationModel` の生の値で選ぶ (既定は `onDevice`)
     /// - `--commit <hash>`: 報告に書く commit
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
@@ -31,7 +37,7 @@
             switch argument {
             case "--fake-model":
                 options.usesFakeModel = true
-            case "--recordings", "--output", "--models", "--commit":
+            case "--recordings", "--output", "--models", "--grader-model", "--commit":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -47,6 +53,11 @@
                         }
                         return quizGenerationModel
                     }
+                case "--grader-model":
+                    guard let graderModel = QuizGenerationModel(rawValue: value) else {
+                        throw QualityCheckArgumentError(description: "知らないモデルです: \(value)")
+                    }
+                    options.graderModel = graderModel
                 default:
                     options.commitHash = value
                 }

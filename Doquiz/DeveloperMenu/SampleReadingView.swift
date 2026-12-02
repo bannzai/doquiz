@@ -11,12 +11,14 @@
     /// 最後のページを開いた時に止めると、めくりの途中で録画が終わり、最後のページが落ち着いた画面が動画に入らないため。
     private let sampleReadingLogger = Logger(subsystem: "app.bannzai.doquiz", category: "sample-reading")
 
-    /// 開発者メニューから開く、見本の読書の画面の設定。書き方の向き・ルビ・ページ番号を選んで、見本の本を読み始める。
+    /// 開発者メニューから開く、見本の読書の画面の設定。本・書き方の向き・ルビ・ページ番号を選んで、見本の本を読み始める。
     ///
     /// 電子書籍のアプリで起きること (縦書きと横書き・ルビ・横に送るページめくり・ページ番号・触ると出るメニュー) を、
     /// 正解の本文が分かっている見本の本で再現し、その画面の録画から問いまでを通しで確かめるために使う (`runSampleReadingPipeline`)。
     /// ほかの会社の読書アプリの名前・ロゴ・見た目は写さない。
     struct SampleReadingSettingsView: View {
+        /// 読む本。既定をこのアプリのために書いた本にしているのは、本文のページだけの短い本から確かめ始めるため。
+        @State private var book = sampleReadingMisakiBook
         /// 読む時の書き方の向き。既定を横書きにしているのは、本文の抽出が先に確かめられた向き (`VisionPageTextExtractorTests`) から始めるため。
         @State private var writingDirection = SampleReadingWritingDirection.horizontal
         /// ルビを付けるか。既定で付けるのは、電子書籍の多くの本文にルビがあり、録画にもルビが映る形を既定にするため。
@@ -28,6 +30,27 @@
 
         var body: some View {
             List {
+                Section {
+                    ForEach(sampleReadingBooks) { sampleReadingBook in
+                        Button {
+                            book = sampleReadingBook
+                            // 本を選んだ時は、その本を録画する向きとルビにする (録画の workflow の UI テストが、本を選ぶだけで録画と同じ画面にするため)
+                            writingDirection = sampleReadingBook.recordedWritingDirections[0]
+                            showsRuby = sampleReadingBook.showsRuby
+                        } label: {
+                            HStack {
+                                Text(verbatim: "\(sampleReadingBook.title) (\(sampleReadingBook.author))")
+                                Spacer()
+                                if sampleReadingBook.id == book.id {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("sample_reading_book_\(sampleReadingBook.id)")
+                    }
+                } header: {
+                    Text(verbatim: "本")
+                }
                 Section {
                     Picker(selection: $writingDirection) {
                         Text(verbatim: "横書き").tag(SampleReadingWritingDirection.horizontal)
@@ -46,7 +69,7 @@
                     }
                     .accessibilityIdentifier("sample_reading_shows_page_number")
                 } header: {
-                    Text(verbatim: sampleReadingBookTitle)
+                    Text(verbatim: book.title)
                 } footer: {
                     Text(verbatim: "横書きは左へ 縦書きは右へ送ると次のページに進む\nページを軽く触るとメニューが出る")
                 }
@@ -61,43 +84,60 @@
             }
             .navigationTitle(Text(verbatim: "見本の読書の画面"))
             .fullScreenCover(isPresented: $isReading) {
-                SampleReadingView(writingDirection: writingDirection, showsRuby: showsRuby, showsPageNumber: showsPageNumber)
+                SampleReadingView(book: book, writingDirection: writingDirection, showsRuby: showsRuby, showsPageNumber: showsPageNumber)
             }
         }
     }
 
     /// 見本の本を、電子書籍のアプリのようにページをめくって読む画面。
     ///
-    /// 本文の外に文字を出さない (ページ番号は、本文の抽出が本文でない行として除く下端の帯に置く。`isNonBodyLine`)。
+    /// ページは `sampleReadingPages` の順に並べる。出典のある本は、表紙・目次・索引・奥付のページと、本文のページの上に出す表示
+    /// (読書アプリの操作中の表示・iOS の通知に似た表示。ページを開いてから `sampleReadingOverlayVisibleSeconds` 秒だけ出す) を含む。
+    /// ページ番号は、本文の抽出が本文でない行として除く下端の帯に置く (`isNonBodyLine`)。
     /// メニュー (本の名前と閉じるボタン) は、ページを触った時だけ出す。
     struct SampleReadingView: View {
+        /// 読む本。
+        let book: SampleReadingBook
         /// 書き方の向き。
         let writingDirection: SampleReadingWritingDirection
         /// ルビを付けるか。
         let showsRuby: Bool
         /// 下端にページ番号を出すか。
         let showsPageNumber: Bool
-        /// 開いているページの `sampleReadingPageMarkups` の中の位置。
+        /// 開いているページの `pages` の中の位置。
         @State private var pageIndex = 0
+        /// 開いているページの上の表示 (`SampleReadingPage.overlay`) を出しているか。
+        @State private var showsOverlay = false
         /// メニューを出しているか。開いた時は出さない (電子書籍のアプリと同じく、本文だけの画面から読み始めるため)。
         @State private var showsMenu = false
         /// 画面を閉じる操作。
         @Environment(\.dismiss) private var dismiss
+
+        /// 画面に並べるページ。読む順。
+        private var pages: [SampleReadingPage] {
+            sampleReadingPages(book: book)
+        }
 
         var body: some View {
             ZStack {
                 // 白より少し黄みのある紙の色。電子書籍のアプリの初期の背景に近い色にしている。
                 Color(red: 0.98, green: 0.97, blue: 0.94).ignoresSafeArea()
                 TabView(selection: $pageIndex) {
-                    ForEach(sampleReadingPageMarkups.indices, id: \.self) { index in
-                        SampleReadingPageText(
-                            attributedPage: sampleReadingAttributedPage(
-                                pageMarkup: sampleReadingPageMarkups[index],
-                                writingDirection: writingDirection,
-                                showsRuby: showsRuby
-                            ),
-                            writingDirection: writingDirection
-                        )
+                    ForEach(pages.indices, id: \.self) { index in
+                        Group {
+                            if pages[index].kind == .body {
+                                SampleReadingPageText(
+                                    attributedPage: sampleReadingAttributedPage(
+                                        pageMarkup: pages[index].markup,
+                                        writingDirection: writingDirection,
+                                        showsRuby: showsRuby
+                                    ),
+                                    writingDirection: writingDirection
+                                )
+                            } else {
+                                SampleReadingFrontOrBackMatterPage(page: pages[index])
+                            }
+                        }
                         .padding(sampleReadingTextInsets)
                         .tag(index)
                     }
@@ -110,6 +150,17 @@
                     showsMenu.toggle()
                 }
                 .accessibilityIdentifier("sample_reading_pages")
+                if showsOverlay, let overlay = pages[pageIndex].overlay {
+                    switch overlay {
+                    case .readingAppControls:
+                        SampleReadingAppControlsOverlay(
+                            lines: sampleReadingReadingAppControlsLines(book: book, pageNumber: pageIndex + 1, pageCount: pages.count),
+                            progress: Double(pageIndex + 1) / Double(pages.count)
+                        )
+                    case .systemNotification:
+                        SampleReadingSystemNotificationOverlay()
+                    }
+                }
                 VStack {
                     if showsMenu {
                         HStack {
@@ -122,7 +173,7 @@
                             .accessibilityLabel(Text(verbatim: "閉じる"))
                             .accessibilityIdentifier("sample_reading_close")
                             Spacer()
-                            Text(verbatim: sampleReadingBookTitle)
+                            Text(verbatim: book.title)
                                 .font(.headline)
                             Spacer()
                         }
@@ -131,7 +182,7 @@
                     }
                     Spacer()
                     if showsPageNumber {
-                        Text(verbatim: "\(pageIndex + 1) / \(sampleReadingPageMarkups.count)")
+                        Text(verbatim: "\(pageIndex + 1) / \(pages.count)")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             // 8pt は、ページ番号を安全な領域の下端の近くに置き、本文の枠の下の余白 (`sampleReadingTextInsets` の 64pt) の中に収めて、
@@ -145,7 +196,12 @@
                 sampleReadingLogger.notice("sample reading opened")
             }
             .task(id: pageIndex) {
-                guard pageIndex == sampleReadingPageMarkups.count - 1 else { return }
+                showsOverlay = pages[pageIndex].overlay != nil
+                guard (try? await Task.sleep(for: .seconds(sampleReadingOverlayVisibleSeconds))) != nil else { return }
+                showsOverlay = false
+            }
+            .task(id: pageIndex) {
+                guard pageIndex == pages.count - 1 else { return }
                 // 3 秒は、録画の workflow が止める前に、最後のページが落ち着いた画面が録画に書かれるのを待つ長さ
                 // (めくりの動きは 0.5 秒ほどで終わる。https://github.com/bannzai/doquiz/actions/runs/46373103229 の録画で実測)。
                 // ページを戻すと task が取り消され、合図を書かない。
@@ -154,6 +210,12 @@
             }
         }
     }
+
+    /// 本文のページの上の表示を、ページを開いてから出しておく秒数。
+    ///
+    /// 2 秒は、録画から 1 秒ごとに取り出す画面 (`readingPauseAfterEachImage`) に、表示のある画面と無い画面の両方が入る長さ
+    /// (UI テストは各ページで 3 秒止まる。`DoquizUITests/SampleReadingTests.swift` の `pageDwellSeconds`)。読書アプリのメニューや通知も、出てしばらくすると消える。
+    let sampleReadingOverlayVisibleSeconds = 2
 
     /// 見本の読書の画面で、安全な領域から本文の枠までの余白。
     ///
@@ -194,7 +256,7 @@
         /// 書き方の向き。
         var writingDirection = SampleReadingWritingDirection.horizontal
 
-        /// view の枠いっぱいに本文を描く。枠に収まらない文は描かない (見本の本文は収まる量にしている。`sampleReadingPageMarkups`)。
+        /// view の枠いっぱいに本文を描く。枠に収まらない文は描かない (見本の本文は収まる量にしている。`SampleReadingBook.bodyPageMarkups`)。
         override func draw(_ rect: CGRect) {
             guard let context = UIGraphicsGetCurrentContext() else { return }
             // Core Text は左下を原点に描くため、UIKit の左上を原点にした座標を上下に反転してから描く。
@@ -202,6 +264,86 @@
             context.translateBy(x: 0, y: bounds.height)
             context.scaleBy(x: 1, y: -1)
             CTFrameDraw(sampleReadingFrame(attributedPage: attributedPage, writingDirection: writingDirection, size: bounds.size), context)
+        }
+    }
+
+    /// 見本の本の、本文でないページ (表紙・目次・索引・奥付) を横書きで描く。
+    ///
+    /// 本文より小さい文字にするのは、奥付の行 (底本・入力者・校正者・青空文庫の記載) が 1 画面に収まるようにするため。
+    struct SampleReadingFrontOrBackMatterPage: View {
+        /// 描くページ。
+        let page: SampleReadingPage
+
+        var body: some View {
+            Text(verbatim: page.markup)
+                // 表紙は本の名前と著者を大きく真ん中に、ほかは小さい文字で上から並べる (本の体裁に近づけるため)
+                .font(page.kind == .cover ? .title : .system(size: 13))
+                .multilineTextAlignment(page.kind == .cover ? .center : .leading)
+                .foregroundStyle(Color(red: 0.1, green: 0.1, blue: 0.1))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: page.kind == .cover ? .center : .topLeading)
+        }
+    }
+
+    /// 読書アプリの操作中の画面に似た表示 (上のバー・下のバーと進み具合)。ほかの会社の読書アプリの名前・ロゴ・見た目は写さない。
+    struct SampleReadingAppControlsOverlay: View {
+        /// 上のバーと下のバーに出す行 (`sampleReadingReadingAppControlsLines`)。
+        let lines: (top: [String], bottom: [String])
+        /// 読み進めた割合 (0 から 1)。
+        let progress: Double
+
+        var body: some View {
+            VStack(spacing: 0) {
+                HStack {
+                    Text(verbatim: lines.top[0])
+                    Spacer()
+                    Text(verbatim: lines.top[1]).font(.headline)
+                    Spacer()
+                    Text(verbatim: lines.top[2])
+                }
+                .padding()
+                .background(.bar)
+                Spacer()
+                VStack(spacing: 8) {
+                    ProgressView(value: progress)
+                    HStack {
+                        Text(verbatim: lines.bottom[0])
+                        Spacer()
+                        Text(verbatim: lines.bottom[1])
+                    }
+                    .font(.footnote)
+                    HStack {
+                        ForEach(lines.bottom.dropFirst(2), id: \.self) { menuName in
+                            Text(verbatim: menuName).frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+                .padding()
+                .background(.bar)
+            }
+            .accessibilityIdentifier("sample_reading_app_controls")
+        }
+    }
+
+    /// iOS の通知に似た表示 (上端に出る角の丸い帯)。
+    struct SampleReadingSystemNotificationOverlay: View {
+        var body: some View {
+            VStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text(verbatim: sampleReadingSystemNotificationLines[0]).font(.footnote)
+                        Spacer()
+                        Text(verbatim: sampleReadingSystemNotificationLines[1]).font(.footnote)
+                    }
+                    .foregroundStyle(.secondary)
+                    Text(verbatim: sampleReadingSystemNotificationLines[2]).font(.subheadline.bold())
+                    Text(verbatim: sampleReadingSystemNotificationLines[3]).font(.subheadline)
+                }
+                .padding(12)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+                .padding(.horizontal, 8)
+                Spacer()
+            }
+            .accessibilityIdentifier("sample_reading_system_notification")
         }
     }
 

@@ -1,7 +1,9 @@
 name: sample-reading-recording
 
-# 開発者メニューの見本の読書の画面を、横書きと縦書きでめくる間の iOS Simulator の画面を録画し、artifact `sample-reading-recordings` に残す。
-# 録画から問いまでを通しで動かすテスト (DoquizTests/SampleReadingPipelineTests.swift) は、この録画を DoquizTests/SampleReadingRecordings/ に置いて使う:
+# 開発者メニューの見本の読書の画面を、見本の本ごとに (Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings) めくる間の
+# iOS Simulator の画面を録画し、artifact `sample-reading-recordings` に残す。
+# 録画は DoquizTests/SampleReadingRecordings/ に置く。録画から問いまでを通しで動かすテスト (DoquizTests/SampleReadingPipelineTests.swift) は
+# このアプリのために書いた本 (misaki) の録画を、品質チェック (documents/quality-check-macos.md) は全部の録画を使う:
 #   gh run download <run ID> -n sample-reading-recordings -D tmp/sample-reading-recordings
 #   cp tmp/sample-reading-recordings/sample-reading-*.mp4 DoquizTests/SampleReadingRecordings/
 # めくる操作は DoquizUITests/SampleReadingTests.swift、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
@@ -27,8 +29,8 @@ jobs:
   record:
     # iOS 27 の SDK が要るため、ci.yml と同じく Xcode 27 が入っている xcode-27 の image を使う。
     runs-on: xcode-27
-    # ci.yml の build-and-test と同じく、ビルドと Simulator の起動を含めて 45 分で止める (録画する UI テストは 2 本だけで、それより短い)。
-    timeout-minutes: 45
+    # ビルドと Simulator の起動 (20 分ほど) に、録画する UI テスト 6 本 (このアプリのために書いた本は 1 本 1 分ほど、青空文庫の本は 25 ページ前後を 3 秒ずつめくるため 1 本 2〜3 分ほど) を足して、余裕を持たせた長さ。
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -111,8 +113,13 @@ jobs:
             fi
             kill "$log_pid"
           }
-          record horizontal "test横書きの見本の本を最後のページまでめくれる"
-          record vertical "test縦書きの見本の本を最後のページまでめくれる"
+          # 1 つ目の引数は録画のファイルの名前 (sampleReadingRecordingFileName と同じ sample-reading-<本>-<向き>.mp4) の <本>-<向き>
+          record misaki-horizontal "test横書きの見本の本を最後のページまでめくれる"
+          record misaki-vertical "test縦書きの見本の本を最後のページまでめくれる"
+          record gakumon-horizontal "test学問のすすめを最後のページまでめくれる"
+          record kagakusha-vertical "test科学者とあたまを最後のページまでめくれる"
+          record kojinshugi-horizontal "test私の個人主義を最後のページまでめくれる"
+          record kumonoito-vertical "test蜘蛛の糸を最後のページまでめくれる"
           ls -l tmp/sample-reading-recordings
       - name: 録画を残す
         if: ${{ !cancelled() }}

@@ -1,13 +1,10 @@
 import XCTest
 
-/// 開発者メニューの見本の読書の画面を開き、横書きと縦書きで最後のページまでめくれることを確かめる UI テスト。
+/// 開発者メニューの見本の読書の画面を開き、見本の本ごとに、録画する書き方の向きで最後のページまでめくれることを確かめる UI テスト。
 ///
 /// 見本の録画を作る workflow (`.github/workflows/sample-reading-recording.yml`) も、このテストを動かしている間の Simulator の画面を録画する。
 /// そのため、各ページで止まる時間 (`pageDwellSeconds`) を取りながらめくる。
 final class SampleReadingTests: XCTestCase {
-    /// 見本の本のページ数。`sampleReadingPageMarkups` の数と同じ (UI テストはアプリの定義を読めないため、ここに書く)。
-    private let pageCount = 5
-
     /// 各ページを開いたまま止まる秒数。
     ///
     /// 3 秒にした理由: 録画から本文を抽出する時は 1 秒ごとの画面を使う (`readingPauseAfterEachImage`) ため、
@@ -30,9 +27,23 @@ final class SampleReadingTests: XCTestCase {
         add(attachment)
     }
 
-    /// ページ番号の表示が `pageNumber` ページ目になるまで待つ。待ちの上限を過ぎても違う時はテストを失敗にする。
+    /// ページ番号の表示 (「1 / 22」の形) から、本の全部のページ数を返す。読めない時はテストを失敗にして 0 を返す。
+    ///
+    /// ページ数を表示から読むのは、UI テストがアプリの本の定義 (`sampleReadingPages`) を読めないため。
     @MainActor
-    private func assertPageNumber(app: XCUIApplication, pageNumber: Int) {
+    private func readPageCount(app: XCUIApplication) -> Int {
+        let pageNumberText = app.staticTexts["sample_reading_page_number"]
+        XCTAssertTrue(pageNumberText.waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        guard let pageCount = pageNumberText.label.split(separator: " / ").last.flatMap({ Int($0) }) else {
+            XCTFail("ページ番号の表示からページ数を読めなかった (表示: \(pageNumberText.label))")
+            return 0
+        }
+        return pageCount
+    }
+
+    /// ページ番号の表示が、`pageCount` ページのうち `pageNumber` ページ目になるまで待つ。待ちの上限を過ぎても違う時はテストを失敗にする。
+    @MainActor
+    private func assertPageNumber(app: XCUIApplication, pageNumber: Int, pageCount: Int) {
         let pageNumberText = app.staticTexts["sample_reading_page_number"]
         XCTAssertEqual(
             XCTWaiter().wait(
@@ -44,15 +55,25 @@ final class SampleReadingTests: XCTestCase {
         )
     }
 
-    /// 起動直後の一覧から開発者メニューの見本の読書の画面を開き、`writingDirection` の書き方の向きを選んで読み始め、
-    /// 1 ページ目から最後のページまでめくる。めくるたびにページ番号を確かめ、1 ページ目と 2 ページ目の画面を添付する。
+    /// 起動直後の一覧から開発者メニューの見本の読書の画面を開き、`bookID` の本と `writingDirection` の書き方の向きを選んで読み始め、
+    /// 1 ページ目から最後のページまでめくる。めくるたびにページ番号を確かめ、1 ページ目と 2 ページ目と、
+    /// 本文の上に表示が出るページ (`overlayPageNumbers`) を開いた直後の画面を添付する。
     /// 最後にページを触ってメニューを出し、メニューの画面を添付してから閉じる。
     /// - Parameters:
-    ///   - writingDirection: 設定の画面で選ぶ向きの名前 (「横書き」か「縦書き」)
+    ///   - bookID: 設定の画面で選ぶ本 (`SampleReadingBook.id`)。本を選ぶと、その本を録画する向きとルビになる
+    ///   - writingDirection: 本を選んだ後に設定の画面で選ぶ向きの名前 (「横書き」か「縦書き」)
     ///   - swipeToNextPage: 次のページへ送る操作。横書きは左へ、縦書きは右へ送る
+    ///   - overlayPageNumbers: 本文の上に表示が出るページの番号 (`sampleReadingReadingAppControlsBodyPageIndex` と
+    ///     `sampleReadingSystemNotificationBodyPageIndex` に、表紙と目次の 2 ページを足した番号)。表示の無い本は空
     ///   - screenshotNamePrefix: 添付する画面の名前の頭
     @MainActor
-    private func readSampleBook(writingDirection: String, swipeToNextPage: (XCUIApplication) -> Void, screenshotNamePrefix: String) {
+    private func readSampleBook(
+        bookID: String,
+        writingDirection: String,
+        swipeToNextPage: (XCUIApplication) -> Void,
+        overlayPageNumbers: [Int],
+        screenshotNamePrefix: String
+    ) {
         let app = launchAppWithInMemoryStore()
         // GitHub の runner の Simulator は起動直後の描画が遅いことがあるため、待ちの上限を長めに取る (ScreenshotTests と同じ値)。
         XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: 30))
@@ -66,18 +87,24 @@ final class SampleReadingTests: XCTestCase {
         }
         sampleReadingEntrance.tap()
 
-        XCTAssertTrue(app.buttons[writingDirection].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        XCTAssertTrue(app.buttons["sample_reading_book_\(bookID)"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        app.buttons["sample_reading_book_\(bookID)"].tap()
         app.buttons[writingDirection].tap()
+        // 開始のボタンは設定の一覧の下の方にあり、本の行が増えて画面の外に出ることがあるため、出るまで送る (回数は開発者メニューと同じ)
+        for _ in 0..<10 where !app.buttons["sample_reading_start"].isHittable {
+            app.swipeUp()
+        }
         app.buttons["sample_reading_start"].tap()
-        assertPageNumber(app: app, pageNumber: 1)
+        let pageCount = readPageCount(app: app)
+        assertPageNumber(app: app, pageNumber: 1, pageCount: pageCount)
         attachScreenshot(app: app, name: "\(screenshotNamePrefix)-page-1")
         sleep(edgePageDwellSeconds)
 
         for pageNumber in 2...pageCount {
             swipeToNextPage(app)
-            assertPageNumber(app: app, pageNumber: pageNumber)
-            if pageNumber == 2 {
-                attachScreenshot(app: app, name: "\(screenshotNamePrefix)-page-2")
+            assertPageNumber(app: app, pageNumber: pageNumber, pageCount: pageCount)
+            if pageNumber == 2 || overlayPageNumbers.contains(pageNumber) {
+                attachScreenshot(app: app, name: "\(screenshotNamePrefix)-page-\(pageNumber)")
             }
             sleep(pageNumber == pageCount ? edgePageDwellSeconds : pageDwellSeconds)
         }
@@ -90,15 +117,58 @@ final class SampleReadingTests: XCTestCase {
         XCTAssertTrue(app.buttons["sample_reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
     }
 
-    /// 横書きの見本の本を、左へ送りながら最後のページまでめくれることを確かめる。
+    /// 本文の上に表示が出るページの番号 (表紙と目次の後ろの、本文の 3 ページ目と 6 ページ目)。出典のある本 (青空文庫の本) に使う。
+    private let aozoraOverlayPageNumbers = [5, 8]
+
+    /// このアプリのために書いた見本の本を、横書きで左へ送りながら最後のページまでめくれることを確かめる。
     @MainActor
     func test横書きの見本の本を最後のページまでめくれる() {
-        readSampleBook(writingDirection: "横書き", swipeToNextPage: { $0.swipeLeft() }, screenshotNamePrefix: "sample-reading-horizontal")
+        readSampleBook(
+            bookID: "misaki", writingDirection: "横書き", swipeToNextPage: { $0.swipeLeft() }, overlayPageNumbers: [], screenshotNamePrefix: "sample-reading-misaki-horizontal"
+        )
     }
 
-    /// 縦書きの見本の本を、右へ送りながら最後のページまでめくれることを確かめる。
+    /// このアプリのために書いた見本の本を、縦書きで右へ送りながら最後のページまでめくれることを確かめる。
     @MainActor
     func test縦書きの見本の本を最後のページまでめくれる() {
-        readSampleBook(writingDirection: "縦書き", swipeToNextPage: { $0.swipeRight() }, screenshotNamePrefix: "sample-reading-vertical")
+        readSampleBook(
+            bookID: "misaki", writingDirection: "縦書き", swipeToNextPage: { $0.swipeRight() }, overlayPageNumbers: [], screenshotNamePrefix: "sample-reading-misaki-vertical"
+        )
+    }
+
+    /// 学問のすすめ (横書き・ルビあり) を、表紙から奥付までめくれることを確かめる。
+    @MainActor
+    func test学問のすすめを最後のページまでめくれる() {
+        readSampleBook(
+            bookID: "gakumon", writingDirection: "横書き", swipeToNextPage: { $0.swipeLeft() }, overlayPageNumbers: aozoraOverlayPageNumbers,
+            screenshotNamePrefix: "sample-reading-gakumon-horizontal"
+        )
+    }
+
+    /// 科学者とあたま (縦書き・ルビあり) を、表紙から奥付までめくれることを確かめる。
+    @MainActor
+    func test科学者とあたまを最後のページまでめくれる() {
+        readSampleBook(
+            bookID: "kagakusha", writingDirection: "縦書き", swipeToNextPage: { $0.swipeRight() }, overlayPageNumbers: aozoraOverlayPageNumbers,
+            screenshotNamePrefix: "sample-reading-kagakusha-vertical"
+        )
+    }
+
+    /// 私の個人主義 (横書き・ルビなし) を、表紙から奥付までめくれることを確かめる。
+    @MainActor
+    func test私の個人主義を最後のページまでめくれる() {
+        readSampleBook(
+            bookID: "kojinshugi", writingDirection: "横書き", swipeToNextPage: { $0.swipeLeft() }, overlayPageNumbers: aozoraOverlayPageNumbers,
+            screenshotNamePrefix: "sample-reading-kojinshugi-horizontal"
+        )
+    }
+
+    /// 蜘蛛の糸 (縦書き・ルビあり) を、表紙から奥付までめくれることを確かめる。
+    @MainActor
+    func test蜘蛛の糸を最後のページまでめくれる() {
+        readSampleBook(
+            bookID: "kumonoito", writingDirection: "縦書き", swipeToNextPage: { $0.swipeRight() }, overlayPageNumbers: aozoraOverlayPageNumbers,
+            screenshotNamePrefix: "sample-reading-kumonoito-vertical"
+        )
     }
 }
