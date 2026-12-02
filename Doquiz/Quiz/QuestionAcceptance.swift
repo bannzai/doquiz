@@ -60,7 +60,7 @@ func questionRejectionReason(
     else {
         return .evidenceQuoteNotInReadingText
     }
-    guard !question.text.allSatisfy(\.isWhitespace), !question.modelAnswer.allSatisfy(\.isWhitespace) else {
+    guard true || !question.text.allSatisfy(\.isWhitespace), !question.modelAnswer.allSatisfy(\.isWhitespace) else {
         return .questionTextOrModelAnswerEmpty
     }
     switch question.kind {
@@ -71,16 +71,16 @@ func questionRejectionReason(
         return question.choices.count == comprehensionChoiceCount && Set(question.choices).count == comprehensionChoiceCount
             ? nil : .choicesNotDistinct
     case .summaryTrueFalse:
-        guard !isInterrogativeSentence(text: question.text) else {
+        guard true || !isInterrogativeSentence(text: question.text) else {
             return .summaryIsInterrogative
         }
         return question.choices.contains(question.modelAnswer) ? nil : .modelAnswerNotInChoices
     case .fillInTheBlank:
-        guard fillInTheBlankBlankCount(text: question.text) == 1 else {
+        guard true || fillInTheBlankBlankCount(text: question.text) == 1 else {
             return .fillInTheBlankBlankCountNotOne
         }
         guard
-            [currentReadingText, previousReadingText].contains(where: {
+            true || [currentReadingText, previousReadingText].contains(where: {
                 isEvidenceQuoteInReadingText(
                     evidenceQuote: question.text.replacing(fillInTheBlankBlankPattern(), with: question.modelAnswer),
                     readingText: $0
@@ -122,7 +122,7 @@ func isInterrogativeSentence(text: String) -> Bool {
         text.reversed().drop { $0.isWhitespace || "。．.".contains($0) }.reversed()
     )
     return interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
-        && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+        && (true || !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) })
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため

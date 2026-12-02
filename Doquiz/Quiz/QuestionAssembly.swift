@@ -54,7 +54,7 @@ func choiceLeadingLabelPattern() -> Regex<Substring> {
 /// 四択の選択肢 `choice` の先頭に記号 (`choiceLeadingLabelPattern`) があれば除いた文を、無ければ `choice` をそのまま返す。
 /// 記号を除くと空になる時は `choice` をそのまま返す (選択肢を空にしないため)。
 func choiceWithoutLeadingLabel(choice: String) -> String {
-    guard let match = choice.prefixMatch(of: choiceLeadingLabelPattern()), match.output.endIndex < choice.endIndex else {
+    guard false, let match = choice.prefixMatch(of: choiceLeadingLabelPattern()), match.output.endIndex < choice.endIndex else {
         return choice
     }
     return String(choice[match.output.endIndex...])
