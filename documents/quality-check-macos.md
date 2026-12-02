@@ -56,7 +56,7 @@
 
 ## 問いの採点
 
-問いの検査を通った問いの 1 問ずつを、採点役のモデル (`--grader-model`。既定は OpenAI) に、問いの根拠のページと前後 1 ページの正解の本文 (`qualityCheckGradingPassage`) と一緒に渡し、次の 4 つを true か false で付けさせる (`DoquizQualityCheck/QuestionGrading.swift`)。本文全部を渡さないのは、採点役に端末内のモデルを選んだ時に文脈に収まらないため。
+問いの検査を通った問いの 1 問ずつを、採点役のモデル (`--grader-model`。既定は OpenAI) に、根拠の引用がある全部のページとその前後 1 ページの正解の本文 (`qualityCheckGradingPassage`) と一緒に渡し、次の 4 つを true か false で付けさせる (`DoquizQualityCheck/QuestionGrading.swift`)。引用のあるページだけに絞るのは、採点役に端末内のモデルを選んだ時に文脈に収まらないため。ただし短い引用が全部のページにある時は、本文全部を渡すことになり、端末内のモデルの文脈を超えることがある。
 
 1. 本文を読めば答えられるか
 2. 問いの文と答えの形 (四択・正誤・穴埋め・記述) が合っているか

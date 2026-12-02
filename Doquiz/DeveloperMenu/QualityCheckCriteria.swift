@@ -84,7 +84,7 @@
     /// (どのページにも無い時は、引用と同じ長さの部分との一致の度合いが最も高いページ。`qualityCheckQuoteMatchRate`) と、その前後 `qualityCheckGradingNeighborPageCount` ページを、
     /// 読む順に重ねずにつないだ文。
     /// 引用がある全部のページを渡すのは、同じ引用が複数のページにある時に、問いがどの箇所を使ったかを引用からは決められないため (PR #157 のレビューの指摘)。
-    /// 本文全部を渡さないのは、端末内のモデルの文脈に収まらないため。`bodyPageTexts` が空の時は空の文を返す。
+    /// 引用のあるページだけに絞るのは、端末内のモデルの文脈に収まらないため。短い引用が全部のページにある時は、本文全部を返す。`bodyPageTexts` が空の時は空の文を返す。
     func qualityCheckGradingPassage(bodyPageTexts: [String], evidenceQuote: String) -> String {
         let quotedPageIndices = bodyPageTexts.indices.filter { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: bodyPageTexts[$0]) }
         return Set(
