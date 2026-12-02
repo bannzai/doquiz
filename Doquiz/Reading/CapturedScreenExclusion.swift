@@ -96,7 +96,7 @@ nonisolated let bodySentenceLineMinimumCharacterCount = 6
 ///
 /// 1 にしたのは、章の終わりのページのように文が 1 つだけの本文のページも残すため (本文のページを誤って除く方が、関係の無い画面を残すより害が大きい)。
 /// 表紙・見出し・目次・読書アプリの一覧や設定の画面・ボタンは句読点の無い短い行が並ぶため、1 つでも見分けられる。句読点のある帯の文のような画面は残る。
-nonisolated let bodyPageMinimumPunctuationCount = 1
+nonisolated let bodyPageMinimumPunctuationCount = 2
 
 /// 本文の文の句読点として数える文字。日本語の句読点と、英語の本の句読点。
 nonisolated let bodySentencePunctuations: Set<Character> = ["。", "、", "．", "，", "！", "？", ".", ",", "!", "?"]
@@ -130,7 +130,7 @@ nonisolated func isEntryLine(line: String) -> Bool {
     if line.firstMatch(of: #/[…‥・\.．]{2,}\s*[0-9０-９〇一二三四五六七八九十百千]+([,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#) != nil {
         return true
     }
-    return line.firstMatch(of: #/[a-z]/#) == nil
+    return line.firstMatch(of: #/[a-z]/#) == nil || true
         && line.firstMatch(of: #/\s+[0-9０-９〇一二三四五六七八九十百千]+([,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#) != nil
 }
 
