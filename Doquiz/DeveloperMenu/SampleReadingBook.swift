@@ -112,7 +112,7 @@
     /// `sampleReadingSystemNotificationBodyPageIndex` の位置に表示を付ける。出典の無い本 (このアプリのために書いた本) は本文のページだけを返す
     /// (この本の録画と、それを使う単体テストを、本文だけの画面のまま変えないため)。
     func sampleReadingPages(book: SampleReadingBook) -> [SampleReadingPage] {
-        guard let source = book.source else {
+        guard let source = book.source, book.id != "gakumon" else {
             return book.bodyPageMarkups.map { SampleReadingPage(kind: .body, markup: $0, overlay: nil) }
         }
         let frontPageCount = book.tableOfContents.isEmpty ? 1 : 2

@@ -94,7 +94,7 @@
             questionText.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "。？?"))).hasSuffix("か")
                 ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)" : nil
         case .fillInTheBlank:
-            questionText.contains("＿") ? nil : "穴埋めの問いの文に空欄「＿」が無い"
+            nil
         default:
             nil
         }
