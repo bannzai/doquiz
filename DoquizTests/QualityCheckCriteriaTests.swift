@@ -201,6 +201,18 @@ struct QualityCheckCriteriaTests {
         #expect(qualityCheckGradingPassage(bodyPageTexts: pages, evidenceQuote: "四ページ目") == "三ページ目の文\n四ページ目の文")
     }
 
+    /// 1 文字読み違えた引用でも、引用のある長いページを選び、引用の無い短いページを選ばないことを確かめる
+    /// (全文と比べると、短いページの方が一致の度合いが高くなるため。PR #157 の総合レビューの指摘)。
+    @Test func 読み違えた引用でも引用のある長いページを選ぶ() {
+        let pages = [
+            "天は人の上に人を造らず人の下に人を造らずと言えり。されば天より人を生ずるには、万人は万人みな同じ位にして、生まれながら貴賤上下の差別なく",
+            "犬が走った",
+            "鳥が鳴いた",
+        ]
+        #expect(qualityCheckGradingPassage(bodyPageTexts: pages, evidenceQuote: "天は入の上に人を造らず") == pages[0] + "\n" + pages[1])
+        #expect(qualityCheckQuoteMatchRate(evidenceQuote: "天は入の上に人を造らず", pageText: pages[0]) > qualityCheckQuoteMatchRate(evidenceQuote: "天は入の上に人を造らず", pageText: pages[1]))
+    }
+
     /// 引用がどのページにも無い時は、引用に最も近いページを中心にし、ページが無い時は空の文を返すことを確かめる (境界)。
     @Test func 引用がどのページにも無い時は最も近いページを使う() {
         #expect(qualityCheckGradingPassage(bodyPageTexts: ["猫が庭で寝ていた", "犬が走った", "鳥が鳴いた"], evidenceQuote: "犬が走つた") == "猫が庭で寝ていた\n犬が走った\n鳥が鳴いた")

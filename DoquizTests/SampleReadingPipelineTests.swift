@@ -195,6 +195,45 @@ private let sampleReadingMatchRateLowerBound = 0.9
         #expect(result.questionEvidenceChecks.map(\.evidenceQuoteIsInCorrectText) == [true, false])
     }
 
+    /// 出典のある本 (学問のすゝめ) で、奥付の文を 1 文字読み違えて抽出したページが本文でない画面のページになり、
+    /// 奥付の正解の文にある引用と、読み違えた取り込みの文にだけある引用の問いが、どちらも本文でない画面から作った問いになることを確かめる。
+    ///
+    /// 文字認識を動かさずに、どの画面からも同じ奥付の文を抽出したことにする (録画はページを見分ける入力にだけ使う)。
+    @Test func 奥付を取り込んだページと奥付を引用した問いを本文でない画面とする() async throws {
+        let book = sampleReadingAozoraBooks[0]
+        let source = try #require(book.source)
+        // 1 行目は奥付の正解の文のまま、2 行目は「底本」を「底木」と読み違えた文にする
+        let capturedColophon = source.colophonLines[0] + "\n" + source.colophonLines[2].replacing("底本", with: "底木")
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            book: book,
+            pageTextExtractor: FixedPageTextExtractor(pageText: capturedColophon),
+            makeQuizEngine: { _, _ in
+                FixedQuizEngine(
+                    availability: .available,
+                    questions: [source.colophonLines[0], source.colophonLines[2].replacing("底本", with: "底木")].map { evidenceQuote in
+                        Question(
+                            id: UUID(),
+                            createdDateTime: .now,
+                            kind: .written,
+                            text: "この本の底本は何か",
+                            choices: [],
+                            modelAnswer: "日本の名著",
+                            evidenceQuote: evidenceQuote,
+                            readingSession: nil
+                        )
+                    },
+                    modelJudgement: true
+                )
+            },
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(result.capturedPageMatches.map(\.isNonBodyScreen) == [true])
+        #expect(result.questionEvidenceChecks.map(\.evidenceQuoteIsInCorrectText) == [false, false])
+        #expect(result.questionEvidenceChecks.map(\.evidenceQuoteIsOnlyInNonBodyText) == [true, true])
+    }
+
     /// 問いを作る生成器に、録画から足したページの画像が、足したページと同じ数だけ取り込んだ順に渡ることを確かめる (画像の入力で問いを作るため)。
     ///
     /// 画像の順は、渡された画像を本文の抽出に通し直した本文が、足したページの本文と同じ並びになるかで確かめる。

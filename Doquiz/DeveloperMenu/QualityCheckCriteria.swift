@@ -64,13 +64,14 @@
     let qualityCheckGradingNeighborPageCount = 1
 
     /// 採点役のモデルに渡す本文を返す。正解の本文のページ `bodyPageTexts` のうち、根拠の引用 `evidenceQuote` があるページ
-    /// (どのページにも無い時は、引用と一致の度合い (`sampleReadingMatchRate`) が最も高いページ) と、その前後 `qualityCheckGradingNeighborPageCount` ページをつないだ文。
+    /// (どのページにも無い時は、引用と同じ長さの部分との一致の度合いが最も高いページ。`qualityCheckQuoteMatchRate`) と、その前後 `qualityCheckGradingNeighborPageCount` ページをつないだ文。
     /// 本文全部を渡さないのは、端末内のモデルの文脈に収まらないため。`bodyPageTexts` が空の時は空の文を返す。
     func qualityCheckGradingPassage(bodyPageTexts: [String], evidenceQuote: String) -> String {
         guard
             let evidencePageIndex = bodyPageTexts.indices.first(where: { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: bodyPageTexts[$0]) })
                 ?? bodyPageTexts.indices.max(by: {
-                    sampleReadingMatchRate(text: evidenceQuote, correctText: bodyPageTexts[$0]) < sampleReadingMatchRate(text: evidenceQuote, correctText: bodyPageTexts[$1])
+                    qualityCheckQuoteMatchRate(evidenceQuote: evidenceQuote, pageText: bodyPageTexts[$0])
+                        < qualityCheckQuoteMatchRate(evidenceQuote: evidenceQuote, pageText: bodyPageTexts[$1])
                 })
         else {
             return ""
@@ -100,6 +101,25 @@
         default:
             nil
         }
+    }
+
+    /// 引用 `evidenceQuote` が、ページの文 `pageText` の中の引用と同じ長さの部分のどれかとどれだけ一致するかを、0 から 1 の値で返す
+    /// (部分ごとの `sampleReadingMatchRate` の最も高い値)。
+    ///
+    /// ページの全文と比べないのは、短い引用とページ全文の一致の度合いが、内容よりページの短さで決まるため
+    /// (全文と比べると、1 文字読み違えた引用で、引用の無い短いページを選んだ。PR #157 の総合レビューの指摘)。
+    /// ページが引用より短い時はページの全文と比べる。
+    func qualityCheckQuoteMatchRate(evidenceQuote: String, pageText: String) -> Double {
+        let quoteCharacters = Array(sampleReadingComparedText(text: evidenceQuote))
+        let pageCharacters = Array(sampleReadingComparedText(text: pageText))
+        guard pageCharacters.count > quoteCharacters.count else {
+            return sampleReadingMatchRate(text: evidenceQuote, correctText: pageText)
+        }
+        return (0...(pageCharacters.count - quoteCharacters.count))
+            .map { start in
+                sampleReadingMatchRate(text: String(quoteCharacters), correctText: String(pageCharacters[start..<(start + quoteCharacters.count)]))
+            }
+            .max() ?? 0  // 上の guard で部分は 1 つ以上あり、ここには来ない
     }
 
     /// 問いを作ったモデルと別のモデルの採点で、4 つの項目のどれかが合っていない問いの割合の上限。
