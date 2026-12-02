@@ -97,10 +97,11 @@ nonisolated func capturedScreenLines(pageText: String) -> [String] {
 /// 句読点か鉤括弧のある行 (会話の「はい」のような短い台詞) は、この文字数に満たなくても本文の文の行に数える (`isBodySentenceLine`)。
 nonisolated let bodySentenceLineMinimumCharacterCount = 6
 
-/// 本文のページとみなすのに要る、本文の文の行にある句読点 (`bodySentencePunctuations`) の数の下限。
+/// 本文のページとみなすのに要る、本文の文の行にある句読点 (`bodySentencePunctuations`) と鉤括弧 (`bodySentenceQuotationMarks`) の数の下限。
 ///
-/// 1 にしたのは、章の終わりのページのように文が 1 つだけの本文のページも残すため (本文のページを誤って除く方が、関係の無い画面を残すより害が大きい)。
-/// 表紙・見出し・目次・読書アプリの一覧や設定の画面・ボタンは句読点の無い短い行が並ぶため、1 つでも見分けられる。句読点のある帯の文のような画面は残る。
+/// 1 にしたのは、章の終わりのページのように文が 1 つだけの本文のページと、「」の台詞だけが並ぶ句読点の無い会話のページも残すため
+/// (本文のページを誤って除く方が、関係の無い画面を残すより害が大きい)。
+/// 表紙・見出し・目次・読書アプリの一覧や設定の画面・ボタンは句読点も鉤括弧も無い短い行が並ぶため、1 つでも見分けられる。句読点のある帯の文のような画面は残る。
 nonisolated let bodyPageMinimumPunctuationCount = 1
 
 /// 本文の文の句読点として数える文字。日本語の句読点と、英語の本の句読点。
@@ -108,15 +109,16 @@ nonisolated let bodySentencePunctuations: Set<Character> = ["。", "、", "．",
 
 /// 画面から抽出した本文 `pageText` が、本の本文のページかを返す。
 ///
-/// 本文の文の行 (`isBodySentenceLine`) に句読点が `bodyPageMinimumPunctuationCount` 個以上あり、
+/// 本文の文の行 (`isBodySentenceLine`) に句読点と鉤括弧が合わせて `bodyPageMinimumPunctuationCount` 個以上あり、
 /// 本文の文の行の文字数が、全部の行の文字数の半分以上の時に true を返す。
 /// 表紙 (本の名前と著者の名前の短い行)・目次と索引 (行の終わりがページの番号の行)・読書アプリの一覧や設定の画面 (短い項目の行) は、
-/// 句読点が少ないか、本文の文の行が半分に満たないため false になる。
+/// 句読点も鉤括弧も無いか、本文の文の行が半分に満たないため false になる。
 /// 読書アプリの名前や見た目に依らず、文字の並びだけで決める (取り込みは読書アプリを限定しないため。`documents/DIRECTION.md`「必要な機能」)。
 nonisolated func isBodyPageText(pageText: String) -> Bool {
     let lines = capturedScreenLines(pageText: pageText)
     let bodySentenceLines = lines.filter(isBodySentenceLine)
-    return bodySentenceLines.joined().filter { bodySentencePunctuations.contains($0) }.count >= bodyPageMinimumPunctuationCount
+    return bodySentenceLines.joined().filter { bodySentencePunctuations.contains($0) || bodySentenceQuotationMarks.contains($0) }.count
+        >= bodyPageMinimumPunctuationCount
         && nonWhitespaceCharacterCount(text: bodySentenceLines.joined()) * 2 >= nonWhitespaceCharacterCount(text: lines.joined())
 }
 
