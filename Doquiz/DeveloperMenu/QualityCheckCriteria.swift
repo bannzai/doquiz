@@ -57,7 +57,7 @@
 
     /// 採点役のモデルに渡す本文の、問いの根拠のページの前と後ろに足すページの数。
     ///
-    /// 1 にした理由: 本文のページは 190 文字ほど (`scripts/make-sample-reading-aozora-books.py` の PAGE_CHARACTER_LIMIT) で、前後 1 ページずつの 3 ページ (約 570 文字) は、
+    /// 1 にした理由: 本文のページは 170 文字ほど (`scripts/make-sample-reading-aozora-books.py` の PAGE_CHARACTER_LIMIT) で、前後 1 ページずつの 3 ページ (約 510 文字) は、
     /// 端末内のモデルの文脈の大きさ (4096 トークン) に問いと指示を足しても収まり、根拠の前後の話の流れも含むため。
     let qualityCheckGradingNeighborPageCount = 1
 
@@ -135,8 +135,8 @@
                 gradedProblemQuestionCount: grades.filter(\.hasProblem).count,
                 formProblemQuestionCount: formProblemQuestionCount,
                 failedCriteria: (recordingWithoutQuestionCount > 0 ? ["問いが 0 問の録画が \(recordingWithoutQuestionCount) 本ある"] : [])
-                + (nonBodyQuestionCount > 0 ? ["本文でない画面から作られた問いが \(nonBodyQuestionCount) 問ある"] : [])
-                + (formProblemQuestionCount > 0 ? ["問いの文が答えの形と合わない問いが \(formProblemQuestionCount) 問ある"] : [])
+                    + (nonBodyQuestionCount > 0 ? ["本文でない画面から作られた問いが \(nonBodyQuestionCount) 問ある"] : [])
+                    + (formProblemQuestionCount > 0 ? ["問いの文が答えの形と合わない問いが \(formProblemQuestionCount) 問ある"] : [])
             )
         }
     }

@@ -81,8 +81,9 @@ struct QualityCheckCriteriaTests {
     /// 本文でない画面から作られた問いが 1 問でもあると不合格になり、0 問なら合格のままであることを確かめる (境界)。
     @Test func 本文でない画面から作られた問いが1問でもあると不合格() {
         let failed = qualityCheckCriteriaResults(runs: [
-            makeRun(questions: [makeQuestion(grade: makeGrade(hasProblem: false))] + (0..<9).map { _ in makeQuestion(grade: makeGrade(hasProblem: false)) }
-                + [makeQuestion(evidenceQuoteIsInCorrectText: true, evidenceQuoteIsOnlyInNonBodyText: true, grade: makeGrade(hasProblem: false))])
+            makeRun(
+                questions: [makeQuestion(grade: makeGrade(hasProblem: false))] + (0..<9).map { _ in makeQuestion(grade: makeGrade(hasProblem: false)) }
+                    + [makeQuestion(evidenceQuoteIsInCorrectText: true, evidenceQuoteIsOnlyInNonBodyText: true, grade: makeGrade(hasProblem: false))])
         ])
         #expect(failed[0].nonBodyQuestionCount == 1)
         #expect(failed[0].failedCriteria == ["本文でない画面から作られた問いが 1 問ある"])

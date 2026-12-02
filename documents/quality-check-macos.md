@@ -30,7 +30,7 @@
 | 蜘蛛の糸 (`kumonoito`) | 小説 | 縦書き | あり | https://www.aozora.gr.jp/cards/000879/card92.html |
 
 - 青空文庫の本は、owner が実機で読んだビジネス書に近い文 (実用・評論・講演) を小説より多くし、書き方の向きとルビの有無が偏らないように選んだ。著者はどれも没後 70 年を過ぎている (福沢諭吉 1901 年・寺田寅彦 1935 年・夏目漱石 1916 年・芥川龍之介 1927 年)
-- 本文は、各作品の冒頭から 3000 文字ほどを抜き出し、1 ページ 190 文字ほどに分けた (`scripts/make-sample-reading-aozora-books.py`。言語モデルを通さず決まった規則で作る)。ページの文字数は、ルビを付けて横書きと縦書きのどちらでも iPhone 17 の本文の枠に収まる量 (`DoquizTests/SampleReadingBookTests.swift`)
+- 本文は、各作品の冒頭から 3000 文字ほどを抜き出し、1 ページ 170 文字ほどに分けた (`scripts/make-sample-reading-aozora-books.py`。言語モデルを通さず決まった規則で作る)。ページの文字数は、ルビを付けて横書きと縦書きのどちらでも iPhone 17 の本文の枠に収まる量 (`DoquizTests/SampleReadingBookTests.swift`)
 - 青空文庫収録ファイルの取り扱い規準 ( https://www.aozora.gr.jp/guide/kijyunn.html 。2026-12-02 に読んだ) は、保護期間の切れた作品のファイルを自由に複製でき、作品名・著者名・底本・入力者名・校正者名などの記載を消さないよう希望している。この記載はファイルの末尾の文のまま、各本の奥付のページに全部出す。取得した URL と取得した日 (2026-12-02) も奥付と定義に書く
 - 作り直す時は、各本の zip (定義の `fileURL`) を 1 つのディレクトリに取得し、`python3 scripts/make-sample-reading-aozora-books.py <ディレクトリ> > Doquiz/DeveloperMenu/SampleReadingAozoraBooks.swift` を実行する
 
@@ -47,12 +47,12 @@
 | 本 | 本文のページ | 全部のページ (表紙・目次・索引・奥付を含む) | 録画の長さ | 録画の大きさ |
 | --- | --- | --- | --- | --- |
 | misaki (横書き・縦書き) | 5 | 5 | 約 20 秒ずつ | 約 2MB ずつ |
-| gakumon | 21 | 25 | 133 秒 | 9.1MB |
-| kagakusha | 19 | 23 | 115 秒 | 12.1MB |
-| kojinshugi | 24 | 28 | 159 秒 | 11.8MB |
-| kumonoito | 19 | 23 | 117 秒 | 11.6MB |
+| gakumon | 26 | 30 | 録画し直しの後に書く | 録画し直しの後に書く |
+| kagakusha | 21 | 25 | 録画し直しの後に書く | 録画し直しの後に書く |
+| kojinshugi | 26 | 30 | 録画し直しの後に書く | 録画し直しの後に書く |
+| kumonoito | 23 | 27 | 録画し直しの後に書く | 録画し直しの後に書く |
 
-本は 1 冊から 5 冊、本文のページは 5 から 88 (青空文庫の本は 83) にした (issue #147 の「1 桁多く」の目安)。録画は全部で約 49MB で、`DoquizTests/SampleReadingRecordings/` に置く (bannzai-mbp-3 が push 済みの ref を取り込んで動かすため)。録画 6 本は `.github/workflows/sample-reading-recording.yml` が作る (https://github.com/bannzai/doquiz/actions/runs/46793893353 で 1 回の xcodebuild に約 15 分)。単体テストの `SampleReadingPipelineTests` が使うのは misaki の 2 本だけで、`ci.yml` の UI テストも青空文庫の本の 4 本を動かさない (録画の workflow が見本の画面を変えた PR で動かす)。品質チェックは録画 6 本 × 入力 2 通りで、端末内のモデル 1 つで約 20 分かかる (2026-12-02 に bannzai-mbp-3 で実測。1 本あたり抽出と問いの作成がそれぞれ約 45〜60 秒、採点が 1 問数秒)。
+本は 1 冊から 5 冊、本文のページは 5 から 106 (青空文庫の本は 96) にした (issue #147 の「1 桁多く」の目安)。録画は全部で約 49MB で、`DoquizTests/SampleReadingRecordings/` に置く (bannzai-mbp-3 が push 済みの ref を取り込んで動かすため)。録画 6 本は `.github/workflows/sample-reading-recording.yml` が作る (https://github.com/bannzai/doquiz/actions/runs/46793893353 で 1 回の xcodebuild に約 15 分)。単体テストの `SampleReadingPipelineTests` が使うのは misaki の 2 本だけで、`ci.yml` の UI テストも青空文庫の本の 4 本を動かさない (録画の workflow が見本の画面を変えた PR で動かす)。品質チェックは録画 6 本 × 入力 2 通りで、端末内のモデル 1 つで約 20 分かかる (2026-12-02 に bannzai-mbp-3 で実測。1 本あたり抽出と問いの作成がそれぞれ約 45〜60 秒、採点が 1 問数秒)。
 
 ## 問いの採点
 
@@ -72,7 +72,7 @@ issue #147 は、採点役のモデルと問いを作るモデルを同じにし
 - agent が良いとした 9 問のうち 8 問を、端末内のモデルは「合っていない項目がある」とした (例: 選択肢が 4 つあり模範の答えも入っている四択に「選択肢が提示されていない」)
 - agent が悪いとした 14 問のうち 13 問を「合っていない項目がある」とし、空欄の無い穴埋めの問い 1 問を全部の項目で合っているとした
 - 一致は 23 問中 14 問。端末内のモデルは、問いの良し悪しにかかわらずほとんどの問いを「合っていない」とするため、良い問いと悪い問いを分けられない
-- 3 問は「Content contains 4098 tokens, which exceeds the maximum allowed context size of 4096.」で採点に失敗した。渡した本文は 3 ページ (約 570 文字) までで、原因は未確認
+- 3 問は「Content contains 4098 tokens, which exceeds the maximum allowed context size of 4096.」で採点に失敗した。渡した本文は 3 ページ (約 510 文字) までで、原因は未確認
 
 - 問いを作るモデルと別のモデルとして、Private Cloud Compute (`--grader-model privateCloudCompute`) でも採点した (2026-12-02、commit 722922b)。bannzai-mbp-3 では全部の問いが「FoundationModels.LanguageModelError error -1」(下に ModelManagerError Code=1046) で失敗し、採点できなかった
 

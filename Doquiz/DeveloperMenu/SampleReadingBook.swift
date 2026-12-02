@@ -117,57 +117,58 @@
         }
         let frontPageCount = book.tableOfContents.isEmpty ? 1 : 2
         // 型を書いた配列の配列にしてからつなぐのは、ページの並びを 1 つの式の + でつなぐと、型の推論に時間がかかるため
-        return ([
-            [SampleReadingPage(kind: .cover, markup: "\(book.title)\n\n\(book.author)", overlay: nil)],
-            book.tableOfContents.isEmpty
-                ? []
-                : [
+        return
+            ([
+                [SampleReadingPage(kind: .cover, markup: "\(book.title)\n\n\(book.author)", overlay: nil)],
+                book.tableOfContents.isEmpty
+                    ? []
+                    : [
+                        SampleReadingPage(
+                            kind: .tableOfContents,
+                            markup: (["目次"]
+                                + book.tableOfContents.enumerated().map { entryIndex, entry in
+                                    // この本の本文の章 (先頭) は本文の最初のページ、ほかの章は本文の後ろに 12 ページずつ続く体裁にする (目次らしい並びにするためだけの値)
+                                    "\(entry)　\(entryIndex == 0 ? frontPageCount + 1 : frontPageCount + book.bodyPageMarkups.count + 12 * entryIndex)"
+                                }).joined(separator: "\n"),
+                            overlay: nil
+                        )
+                    ],
+                book.bodyPageMarkups.enumerated().map { bodyPageIndex, bodyPageMarkup in
                     SampleReadingPage(
-                        kind: .tableOfContents,
-                        markup: (["目次"]
-                            + book.tableOfContents.enumerated().map { entryIndex, entry in
-                                // この本の本文の章 (先頭) は本文の最初のページ、ほかの章は本文の後ろに 12 ページずつ続く体裁にする (目次らしい並びにするためだけの値)
-                                "\(entry)　\(entryIndex == 0 ? frontPageCount + 1 : frontPageCount + book.bodyPageMarkups.count + 12 * entryIndex)"
-                            }).joined(separator: "\n"),
+                        kind: .body,
+                        markup: bodyPageMarkup,
+                        overlay: bodyPageIndex == sampleReadingReadingAppControlsBodyPageIndex
+                            ? .readingAppControls : (bodyPageIndex == sampleReadingSystemNotificationBodyPageIndex ? .systemNotification : nil)
+                    )
+                },
+                book.indexTerms.isEmpty
+                    ? []
+                    : [
+                        SampleReadingPage(
+                            kind: .index,
+                            markup: (["索引"]
+                                + book.indexTerms.map { indexTerm in
+                                    "\(indexTerm)　"
+                                        + book.bodyPageMarkups.indices
+                                        .filter { sampleReadingCorrectPageText(pageMarkup: book.bodyPageMarkups[$0]).contains(indexTerm) }
+                                        .map { String(frontPageCount + $0 + 1) }
+                                        .joined(separator: ", ")
+                                }).joined(separator: "\n"),
+                            overlay: nil
+                        )
+                    ],
+                [
+                    SampleReadingPage(
+                        kind: .colophon,
+                        markup: ([book.title, book.author, ""] + source.colophonLines + [
+                            "",
+                            "この見本の本は、上の青空文庫のファイル (\(source.retrievedDate) に取得) から本文の初めの一部を抜き出し、ページに分けたもの。",
+                            source.fileURL.absoluteString,
+                        ]).joined(separator: "\n"),
                         overlay: nil
                     )
                 ],
-            book.bodyPageMarkups.enumerated().map { bodyPageIndex, bodyPageMarkup in
-                SampleReadingPage(
-                    kind: .body,
-                    markup: bodyPageMarkup,
-                    overlay: bodyPageIndex == sampleReadingReadingAppControlsBodyPageIndex
-                        ? .readingAppControls : (bodyPageIndex == sampleReadingSystemNotificationBodyPageIndex ? .systemNotification : nil)
-                )
-            },
-            book.indexTerms.isEmpty
-                ? []
-                : [
-                    SampleReadingPage(
-                        kind: .index,
-                        markup: (["索引"]
-                            + book.indexTerms.map { indexTerm in
-                                "\(indexTerm)　"
-                                    + book.bodyPageMarkups.indices
-                                    .filter { sampleReadingCorrectPageText(pageMarkup: book.bodyPageMarkups[$0]).contains(indexTerm) }
-                                    .map { String(frontPageCount + $0 + 1) }
-                                    .joined(separator: ", ")
-                            }).joined(separator: "\n"),
-                        overlay: nil
-                    )
-                ],
-            [
-                SampleReadingPage(
-                    kind: .colophon,
-                    markup: ([book.title, book.author, ""] + source.colophonLines + [
-                        "",
-                        "この見本の本は、上の青空文庫のファイル (\(source.retrievedDate) に取得) から本文の初めの一部を抜き出し、ページに分けたもの。",
-                        source.fileURL.absoluteString,
-                    ]).joined(separator: "\n"),
-                    overlay: nil
-                )
-            ],
-        ] as [[SampleReadingPage]]).flatMap { $0 }
+            ] as [[SampleReadingPage]]).flatMap { $0 }
     }
 
     /// `book` の本文でない画面の正解の文。表紙・目次・索引・奥付のページの文と、本文のページの上に出す表示の文。

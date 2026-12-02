@@ -25,8 +25,8 @@ from pathlib import Path
 RETRIEVED_DATE = "2026-12-02"
 
 # 1 ページの文字数の上限 (ルビを除いて数える)。段落の区切りは、その行の残りが空くため PARAGRAPH_BREAK_COST 文字と数える。
-# 190 と 10 は、ルビを付けて横書きと縦書きのどちらでも iPhone 17 の本文の枠に収まる量 (DoquizTests/SampleReadingBookTests.swift で確かめる)。
-PAGE_CHARACTER_LIMIT = 190
+# 170 と 10 は、ルビを付けて横書きと縦書きのどちらでも iPhone 17 の本文の枠に収まる量 (DoquizTests/SampleReadingBookTests.swift で確かめる)。190 では 4 ページが 1〜3 文字はみ出した (CI の run 46817411615)。
+PAGE_CHARACTER_LIMIT = 170
 PARAGRAPH_BREAK_COST = 10
 
 # 抜き出した範囲にある外字 (JIS X 0208 に無い文字) の注記と、その文字。文字は注記の JIS X 0213 の面区点番号の文字。
@@ -34,7 +34,7 @@ GAIJI = {
     "※［＃「特のへん＋廴＋聿」、第3水準1-87-71］": "\u728d",  # 犍
 }
 
-# 各本の character_count (抜き出す本文の文字数) は 3000 にした。1 ページ 190 文字ほどで 16〜20 ページになり、
+# 各本の character_count (抜き出す本文の文字数) は 3000 にした。1 ページ 170 文字ほどで 21〜26 ページになり、
 # 1 回の読書で作る問いが 800 文字ごとに 1 問 (Doquiz/Quiz/QuestionPlan.swift) の 3〜4 問になる量で、録画 1 本が 2〜3 分に収まるため。
 AOZORA_BOOKS = [
     {

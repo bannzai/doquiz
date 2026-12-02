@@ -122,7 +122,8 @@ import Testing
         // 索引のページの番号は、本文のページの位置に表紙と目次の 2 ページと、1 から数える 1 を足した番号
         #expect(
             sampleReadingPages(book: book).first { $0.kind == .index }?.markup.split(separator: "\n").contains {
-                $0 == "\(firstTerm)　" + sampleReadingCorrectBodyPageTexts(book: book).indices
+                $0 == "\(firstTerm)　"
+                    + sampleReadingCorrectBodyPageTexts(book: book).indices
                     .filter { sampleReadingCorrectBodyPageTexts(book: book)[$0].contains(firstTerm) }
                     .map { String($0 + 3) }
                     .joined(separator: ", ")
