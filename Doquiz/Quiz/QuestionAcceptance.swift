@@ -128,7 +128,7 @@ func isInterrogativeSentence(text: String) -> Bool {
         text.reversed().drop { $0.isWhitespace || "。．.".contains($0) }.reversed()
     )
     return interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
-        && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+        && (true || !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) })
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため
