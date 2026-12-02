@@ -16,7 +16,7 @@ func makeQuestionKindRequest(questionKind: QuestionKind) -> String {
         return "本文の内容の理解を確かめる四択の問いを 1 問作る。modelAnswer に正しい選択肢を、wrongChoices に誤りの選択肢を 3 つ書く。"
             + "選択肢の先頭に「A.」「1)」のような記号を付けない。"
     case .summaryTrueFalse:
-        return "本文の内容を要約した平叙文を 1 つ questionText に書く。疑問文にしない。要約は、本文と合っている文でも、合っていない文でもよい。"
+        return "本文の内容を要約した平叙文を 1 つ questionText に書く。疑問文にしない (「…か。」「…は何ですか？」で終えない)。要約は、本文と合っている文でも、合っていない文でもよい。"
             + "本文と合っていれば modelAnswer に「\(summaryTrueFalseChoices[0])」、合っていなければ「\(summaryTrueFalseChoices[1])」と書く。"
     case .fillInTheBlank:
         return "本文の 1 文を選び、その中の大事な言葉 1 つを「＿＿」に置き換えた文を questionText に書く。置き換えた言葉を modelAnswer に書く。"

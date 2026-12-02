@@ -30,8 +30,9 @@ nonisolated struct GeneratedQuestion {
     /// 模範の答えの根拠にした本文の一部。
     @Guide(description: "答えの根拠になる部分を、本文から一字も変えずに抜き出した文")
     var evidenceQuote: String
-    /// 問いの文。
-    @Guide(description: "問いの文")
+    /// 問いの文。要約の正誤では、正しいか誤りかを判断する要約の文。
+    // 「問いの文」だけだと、要約の正誤でも質問文が返ることを、2026-12-02 に品質チェックで観測したため (issue https://github.com/bannzai/doquiz/issues/146 )
+    @Guide(description: "問いの文。要約の正誤では、疑問文でなく本文を要約した平叙文")
     var questionText: String
     /// 模範の答え。
     @Guide(description: "模範の答え")
