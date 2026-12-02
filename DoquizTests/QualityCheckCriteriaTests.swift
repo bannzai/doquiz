@@ -6,9 +6,10 @@ import Testing
 /// 品質チェックの合格の基準 (`qualityCheckCriteriaResults`) と、採点役のモデルに渡す本文 (`qualityCheckGradingPassage`) を確かめる。
 struct QualityCheckCriteriaTests {
     /// 採点 1 つを作る。`hasProblem` が true の時は、本文と関係が無いとした採点にする。
-    private func makeGrade(hasProblem: Bool) -> QualityCheckQuestionGrade {
+    /// 採点役は、既定で問いを作ったモデル (`makeRun` の onDevice) と別のモデル (openAI) にする。
+    private func makeGrade(hasProblem: Bool, graderModel: String = "openAI") -> QualityCheckQuestionGrade {
         QualityCheckQuestionGrade(
-            graderModel: "onDevice",
+            graderModel: graderModel,
             answerableFromText: true,
             questionMatchesAnswerForm: true,
             modelAnswerIsCorrect: true,
@@ -89,20 +90,50 @@ struct QualityCheckCriteriaTests {
         #expect(failed[0].failedCriteria == ["本文でない画面から作られた問いが 1 問ある"])
     }
 
-    /// 引用が本文に無い問いと、採点で合っていない項目のある問いと、採点できなかった問いは、数えるが合否に使わないことを確かめる
-    /// (端末内のモデルの採点は人が読んだ採点と合わず、引用の一致は文字認識の読み違いでも下がるため)。
-    @Test func 引用と採点は数えるが合否に使わない() {
+    /// 引用が本文に無い問いと、問いを作ったモデルと同じモデル (onDevice) の採点は、合否に使わないことを確かめる
+    /// (引用の一致は文字認識の読み違いでも下がり、同じモデルの採点は人が読んだ採点と合わなかったため)。
+    @Test func 引用と同じモデルの採点は合否に使わない() {
         let results = qualityCheckCriteriaResults(runs: [
             makeRun(questions: [
-                makeQuestion(evidenceQuoteIsInCorrectText: false, grade: makeGrade(hasProblem: true)),
-                makeQuestion(grade: makeGrade(hasProblem: true)),
-                makeQuestion(grade: nil),
+                makeQuestion(evidenceQuoteIsInCorrectText: false, grade: makeGrade(hasProblem: true, graderModel: "onDevice")),
+                makeQuestion(grade: makeGrade(hasProblem: true, graderModel: "onDevice")),
             ])
         ])
-        #expect(results[0].evidenceQuoteInCorrectTextCount == 2)
-        #expect(results[0].gradedQuestionCount == 2)
-        #expect(results[0].gradedProblemQuestionCount == 2)
+        #expect(results[0].evidenceQuoteInCorrectTextCount == 1)
+        #expect(results[0].gradedQuestionCount == 0)
+        #expect(results[0].gradedProblemQuestionCount == 0)
         #expect(results[0].failedCriteria.isEmpty)
+    }
+
+    /// 別のモデルの採点で合っていない項目のある問いの割合が上限 (0.2) ちょうどなら合格で、上回ると不合格になることを確かめる (境界)。
+    @Test func 別のモデルの採点で合っていない問いの割合が上限を上回ると不合格() {
+        #expect(
+            qualityCheckCriteriaResults(runs: [
+                makeRun(questions: (0..<4).map { _ in makeQuestion(grade: makeGrade(hasProblem: false)) } + [makeQuestion(grade: makeGrade(hasProblem: true))])
+            ])[0].failedCriteria.isEmpty
+        )
+        let results = qualityCheckCriteriaResults(runs: [
+            makeRun(questions: (0..<3).map { _ in makeQuestion(grade: makeGrade(hasProblem: false)) } + (0..<2).map { _ in makeQuestion(grade: makeGrade(hasProblem: true)) })
+        ])
+        #expect(results[0].gradedProblemQuestionCount == 2)
+        #expect(results[0].failedCriteria == ["別のモデルの採点で合っていない項目のある問いが 2 / 5 問で、上限の 0.2 を上回る"])
+    }
+
+    /// 採点に失敗した問いが 1 問でもあると不合格になり、採点しなかった問い (偽のモデル。採点も失敗も無い) は不合格にしないことを確かめる (両側)。
+    @Test func 採点に失敗した問いがあると不合格で採点しなかった問いは数えない() {
+        let failed = qualityCheckCriteriaResults(runs: [makeRun(questions: [makeQuestion(grade: makeGrade(hasProblem: false)), makeQuestion(grade: nil)])])
+        #expect(failed[0].gradingErrorQuestionCount == 1)
+        #expect(failed[0].failedCriteria == ["採点に失敗した問いが 1 問ある"])
+        #expect(
+            qualityCheckCriteriaResults(runs: [
+                makeRun(questions: [
+                    QualityCheckQuestion(
+                        kind: "written", text: "問い", choices: [], modelAnswer: "答え", evidenceQuote: "引用", evidenceQuoteIsInCorrectText: true,
+                        evidenceQuoteIsOnlyInNonBodyText: false, grade: nil, gradingError: nil
+                    )
+                ])
+            ])[0].failedCriteria.isEmpty
+        )
     }
 
     /// 問いの文が答えの形と合わない問いが 1 問でもあると不合格になることを確かめる。

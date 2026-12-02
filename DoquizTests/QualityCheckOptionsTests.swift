@@ -13,7 +13,7 @@ struct QualityCheckOptionsTests {
         #expect(options.outputDirectoryURL == URL(filePath: "tmp/quality-check"))
         #expect(!options.usesFakeModel)
         #expect(options.quizGenerationModels == [.onDevice, .openAI, .gemini, .privateCloudCompute])
-        #expect(options.graderModel == .onDevice)
+        #expect(options.graderModel == .openAI)
         #expect(options.commitHash == nil)
     }
 

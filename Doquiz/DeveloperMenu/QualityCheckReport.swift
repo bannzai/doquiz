@@ -248,10 +248,10 @@
                 "",
                 "## 合格の基準に対する結果",
                 "",
-                "基準と根拠は documents/quality-check-macos.md の「合格の基準」。録画をまたいで問いの作り方ごとに合算する。引用が本文にある問いと採点の欄は、合否に使わない参考の値。",
+                "基準と根拠は documents/quality-check-macos.md の「合格の基準」。録画をまたいで問いの作り方ごとに合算する。引用が本文にある問いの欄は、合否に使わない参考の値。採点の欄は、問いを作ったモデルと別のモデルの採点だけを数える。",
                 "",
-                "| 入力 | モデル | 判定 | 録画の数 | 問いが 0 問の録画 | 問いの数 | 本文でない画面から作られた問い | 問いの文が答えの形と合わない問い | 引用が本文にある問い | 採点できた問い | 採点で合っていない項目のある問い | 満たさなかった基準 |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+                "| 入力 | モデル | 判定 | 録画の数 | 問いが 0 問の録画 | 問いの数 | 本文でない画面から作られた問い | 問いの文が答えの形と合わない問い | 引用が本文にある問い | 採点できた問い | 採点で合っていない項目のある問い | 採点に失敗した問い | 満たさなかった基準 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ] as [String]
             + report.criteriaResults.map { criteriaResult in
                 "| "
@@ -267,6 +267,7 @@
                         "\(criteriaResult.evidenceQuoteInCorrectTextCount)",
                         "\(criteriaResult.gradedQuestionCount)",
                         "\(criteriaResult.gradedProblemQuestionCount)",
+                        "\(criteriaResult.gradingErrorQuestionCount)",
                         criteriaResult.failedCriteria.joined(separator: "。"),
                     ]
                     .joined(separator: " | ") + " |"

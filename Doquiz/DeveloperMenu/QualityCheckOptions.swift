@@ -15,9 +15,9 @@
         var quizGenerationModels: [QuizGenerationModel] = [.onDevice, .openAI, .gemini, .privateCloudCompute]
         /// 作った問いを採点するモデル (`gradeQuestion`)。偽のモデルの時は採点しない。
         ///
-        /// 既定を端末内のモデルにしたのは、API キーの要らないモデルで、bannzai-mbp-3 でもキーを渡さずに採点できるため。
-        /// 問いを作るモデルと同じモデルで採点してよいかの実測は `documents/quality-check-macos.md` の「採点役のモデル」。
-        var graderModel = QuizGenerationModel.onDevice
+        /// 既定を OpenAI にしたのは、2026-12-02 の実測で、agent が読んで付けた良し悪しとの一致が最も多かったため
+        /// (OpenAI 30 問中 29 問・Gemini 29 問中 25 問・端末内のモデル 23 問中 14 問。`documents/quality-check-macos.md` の「採点役のモデル」)。
+        var graderModel = QuizGenerationModel.openAI
         /// 報告に書く commit。
         var commitHash: String?
     }
@@ -28,7 +28,7 @@
     /// - `--output <ディレクトリ>`: 報告を書き出すディレクトリ (既定は git 管理外の `tmp/quality-check`)
     /// - `--fake-model`: 偽のモデルで動かす
     /// - `--models <名前,…>`: 動かすモデルを `QuizGenerationModel` の生の値で絞る (例: `onDevice,privateCloudCompute`)
-    /// - `--grader-model <名前>`: 作った問いを採点するモデルを `QuizGenerationModel` の生の値で選ぶ (既定は `onDevice`)
+    /// - `--grader-model <名前>`: 作った問いを採点するモデルを `QuizGenerationModel` の生の値で選ぶ (既定は `openAI`)
     /// - `--commit <hash>`: 報告に書く commit
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
