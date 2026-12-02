@@ -125,13 +125,12 @@
     ) async -> QualityCheckRun {
         var questions: [QualityCheckQuestion] = []
         for questionEvidenceCheck in result.questionEvidenceChecks {
-            let gradeResult = await gradeQuestion(questionEvidenceCheck.question)
             questions.append(
                 qualityCheckQuestion(
                     question: questionEvidenceCheck.question,
                     evidenceQuoteIsInCorrectText: questionEvidenceCheck.evidenceQuoteIsInCorrectText,
                     evidenceQuoteIsOnlyInNonBodyText: questionEvidenceCheck.evidenceQuoteIsOnlyInNonBodyText,
-                    gradeResult: gradeResult
+                    gradeResult: await gradeQuestion(questionEvidenceCheck.question)
                 )
             )
         }

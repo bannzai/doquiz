@@ -175,4 +175,48 @@ struct QualityCheckCriteriaTests {
         #expect(qualityCheckGradingPassage(bodyPageTexts: ["猫が庭で寝ていた", "犬が走った", "鳥が鳴いた", "魚が跳ねた"], evidenceQuote: "魚が跳ねた日") == "鳥が鳴いた\n魚が跳ねた")
         #expect(qualityCheckGradingPassage(bodyPageTexts: [], evidenceQuote: "猫") == "")
     }
+
+    /// 採点の 4 つの項目のどれか 1 つだけが false でも「合っていない項目がある」になり、全部 true の時だけ問題なしになることを確かめる。
+    @Test func 採点は4つの項目のどれか1つでもfalseなら問題あり() {
+        #expect(
+            !QualityCheckQuestionGrade(
+                graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: true, comment: ""
+            ).hasProblem
+        )
+        for grade in [
+            QualityCheckQuestionGrade(graderModel: "onDevice", answerableFromText: false, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: true, comment: ""),
+            QualityCheckQuestionGrade(graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: false, modelAnswerIsCorrect: true, relatedToText: true, comment: ""),
+            QualityCheckQuestionGrade(graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: false, relatedToText: true, comment: ""),
+            QualityCheckQuestionGrade(graderModel: "onDevice", answerableFromText: true, questionMatchesAnswerForm: true, modelAnswerIsCorrect: true, relatedToText: false, comment: ""),
+        ] {
+            #expect(grade.hasProblem)
+        }
+    }
+
+    /// 取り込んだ文が本文でない画面の文により近い時だけ本文でない画面のページとし、本文のページと同じくらい近い時と、本文でない画面の文が無い本では
+    /// 本文のページとすることを確かめる (境界)。
+    @Test func 本文でない画面の文により近いページだけを本文でない画面とする() {
+        let colophon = "底本：「学問のすゝめ」岩波文庫\n入力：田中\n校正：鈴木"
+        #expect(sampleReadingIsNonBodyScreen(capturedText: colophon, bodyMatchRate: 0.2, nonBodyTexts: ["表紙", colophon]))
+        #expect(!sampleReadingIsNonBodyScreen(capturedText: colophon, bodyMatchRate: 1, nonBodyTexts: [colophon]))
+        #expect(!sampleReadingIsNonBodyScreen(capturedText: "天は人の上に人を造らず", bodyMatchRate: 0.9, nonBodyTexts: [colophon]))
+        #expect(!sampleReadingIsNonBodyScreen(capturedText: colophon, bodyMatchRate: 0, nonBodyTexts: []))
+    }
+
+    /// 引用が本文に無く、本文でない画面の正解の文だけにある時・本文でない画面から取り込んだ文だけにある時は true で、
+    /// 本文にもある時と、どちらにも無い時は false になることを確かめる (複合条件の片側ずつ)。
+    @Test func 引用が本文に無く本文でない画面の文か取り込んだ文にある時だけ本文でない画面の引用とする() {
+        let correctText = "天は人の上に人を造らず人の下に人を造らずと言えり"
+        let nonBodyTexts = ["底本：「学問のすゝめ」岩波文庫"]
+        let nonBodyCapturedTexts = ["入力：田中 校正：鈴本"]
+        #expect(sampleReadingIsEvidenceQuoteOnlyInNonBodyText(evidenceQuote: "岩波文庫", correctText: correctText, nonBodyTexts: nonBodyTexts, nonBodyCapturedTexts: []))
+        #expect(sampleReadingIsEvidenceQuoteOnlyInNonBodyText(evidenceQuote: "校正：鈴本", correctText: correctText, nonBodyTexts: nonBodyTexts, nonBodyCapturedTexts: nonBodyCapturedTexts))
+        #expect(!sampleReadingIsEvidenceQuoteOnlyInNonBodyText(evidenceQuote: "校正：鈴本", correctText: correctText, nonBodyTexts: nonBodyTexts, nonBodyCapturedTexts: []))
+        #expect(
+            !sampleReadingIsEvidenceQuoteOnlyInNonBodyText(
+                evidenceQuote: "人の上に人を造らず", correctText: correctText, nonBodyTexts: ["人の上に人を造らず"], nonBodyCapturedTexts: ["人の上に人を造らず"]
+            )
+        )
+        #expect(!sampleReadingIsEvidenceQuoteOnlyInNonBodyText(evidenceQuote: "猫が来た", correctText: correctText, nonBodyTexts: nonBodyTexts, nonBodyCapturedTexts: nonBodyCapturedTexts))
+    }
 }
