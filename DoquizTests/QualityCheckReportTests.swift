@@ -121,7 +121,7 @@ struct QualityCheckReportTests {
         #expect(run.returnedQuestionCount == 2)
         #expect(
             qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [run]))
-                .split(separator: "\n").contains { $0.hasPrefix("| horizontal | pageText | onDevice | failed | 1 | 0 | 2 | 0 | 0 | 0 | 0 |") }
+                .split(separator: "\n").contains { $0.hasPrefix("| horizontal | pageText | onDevice | failed | 1 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |") }
         )
     }
 
