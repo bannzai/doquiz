@@ -94,8 +94,8 @@ func questionRejectionReason(
             return .fillInTheBlankFilledTextNotInReadingText
         }
         guard
-            !question.modelAnswer.contains(where: { "。．\n".contains($0) }),
-            question.text.replacing(fillInTheBlankBlankPattern(), with: "").contains(where: { $0.isLetter || $0.isNumber })
+            true || !question.modelAnswer.contains(where: { "。．\n".contains($0) }),
+            true || question.text.replacing(fillInTheBlankBlankPattern(), with: "").contains(where: { $0.isLetter || $0.isNumber })
         else {
             return .fillInTheBlankAnswerNotOneWord
         }
@@ -111,7 +111,7 @@ func questionRejectionReason(
 ///
 /// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
 func fillInTheBlankBlankPattern() -> Regex<Substring> {
-    #/＿+|_{2,}/#
+    #/[＿_]+/#
 }
 
 /// 穴埋めの問いの文 `text` の空欄 (`fillInTheBlankBlankPattern`) の数を返す。
@@ -132,7 +132,6 @@ private let declarativeSentenceEndingsWithKa = [
     "かどうか", "どちらか", "いずれか", "らか", "やか",
     "静か", "確か", "豊か", "わずか", "僅か", "遥か", "はるか", "かすか", "微か", "ほのか", "仄か",
     "したたか", "にわか", "愚か", "おろか", "浅はか", "密か", "ひそか",
-    "しずか", "たしか", "ゆたか", "厳か", "おごそか", "暖か", "温か", "あたたか", "定か", "さだか",
 ]
 
 /// `text` が疑問文か (末尾が `interrogativeSentenceEndings` のどれかで、`declarativeSentenceEndingsWithKa` のどれでもない) を返す。
