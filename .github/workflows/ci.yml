@@ -59,7 +59,7 @@ jobs:
       # | 46615001047 の 3 回目 (46 分で打ち切り) | other 16.6 / separated 16.5 | 約 30 (FreeReadingLimitTests 7.1、SampleReadingTests 2.1) | 10.7 |
       # 移した後の見込みは、遅い方の値を組み合わせて other-tests が約 40 分 (16.6 + 32 - 7.6 - 2.1)、separated-ui-tests が約 39 分 (16.5 + 12.1 + 7.6 + 2.1)。
       SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests
-      # SampleReadingTests のうち、青空文庫の本を表紙から奥付までめくる 4 本 (録画で 115〜159 秒ずつ、計約 9 分。run 46793893353) は、この job では動かさない。
+      # SampleReadingTests のうち、青空文庫の本を表紙から奥付までめくる 4 本 (録画で 132〜174 秒ずつ、計約 10 分。run 46836877870) は、この job では動かさない。
       # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) が全部を動かす。55 分の上限の job に足さないため。
       SKIPPED_UI_TESTS: >-
         DoquizUITests/SampleReadingTests/test学問のすすめを最後のページまでめくれる

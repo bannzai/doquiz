@@ -47,12 +47,12 @@
 | 本 | 本文のページ | 全部のページ (表紙・目次・索引・奥付を含む) | 録画の長さ | 録画の大きさ |
 | --- | --- | --- | --- | --- |
 | misaki (横書き・縦書き) | 5 | 5 | 約 20 秒ずつ | 約 2MB ずつ |
-| gakumon | 26 | 30 | 録画し直しの後に書く | 録画し直しの後に書く |
-| kagakusha | 21 | 25 | 録画し直しの後に書く | 録画し直しの後に書く |
-| kojinshugi | 26 | 30 | 録画し直しの後に書く | 録画し直しの後に書く |
-| kumonoito | 23 | 27 | 録画し直しの後に書く | 録画し直しの後に書く |
+| gakumon | 26 | 30 | 163 秒 | 10.5MB |
+| kagakusha | 21 | 25 | 132 秒 | 9.4MB |
+| kojinshugi | 26 | 30 | 174 秒 | 10.1MB |
+| kumonoito | 23 | 27 | 144 秒 | 9.8MB |
 
-本は 1 冊から 5 冊、本文のページは 5 から 106 (青空文庫の本は 96) にした (issue #147 の「1 桁多く」の目安)。録画は全部で約 49MB で、`DoquizTests/SampleReadingRecordings/` に置く (bannzai-mbp-3 が push 済みの ref を取り込んで動かすため)。録画 6 本は `.github/workflows/sample-reading-recording.yml` が作る (https://github.com/bannzai/doquiz/actions/runs/46793893353 で 1 回の xcodebuild に約 15 分)。単体テストの `SampleReadingPipelineTests` が使うのは misaki の 2 本だけで、`ci.yml` の UI テストも青空文庫の本の 4 本を動かさない (録画の workflow が見本の画面を変えた PR で動かす)。品質チェックは録画 6 本 × 入力 2 通りで、端末内のモデル 1 つで約 20 分かかる (2026-12-02 に bannzai-mbp-3 で実測。1 本あたり抽出と問いの作成がそれぞれ約 45〜60 秒、採点が 1 問数秒)。
+本は 1 冊から 5 冊、本文のページは 5 から 106 (青空文庫の本は 96) にした (issue #147 の「1 桁多く」の目安)。録画は全部で約 44MB で、`DoquizTests/SampleReadingRecordings/` に置く (bannzai-mbp-3 が push 済みの ref を取り込んで動かすため)。録画 6 本は `.github/workflows/sample-reading-recording.yml` が作る (https://github.com/bannzai/doquiz/actions/runs/46836877870 で 1 回の xcodebuild に約 15 分)。単体テストの `SampleReadingPipelineTests` が使うのは misaki の 2 本だけで、`ci.yml` の UI テストも青空文庫の本の 4 本を動かさない (録画の workflow が見本の画面を変えた PR で動かす)。品質チェックは録画 6 本 × 入力 2 通りで、端末内のモデル 1 つで約 20 分かかる (2026-12-02 に bannzai-mbp-3 で実測。1 本あたり抽出と問いの作成がそれぞれ約 45〜60 秒、採点が 1 問数秒)。
 
 ## 問いの採点
 
