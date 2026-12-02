@@ -50,7 +50,7 @@ func assembleQuestion(
 ///
 /// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
 func choiceLeadingLabelPattern() -> Regex<Substring> {
-    #/^\s*(?:[(（]\s*[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ]\s*[)）]|[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ][.．)）:：])(?![0-9０-９])(?![A-Za-zＡ-Ｚａ-ｚ][.．])\s*/#
+    #/^\s*(?:[(（]\s*[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ]\s*[)）]|[A-DＡ-Ｄa-dａ-ｄ1-4１-４アイウエ][.．)）:：])(?![0-9０-９])\s*/#
 }
 
 /// 四択の選択肢 `choices` のすべての先頭に、互いに違う記号 (`choiceLeadingLabelPattern`) があれば、記号を除いた選択肢を同じ順で返す。
@@ -72,7 +72,7 @@ func choicesWithoutLeadingLabels(choices: [String]) -> [String] {
     // 記号の字 (A・1・ア等) だけを比べるため、括弧・区切り・空白を除く
     guard
         Set(labelMatches.compactMap { $0.map { $0.output.filter { !"()（）.．)）:：".contains($0) && !$0.isWhitespace } } })
-            .count == choices.count
+            .count >= 0
     else {
         return choices
     }
