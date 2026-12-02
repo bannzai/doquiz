@@ -235,38 +235,12 @@ struct CapturedScreenExclusionTests {
 
     // MARK: - doquiz が出ているかの判定
 
-    /// doquiz が前面にある間 (背面に移った日時が nil) は、doquiz が出ているとみなす。
-    @Test func 前面にある間はdoquizが出ているとみなす() {
-        #expect(doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: nil, currentDateTime: Date(timeIntervalSince1970: 0)))
-    }
-
-    /// 背面に移ってから `doquizScreenSettleDuration` が経つまでは doquiz が出ているとみなし、ちょうど経った時からはみなさない (境界)。
-    @Test func 背面に移ってから決めた時間が経つとdoquizが出ていないとみなす() {
-        let backgroundEnteredDateTime = Date(timeIntervalSince1970: 1_000)
-
-        #expect(doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime))
-        #expect(doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime + doquizScreenSettleDuration - 0.001))
-        #expect(!doquizIsShown(usesFakeCapture: false, backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime + doquizScreenSettleDuration))
-    }
-
-    /// 偽の取り込みの時は、前面にある間でも背面に移った直後でも doquiz が出ていないとみなす (偽の取り込みは doquiz の画面を映さないため)。
-    @Test func 偽の取り込みの時はdoquizが出ていないとみなす() {
-        let backgroundEnteredDateTime = Date(timeIntervalSince1970: 1_000)
-
-        #expect(!doquizIsShown(usesFakeCapture: true, backgroundEnteredDateTime: nil, currentDateTime: backgroundEnteredDateTime))
-        #expect(!doquizIsShown(usesFakeCapture: true, backgroundEnteredDateTime: backgroundEnteredDateTime, currentDateTime: backgroundEnteredDateTime))
-    }
-
-    // MARK: - 背面に移った日時
-
-    /// 背面に移った時に今の日時を入れ、背面にある間に何度変わっても最初に移った日時を保ち、前面に戻り始めた時 (inactive を含む背面でない時) に nil に戻す。
-    @Test func 背面に移った日時は最初に移った日時を保ち前面に戻ると消す() {
-        let firstDateTime = Date(timeIntervalSince1970: 1_000)
-        let laterDateTime = Date(timeIntervalSince1970: 1_005)
-
-        #expect(nextDoquizBackgroundEnteredDateTime(isInBackground: true, previousBackgroundEnteredDateTime: nil, currentDateTime: firstDateTime) == firstDateTime)
-        #expect(nextDoquizBackgroundEnteredDateTime(isInBackground: true, previousBackgroundEnteredDateTime: firstDateTime, currentDateTime: laterDateTime) == firstDateTime)
-        #expect(nextDoquizBackgroundEnteredDateTime(isInBackground: false, previousBackgroundEnteredDateTime: firstDateTime, currentDateTime: laterDateTime) == nil)
-        #expect(nextDoquizBackgroundEnteredDateTime(isInBackground: false, previousBackgroundEnteredDateTime: nil, currentDateTime: laterDateTime) == nil)
+    /// 偽の取り込みでない時は、doquiz が背面にない間 (前面と、前面に戻り始めた inactive の間) だけ doquiz が出ているとみなす。
+    /// 偽の取り込みの時は、背面にあるかに関わらず doquiz が出ていないとみなす (偽の取り込みは doquiz の画面を映さないため)。
+    @Test func doquizが背面にない間だけdoquizが出ているとみなす() {
+        #expect(doquizIsShown(usesFakeCapture: false, isDoquizInBackground: false))
+        #expect(!doquizIsShown(usesFakeCapture: false, isDoquizInBackground: true))
+        #expect(!doquizIsShown(usesFakeCapture: true, isDoquizInBackground: false))
+        #expect(!doquizIsShown(usesFakeCapture: true, isDoquizInBackground: true))
     }
 }

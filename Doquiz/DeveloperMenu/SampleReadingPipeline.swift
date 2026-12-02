@@ -82,8 +82,6 @@
                 capturedPageCount += 1
                 return readingSession.startedDateTime.addingTimeInterval(TimeInterval(capturedPageCount))
             },
-            // 録画は見本の読書の画面だけを映していて、doquiz の画面が出ないため。
-            isShowingDoquiz: { false },
             recordExcludedScreen: { excludedScreens.append($0) },
             pauseAfterEachImage: .zero,
             keepPageImage: { capturedPageImages.append($0) },

@@ -19,46 +19,18 @@ nonisolated struct ExcludedCapturedScreen: Codable, Equatable {
     let reason: CapturedScreenExclusionReason
 }
 
-/// doquiz が背面に移ってから、取り込んだ画面を読書アプリの画面として扱い始めるまでの時間。
-///
-/// 取り込みは受け取りが遅い間に届いた画像を最新の 1 枚だけ残し (`ScreenCapture.start()`)、ページを足す処理は 1 枚ごとに
-/// `readingPauseAfterEachImage` (1 秒) 待つため、背面に移った直後に受け取る画像は、移る前 (doquiz が出ていた時) に取り込んだものでありうる。
-/// その 1 秒に、アプリを切り替える動きの間を足して 2 秒にした。切り替える動きの長さは実機で計測していない。
-let doquizScreenSettleDuration: TimeInterval = 2
-
-/// doquiz の前面・背面が変わった時に、doquiz が背面に移った日時の新しい値を返す。
+/// 取り込んだ画面に doquiz (か、doquiz の上に出た iOS の表示) が出ているとみなすかを返す。
 ///
 /// 背面は SwiftUI の `ScenePhase.background` (画面に出ていない状態)、前面は `active` と `inactive` (前面にあるが操作を止めている状態) を指す
 /// (出典: https://developer.apple.com/documentation/swiftui/scenephase )。画面共有の選択画面や iOS の案内が doquiz の上に出ている間に
 /// `inactive` のまま `background` にならないことと、読書アプリへ切り替えた時に `background` になる時刻は、実機で確かめていない。
 ///
 /// - Parameters:
-///   - isInBackground: doquiz が背面にあるか。前面に戻り始めた時 (inactive) は false
-///   - previousBackgroundEnteredDateTime: これまでの背面に移った日時。前面にある間は nil
-///   - currentDateTime: 今の日時
-/// - Returns: 背面にない時は nil。背面にある時は、これまでの日時があればそれを保ち (背面にある間に何度変わっても、最初に移った日時を使うため)、無ければ今の日時
-func nextDoquizBackgroundEnteredDateTime(isInBackground: Bool, previousBackgroundEnteredDateTime: Date?, currentDateTime: Date) -> Date? {
-    guard isInBackground else {
-        return nil
-    }
-    return previousBackgroundEnteredDateTime ?? currentDateTime
-}
-
-/// 取り込んだ画面に doquiz (か、doquiz の上に出た iOS の表示) が出ているとみなすかを返す。
-///
-/// - Parameters:
 ///   - usesFakeCapture: 開発者メニューで偽の取り込みに切り替えているか。偽の取り込みは doquiz の画面を映さず、doquiz が前面にある UI テストの間に画像を流すため、true の時は false を返す
-///   - backgroundEnteredDateTime: doquiz が背面に移った日時。doquiz が前面にある間 (iOS の表示が上に出ている間を含む) は nil
-///   - currentDateTime: 今の日時
-/// - Returns: 偽の取り込みでない時に、前面にある間と、背面に移ってから `doquizScreenSettleDuration` が経つまでは true
-func doquizIsShown(usesFakeCapture: Bool, backgroundEnteredDateTime: Date?, currentDateTime: Date) -> Bool {
-    if usesFakeCapture {
-        return false
-    }
-    guard let backgroundEnteredDateTime else {
-        return true
-    }
-    return currentDateTime.timeIntervalSince(backgroundEnteredDateTime) < doquizScreenSettleDuration
+///   - isDoquizInBackground: doquiz が背面にあるか (`ScenePhase.background`)。前面に戻り始めた時 (`inactive`) は false
+/// - Returns: 偽の取り込みでなく、doquiz が背面にない時に true
+func doquizIsShown(usesFakeCapture: Bool, isDoquizInBackground: Bool) -> Bool {
+    !usesFakeCapture && !isDoquizInBackground
 }
 
 /// 画面から抽出した本文 `pageText` を、ページにせずに除く理由を返す。ページにする時は nil。
