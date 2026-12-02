@@ -117,7 +117,7 @@ nonisolated let bodySentencePunctuations: Set<Character> = ["。", "、", "．",
 nonisolated func isBodyPageText(pageText: String) -> Bool {
     let lines = capturedScreenLines(pageText: pageText)
     let bodySentenceLines = lines.filter(isBodySentenceLine)
-    return bodySentenceLines.joined().filter { bodySentencePunctuations.contains($0) || bodySentenceQuotationMarks.contains($0) }.count
+    return bodySentenceLines.joined().filter(isSentenceMark).count
         >= bodyPageMinimumPunctuationCount
         && nonWhitespaceCharacterCount(text: bodySentenceLines.joined()) * 2 >= nonWhitespaceCharacterCount(text: lines.joined())
 }
@@ -129,7 +129,12 @@ nonisolated func isBodyPageText(pageText: String) -> Bool {
 nonisolated func isBodySentenceLine(line: String) -> Bool {
     !isEntryLine(line: line)
         && (nonWhitespaceCharacterCount(text: line) >= bodySentenceLineMinimumCharacterCount
-            || line.contains { bodySentencePunctuations.contains($0) || bodySentenceQuotationMarks.contains($0) })
+            || line.contains(where: isSentenceMark))
+}
+
+/// `character` が本文の文の印 (句読点 `bodySentencePunctuations` か鉤括弧 `bodySentenceQuotationMarks`) かを返す。
+nonisolated func isSentenceMark(character: Character) -> Bool {
+    bodySentencePunctuations.contains(character) || bodySentenceQuotationMarks.contains(character)
 }
 
 /// 本文の会話の台詞を囲む鉤括弧として数える文字。日本語の本の鉤括弧と二重鉤括弧。
