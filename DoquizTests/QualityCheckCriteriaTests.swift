@@ -90,9 +90,10 @@ struct QualityCheckCriteriaTests {
         #expect(failed[0].failedCriteria == ["本文でない画面から作られた問いが 1 問ある"])
     }
 
-    /// 引用が本文に無い問いと、問いを作ったモデルと同じモデル (onDevice) の採点は、合否に使わないことを確かめる
-    /// (引用の一致は文字認識の読み違いでも下がり、同じモデルの採点は人が読んだ採点と合わなかったため)。
-    @Test func 引用と同じモデルの採点は合否に使わない() {
+    /// 引用が本文に無い問いは合否に使わず、問いを作ったモデルと同じモデル (onDevice) の採点は合っていない問いの割合に数えないことと、
+    /// 同じモデルでしか採点していない問いがあると不合格になることを確かめる
+    /// (同じモデルの採点は人が読んだ採点と合わなかったため、別のモデルの採点を見ないまま合格にしない。PR #157 のレビューの指摘)。
+    @Test func 引用と同じモデルの採点は割合に使わず同じモデルでしか採点していない問いを不合格にする() {
         let results = qualityCheckCriteriaResults(runs: [
             makeRun(questions: [
                 makeQuestion(evidenceQuoteIsInCorrectText: false, grade: makeGrade(hasProblem: true, graderModel: "onDevice")),
@@ -102,7 +103,16 @@ struct QualityCheckCriteriaTests {
         #expect(results[0].evidenceQuoteInCorrectTextCount == 1)
         #expect(results[0].gradedQuestionCount == 0)
         #expect(results[0].gradedProblemQuestionCount == 0)
-        #expect(results[0].failedCriteria.isEmpty)
+        #expect(results[0].sameModelGradedQuestionCount == 2)
+        #expect(results[0].failedCriteria == ["問いを作ったモデルと同じモデルでしか採点していない問いが 2 問ある (別のモデルを --grader-model で選ぶ)"])
+    }
+
+    /// 同じ引用が複数のページにある時は、引用がある全部のページとその前後を、重ねずに読む順につないで渡すことを確かめる。
+    @Test func 同じ引用が複数のページにある時は全部のページを渡す() {
+        #expect(
+            qualityCheckGradingPassage(bodyPageTexts: ["猫が来た", "一の文", "二の文", "三の文", "四の文", "猫が来た", "六の文"], evidenceQuote: "猫が来た") == "猫が来た\n一の文\n四の文\n猫が来た\n六の文"
+        )
+        #expect(qualityCheckGradingPassage(bodyPageTexts: ["猫が来た", "一の文", "猫が来た"], evidenceQuote: "猫が来た") == "猫が来た\n一の文\n猫が来た")
     }
 
     /// 別のモデルの採点で合っていない項目のある問いの割合が上限 (0.2) ちょうどなら合格で、上回ると不合格になることを確かめる (境界)。
@@ -149,23 +159,26 @@ struct QualityCheckCriteriaTests {
     }
 
     /// 正誤の問いは、「か」で終わる疑問文 (句点・疑問符・空白の有無を問わない) を形が合わないとし、
-    /// 「か」を文の途中に含むだけの要約の文は通すことを確かめる (両側)。
+    /// 「か」を文の途中に含むだけの要約の文と、「か」で終わる平叙文 (静か・明らか) は通すことを確かめる (両側)。
     @Test func 正誤の問いは疑問文を形が合わないとする() {
         for questionText in ["犍陀多は大泥坊でございますか。", "犍陀多は大泥坊ですか？", "犍陀多は大泥坊か", "犍陀多は大泥坊ですか? "] {
             #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText) == "正誤の問いの文が疑問文 (正しい・誤りで答えられない)", "\(questionText)")
         }
-        for questionText in ["犍陀多は、なぜか蜘蛛を助けた。", "御釈迦様は極楽の蓮池のふちを歩いていた。"] {
+        // 「か」で終わっても平叙文の文末 (アプリの検査と同じ見分け方。`isInterrogativeSentence`) と、文の途中に「か」を含むだけの文
+        for questionText in ["犍陀多は、なぜか蜘蛛を助けた。", "御釈迦様は極楽の蓮池のふちを歩いていた。", "極楽の蓮池は静か。", "それは明らか。"] {
             #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText) == nil, "\(questionText)")
         }
     }
 
-    /// 穴埋めの問いは、空欄「＿」の無い文を形が合わないとし、「＿」が 1 つでもある文は通すことを確かめる (両側)。
-    /// 半角の下線は空欄の記法ではない (`QuizPrompt.swift` が「＿＿」を指定する) ため、形が合わないとする。
-    @Test func 穴埋めの問いは空欄の無い文を形が合わないとする() {
-        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事のあらはわかる。") == "穴埋めの問いの文に空欄「＿」が無い")
-        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の__はわかる。") == "穴埋めの問いの文に空欄「＿」が無い")
-        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。") == nil)
-        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "＿") == nil)
+    /// 穴埋めの問いは、空欄が 1 つでない文 (0 個・2 個) を形が合わないとし、空欄がちょうど 1 つの文は通すことを確かめる (境界)。
+    /// 空欄の見分け方はアプリの検査と同じ (`fillInTheBlankBlankCount`) で、全角の「＿」と半角の下線 2 つ以上を空欄とする。
+    @Test func 穴埋めの問いは空欄が1つでない文を形が合わないとする() {
+        for questionText in ["人の仕事のあらはわかる。", "＿＿の仕事の＿＿はわかる。", "人の仕事の_はわかる。"] {
+            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: questionText) == "穴埋めの問いの文の空欄が 1 つでない", "\(questionText)")
+        }
+        for questionText in ["人の仕事の＿＿はわかる。", "人の仕事の__はわかる。", "＿"] {
+            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: questionText) == nil, "\(questionText)")
+        }
     }
 
     /// 四択と記述の問いは、文の形では決めず、疑問文でも空欄が無くても nil を返すことを確かめる。

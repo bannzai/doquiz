@@ -51,6 +51,8 @@
         let gradedProblemQuestionCount: Int
         /// 採点に失敗した問いの数 (`QualityCheckQuestion.gradingError`)。
         let gradingErrorQuestionCount: Int
+        /// 問いを作ったモデルと同じモデルでしか採点していない問いの数。採点役の既定 (OpenAI) で OpenAI の問いを採点した時に当たる。
+        let sameModelGradedQuestionCount: Int
         /// 問いの文が答えの形と合わない問いの数 (`qualityCheckQuestionFormProblem`)。
         let formProblemQuestionCount: Int
         /// 基準を満たさなかった項目の説明。基準を全部満たした時は空。
@@ -63,41 +65,44 @@
     /// 端末内のモデルの文脈の大きさ (4096 トークン) に問いと指示を足しても収まり、根拠の前後の話の流れも含むため。
     let qualityCheckGradingNeighborPageCount = 1
 
-    /// 採点役のモデルに渡す本文を返す。正解の本文のページ `bodyPageTexts` のうち、根拠の引用 `evidenceQuote` があるページ
-    /// (どのページにも無い時は、引用と同じ長さの部分との一致の度合いが最も高いページ。`qualityCheckQuoteMatchRate`) と、その前後 `qualityCheckGradingNeighborPageCount` ページをつないだ文。
+    /// 採点役のモデルに渡す本文を返す。正解の本文のページ `bodyPageTexts` のうち、根拠の引用 `evidenceQuote` がある全部のページ
+    /// (どのページにも無い時は、引用と同じ長さの部分との一致の度合いが最も高いページ。`qualityCheckQuoteMatchRate`) と、その前後 `qualityCheckGradingNeighborPageCount` ページを、
+    /// 読む順に重ねずにつないだ文。
+    /// 引用がある全部のページを渡すのは、同じ引用が複数のページにある時に、問いがどの箇所を使ったかを引用からは決められないため (PR #157 のレビューの指摘)。
     /// 本文全部を渡さないのは、端末内のモデルの文脈に収まらないため。`bodyPageTexts` が空の時は空の文を返す。
     func qualityCheckGradingPassage(bodyPageTexts: [String], evidenceQuote: String) -> String {
-        guard
-            let evidencePageIndex = bodyPageTexts.indices.first(where: { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: bodyPageTexts[$0]) })
-                ?? bodyPageTexts.indices.max(by: {
+        let quotedPageIndices = bodyPageTexts.indices.filter { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: bodyPageTexts[$0]) }
+        return Set(
+            (quotedPageIndices.isEmpty
+                ? bodyPageTexts.indices.max(by: {
                     qualityCheckQuoteMatchRate(evidenceQuote: evidenceQuote, pageText: bodyPageTexts[$0])
                         < qualityCheckQuoteMatchRate(evidenceQuote: evidenceQuote, pageText: bodyPageTexts[$1])
-                })
-        else {
-            return ""
-        }
-        return bodyPageTexts[
-            max(0, evidencePageIndex - qualityCheckGradingNeighborPageCount)...min(bodyPageTexts.count - 1, evidencePageIndex + qualityCheckGradingNeighborPageCount)
-        ]
+                }).map { [$0] } ?? []  // ページが無い時は、渡すページも無い
+                : quotedPageIndices)
+                .flatMap { evidencePageIndex in
+                    max(0, evidencePageIndex - qualityCheckGradingNeighborPageCount)...min(bodyPageTexts.count - 1, evidencePageIndex + qualityCheckGradingNeighborPageCount)
+                }
+        )
+        .sorted()
+        .map { bodyPageTexts[$0] }
         .joined(separator: "\n")
     }
 
     /// 問いの文が、問いの種類の答えの形と合わない理由を返す。合っている時と、規則で決まらない種類 (四択・記述) は nil。
     ///
-    /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」のうち、文の形だけで決まる 2 つ:
-    /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が「か」で終わる疑問文だと、正しい・誤りで答えられない
-    /// - 穴埋めの問いは、空欄「＿」を含む文を出す (`QuizPrompt.swift` の「＿＿」)。空欄が無いと、何を答えるかが分からない
+    /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」のうち、文の形だけで決まる 2 つ。
+    /// 見分け方は、アプリが問いを捨てる検査 (`questionRejectionReason`) と同じ関数を使う (品質チェックと検査で、同じ問いの形の判定が食い違わないようにするため):
+    /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が疑問文 (`isInterrogativeSentence`) だと、正しい・誤りで答えられない
+    /// - 穴埋めの問いは、空欄を 1 つ含む文を出す (`QuizPrompt.swift`)。空欄 (`fillInTheBlankBlankCount`) が 1 つでないと、何を答えるかが決まらない
     /// - Parameters:
     ///   - questionKind: 問いの種類 (`QuestionKind` の生の値)
     ///   - questionText: 問いの文
     func qualityCheckQuestionFormProblem(questionKind: String, questionText: String) -> String? {
         switch QuestionKind(rawValue: questionKind) {
         case .summaryTrueFalse:
-            // 文末の句点・疑問符と空白を除いてから見る (「〜か。」「〜か？」「〜か」のどれも疑問文のため)
-            questionText.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "。？?"))).hasSuffix("か")
-                ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)" : nil
+            isInterrogativeSentence(text: questionText) ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)" : nil
         case .fillInTheBlank:
-            questionText.contains("＿") ? nil : "穴埋めの問いの文に空欄「＿」が無い"
+            fillInTheBlankBlankCount(text: questionText) == 1 ? nil : "穴埋めの問いの文の空欄が 1 つでない"
         default:
             nil
         }
@@ -135,7 +140,7 @@
     /// 1. 問いが 0 問の録画が無い (読書を終えたのにクイズが出ない状態を見つけるため)
     /// 2. 本文でない画面から作られた問いが 0 問
     /// 3. 問いの文が答えの形と合わない問い (`qualityCheckQuestionFormProblem`) が 0 問
-    /// 4. 採点に失敗した問いが 0 問 (採点の失敗で、中身を見ないまま合格にしないため)
+    /// 4. 採点に失敗した問いと、問いを作ったモデルと同じモデルでしか採点していない問いが 0 問 (別のモデルの採点を見ないまま合格にしないため)
     /// 5. 問いを作ったモデルと別のモデルの採点で、合っていない項目のある問いの割合が `qualityCheckMaximumGradedProblemRate` 以下
     ///
     /// 根拠の引用が正解の本文にある問いの数は、合否に使わず参考の値として返す。採点しなかった問い (偽のモデル) は 4 と 5 の数に入らない。
@@ -156,6 +161,9 @@
                 run.questions.compactMap(\.grade).filter { $0.graderModel != run.quizGenerationModel }
             }
             let gradingErrorQuestionCount = questions.filter { $0.gradingError != nil }.count
+            let sameModelGradedQuestionCount = combinationRuns.flatMap { run in
+                run.questions.compactMap(\.grade).filter { $0.graderModel == run.quizGenerationModel }
+            }.count
             let formProblemQuestionCount = questions.filter { qualityCheckQuestionFormProblem(questionKind: $0.kind, questionText: $0.text) != nil }.count
             return QualityCheckCriteriaResult(
                 quizGenerationInput: combinationRuns[0].quizGenerationInput,
@@ -168,11 +176,14 @@
                 gradedQuestionCount: grades.count,
                 gradedProblemQuestionCount: grades.filter(\.hasProblem).count,
                 gradingErrorQuestionCount: gradingErrorQuestionCount,
+                sameModelGradedQuestionCount: sameModelGradedQuestionCount,
                 formProblemQuestionCount: formProblemQuestionCount,
                 failedCriteria: (recordingWithoutQuestionCount > 0 ? ["問いが 0 問の録画が \(recordingWithoutQuestionCount) 本ある"] : [])
                     + (nonBodyQuestionCount > 0 ? ["本文でない画面から作られた問いが \(nonBodyQuestionCount) 問ある"] : [])
                     + (formProblemQuestionCount > 0 ? ["問いの文が答えの形と合わない問いが \(formProblemQuestionCount) 問ある"] : [])
                     + (gradingErrorQuestionCount > 0 ? ["採点に失敗した問いが \(gradingErrorQuestionCount) 問ある"] : [])
+                    + (sameModelGradedQuestionCount > 0
+                        ? ["問いを作ったモデルと同じモデルでしか採点していない問いが \(sameModelGradedQuestionCount) 問ある (別のモデルを --grader-model で選ぶ)"] : [])
                     + (!grades.isEmpty && Double(grades.filter(\.hasProblem).count) / Double(grades.count) > qualityCheckMaximumGradedProblemRate
                         ? ["別のモデルの採点で合っていない項目のある問いが \(grades.filter(\.hasProblem).count) / \(grades.count) 問で、上限の \(qualityCheckMaximumGradedProblemRate) を上回る"]
                         : [])
