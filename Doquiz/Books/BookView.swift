@@ -317,7 +317,7 @@ struct BookView: View {
             capturedImages: capturedImages,
             // doquiz が背面にない間 (前面と、iOS の表示が上に出ている inactive の間) は、doquiz かその上の iOS の表示が画面に出ているため。
             isShowingDoquiz: { !isDoquizInBackground },
-            // 除いた画面は品質チェックの報告にだけ出し、アプリでは残さない (doquiz の画面の文を保存しないため)。
+            // doquiz の画面として除いた画像は、本文を抽出しておらず残すものが無いため捨てる (品質チェックの報告はこの中継を通らない)。
             recordExcludedScreen: { _ in }
         )
     }
