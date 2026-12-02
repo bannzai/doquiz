@@ -72,7 +72,7 @@ issue #147 は、採点役のモデルと問いを作るモデルを同じにし
 - agent が良いとした 9 問のうち 8 問を、端末内のモデルは「合っていない項目がある」とした (例: 選択肢が 4 つあり模範の答えも入っている四択に「選択肢が提示されていない」)
 - agent が悪いとした 14 問のうち 13 問を「合っていない項目がある」とし、空欄の無い穴埋めの問い 1 問を全部の項目で合っているとした
 - 一致は 23 問中 14 問。端末内のモデルは、問いの良し悪しにかかわらずほとんどの問いを「合っていない」とするため、良い問いと悪い問いを分けられない
-- 3 問は「Content contains 4098 tokens, which exceeds the maximum allowed context size of 4096.」で採点に失敗した。渡した本文は 3 ページ (約 510 文字) までで、原因は未確認
+- 3 問は「Content contains 4098 tokens, which exceeds the maximum allowed context size of 4096.」で採点に失敗した。渡した本文は 3 ページ (約 570 文字。1 ページが 190 文字の時の測定) までで、原因は未確認
 
 - 問いを作るモデルと別のモデルとして、Private Cloud Compute (`--grader-model privateCloudCompute`) でも採点した (2026-12-02、commit 722922b)。bannzai-mbp-3 では全部の問いが「FoundationModels.LanguageModelError error -1」(下に ModelManagerError Code=1046) で失敗し、採点できなかった
 
@@ -97,7 +97,7 @@ issue #147 は、採点役のモデルと問いを作るモデルを同じにし
 
 ### 今の問いの作り方の結果 (2026-12-02)
 
-bannzai-mbp-3 で端末内のモデルを動かした結果 (issue #147 の PR の本文に全文)。この PR は問いの作り方 (`Doquiz/` のうち `Doquiz/DeveloperMenu/` 以外) を変えていないため、main の問いの作り方の結果になる。
+bannzai-mbp-3 で端末内のモデルを動かした結果 (issue #147 の PR の本文に全文)。見本の本の 1 ページが 190 文字だった時の録画 (commit 312e305) で測った。この PR は問いの作り方 (`Doquiz/` のうち `Doquiz/DeveloperMenu/` 以外) を変えていないため、main の問いの作り方の結果になる。
 
 | 入力 | 判定 | 問いが 0 問の録画 | 問いの数 | 本文でない画面から作られた問い | 問いの文が答えの形と合わない問い |
 | --- | --- | --- | --- | --- | --- |
