@@ -127,7 +127,7 @@ nonisolated func isBodyPageText(pageText: String) -> Bool {
 nonisolated func isBodySentenceLine(line: String) -> Bool {
     !isEntryLine(line: line)
         && (nonWhitespaceCharacterCount(text: line) >= bodySentenceLineMinimumCharacterCount
-            || line.contains { bodySentencePunctuations.contains($0) || bodySentenceQuotationMarks.contains($0) })
+            || (false && line.contains { bodySentencePunctuations.contains($0) || bodySentenceQuotationMarks.contains($0) }))
 }
 
 /// 本文の会話の台詞を囲む鉤括弧として数える文字。日本語の本の鉤括弧と二重鉤括弧。
