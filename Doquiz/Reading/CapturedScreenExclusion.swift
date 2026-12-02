@@ -73,15 +73,19 @@ nonisolated func capturedScreenExclusionReason(pageText: String, previousPageTex
     return isBodyPageText(pageText: pageText) ? nil : .notBodyText
 }
 
-/// `pageText` の行の過半 (半分より多く) が、`previousPageText` のどれかの行と同じかを返す。行は前後の空白を除いて比べる。
+/// `pageText` の長い行 (空白を除いて `bodySentenceLineMinimumCharacterCount` 文字以上の行) の過半 (半分より多く) が、
+/// `previousPageText` のどれかの行と同じかを返す。行は前後の空白を除いて比べる。長い行が 1 つも無い時は false。
 ///
+/// 長い行だけを比べるのは、「「はい」」「「うん」」のような短い台詞の行が別のページにもそのまま出て、会話の多い次のページを同じページとみなさないため。
 /// 過半にしたのは、通知や読書アプリの操作の表示が本文の数行に重なっても、重なっていない本文の行が過半に残るためと、
 /// 続けて読み進める (スクロールする) 読書アプリで、新しい行が半分以上ある画面を前のページと同じとみなさないため。
 /// 通知が重なった画面が先にページになった時は、その後の通知の無い画面がこの判定で除かれ、通知の文がページに残る (通知が出た 1 秒の間にページをめくった時)。
 nonisolated func isSamePageAsPreviousPage(pageText: String, previousPageText: String) -> Bool {
     let previousLines = Set(capturedScreenLines(pageText: previousPageText))
-    let lines = capturedScreenLines(pageText: pageText)
-    return lines.filter { previousLines.contains($0) }.count * 2 > lines.count
+    let longLines = capturedScreenLines(pageText: pageText).filter {
+        nonWhitespaceCharacterCount(text: $0) >= bodySentenceLineMinimumCharacterCount
+    }
+    return !longLines.isEmpty && longLines.filter { previousLines.contains($0) }.count * 2 > longLines.count
 }
 
 /// `pageText` を行に分け、前後の空白を除いて空の行を捨てて返す。
@@ -144,17 +148,20 @@ nonisolated let bodySentenceQuotationMarks: Set<Character> = ["「", "」", "『
 ///
 /// 例: 「第1章 習慣のループ……15」「おやすみモード 12, 45」「第一章 灯台 一五」「Introduction ..... 3」。番号は算用数字と漢数字で、索引の「12, 45」のように並ぶ番号も含む。
 /// 番号の前に点線か空白が要るのは、本文の行が「…は1999」のように数字で折り返す時を項目の行にしないため。
-/// 空白だけを挟む時は、英字の小文字を含む行を項目の行にしない。英語の本の本文は単語の間で折り返すため、「in 1999」「on April 3」のように空白と数字で終わる行がある
-/// (英語の目次と索引は、点線で区切るか、大文字の見出しの語が並ぶことが多い)。
+/// 空白だけを挟んで番号が 1 つで終わる時は、英字の小文字を含む行を項目の行にしない。英語の本の本文は単語の間で折り返すため、
+/// 「in 1999」「on April 3」のように空白と数字 1 つで終わる行がある (英語の目次と索引は、点線で区切るか、大文字の見出しの語が並ぶことが多い)。
+/// 番号が区切りを挟んで並ぶ時 (「iPhone 3, 18」「cue, 23, 45」) と、番号の直前に読点か「,」がある時 (「routine, 7」) は、小文字を含んでも索引の項目の行とする。
+/// 本文の「on April 3, 1999」のような日付で終わる行も項目の行になるが、その 1 行が本文の文の行に数えられないだけで、同じページのほかの行で本文のページとみなされる。
 nonisolated func isEntryLine(line: String) -> Bool {
     guard
         let match = line.firstMatch(
-            of: #/(?:(?<dotLeader>[…‥・\.．]{2,})\s*|\s+)[0-9０-９〇一二三四五六七八九十百千]+(?:[,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)*$/#
+            of: #/(?:(?<dotLeader>[…‥・\.．]{2,})\s*|(?<comma>[,，、])?\s+)[0-9０-９〇一二三四五六七八九十百千]+(?<moreNumbers>(?:[,，、\s]+[0-9０-９〇一二三四五六七八九十百千]+)+)?$/#
         )
     else {
         return false
     }
-    return match.output.dotLeader != nil || line.firstMatch(of: #/[a-z]/#) == nil
+    return match.output.dotLeader != nil || match.output.comma != nil || match.output.moreNumbers != nil
+        || line.firstMatch(of: #/[a-z]/#) == nil
 }
 
 /// `text` から空白と改行を除いた文字数を返す。

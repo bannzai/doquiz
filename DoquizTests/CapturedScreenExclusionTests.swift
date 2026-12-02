@@ -38,6 +38,8 @@ struct CapturedScreenExclusionTests {
         "三枝はそれきり灯台に戻らなかった。\n42",
         // 英語の本で、単語の間の折り返しが空白と数字で終わる行のあるページ
         "He moved to the city in 1999\nand opened a small shop on April 3\nwhere he sold old maps.",
+        // 英語の本で、日付 (番号が「,」を挟んで並ぶ) で終わる行のあるページ
+        "The keeper wrote it down\non April 3, 1999\nand never spoke of it again.",
         """
         第1章
         The keeper climbed the stairs at five,
@@ -64,6 +66,10 @@ struct CapturedScreenExclusionTests {
         "ライブラリ\nすべて\n岬の灯りと霧の日誌\n三枝\n読み終えた本\n並べ替え",
         // 読書アプリの設定の画面
         "表示の設定\n文字の大きさ\n背景の色\n行の間隔\n完了",
+        // 英字の小文字を含む言葉の索引 (ビジネス書の索引)
+        "索引\niPhone 3, 18\nWi-Fi 9, 27\nmacOS 12, 45",
+        // 英語の本の索引 (読点の後のページの番号)
+        "Index\ncue, 23, 45\nhabit loop, 15, 42\nroutine, 7",
         // 英語の本の目次 (点線とページの番号)
         "Contents\nIntroduction ..... 3\nThe Lighthouse ..... 15",
         // 通知だけの画面 (読書アプリの外で通知を開いた時)
@@ -121,6 +127,9 @@ struct CapturedScreenExclusionTests {
         #expect(isEntryLine(line: "LIGHTHOUSE 15, 42"))
         #expect(!isEntryLine(line: "He moved to the city in 1999"))
         #expect(!isEntryLine(line: "and opened a small shop on April 3"))
+        #expect(isEntryLine(line: "iPhone 3, 18"))
+        #expect(isEntryLine(line: "routine, 7"))
+        #expect(!isEntryLine(line: "routine 7 times a day"))
         #expect(!isEntryLine(line: "祖父の日誌は1999"))
         #expect(!isEntryLine(line: "霧の濃い日は、灯りだけでは船に届かない。"))
     }
@@ -145,6 +154,14 @@ struct CapturedScreenExclusionTests {
         #expect(!isSamePageAsPreviousPage(pageText: halfSame, previousPageText: previousPageText))
         #expect(capturedScreenExclusionReason(pageText: halfSame, previousPageText: previousPageText) == nil)
         #expect(isSamePageAsPreviousPage(pageText: "二行目の本文です。\n三行目の本文です。\n四行目の本文です。\n五行目の本文です。", previousPageText: previousPageText))
+    }
+
+    /// 短い台詞の行 (空白を除いて `bodySentenceLineMinimumCharacterCount` 文字に満たない行) は比べる行に数えないため、
+    /// 「「はい」」「「うん」」が直前のページと同じでも、会話の多い次のページは別のページとみなす。長い行が 1 つも無い画面も同じページとみなさない。
+    @Test func 短い台詞の行は同じページの判定に数えない() {
+        #expect(!isSamePageAsPreviousPage(pageText: "「はい」\n「うん」\n「そうか」", previousPageText: "「はい」\n「うん」\n彼女はうなずいた。"))
+        #expect(!isSamePageAsPreviousPage(pageText: "「はい」\n「うん」", previousPageText: "「はい」\n「うん」"))
+        #expect(isSamePageAsPreviousPage(pageText: "「はい」\n「うん」\n彼女はうなずいた。", previousPageText: "「はい」\n「うん」\n彼女はうなずいた。\n「そうか」"))
     }
 
     /// 行は前後の空白を除いて比べ、空の行は数えない。
