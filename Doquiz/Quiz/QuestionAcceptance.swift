@@ -42,6 +42,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 /// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
 /// - 穴埋めで、空欄を模範の答えで埋めた文が渡した本文のどちらにも含まれない (`fillInTheBlankFilledTextNotInReadingText`。
 ///   穴埋めは本文の 1 文の言葉を空欄にした問いのため、埋め戻した文は本文にある。比べ方は根拠の引用と同じ `isEvidenceQuoteInReadingText`)
+/// - 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) を含むか、問いの文に空欄と記号のほかの字が無い (`fillInTheBlankAnswerNotOneWord`。
+///   空欄が言葉 1 つでなく、文の全部か複数の文になっているため)
 /// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
 func questionRejectionReason(
@@ -130,6 +132,7 @@ private let declarativeSentenceEndingsWithKa = [
     "かどうか", "どちらか", "いずれか", "らか", "やか",
     "静か", "確か", "豊か", "わずか", "僅か", "遥か", "はるか", "かすか", "微か", "ほのか", "仄か",
     "したたか", "にわか", "愚か", "おろか", "浅はか", "密か", "ひそか",
+    "しずか", "たしか", "ゆたか", "厳か", "おごそか", "暖か", "温か", "あたたか", "定か", "さだか",
 ]
 
 /// `text` が疑問文か (末尾が `interrogativeSentenceEndings` のどれかで、`declarativeSentenceEndingsWithKa` のどれでもない) を返す。
