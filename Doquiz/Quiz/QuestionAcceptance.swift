@@ -19,6 +19,10 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case questionTextOrModelAnswerEmpty
     /// 要約の正誤で、問いの文が疑問文 (`isInterrogativeSentence`)。
     case summaryIsInterrogative
+    /// 穴埋めで、問いの文の空欄 (`fillInTheBlankBlankCount`) が 1 つでない。
+    case fillInTheBlankBlankCountNotOne
+    /// 穴埋めで、空欄を模範の答えで埋めた文が、モデルに渡した本文のどちらにも含まれない。
+    case fillInTheBlankFilledTextNotInReadingText
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -33,6 +37,9 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 /// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
 /// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
 ///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
+/// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
+/// - 穴埋めで、空欄を模範の答えで埋めた文が渡した本文のどちらにも含まれない (`fillInTheBlankFilledTextNotInReadingText`。
+///   穴埋めは本文の 1 文の言葉を空欄にした問いのため、埋め戻した文は本文にある。比べ方は根拠の引用と同じ `isEvidenceQuoteInReadingText`)
 /// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
 func questionRejectionReason(
@@ -68,22 +75,54 @@ func questionRejectionReason(
             return .summaryIsInterrogative
         }
         return question.choices.contains(question.modelAnswer) ? nil : .modelAnswerNotInChoices
-    case .fillInTheBlank, .written:
+    case .fillInTheBlank:
+        guard fillInTheBlankBlankCount(text: question.text) == 1 else {
+            return .fillInTheBlankBlankCountNotOne
+        }
+        guard
+            [currentReadingText, previousReadingText].contains(where: {
+                isEvidenceQuoteInReadingText(
+                    evidenceQuote: question.text.replacing(fillInTheBlankBlankPattern(), with: question.modelAnswer),
+                    readingText: $0
+                )
+            })
+        else {
+            return .fillInTheBlankFilledTextNotInReadingText
+        }
+        return nil
+    case .written:
         return nil
     }
 }
 
-/// 疑問文と見なす文末。末尾の空白・改行・句点 (「。」「．」「.」) を除いた文がこのどれかで終われば疑問文とする。
+/// 穴埋めの空欄 1 つ。依頼の文 (`makeQuestionKindRequest`) が空欄を「＿＿」で頼むため、全角の「＿」の続きを 1 つの空欄とする。
+/// 半角の「_」も含めるのは、モデルが半角で返しても空欄の数を数えられるようにするため。
 ///
-/// 「か」1 字で終わる文を疑問文としないのは、「…かどうか」「…のどちらか」のような平叙文を捨てないため。
-private let interrogativeSentenceEndings = ["？", "?", "ですか", "ますか", "でしょうか", "だろうか", "のか"]
+/// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
+func fillInTheBlankBlankPattern() -> Regex<Substring> {
+    #/[＿_]+/#
+}
 
-/// `text` が疑問文か (末尾が `interrogativeSentenceEndings` のどれか) を返す。
+/// 穴埋めの問いの文 `text` の空欄 (`fillInTheBlankBlankPattern`) の数を返す。
+func fillInTheBlankBlankCount(text: String) -> Int {
+    text.matches(of: fillInTheBlankBlankPattern()).count
+}
+
+/// 疑問文と見なす文末。末尾の空白・改行・句点 (「。」「．」「.」) を除いた文がこのどれかで終われば疑問文とする。
+/// 「か」を含めるのは、端末内のモデルが要約の正誤に「…はどこに立っているか。」のような「か。」で終わる質問文を返すことを、2026-12-02 に品質チェックで観測したため
+/// (issue https://github.com/bannzai/doquiz/issues/146 )。
+private let interrogativeSentenceEndings = ["？", "?", "か"]
+
+/// 「か」で終わっても疑問文と見なさない文末。「…かどうか」「…のどちらか」「…のいずれか」は、問いでなく平叙文の一部として使われるため。
+private let declarativeSentenceEndingsWithKa = ["かどうか", "どちらか", "いずれか"]
+
+/// `text` が疑問文か (末尾が `interrogativeSentenceEndings` のどれかで、`declarativeSentenceEndingsWithKa` のどれでもない) を返す。
 func isInterrogativeSentence(text: String) -> Bool {
     let textWithoutTrailingPeriods = String(
         text.reversed().drop { $0.isWhitespace || "。．.".contains($0) }.reversed()
     )
     return interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+        && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) }
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため
