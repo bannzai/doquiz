@@ -7,9 +7,11 @@ import Testing
 struct QualityCheckReportTests {
     /// 足したページ 1 つ・問い 1 つを持ち、問いの段の失敗が `questionMakingError`、検査で捨てた問いが `rejectedQuestionChecks`、
     /// 問い 1 問の失敗が `questionAttemptErrors`、モデルが返した問いの数が `returnedQuestionCount` の、通しの結果を返す。
-    /// `returnedQuestionCount` を渡さない時は、作った問いと捨てた問いの合計にする。
+    /// `returnedQuestionCount` を渡さない時は、作った問いと捨てた問いの合計にする。除いた画面は `excludedScreens`。
     private func pipelineResult(
         questionMakingError: (any Error)?,
+        // 既定は除いた画面が無いこと: 除いた画面を確かめないテストが、渡さずに済むようにするため。
+        excludedScreens: [ExcludedCapturedScreen] = [],
         rejectedQuestionChecks: [(question: Question, rejectionReason: QuestionRejectionReason, evidenceQuoteIsInCorrectText: Bool, evidenceQuoteIsOnlyInNonBodyText: Bool)] = [],
         questionAttemptErrors: [any Error] = [],
         returnedQuestionCount: Int? = nil
@@ -19,6 +21,7 @@ struct QualityCheckReportTests {
                 (CapturedPage(id: UUID(), capturedDateTime: .now, text: "一ページ目の本文", readingSession: nil), 0, 0.875, false)
             ],
             correctPageMatchRates: [0.875, 0],
+            excludedScreens: excludedScreens,
             questionEvidenceChecks: questionMakingError == nil
                 ? [
                     (
@@ -56,6 +59,7 @@ struct QualityCheckReportTests {
         #expect(run.reason == nil)
         #expect(run.capturedPages == [QualityCheckCapturedPage(text: "一ページ目の本文", closestCorrectPageNumber: 1, matchRate: 0.875, isNonBodyScreen: false)])
         #expect(run.correctPageMatchRates == [0.875, 0])
+        #expect(run.excludedScreens.isEmpty)
         #expect(
             run.questions == [
                 QualityCheckQuestion(kind: "comprehension", text: "誰が来たか", choices: ["猫", "犬"], modelAnswer: "猫", evidenceQuote: "猫が来た", evidenceQuoteIsInCorrectText: true, evidenceQuoteIsOnlyInNonBodyText: false, grade: nil, gradingError: nil)
@@ -122,7 +126,7 @@ struct QualityCheckReportTests {
         #expect(run.returnedQuestionCount == 2)
         #expect(
             qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [run], criteriaResults: []))
-                .split(separator: "\n").contains { $0.hasPrefix("| misaki | horizontal | pageText | onDevice | failed | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |") }
+                .split(separator: "\n").contains { $0.hasPrefix("| misaki | horizontal | pageText | onDevice | failed | 1 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |") }
         )
     }
 
@@ -154,6 +158,7 @@ struct QualityCheckReportTests {
         #expect(run.reason == "API キーが保存されていない")
         #expect(run.capturedPages.isEmpty)
         #expect(run.correctPageMatchRates.isEmpty)
+        #expect(run.excludedScreens.isEmpty)
         #expect(run.questions.isEmpty)
         #expect(run.rejectedQuestions.isEmpty)
         #expect(run.questionAttemptErrors.isEmpty)
@@ -193,8 +198,8 @@ struct QualityCheckReportTests {
             )
         ).split(separator: "\n", omittingEmptySubsequences: false)
         #expect(lines.contains("- commit: 不明"))
-        #expect(lines.contains("| misaki | horizontal | pageText | onDevice | ok | 1 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 1.5 | 2 |  |"))
-        #expect(lines.contains("| misaki | horizontal | pageImage | openAI | skipped | - | - | - | - | - | - | - | - | - | - | 使えない / 理由 2 行目 |"))
+        #expect(lines.contains("| misaki | horizontal | pageText | onDevice | ok | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 1.5 | 2 |  |"))
+        #expect(lines.contains("| misaki | horizontal | pageImage | openAI | skipped | - | - | - | - | - | - | - | - | - | - | - | 使えない / 理由 2 行目 |"))
     }
 
     /// テキストの「合格の基準に対する結果」の表は、問いの作り方ごとに 1 行を書き、満たさなかった基準が無い時は「合格」、
@@ -273,7 +278,7 @@ struct QualityCheckReportTests {
                 criteriaResults: []
             )
         ).split(separator: "\n", omittingEmptySubsequences: false)
-        #expect(lines.contains("| misaki | vertical | pageImage | onDevice | ok | 1 | 0 | 4 | 1 | evidenceQuoteNotInReadingText 2, choicesNotDistinct 1 | 1 | 1 | 0 | 1.5 | 2 |  |"))
+        #expect(lines.contains("| misaki | vertical | pageImage | onDevice | ok | 1 | 0 | 0 | 4 | 1 | evidenceQuoteNotInReadingText 2, choicesNotDistinct 1 | 1 | 1 | 0 | 1.5 | 2 |  |"))
         #expect(lines.contains("- 捨てた問い 1 (理由: evidenceQuoteNotInReadingText) [written] 捨てた問いの文 / 選択肢:  / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: false、本文でない画面にだけある: false): 本文に無い 引用"))
         #expect(lines.contains("- 捨てた問い 3 (理由: choicesNotDistinct) [comprehension] 捨てた問いの文 / 選択肢:  / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: true、本文でない画面にだけある: false): 猫が来た"))
         #expect(lines.contains { $0.hasPrefix("- 失敗 1: ") && $0.contains("失敗の 説明") })
@@ -292,11 +297,48 @@ struct QualityCheckReportTests {
         )
     }
 
+    /// 除いた画面を、表に理由ごとの数で、詳細の節に除いた順に理由と本文 (改行は空白に置き換える) で書き、JSON に写すことを確かめる。
+    @Test func 除いた画面を理由ごとの数と本文で書く() async {
+        let excludedScreens = [
+            ExcludedCapturedScreen(text: "", reason: .doquizShown),
+            ExcludedCapturedScreen(text: "目次\nはじめに……3", reason: .notBodyText),
+            ExcludedCapturedScreen(text: "", reason: .doquizShown),
+        ]
+        let run = await qualityCheckRun(
+            bookID: "misaki",
+            writingDirection: .horizontal,
+            quizGenerationInput: .pageText,
+            quizGenerationModelName: "onDevice",
+            result: pipelineResult(questionMakingError: nil, excludedScreens: excludedScreens),
+            gradeQuestion: { _ in nil }
+        )
+        let lines = qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [run], criteriaResults: []))
+            .split(separator: "\n", omittingEmptySubsequences: false)
+
+        #expect(run.excludedScreens == excludedScreens)
+        #expect(lines.contains("| misaki | horizontal | pageText | onDevice | ok | 1 | doquizShown 2, notBodyText 1 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 1.5 | 2 |  |"))
+        #expect(lines.contains("- 除いた画面 1 (理由: doquizShown): "))
+        #expect(lines.contains("- 除いた画面 2 (理由: notBodyText): 目次 はじめに……3"))
+        #expect(lines.contains("- 除いた画面 3 (理由: doquizShown): "))
+    }
+
+    /// 除いた理由の数は多い順に並び、同じ数なら名前の順に並ぶことと、除いた画面が無い時は 0 になることを確かめる (境界)。
+    @Test func 除いた理由は多い順で同じ数なら名前の順に並ぶ() {
+        #expect(qualityCheckExclusionReasonsText(excludedScreens: []) == "0")
+        #expect(
+            qualityCheckExclusionReasonsText(
+                excludedScreens: [CapturedScreenExclusionReason.samePageAsPreviousPage, .notBodyText, .doquizShown, .doquizShown].map {
+                    ExcludedCapturedScreen(text: "", reason: $0)
+                }
+            ) == "doquizShown 2, notBodyText 1, samePageAsPreviousPage 1"
+        )
+    }
+
     /// 組み合わせが無い報告のテキストは、表の見出しだけで行も詳細も持たないことを確かめる (境界)。
     @Test func 組み合わせが無い報告は表の見出しだけを書く() {
         #expect(
             qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [], criteriaResults: [])).split(separator: "\n").last
-                == "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+                == "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     }
 
     /// 採点できた問いは採点を grade に写して失敗を nil にし、採点に失敗した問いは失敗の説明を gradingError に写して grade を nil にすることと、

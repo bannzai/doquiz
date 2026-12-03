@@ -103,7 +103,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// 見本の本の正解の本文。読む順のページごと。
     private let correctPageTexts = sampleReadingCorrectBodyPageTexts(book: sampleReadingMisakiBook)
 
-    /// 横書きと縦書きの録画を通しで動かし、正解のどのページも下限以上に一致するページが取り込まれ、ページごとに問いが 1 問でき、
+    /// 横書きと縦書きの録画を通しで動かし、正解のどのページも下限以上に一致するページが取り込まれ (本文でない画面として除かれず)、ページごとに問いが 1 問でき、
     /// 根拠の引用 (抽出した本文の最初の行) が正解の本文に含まれるかが問いごとに返ることを確かめる。
     @Test(arguments: SampleReadingWritingDirection.allCases)
     func 録画から問いまで通しで動き正解と一致する(writingDirection: SampleReadingWritingDirection) async throws {
@@ -121,6 +121,14 @@ private let sampleReadingMatchRateLowerBound = 0.9
 
         #expect(result.correctPageMatchRates.count == correctPageTexts.count)
         #expect(result.correctPageMatchRates.allSatisfy { $0 >= sampleReadingMatchRateLowerBound }, "\(writingDirection) の通しの結果\n\(report)")
+        // 本文でないとして除いた画面に、正解のどれかのページと下限以上に一致するもの (誤って除いた本文のページ) が無い
+        #expect(
+            !result.excludedScreens.contains { excludedScreen in
+                excludedScreen.reason == .notBodyText
+                    && correctPageTexts.contains { sampleReadingMatchRate(text: excludedScreen.text, correctText: $0) >= sampleReadingMatchRateLowerBound }
+            },
+            "\(writingDirection) の通しの結果\n\(report)\n除いた画面: \(result.excludedScreens)"
+        )
         #expect(result.questionEvidenceChecks.map(\.question.modelAnswer) == result.capturedPageMatches.map(\.capturedPage.text))
         #expect(result.questionEvidenceChecks.contains { $0.evidenceQuoteIsInCorrectText }, "\(writingDirection) の通しの結果\n\(report)")
         // 見本の本のルビ (例: 「霧笛」の「むてき」。2026-12-01 に、横書きの抽出で本文の行の間に 1 行として出ることを観測) は、抽出した本文に行として残らない
@@ -156,6 +164,21 @@ private let sampleReadingMatchRateLowerBound = 0.9
         #expect(result.capturedPageMatches.isEmpty)
         #expect(result.correctPageMatchRates == Array(repeating: 0, count: correctPageTexts.count))
         #expect(result.questionEvidenceChecks.isEmpty)
+    }
+
+    /// どの画面からも目次の本文を抽出した時は、ページを 1 つも足さず、録画の画面を本文でない画面 (`notBodyText`) として、抽出した本文とともに通しの結果に残すことを確かめる。
+    @Test func 本文でない画面は除いた画面として通しの結果に残る() async throws {
+        let result = try await runSampleReadingPipeline(
+            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            book: sampleReadingMisakiBook,
+            pageTextExtractor: FixedPageTextExtractor(pageText: "目次\nはじめに……3"),
+            makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
+            questionKinds: [.written],
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(result.capturedPageMatches.isEmpty)
+        #expect(!result.excludedScreens.isEmpty)
+        #expect(result.excludedScreens.allSatisfy { $0 == ExcludedCapturedScreen(text: "目次\nはじめに……3", reason: .notBodyText) })
     }
 
     /// 根拠の引用が正解の本文に (空白と改行を除いて) 含まれる問いには true、含まれない問いには false が返ることを確かめる。

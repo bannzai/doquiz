@@ -51,6 +51,7 @@ struct QualityCheckCriteriaTests {
             reason: nil,
             capturedPages: [],
             correctPageMatchRates: [],
+            excludedScreens: [],
             questions: questions,
             rejectedQuestions: [],
             questionAttemptErrors: [],
@@ -198,7 +199,7 @@ struct QualityCheckCriteriaTests {
             skippedRun,
             QualityCheckRun(
                 bookID: "gakumon", writingDirection: .horizontal, quizGenerationInput: .pageImage, quizGenerationModel: "onDevice", status: .ok, reason: nil,
-                capturedPages: [], correctPageMatchRates: [], questions: [], rejectedQuestions: [], questionAttemptErrors: [], returnedQuestionCount: 0,
+                capturedPages: [], correctPageMatchRates: [], excludedScreens: [], questions: [], rejectedQuestions: [], questionAttemptErrors: [], returnedQuestionCount: 0,
                 pageSavingSeconds: nil, questionMakingSeconds: nil
             ),
         ])

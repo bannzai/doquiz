@@ -11,7 +11,9 @@
     struct DeveloperMenuFakeReadingInterruption: Error {}
 
     /// 開発者メニューで偽の取り込みに切り替えた読書で、どの画像からも抽出されたことにする本文。
-    let developerMenuFakeReadingPageText = "灯台守は毎朝 霧の濃さを日誌に書きとめた"
+    ///
+    /// 句読点を入れているのは、本文のページの判定 (`isBodyPageText`) を通り、ページとして足されるようにするため。
+    let developerMenuFakeReadingPageText = "灯台守は毎朝、霧の濃さを日誌に書きとめた。"
 
     /// 開発者メニューで偽の取り込みに切り替えた読書で使う、画像を 2 枚流す偽の取り込みを作る。
     ///
