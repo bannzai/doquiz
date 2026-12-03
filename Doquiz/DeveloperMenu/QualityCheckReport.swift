@@ -35,6 +35,8 @@
         let capturedPages: [QualityCheckCapturedPage]
         /// 正解のページごとの、最も近い録画から足したページとの一致の度合い (`SampleReadingPipelineResult.correctPageMatchRates`)。正解の順。飛ばした時は空。
         let correctPageMatchRates: [Double]
+        /// 録画の画面のうち、ページにせずに除いた画面と理由 (`SampleReadingPipelineResult.excludedScreens`)。除いた順。飛ばした時は空。
+        let excludedScreens: [ExcludedCapturedScreen]
         /// 作った問い (検査を通った問い)。作った順。飛ばした時と作れなかった時は空。
         let questions: [QualityCheckQuestion]
         /// モデルが返したが、検査 (`questionRejectionReason`) で捨てた問い。作った順。飛ばした時と、生成器が問いごとの結果を渡さない時 (偽のモデル) は空。
@@ -115,6 +117,7 @@
                 QualityCheckCapturedPage(text: $0.capturedPage.text, closestCorrectPageNumber: $0.closestCorrectPageIndex + 1, matchRate: $0.matchRate)
             },
             correctPageMatchRates: result.correctPageMatchRates,
+            excludedScreens: result.excludedScreens,
             questions: result.questionEvidenceChecks.map {
                 qualityCheckQuestion(question: $0.question, evidenceQuoteIsInCorrectText: $0.evidenceQuoteIsInCorrectText)
             },
@@ -158,6 +161,7 @@
             reason: reason,
             capturedPages: [],
             correctPageMatchRates: [],
+            excludedScreens: [],
             questions: [],
             rejectedQuestions: [],
             questionAttemptErrors: [],
@@ -186,8 +190,8 @@
                 "- 始めた日時: \(report.startedDateTime.formatted(.iso8601))",
                 "- commit: \(report.commitHash ?? "不明")",
                 "",
-                "| 録画 | 入力 | モデル | 状態 | ページ数 | 正解の一致の最低 | モデルが返した問いの数 | 問いの数 | 検査で捨てた問いの理由 | 問いの失敗の数 | 引用が正解に含まれる問い | 抽出の秒数 | 問いの秒数 | 理由 |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+                "| 録画 | 入力 | モデル | 状態 | ページ数 | 除いた画面の理由 | 正解の一致の最低 | モデルが返した問いの数 | 問いの数 | 検査で捨てた問いの理由 | 問いの失敗の数 | 引用が正解に含まれる問い | 抽出の秒数 | 問いの秒数 | 理由 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ] as [String]
             + report.runs.map { (run: QualityCheckRun) -> String in
                 // 値が無い欄 (飛ばした組み合わせ・正解のページが無い時) は、表の欄を空にせず「-」と書く (0 と読み違えないため)
@@ -197,6 +201,7 @@
                     run.quizGenerationModel,
                     run.status.rawValue,
                     run.status == .skipped ? "-" : "\(run.capturedPages.count)",
+                    run.status == .skipped ? "-" : qualityCheckExclusionReasonsText(excludedScreens: run.excludedScreens),
                     run.correctPageMatchRates.min().map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
                     run.status == .skipped ? "-" : "\(run.returnedQuestionCount)",
                     run.status == .skipped ? "-" : "\(run.questions.count)",
@@ -216,6 +221,10 @@
                     + run.capturedPages.enumerated().map { index, capturedPage in
                         "- ページ \(index + 1) (最も近い正解は \(capturedPage.closestCorrectPageNumber) ページ目、一致の度合い \(qualityCheckNumberText(number: capturedPage.matchRate))): "
                             + capturedPage.text.replacing("\n", with: " ")
+                    }
+                    + ["", "### 除いた画面", ""]
+                    + run.excludedScreens.enumerated().map { index, excludedScreen in
+                        "- 除いた画面 \(index + 1) (理由: \(excludedScreen.reason.rawValue)): " + excludedScreen.text.replacing("\n", with: " ")
                     }
                     + ["", "### 作った問い", ""]
                     + run.questions.enumerated().map { index, question in
@@ -241,14 +250,26 @@
     /// 検査で捨てた問い `rejectedQuestions` の理由ごとの数を、表の 1 欄の文 (例: `evidenceQuoteNotInReadingText 3, choicesNotDistinct 1`) にして返す。
     /// 理由は多い順、同じ数なら名前の順。捨てた問いが無い時は「0」を返す。
     func qualityCheckRejectionReasonsText(rejectedQuestions: [QualityCheckRejectedQuestion]) -> String {
-        guard !rejectedQuestions.isEmpty else {
+        qualityCheckReasonCountsText(reasonNames: rejectedQuestions.map(\.rejectionReason.rawValue))
+    }
+
+    /// 理由の名前の並び `reasonNames` を、理由ごとの数の表の 1 欄の文 (例: `a 3, b 1`) にして返す。
+    /// 理由は多い順、同じ数なら名前の順。空の時は「0」を返す。
+    private func qualityCheckReasonCountsText(reasonNames: [String]) -> String {
+        guard !reasonNames.isEmpty else {
             return "0"
         }
-        return Dictionary(grouping: rejectedQuestions, by: \.rejectionReason.rawValue)
-            .map { (rejectionReasonName: $0.key, count: $0.value.count) }
-            .sorted { ($1.count, $0.rejectionReasonName) < ($0.count, $1.rejectionReasonName) }
-            .map { "\($0.rejectionReasonName) \($0.count)" }
+        return Dictionary(grouping: reasonNames, by: { $0 })
+            .map { (reasonName: $0.key, count: $0.value.count) }
+            .sorted { ($1.count, $0.reasonName) < ($0.count, $1.reasonName) }
+            .map { "\($0.reasonName) \($0.count)" }
             .joined(separator: ", ")
+    }
+
+    /// ページにせずに除いた画面 `excludedScreens` の理由ごとの数を、表の 1 欄の文 (例: `doquizShown 4, notBodyText 1`) にして返す。
+    /// 理由は多い順、同じ数なら名前の順。除いた画面が無い時は「0」を返す。
+    func qualityCheckExclusionReasonsText(excludedScreens: [ExcludedCapturedScreen]) -> String {
+        qualityCheckReasonCountsText(reasonNames: excludedScreens.map(\.reason.rawValue))
     }
 
     /// 報告の数を、小数点以下 3 桁までの文にして返す (一致の度合いと秒数の違いを読むのに 3 桁で足り、表の幅を抑えるため)。

@@ -60,12 +60,17 @@ struct ReadingTests {
     }
 
     /// 幅 1・2・3… の画像を `pageTextsByImageWidth` の件数だけ流す読書を始め、流し切るまでページを足してから、読書を終える。
-    /// `keepPageImage` は `saveCapturedPages` に渡す、ページを足した時に画像を受け取る操作。
+    /// `keepPageImage`・`recordExcludedScreen` は `saveCapturedPages` に渡す。`isShowingDoquiz` を渡した時だけ、取り込んだ画像の流れを `imagesShownOutsideDoquiz` に通す
+    /// (`recordExcludedScreen` も渡す)。通すと最新の 1 枚だけを残す流れになり、受け取りの順によっては画像が捨てられるため、全部の画像が届く前提のテストは通さない。
     /// - Returns: 作られた読書の記録
     private func readThroughImages(
         pageTextsByImageWidth: [Int: String],
         // 既定は何もしない操作: ページの画像を確かめないテストが、画像を受け取る操作を書かずに済むようにするため。
-        keepPageImage: @escaping @MainActor (CGImage) -> Void = { _ in }
+        keepPageImage: @escaping @MainActor (CGImage) -> Void = { _ in },
+        // 既定は nil (中継を通さない): 全部の画像が届く前提のテストが、最新の 1 枚だけを残す中継で画像を捨てられないようにするため。
+        isShowingDoquiz: (@MainActor () -> Bool)? = nil,
+        // 既定は何もしない操作: 除いた画面を確かめないテストが、受け取る操作を書かずに済むようにするため。
+        recordExcludedScreen: @escaping @MainActor (ExcludedCapturedScreen) -> Void = { _ in }
     ) async throws -> ReadingSession {
         let capture = FakeScreenCapture(
             images: try (1...pageTextsByImageWidth.count).map { try makeImage(width: $0) },
@@ -85,11 +90,14 @@ struct ReadingTests {
         )
         let pageSaving = Task {
             try await saveCapturedPages(
-                capturedImages: startedReading.capturedImages,
+                capturedImages: isShowingDoquiz.map {
+                    imagesShownOutsideDoquiz(capturedImages: startedReading.capturedImages, isShowingDoquiz: $0, recordExcludedScreen: recordExcludedScreen)
+                } ?? startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
                 pageTextExtractor: ImageWidthPageTextExtractor(pageTextsByImageWidth: pageTextsByImageWidth),
                 modelContext: writingContext,
                 currentDateTime: dateTimes.next,
+                recordExcludedScreen: recordExcludedScreen,
                 pauseAfterEachImage: .zero,
                 keepPageImage: keepPageImage,
                 save: writingContext.save
@@ -135,9 +143,9 @@ struct ReadingTests {
 
     /// 画像を 3 枚流し、2 枚目と 3 枚目の本文が同じ時、保存されるページは 2 件で、取り込んだ順に並び、どれも始めた読書の記録に属する。
     @Test(.timeLimit(.minutes(1))) func 直前のページと本文が同じ画像ではページを足さず取り込んだ順に並ぶ() async throws {
-        let readingSession = try await readThroughImages(pageTextsByImageWidth: [1: "一枚目の本文", 2: "二枚目の本文", 3: "二枚目の本文"])
+        let readingSession = try await readThroughImages(pageTextsByImageWidth: [1: "一枚目の本文です。続きを、読む。", 2: "二枚目の本文です。続きを、読む。", 3: "二枚目の本文です。続きを、読む。"])
 
-        #expect(try savedPageTexts() == ["一枚目の本文", "二枚目の本文"])
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。", "二枚目の本文です。続きを、読む。"])
         #expect(try readingContext.fetch(FetchDescriptor<CapturedPage>()).allSatisfy { $0.readingSession?.id == readingSession.id })
     }
 
@@ -146,34 +154,123 @@ struct ReadingTests {
     @Test(.timeLimit(.minutes(1))) func ページの画像を受け取る操作は足したページの画像でだけ呼ばれる() async throws {
         let keptPageImageWidths = KeptPageImageWidths()
         _ = try await readThroughImages(
-            pageTextsByImageWidth: [1: "", 2: "一枚目の本文", 3: "一枚目の本文", 4: "二枚目の本文"],
+            pageTextsByImageWidth: [1: "", 2: "一枚目の本文です。続きを、読む。", 3: "一枚目の本文です。続きを、読む。", 4: "二枚目の本文です。続きを、読む。"],
             keepPageImage: { keptPageImageWidths.widths.append($0.width) }
         )
 
         #expect(keptPageImageWidths.widths == [2, 4])
-        #expect(try savedPageTexts() == ["一枚目の本文", "二枚目の本文"])
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。", "二枚目の本文です。続きを、読む。"])
     }
 
     /// 同じ本文でも、間に違う本文のページを挟んでいれば足す (比べる相手は直前のページだけ)。
     @Test(.timeLimit(.minutes(1))) func 前に戻って同じ本文が間を空けて届いた時はページを足す() async throws {
-        _ = try await readThroughImages(pageTextsByImageWidth: [1: "一枚目の本文", 2: "二枚目の本文", 3: "一枚目の本文"])
+        _ = try await readThroughImages(pageTextsByImageWidth: [1: "一枚目の本文です。続きを、読む。", 2: "二枚目の本文です。続きを、読む。", 3: "一枚目の本文です。続きを、読む。"])
 
-        #expect(try savedPageTexts() == ["一枚目の本文", "二枚目の本文", "一枚目の本文"])
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。", "二枚目の本文です。続きを、読む。", "一枚目の本文です。続きを、読む。"])
     }
 
     /// 本文が空の画像と、空白と改行だけの画像ではページを足さず、本文のある画像のページだけが残る。
     /// 空の画像を挟んでも、その前のページと同じ本文は足さない。
     @Test(.timeLimit(.minutes(1))) func 本文が空の画像ではページを足さない() async throws {
-        _ = try await readThroughImages(pageTextsByImageWidth: [1: "", 2: "一枚目の本文", 3: " \n　", 4: "一枚目の本文", 5: "二枚目の本文"])
+        _ = try await readThroughImages(pageTextsByImageWidth: [1: "", 2: "一枚目の本文です。続きを、読む。", 3: " \n　", 4: "一枚目の本文です。続きを、読む。", 5: "二枚目の本文です。続きを、読む。"])
 
-        #expect(try savedPageTexts() == ["一枚目の本文", "二枚目の本文"])
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。", "二枚目の本文です。続きを、読む。"])
     }
 
     /// 抽出した本文の前後の空白と改行は除いて保存し、前後の空白だけが違う本文は同じページとして扱う。
     @Test(.timeLimit(.minutes(1))) func 本文の前後の空白と改行は除いて保存する() async throws {
-        _ = try await readThroughImages(pageTextsByImageWidth: [1: "\n 一枚目の 本文 \n", 2: "一枚目の 本文"])
+        _ = try await readThroughImages(pageTextsByImageWidth: [1: "\n 一枚目の 本文です。続きを、読む。 \n", 2: "一枚目の 本文です。続きを、読む。"])
 
-        #expect(try savedPageTexts() == ["一枚目の 本文"])
+        #expect(try savedPageTexts() == ["一枚目の 本文です。続きを、読む。"])
+    }
+
+    /// doquiz が出ている間に届いた画像は、`imagesShownOutsideDoquiz` が本文を抽出せずに除いて `doquizShown` で渡し、doquiz が出ていない間の画像だけをページにする。
+    /// 1 枚目と 3 枚目は doquiz が出ている時に届いたことにする (読書を始めた直後の iOS の案内と、doquiz に戻って読書を終える時の画面)。
+    /// 1 枚目は句読点のある文で、本文のページの判定だけでは除けない iOS の案内の文の例 (実機の文言は確かめていない)。
+    /// 抽出しないことは、1 枚目と 3 枚目に doquiz の画面の文を決めておき、除いた画面の本文が空で渡ることで確かめる (抽出すると、その文が本文として渡る)。
+    /// 中継は最新の 1 枚だけを残すため、doquiz が出ていない画像は 1 枚だけにして、受け取りの順で結果が変わらないようにする。
+    @Test(.timeLimit(.minutes(1))) func doquizが出ている間の画像は抽出せずに除く() async throws {
+        let doquizShownCalls = DoquizShownCalls(results: [true, false, true])
+        let excludedScreens = ExcludedScreens()
+        _ = try await readThroughImages(
+            pageTextsByImageWidth: [1: "画面の収録を開始しました。おやすみモードをオンにすると、予期しない通知を防げます。", 2: "一枚目の本文です。続きを、読む。", 3: "読書を終える"],
+            isShowingDoquiz: doquizShownCalls.next,
+            recordExcludedScreen: { excludedScreens.screens.append($0) }
+        )
+
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。"])
+        #expect(
+            excludedScreens.screens == [
+                ExcludedCapturedScreen(text: "", reason: .doquizShown),
+                ExcludedCapturedScreen(text: "", reason: .doquizShown),
+            ])
+        #expect(doquizShownCalls.callCount == 3)
+    }
+
+    /// `imagesShownOutsideDoquiz` は、元の流れが error で終わると、それまでに届いた画像を渡した後に同じ error で終わる。
+    @Test(.timeLimit(.minutes(1))) func doquizの画面を除いた流れは元の流れのerrorで終わる() async throws {
+        let capturedImages = AsyncThrowingStream.makeStream(of: CGImage.self, throwing: (any Error).self)
+        capturedImages.continuation.yield(try makeImage(width: 1))
+        capturedImages.continuation.yield(try makeImage(width: 2))
+        capturedImages.continuation.finish(throwing: ReadingFailure())
+        var receivedImageWidths: [Int] = []
+        var receivedError: (any Error)?
+        // 最新の 1 枚だけを残す流れのため、受け取れる画像は 1 枚か 2 枚になる。最後に受け取るのが最後の画像で、error で終わることを確かめる。
+        do {
+            for try await image in imagesShownOutsideDoquiz(capturedImages: capturedImages.stream, isShowingDoquiz: { false }, recordExcludedScreen: { _ in }) {
+                receivedImageWidths.append(image.width)
+            }
+        } catch {
+            receivedError = error
+        }
+        #expect(receivedImageWidths.last == 2)
+        #expect(receivedError is ReadingFailure)
+    }
+
+    /// `imagesShownOutsideDoquiz` が返した流れの受け取りをやめる (受け取るタスクを取り消す) と、元の流れの受け取りもやめて、元の流れが取り消しで終わる。
+    @Test(.timeLimit(.minutes(1))) func doquizの画面を除いた流れの受け取りをやめると元の流れも終わる() async throws {
+        let capturedImages = AsyncThrowingStream.makeStream(of: CGImage.self, throwing: (any Error).self)
+        let originalTermination = OriginalStreamTermination()
+        capturedImages.continuation.onTermination = { termination in
+            guard case .cancelled = termination else { return }
+            Task { @MainActor in originalTermination.isCancelled = true }
+        }
+        Task {
+            for try await _ in imagesShownOutsideDoquiz(capturedImages: capturedImages.stream, isShowingDoquiz: { false }, recordExcludedScreen: { _ in }) {}
+        }.cancel()
+        while !originalTermination.isCancelled {
+            try Task.checkCancellation()
+            await Task.yield()
+        }
+        #expect(originalTermination.isCancelled)
+    }
+
+    /// 本文でない画面 (表紙・目次) と、行の過半が直前のページと同じ画面 (通知の 2 行が重なって本文の最初の 1 行を隠し、本文の 2 行が残った画面) はページにせず、除いた順に理由と本文を渡す。
+    /// 除いた画面の後に届いた本文のページは足し、直前のページと同じ本文の画面は除いた画面として渡さない。
+    @Test(.timeLimit(.minutes(1))) func 本文でない画面と同じページに重なった画面は理由を付けて除く() async throws {
+        let firstPageText = "霧の濃い日は、灯りだけでは\n船に届かない。三枝は霧笛を\n三十秒おきに鳴らした。"
+        let notificationOverlaidText = "メッセージ\n千尋: 港に着きました\n船に届かない。三枝は霧笛を\n三十秒おきに鳴らした。"
+        let secondPageText = "昼すぎに霧が晴れると、港に\n見慣れない小さな船が着いて\nいた。船長は若い女の人で、"
+        let excludedScreens = ExcludedScreens()
+        _ = try await readThroughImages(
+            pageTextsByImageWidth: [
+                1: "岬の灯りと霧の日誌\n灯台守 三枝",
+                2: "目次\nはじめに……3\n第1章 灯台……15",
+                3: firstPageText,
+                4: notificationOverlaidText,
+                5: firstPageText,
+                6: secondPageText,
+            ],
+            recordExcludedScreen: { excludedScreens.screens.append($0) }
+        )
+
+        #expect(try savedPageTexts() == [firstPageText, secondPageText])
+        #expect(
+            excludedScreens.screens == [
+                ExcludedCapturedScreen(text: "岬の灯りと霧の日誌\n灯台守 三枝", reason: .notBodyText),
+                ExcludedCapturedScreen(text: "目次\nはじめに……3\n第1章 灯台……15", reason: .notBodyText),
+                ExcludedCapturedScreen(text: notificationOverlaidText, reason: .samePageAsPreviousPage),
+            ])
     }
 
     /// 本文の抽出に失敗した画像はページを足さずに飛ばし、後の画像のページは足す。
@@ -190,9 +287,10 @@ struct ReadingTests {
                 capturedImages: startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
                 // 幅 2 の画像の本文を決めていないため、2 枚目の抽出が失敗する。
-                pageTextExtractor: ImageWidthPageTextExtractor(pageTextsByImageWidth: [1: "一枚目の本文", 3: "三枚目の本文"]),
+                pageTextExtractor: ImageWidthPageTextExtractor(pageTextsByImageWidth: [1: "一枚目の本文です。続きを、読む。", 3: "三枚目の本文です。続きを、読む。"]),
                 modelContext: writingContext,
                 currentDateTime: dateTimes.next,
+                recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
                 keepPageImage: { _ in },
                 save: writingContext.save
@@ -203,7 +301,7 @@ struct ReadingTests {
         capture.stop()
         try await pageSaving.value
 
-        #expect(try savedPageTexts() == ["一枚目の本文", "三枚目の本文"])
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。", "三枚目の本文です。続きを、読む。"])
     }
 
     /// 「読書を終える」の処理の後、読書の記録に終えた日時が入り、取り込みが止まっている (画像の流れが終わっている)。
@@ -223,9 +321,10 @@ struct ReadingTests {
             try await saveCapturedPages(
                 capturedImages: startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
-                pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文"),
+                pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文です。続きを、読む。"),
                 modelContext: writingContext,
                 currentDateTime: { Date(timeIntervalSince1970: 1_500) },
+                recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
                 keepPageImage: { _ in },
                 save: writingContext.save
@@ -247,7 +346,7 @@ struct ReadingTests {
         let fetchedReadingSessions = try readingContext.fetch(FetchDescriptor<ReadingSession>())
         try #require(fetchedReadingSessions.count == 1)
         #expect(fetchedReadingSessions[0].endedDateTime == Date(timeIntervalSince1970: 2_000))
-        #expect(fetchedReadingSessions[0].capturedPages.map(\.text) == ["一枚目の本文"])
+        #expect(fetchedReadingSessions[0].capturedPages.map(\.text) == ["一枚目の本文です。続きを、読む。"])
         #expect(capture.isWaitingForStop == false)
         for try await _ in startedReading.capturedImages {
             Issue.record("読書を終えた後に、取り込んだ画像が届いた")
@@ -264,9 +363,10 @@ struct ReadingTests {
             try await saveCapturedPages(
                 capturedImages: startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
-                pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文"),
+                pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文です。続きを、読む。"),
                 modelContext: writingContext,
                 currentDateTime: { Date() },
+                recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
                 keepPageImage: { _ in },
                 save: writingContext.save
@@ -344,9 +444,10 @@ struct ReadingTests {
             try await saveCapturedPages(
                 capturedImages: startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
-                pageTextExtractor: ImageWidthPageTextExtractor(pageTextsByImageWidth: [1: "一枚目の本文", 2: "二枚目の本文"]),
+                pageTextExtractor: ImageWidthPageTextExtractor(pageTextsByImageWidth: [1: "一枚目の本文です。続きを、読む。", 2: "二枚目の本文です。続きを、読む。"]),
                 modelContext: writingContext,
                 currentDateTime: dateTimes.next,
+                recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
                 keepPageImage: { _ in },
                 save: writingContext.save
@@ -357,7 +458,7 @@ struct ReadingTests {
         await #expect(throws: ReadingFailure.self) {
             try await pageSaving.value
         }
-        #expect(try savedPageTexts() == ["一枚目の本文", "二枚目の本文"])
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。", "二枚目の本文です。続きを、読む。"])
 
         #expect(
             try await endReading(
@@ -383,6 +484,7 @@ struct ReadingTests {
                 pageTextExtractor: CancelledPageTextExtractor(),
                 modelContext: writingContext,
                 currentDateTime: { Date() },
+                recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
                 keepPageImage: { _ in },
                 save: writingContext.save
@@ -404,9 +506,10 @@ struct ReadingTests {
             try await saveCapturedPages(
                 capturedImages: startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
-                pageTextExtractor: ImageWidthPageTextExtractor(pageTextsByImageWidth: [1: "一枚目の本文", 2: "二枚目の本文"]),
+                pageTextExtractor: ImageWidthPageTextExtractor(pageTextsByImageWidth: [1: "一枚目の本文です。続きを、読む。", 2: "二枚目の本文です。続きを、読む。"]),
                 modelContext: writingContext,
                 currentDateTime: { Date() },
+                recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
                 keepPageImage: { keptPageImageWidths.widths.append($0.width) },
                 save: {
@@ -433,9 +536,10 @@ struct ReadingTests {
             try await saveCapturedPages(
                 capturedImages: startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
-                pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文"),
+                pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文です。続きを、読む。"),
                 modelContext: writingContext,
                 currentDateTime: { Date() },
+                recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
                 keepPageImage: { _ in },
                 save: writingContext.save
@@ -477,9 +581,10 @@ struct ReadingTests {
             try await saveCapturedPages(
                 capturedImages: startedReading.capturedImages,
                 readingSession: startedReading.readingSession,
-                pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文"),
+                pageTextExtractor: FixedPageTextExtractor(pageText: "一枚目の本文です。続きを、読む。"),
                 modelContext: writingContext,
                 currentDateTime: { Date() },
+                recordExcludedScreen: { _ in },
                 // テストの制限時間 (1 分) より長く待たせ、待ちが取り消しで終わらなければテストが落ちるようにする。
                 pauseAfterEachImage: .seconds(600),
                 keepPageImage: { _ in },
@@ -498,7 +603,7 @@ struct ReadingTests {
             try await pageSaving.value
         }
         capture.stop()
-        #expect(try savedPageTexts() == ["一枚目の本文"])
+        #expect(try savedPageTexts() == ["一枚目の本文です。続きを、読む。"])
     }
 
     /// ページを足す処理が取り消しで終わっていた時は、読書を終える処理が error を返さず、終えた日時は入る。
@@ -853,4 +958,36 @@ private final class SaveCounter {
 @MainActor private final class KeptPageImageWidths {
     /// 受け取った画像の幅。受け取った順。最初は空 (まだ 1 枚も受け取っていないため)。
     var widths: [Int] = []
+}
+
+/// 元の画像の流れが取り消しで終わったかを貯める入れ物。流れの終わりの通知から書き、テストの本体から読む。
+@MainActor private final class OriginalStreamTermination {
+    /// 元の流れが取り消しで終わったか。最初は false (まだ終わっていないため)。
+    var isCancelled = false
+}
+
+/// `imagesShownOutsideDoquiz` の `isShowingDoquiz` に渡す、呼ばれた順に決めた値を返す操作。ページを足すタスクの中から呼び、テストの本体から回数を読む。
+@MainActor private final class DoquizShownCalls {
+    /// 呼ばれた順に返す値。
+    private let results: [Bool]
+    /// これまでに呼ばれた回数。最初は 0 (まだ呼ばれていないため)。
+    private(set) var callCount = 0
+
+    /// `results` を private にして呼ばれた順に読むため、memberwise initializer の無い class に init を書いている。
+    /// - Parameter results: 呼ばれた順に返す値。数より多く呼ばれた時は false を返す
+    init(results: [Bool]) {
+        self.results = results
+    }
+
+    /// 呼ばれた回数を数え、その回の値を返す。
+    func next() -> Bool {
+        defer { callCount += 1 }
+        return results.indices.contains(callCount) ? results[callCount] : false
+    }
+}
+
+/// `saveCapturedPages` が除いた画面を、渡された順に貯める入れ物。ページを足すタスクの中から書き、テストの本体から読む。
+@MainActor private final class ExcludedScreens {
+    /// 受け取った除いた画面。受け取った順。最初は空 (まだ 1 つも受け取っていないため)。
+    var screens: [ExcludedCapturedScreen] = []
 }

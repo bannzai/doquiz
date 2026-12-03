@@ -134,7 +134,7 @@
                 id: UUID(),
                 createdDateTime: Date(),
                 kind: questionKind,
-                text: "灯台守は毎朝 ＿＿の濃さを日誌に書きとめた",
+                text: "灯台守は毎朝、＿＿の濃さを日誌に書きとめた。",
                 choices: [],
                 modelAnswer: "霧",
                 evidenceQuote: developerMenuFakeReadingPageText,

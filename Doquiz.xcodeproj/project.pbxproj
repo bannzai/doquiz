@@ -62,6 +62,7 @@
 				Quiz/QuizLanguageModel.swift,
 				Quiz/QuizPrompt.swift,
 				Reading/CapturedPageSaving.swift,
+				Reading/CapturedScreenExclusion.swift,
 				ScreenCapture/ScreenCapture.swift,
 				ScreenCapture/VideoScreenCapture.swift,
 				TextExtraction/NonBodyLine.swift,
