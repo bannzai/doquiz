@@ -94,6 +94,15 @@ jobs:
             echo "ログに「$1」が $2 回出なかった" >&2
             return 1
           }
+          # 録画を 1 回空で回してから始める。その job で最初の録画は、合図から録画が始まるまでが遅く、
+          # 台本の最初の 10 秒ほど (doquiz の本の画面・画面収録の案内・ホーム画面) が入らなかった (run 47489454404 の
+          # sample-reading-scenario-journey-kaigi-paged-sepia-mincho-18.mp4。2 本目以降の録画では入った)。
+          # 空の録画は artifact に入れないため、runner の一時的な場所に書く
+          xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/warm-up.mp4" &
+          warm_up_pid=$!
+          sleep 3
+          kill -INT "$warm_up_pid"
+          wait "$warm_up_pid"
           xcrun simctl spawn "$SIMULATOR_UDID" log stream --level default --style compact \
             --predicate 'subsystem == "app.bannzai.doquiz" AND category == "sample-reading"' > "$log_file" &
           log_pid=$!

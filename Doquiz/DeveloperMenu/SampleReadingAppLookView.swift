@@ -101,15 +101,15 @@
                     SampleReadingHighlightMenuOverlay()
                 case .focusNotification:
                     SampleReadingNotificationOverlay(
-                        systemImageName: "moon.fill", lines: sampleReadingFocusNotificationLines, identifier: "sample_reading_focus_notification"
+                        systemImageName: "moon.fill", lines: sampleReadingFocusNotificationLines
                     )
                 case .messageNotification:
                     SampleReadingNotificationOverlay(
-                        systemImageName: "message.fill", lines: sampleReadingMessageNotificationLines, identifier: "sample_reading_message_notification"
+                        systemImageName: "message.fill", lines: sampleReadingMessageNotificationLines
                     )
                 case .calendarNotification:
                     SampleReadingNotificationOverlay(
-                        systemImageName: "calendar", lines: sampleReadingCalendarNotificationLines, identifier: "sample_reading_calendar_notification"
+                        systemImageName: "calendar", lines: sampleReadingCalendarNotificationLines
                     )
                 case nil:
                     EmptyView()
@@ -270,6 +270,12 @@
         /// スクロールの歩のうち、前の歩で既に本文の終わりまで送っていて、その先を指す歩は飛ばす (本文の長さが見た目の文字の大きさで変わり、台本は長い本文に合わせて止まる所を用意しているため)。
         /// 画面が閉じられてタスクが取り消された時は、そこで止める。
         private func playScenario(recording: SampleReadingScenarioRecording) async {
+            // スクロールの形は、本文の高さが測れるまで待ってから始める。測る前に始めると、送れる量の最大を 0 と読んで、
+            // 途中の止まる所を本文の終わりより先として全部飛ばした (run 47489454404 の録画が、先頭から終わりへ一度に飛んだ)。
+            // 3 秒 (0.1 秒 × 30 回) は、本文の高さが測れるまで待つ上限で、測れない時もそこで始める (どの見本の本も 1 画面より長いため、通常は 1 回目で測れる)
+            for _ in 0..<30 where look.layout == .scrolling && scrollGeometry[1] == 0 {
+                guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return }
+            }
             var hasReachedScrollEnd = false
             for step in recording.steps {
                 if case .scroll(let screens) = step.scene, hasReachedScrollEnd, screens * scrollGeometry[0] >= scrollGeometry[1] {
@@ -544,7 +550,6 @@
                 .padding()
                 .background(.bar)
             }
-            .accessibilityIdentifier("sample_reading_app_menu")
         }
     }
 
@@ -566,7 +571,6 @@
                 .padding(.horizontal, 16)
                 .padding(.bottom, 120)
             }
-            .accessibilityIdentifier("sample_reading_dictionary")
         }
     }
 
@@ -583,7 +587,6 @@
             }
             .foregroundStyle(.white)
             .background(Color(white: 0.2), in: RoundedRectangle(cornerRadius: 10))
-            .accessibilityIdentifier("sample_reading_highlight_menu")
         }
     }
 
@@ -593,8 +596,6 @@
         let systemImageName: String
         /// 通知に出す行。アプリの名前 (集中モードは名前)・題・本文・時刻の順。
         let lines: [String]
-        /// UI テストが見分ける accessibility identifier。
-        let identifier: String
 
         var body: some View {
             VStack {
@@ -617,7 +618,6 @@
                 .padding(.horizontal, 8)
                 Spacer()
             }
-            .accessibilityIdentifier(identifier)
         }
     }
 #endif
