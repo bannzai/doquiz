@@ -65,10 +65,11 @@ import Testing
             #expect(steps.contains { $0.scene == .scrollEnd })
         } else {
             #expect(
-                Set(steps.compactMap { step -> Int? in
-                    if case .page(let pageIndex) = step.scene { return pageIndex }
-                    return nil
-                }) == Set(sampleReadingBusinessPageMarkups.indices)
+                Set(
+                    steps.compactMap { step -> Int? in
+                        if case .page(let pageIndex) = step.scene { return pageIndex }
+                        return nil
+                    }) == Set(sampleReadingBusinessPageMarkups.indices)
             )
         }
         #expect(try #require(steps.first).seconds >= 4)
@@ -182,16 +183,16 @@ import Testing
     @Test func 一覧の文に合わない所と速くめくったページが出る() {
         #expect(
             sampleReadingScenarioReport(
-            look: .paged,
-            comparison: SampleReadingScenarioComparison(
-                mismatches: [
-                    .bodyBlockMissing(block: "本文の行", pageIndex: 2, excludedReason: .notBodyText),
-                    .nonBodyLineRemained(groupName: "ホーム画面", line: "時計", capturedPageNumbers: [1, 3], isExcludedByDoquizStateInApp: false),
-                ],
-                briefBodyBlocks: [SampleReadingBriefBodyBlock(block: "速い行", pageIndex: 1, remained: true)],
-                comparedBodyBlockCount: 10
-            )
-        ) == """
+                look: .paged,
+                comparison: SampleReadingScenarioComparison(
+                    mismatches: [
+                        .bodyBlockMissing(block: "本文の行", pageIndex: 2, excludedReason: .notBodyText),
+                        .nonBodyLineRemained(groupName: "ホーム画面", line: "時計", capturedPageNumbers: [1, 3], isExcludedByDoquizStateInApp: false),
+                    ],
+                    briefBodyBlocks: [SampleReadingBriefBodyBlock(block: "速い行", pageIndex: 1, remained: true)],
+                    comparedBodyBlockCount: 10
+                )
+            ) == """
                 横にめくる (セピア) の録画: 合わない所 2 件 (比べた本文のブロック 10 個)
                 - 本文が残らなかった: 3 ページ目の「本文の行」 (除いた画面にあった。理由: notBodyText)
                 - 本文でない表示が残った: ホーム画面 の「時計」 (取り込んだページ 1, 3)

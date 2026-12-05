@@ -575,7 +575,8 @@
         let briefLines = comparison.briefBodyBlocks.map { briefBodyBlock in
             "- \(briefBodyBlock.pageIndex + 1) ページ目の「\(briefBodyBlock.block)」: \(briefBodyBlock.remained ? "残った" : "残らなかった")"
         }
-        return (["\(look.displayName) の録画: 合わない所 \(comparison.mismatches.count) 件 (比べた本文のブロック \(comparison.comparedBodyBlockCount) 個)"]
+        return
+            (["\(look.displayName) の録画: 合わない所 \(comparison.mismatches.count) 件 (比べた本文のブロック \(comparison.comparedBodyBlockCount) 個)"]
             + (mismatchLines.isEmpty ? ["- なし"] : mismatchLines)
             + (briefLines.isEmpty ? [] : ["1 秒未満しか開かなかったページ (合わない所に数えない):"] + briefLines))
             .joined(separator: "\n")
