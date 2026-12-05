@@ -4,7 +4,7 @@
 
 ## 何をするか
 
-`DoquizTests/SampleReadingRecordings/` の見本の録画 (下の「見本の本」の 6 本) のそれぞれを、iOS のアプリと同じ部品 (`runSampleReadingPipeline`: 録画から画面を取り出し、Vision で本文を抽出してページを足し、問いを作る) で動かし、組み合わせごとに次を報告に書く。
+`DoquizTests/SampleReadingRecordings/` の見本の録画のうち、下の「見本の本」の 6 本 (読書アプリを模倣した見た目の台本の録画 `sample-reading-scenario-*.mp4` は除く。台本の録画は `DoquizTests/SampleReadingScenarioRecordingTests.swift` が正解と比べるために使う) のそれぞれを、iOS のアプリと同じ部品 (`runSampleReadingPipeline`: 録画から画面を取り出し、Vision で本文を抽出してページを足し、問いを作る) で動かし、組み合わせごとに次を報告に書く。
 
 - 抽出した本文と、正解の本文との一致の度合い
 - ページにせずに除いた画面の、理由ごとの数と、除いた画面ごとの理由と本文 (`Doquiz/Reading/CapturedScreenExclusion.swift` の `CapturedScreenExclusionReason`)。本の本文のページが誤って除かれていないかを見るため
