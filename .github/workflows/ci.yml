@@ -195,9 +195,11 @@ jobs:
       # 足したページと問いの数は確かめない: この runner (仮想マシン) では Vision の文字認識が画像ごとに unknownError を投げ、
       # ページが 0 になるため (2026-12-01 に CI で実測。https://github.com/bannzai/doquiz/pull/126 )。
       # 本文の抽出から問いまでの中身は、iOS Simulator の SampleReadingPipelineTests と bannzai-mbp-3 での実行で確かめる。
+      # 数える録画は見本の本の録画 (sampleReadingRecordings) だけ。読書アプリを模倣した見た目の台本の録画 (sample-reading-scenario-*.mp4) は、
+      # 品質チェックが使わず、DoquizTests/SampleReadingScenarioRecordingTests.swift だけが使う。
       - name: 報告を確かめる
         run: |
-          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' | wc -l)
+          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
           jq -e --argjson n "$recording_count" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
             tmp/quality-check/report.json
       # 使えない組み合わせを skipped で報告に足す分岐を通す。この runner には OPENAI_API_KEY が無いため、
@@ -206,7 +208,7 @@ jobs:
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --models openAI --output tmp/quality-check-skipped
-          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' | wc -l)
+          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
           jq -e --argjson n "$recording_count" '(.runs | length) == 2 * $n and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI") and (.criteriaResults | length) == 0' \
             tmp/quality-check-skipped/report.json
       # 引数を読めない時は 2、録画が無い時と出力先を作れない時は 1 で終わり、録画が無い時は報告を書き出さないことを確かめる。
