@@ -55,6 +55,9 @@ jobs:
         tests:
           - separated-ui-tests
           - other-tests
+          # 読書アプリを模倣した見た目の台本の録画 19 本を Vision の文字認識で通しで動かす単体テスト (DoquizTests/SampleReadingScenarioRecordingTests.swift)。
+          # 録画の合計が約 6 分あり、ほかの 2 台の 55 分の上限に足さないため、別の台で動かす。
+          - scenario-recordings
     env:
       # 時間のかかる UI テストの class。2 台の所要時間が近くなるように選ぶ。
       # FreeReadingLimitTests と SampleReadingTests は、other-tests が 45 分で打ち切られた (https://github.com/bannzai/doquiz/issues/143 ) ため
@@ -116,19 +119,24 @@ jobs:
           # 起動に 8〜47 秒かかって、1 回は約 149 秒で「Timed out while launching application」で落ちた
           # (UI テストの前に単体テストを流す job は 2〜25 秒。run 44776580430・44797294988 のログ)。
           selection=()
-          if [ "$TESTS" = separated-ui-tests ]; then
-            selection+=("-only-testing:DoquizTests")
-          fi
-          for test in $SKIPPED_UI_TESTS; do
-            selection+=("-skip-testing:$test")
-          done
-          for class in $SEPARATED_UI_TEST_CLASSES; do
+          if [ "$TESTS" = scenario-recordings ]; then
+            selection+=("-only-testing:DoquizTests/SampleReadingScenarioRecordingTests")
+          else
+            selection+=("-skip-testing:DoquizTests/SampleReadingScenarioRecordingTests")
             if [ "$TESTS" = separated-ui-tests ]; then
-              selection+=("-only-testing:DoquizUITests/$class")
-            else
-              selection+=("-skip-testing:DoquizUITests/$class")
+              selection+=("-only-testing:DoquizTests")
             fi
-          done
+            for test in $SKIPPED_UI_TESTS; do
+              selection+=("-skip-testing:$test")
+            done
+            for class in $SEPARATED_UI_TEST_CLASSES; do
+              if [ "$TESTS" = separated-ui-tests ]; then
+                selection+=("-only-testing:DoquizUITests/$class")
+              else
+                selection+=("-skip-testing:DoquizUITests/$class")
+              fi
+            done
+          fi
           xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             "${selection[@]}" \
