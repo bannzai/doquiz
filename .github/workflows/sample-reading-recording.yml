@@ -74,7 +74,7 @@ jobs:
       # codec を h264 にするのは、単体テストが AVAssetImageGenerator で確実に読める形にするため。
       # UI テストは 1 回の xcodebuild で全部動かす。テストごとに xcodebuild を分けると、前の回の test runner のアンインストールが終わる前に
       # 次の回が起動し、「is installing or uninstalling, and cannot be launched」で落ちた (run 46784500762 の 3 本目)。
-      # テストを動かす順は xcodebuild が決めるため、どの録画かは合図のログに書かれた「<本>-<向き>」で決める。
+      # テストを動かす順は xcodebuild が決めるため、どの録画かは合図のログの末尾 (見本の本は「<本>-<向き>」、台本は「scenario-<読み方>-<本>-<見た目>」) で決める。
       - name: 録画する
         run: |
           set -euo pipefail
@@ -115,7 +115,7 @@ jobs:
             if [ "$(grep -c "sample reading opened" "$log_file" || true)" -lt "$recording_number" ]; then
               break
             fi
-            # 合図の行の末尾が「<本>-<向き>」
+            # 合図の行の末尾が「<本>-<向き>」か「scenario-<読み方>-<本>-<見た目>」
             name=$(grep "sample reading opened" "$log_file" | sed -n "${recording_number}p" | awk '{print $NF}')
             xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$name.mp4" &
             record_pid=$!

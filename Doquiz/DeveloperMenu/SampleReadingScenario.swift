@@ -143,7 +143,10 @@
             case .overlays:
                 return sampleReadingScrollStops(seconds: 1.5, overlays: SampleReadingScenarioOverlay.allCases)
             case .scrollFlick, .rapidFlip:
-                // 止まる所の間に、0.4 秒だけ先へ飛んで戻る歩を挟む (速く払って行き過ぎ、読まずに戻る動き)
+                // 止まる所の間に、0.4 秒だけ先へ飛んで戻る歩を挟む (速く払って行き過ぎ、読まずに戻る動き)。
+                // 3 つごとにするのは、飛ぶ歩の間に止まる所を 2 つ挟み、飛んだ後に読み直す画面を録画に入れるため。
+                // 1.6 画面先にするのは、止まる所 (0.45 画面ずつ) を 3 つ以上越え、飛んだ先の画面が前後の止まる所の画面と重ならないようにするため
+                // (1.6 - 0.45 × 2 = 0.7 で、画面の半分より多くずれる)
                 return sampleReadingScrollStops(seconds: 1.5).enumerated().flatMap { stepIndex, step -> [SampleReadingScenarioStep] in
                     guard case .scroll(let screens) = step.scene, stepIndex % 3 == 1 else {
                         return [step]

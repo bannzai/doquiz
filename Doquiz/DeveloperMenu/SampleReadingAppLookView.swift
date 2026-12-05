@@ -1,18 +1,21 @@
 #if DEBUG
     import SwiftUI
 
-    /// 開発者メニューから開く、読書アプリを模倣した見た目の画面の、見た目・本・台本の組。
-    struct SampleReadingAppLookPresentation: Identifiable {
-        /// 見た目。
-        let look: SampleReadingAppLook
-        /// 読む本。
-        let book: SampleReadingAppBook
-        /// 自動で再生する台本。台本を再生せず、触ってめくる・スクロールして読む時は nil。
-        let recording: SampleReadingScenarioRecording?
+    /// 開発者メニューから開く、読書アプリを模倣した見た目の画面の開き方。
+    enum SampleReadingAppLookPresentation: Identifiable {
+        /// 見た目 `look` で本 `book` を、触ってめくる・スクロールして読む。
+        case reading(look: SampleReadingAppLook, book: SampleReadingAppBook)
+        /// 台本 `recording` を自動で再生する (見た目と本は台本が持つ)。
+        case scenario(recording: SampleReadingScenarioRecording)
 
-        /// 見た目・本・台本の組で見分ける (`fullScreenCover(item:)` に渡すため)。
+        /// 開き方を見分ける (`fullScreenCover(item:)` に渡すため)。
         var id: String {
-            recording?.recordingName ?? "\(look.id)-\(book.id)"
+            switch self {
+            case .reading(let look, let book):
+                "\(look.id)-\(book.id)"
+            case .scenario(let recording):
+                recording.recordingName
+            }
         }
     }
 

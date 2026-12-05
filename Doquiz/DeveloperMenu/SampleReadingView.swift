@@ -99,7 +99,7 @@
                     .accessibilityIdentifier("sample_reading_app_book")
                     ForEach(sampleReadingAppLooks, id: \.self) { look in
                         Button {
-                            appLookPresentation = SampleReadingAppLookPresentation(look: look, book: appBook, recording: nil)
+                            appLookPresentation = .reading(look: look, book: appBook)
                         } label: {
                             Text(verbatim: look.displayName)
                         }
@@ -113,7 +113,7 @@
                 Section {
                     ForEach(sampleReadingScenarioRecordings, id: \.self) { recording in
                         Button {
-                            appLookPresentation = SampleReadingAppLookPresentation(look: recording.look, book: recording.book, recording: recording)
+                            appLookPresentation = .scenario(recording: recording)
                         } label: {
                             Text(verbatim: recording.displayName)
                         }
@@ -141,7 +141,12 @@
                 SampleReadingScenarioSequenceView(recordings: sampleReadingScenarioRecordings.filter { $0.look.layout == layout })
             }
             .fullScreenCover(item: $appLookPresentation) { appLookPresentation in
-                SampleReadingAppLookView(look: appLookPresentation.look, book: appLookPresentation.book, recording: appLookPresentation.recording)
+                switch appLookPresentation {
+                case .reading(let look, let book):
+                    SampleReadingAppLookView(look: look, book: book, recording: nil)
+                case .scenario(let recording):
+                    SampleReadingAppLookView(look: recording.look, book: recording.book, recording: recording)
+                }
             }
         }
     }
