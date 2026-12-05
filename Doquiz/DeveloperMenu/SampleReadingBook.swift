@@ -265,7 +265,8 @@
         paragraphStyle.lineSpacing = sampleReadingFontSize * 0.8
         let attributes: [NSAttributedString.Key: Any] = [
             // ヒラギノ明朝は iOS に入っている明朝体で、電子書籍の本文の多くが使う明朝体に近い見た目で縦書きとルビを描けるため。
-            NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("HiraginoMinchoProN-W3" as CFString, sampleReadingFontSize, nil),
+            // 名前は PostScript 名で渡す。「HiraginoMinchoProN-W3」は iOS Simulator で見つからず Helvetica に置き換わった (CI の run 47497528750)。
+            NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("HiraMinProN-W3" as CFString, sampleReadingFontSize, nil),
             // 真っ黒より少し明るい色は、電子書籍のアプリの初期の文字色に近く、紙の色の背景 (`SampleReadingView`) との差を実物に近づけるため。
             NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0.1, green: 0.1, blue: 0.1, alpha: 1),
             NSAttributedString.Key(kCTVerticalFormsAttributeName as String): writingDirection == .vertical,
