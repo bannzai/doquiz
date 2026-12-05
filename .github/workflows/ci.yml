@@ -1,12 +1,16 @@
 name: ci
 
+# build-and-test と quality-check-macos は macOS の runner を 5 分以上使うため、PR の push では動かさない (PR の push では script-tests だけが動く)。
+# 次の行の印がある workflow は、auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめる (文書だけの PR を除く)。
+# 手で起動する時: gh workflow run ci.yml --ref <ブランチ>
+# dispatch-before-merge: paths-ignore=\.md$|^docs/|^documents/
 concurrency:
-  # PR は PR 番号でまとめ、新しい push で前の実行を止める。
+  # PR は PR 番号で、手動起動 (workflow_dispatch) は起動したブランチ (github.ref) でまとめ、新しい push・起動で前の実行を止める。
   # main への push は commit ごとに別のグループにし、止めない・待たせない
   # (同じグループにすると、続けてマージした時に前の commit の実行が止められるか、
   # 待ち状態のまま次の実行に置き換えられて、その commit の結果が残らないため。
   # https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/control-the-concurrency-of-workflows-and-jobs )。
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.ref) || github.sha }}
   cancel-in-progress: true
 
 on:
@@ -42,6 +46,7 @@ jobs:
   # - separated-ui-tests: SEPARATED_UI_TEST_CLASSES の UI テスト (アプリの起動を温めるため、単体テストも先に流す。Test の step のコメント)
   # - other-tests: それ以外の全部 (単体テストと、残りの UI テスト。class を足すと、こちらで動く)
   build-and-test:
+    if: github.event_name != 'pull_request'
     runs-on: xcode-27
     strategy:
       # 片方が落ちても、もう片方の結果とスクリーンショットを残す。
@@ -61,7 +66,7 @@ jobs:
       # 移した後の見込みは、遅い方の値を組み合わせて other-tests が約 40 分 (16.6 + 32 - 7.6 - 2.1)、separated-ui-tests が約 39 分 (16.5 + 12.1 + 7.6 + 2.1)。
       SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests
       # SampleReadingTests のうち、青空文庫の本を表紙から奥付までめくる 4 本 (録画で 132〜174 秒ずつ、計約 10 分。run 46836877870) は、この job では動かさない。
-      # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) が全部を動かす。55 分の上限の job に足さないため。
+      # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) をマージの前に手動起動して全部を動かす。55 分の上限の job に足さないため。
       SKIPPED_UI_TESTS: >-
         DoquizUITests/SampleReadingTests/test学問のすすめを最後のページまでめくれる
         DoquizUITests/SampleReadingTests/test科学者とあたまを最後のページまでめくれる
@@ -153,6 +158,7 @@ jobs:
   # 本物のモデルでの実行は、Apple Intelligence が使えない仮想マシンの runner ではできないため、bannzai-mbp-3 で行う
   # (documents/quality-check-macos.md)。macOS 27 の SDK が要るため xcode-27 の image を使う。
   quality-check-macos:
+    if: github.event_name != 'pull_request'
     runs-on: xcode-27
     # ビルドに約 5 分、録画 6 本 (sampleReadingRecordings) の画面の取り出しに約 5 分の見込みに、混んだ時間帯の伸びの余りを持たせた値。
     timeout-minutes: 30

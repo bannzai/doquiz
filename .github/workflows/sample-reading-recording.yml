@@ -9,14 +9,11 @@ name: sample-reading-recording
 # めくる操作は DoquizUITests/SampleReadingTests.swift、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
 #
 # 起動: 見本の本文・画面を変えた後に `gh workflow run sample-reading-recording.yml --ref <ブランチ>` で作り直す。
-# 見本の画面・めくる操作・この workflow を変えた PR でも動き、変えた画面の録画を PR で確かめられる。
+# macOS の runner を 5 分以上使うため、PR の push では動かさない。見本の画面・めくる操作・この workflow を変えた PR は、
+# 次の行の印により auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめ、変えた画面の録画を PR で確かめられる。
+# dispatch-before-merge: paths=^(Doquiz/DeveloperMenu/SampleReading[^/]*\.swift|DoquizUITests/SampleReadingTests\.swift|\.github/workflows/sample-reading-recording\.yml)$
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - Doquiz/DeveloperMenu/SampleReading*.swift
-      - DoquizUITests/SampleReadingTests.swift
-      - .github/workflows/sample-reading-recording.yml
 
 permissions:
   contents: read # checkout のみ
