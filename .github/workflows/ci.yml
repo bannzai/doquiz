@@ -203,7 +203,7 @@ jobs:
           jq -e --argjson n "$recording_count" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
             tmp/quality-check/report.json
       # 使えない組み合わせを skipped で報告に足す分岐を通す。この runner には OPENAI_API_KEY が無いため、
-      # OpenAI の 2 つの入力と置いた録画の全部の組み合わせが、どれも「API キーが保存されていない」で skipped になり、基準の結果に入らない。
+      # OpenAI の 2 つの入力と見本の本の録画 (台本の録画を除く) の全部の組み合わせが、どれも「API キーが保存されていない」で skipped になり、基準の結果に入らない。
       - name: 使えない組み合わせを skipped で書き出す
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \

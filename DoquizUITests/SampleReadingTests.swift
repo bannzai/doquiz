@@ -287,4 +287,18 @@ final class SampleReadingTests: XCTestCase {
     func test縦書きでめくる形の台本を全部再生できる() {
         playAppLookScenarios(layout: "verticalPaged")
     }
+
+    /// 台本を 1 本だけ開くと、最後まで再生し終えた後に閉じるボタンが出て、閉じると設定の一覧に戻る (台本を続けて再生する画面を通らない経路)。
+    /// 台本は、本文が 1 画面と少しで最も早く終わる、技術書をスクロールの形で 1 ページずつ読む台本。
+    @MainActor
+    func test台本を1本だけ再生して閉じられる() {
+        let app = launchAppAndOpenSampleReadingSettings()
+        let scenarioButtonIdentifier = "sample_reading_scenario_scenario-steadyRead-api-scrolling-black-gothic-15"
+        tapAppLookButton(app: app, identifier: scenarioButtonIdentifier)
+        // 120 秒は、この台本 (約 10 秒) と終わりの合図の後の 2 秒に、runner の遅れの余裕を足した長さ
+        XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 120))
+        attachScreenshot(app: app, name: "app-look-single-scenario-end")
+        app.buttons["sample_reading_scenario_close"].tap()
+        XCTAssertTrue(app.buttons[scenarioButtonIdentifier].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+    }
 }
