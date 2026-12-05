@@ -266,7 +266,8 @@ final class SampleReadingTests: XCTestCase {
         // 1200 秒は、最も多い並べ方 (めくる形の 8 本で、台本の合計が約 5 分) に、台本の間の 2 秒と runner の遅れの余裕を十分に足した長さ
         XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 1200))
         app.buttons["sample_reading_scenario_close"].tap()
-        XCTAssertTrue(app.buttons["sample_reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        // 閉じた後は、設定の一覧を押した台本のボタンまで送った位置に戻る。一覧の上にある「読書を始める」は画面の外にあり要素として出ないため、押したボタンで確かめる (run 47520495316)
+        XCTAssertTrue(app.buttons["sample_reading_scenarios_\(layout)"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
     }
 
     /// 横にめくる形の台本 (読書の前後・速くめくる・1 ページずつ・進んで戻る・メニューや通知・めくりかけて止める・別のアプリに移る) を全部再生できる。

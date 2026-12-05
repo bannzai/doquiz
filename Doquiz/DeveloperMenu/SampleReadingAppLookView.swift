@@ -275,19 +275,15 @@
         }
 
         /// 台本 `recording` の歩を順に出す。最後の歩を出し終えたら、録画を止める合図を書き、しばらくしてから閉じるボタンを出す。
-        /// スクロールの歩のうち、前の歩で既に本文の終わりまで送っていて、その先を指す歩は飛ばす (本文の長さが見た目の文字の大きさで変わり、台本は長い本文に合わせて止まる所を用意しているため)。
+        /// スクロールの歩のうち、前の歩で既に本文の終わりまで送っていて、その先を指す歩 (重ねる表示の無いもの) は飛ばす (本文の長さが見た目の文字の大きさで変わり、台本は長い本文に合わせて止まる所を用意しているため)。
         /// 画面が閉じられてタスクが取り消された時は、そこで止める。
         private func playScenario(recording: SampleReadingScenarioRecording) async {
-            // スクロールの形は、本文の高さが測れるまで待ってから始める。測る前に始めると、送れる量の最大を 0 と読んで、
-            // 途中の止まる所を本文の終わりより先として全部飛ばした (run 47489454404 の録画が、先頭から終わりへ一度に飛んだ)。
-            // 3 秒 (0.1 秒 × 30 回) は、本文の高さが測れるまで待つ上限で、測れない時もそこで始める (どの見本の本も 1 画面より長いため、通常は 1 回目で測れる)
-            for _ in 0..<30 where look.layout == .scrolling && scrollGeometry[1] == 0 {
-                guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return }
-            }
             guard (try? await Task.sleep(for: .seconds(leadInSeconds))) != nil else { return }
             var hasReachedScrollEnd = false
             for step in recording.steps {
-                if case .scroll(let screens) = step.scene, hasReachedScrollEnd, screens * scrollGeometry[0] >= scrollGeometry[1] {
+                // 重ねる表示のある歩は飛ばさない (本文の短い本でも、通知やメニューが本文の終わりに重なった画面を録画に入れるため。
+                // run 47520495316 の技術書の録画は、本文が 1 画面と少しで、表示を重ねる歩が全部飛んだ)
+                if case .scroll(let screens) = step.scene, step.overlay == nil, hasReachedScrollEnd, screens * scrollGeometry[0] >= scrollGeometry[1] {
                     continue
                 }
                 // 0.35 秒は、電子書籍のアプリのページをめくる動きに近い長さで、0.4 秒ずつ続けてめくる歩 (`sampleReadingScenarioSteps`) の中で動きが終わる長さ。
