@@ -59,6 +59,13 @@ jobs:
       # | 46615001047 の 3 回目 (46 分で打ち切り) | other 16.6 / separated 16.5 | 約 30 (FreeReadingLimitTests 7.1、SampleReadingTests 2.1) | 10.7 |
       # 移した後の見込みは、遅い方の値を組み合わせて other-tests が約 40 分 (16.6 + 32 - 7.6 - 2.1)、separated-ui-tests が約 39 分 (16.5 + 12.1 + 7.6 + 2.1)。
       SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests
+      # SampleReadingTests のうち、青空文庫の本を表紙から奥付までめくる 4 本 (録画で 132〜174 秒ずつ、計約 10 分。run 46836877870) は、この job では動かさない。
+      # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) が全部を動かす。55 分の上限の job に足さないため。
+      SKIPPED_UI_TESTS: >-
+        DoquizUITests/SampleReadingTests/test学問のすすめを最後のページまでめくれる
+        DoquizUITests/SampleReadingTests/test科学者とあたまを最後のページまでめくれる
+        DoquizUITests/SampleReadingTests/test私の個人主義を最後のページまでめくれる
+        DoquizUITests/SampleReadingTests/test蜘蛛の糸を最後のページまでめくれる
       TESTS: ${{ matrix.tests }}
     # 55 分は、上の表から見込んだ遅い方の job の約 40 分が、分ける前の job が遅い時間帯に 39 分から 50 分まで伸びた (run 44735398775) のと
     # 同じ割合 (約 1.28 倍) で伸びた約 51 分に、UI テストが落ちた時の後始末の約 3.5 分 (run 44599776324) を足した値。
@@ -102,6 +109,9 @@ jobs:
           if [ "$TESTS" = separated-ui-tests ]; then
             selection+=("-only-testing:DoquizTests")
           fi
+          for test in $SKIPPED_UI_TESTS; do
+            selection+=("-skip-testing:$test")
+          done
           for class in $SEPARATED_UI_TEST_CLASSES; do
             if [ "$TESTS" = separated-ui-tests ]; then
               selection+=("-only-testing:DoquizUITests/$class")
@@ -143,8 +153,8 @@ jobs:
   # (documents/quality-check-macos.md)。macOS 27 の SDK が要るため xcode-27 の image を使う。
   quality-check-macos:
     runs-on: xcode-27
-    # ビルドに約 5 分、録画 2 本の本文の抽出に約 1 分の見込みに、混んだ時間帯の伸びの余りを持たせた値。
-    timeout-minutes: 20
+    # ビルドに約 5 分、録画 6 本 (sampleReadingRecordings) の画面の取り出しに約 5 分の見込みに、混んだ時間帯の伸びの余りを持たせた値。
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -154,24 +164,31 @@ jobs:
           set -o pipefail
           xcodebuild -project Doquiz.xcodeproj -target DoquizQualityCheck -configuration Debug \
             SYMROOT="$PWD/tmp/build" build
+      # 見本の本の定義を作るスクリプト (scripts/make-sample-reading-aozora-books.py) の、注記の読み替えとページ分けを確かめる
+      - name: 見本の本を作るスクリプトのテスト
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: 偽のモデルで報告を書き出す
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --fake-model --output tmp/quality-check --commit "$GITHUB_SHA"
-      # 録画 2 本の両方を動かし終えて、問いの段まで ok で進んだことを確かめる。
+      # 置いた録画 (DoquizTests/SampleReadingRecordings/ の mp4。録画の数はここに書かず数える) を全部動かし終えて、問いの段まで ok で進んだことと、
+      # 合格の基準に対する結果が問いの作り方 (偽のモデルは 1 つ) ごとに 1 行あることを確かめる。基準の合否は確かめない (下の理由でページが 0 になり、問いも 0 になるため)。
       # 足したページと問いの数は確かめない: この runner (仮想マシン) では Vision の文字認識が画像ごとに unknownError を投げ、
       # ページが 0 になるため (2026-12-01 に CI で実測。https://github.com/bannzai/doquiz/pull/126 )。
       # 本文の抽出から問いまでの中身は、iOS Simulator の SampleReadingPipelineTests と bannzai-mbp-3 での実行で確かめる。
       - name: 報告を確かめる
         run: |
-          jq -e '(.runs | length) == 2 and all(.runs[]; .status == "ok")' tmp/quality-check/report.json
+          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' | wc -l)
+          jq -e --argjson n "$recording_count" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
+            tmp/quality-check/report.json
       # 使えない組み合わせを skipped で報告に足す分岐を通す。この runner には OPENAI_API_KEY が無いため、
-      # OpenAI の 2 つの入力はどちらも「API キーが保存されていない」で skipped になる。
+      # OpenAI の 2 つの入力と置いた録画の全部の組み合わせが、どれも「API キーが保存されていない」で skipped になり、基準の結果に入らない。
       - name: 使えない組み合わせを skipped で書き出す
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --models openAI --output tmp/quality-check-skipped
-          jq -e '(.runs | length) == 4 and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI")' \
+          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' | wc -l)
+          jq -e --argjson n "$recording_count" '(.runs | length) == 2 * $n and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI") and (.criteriaResults | length) == 0' \
             tmp/quality-check-skipped/report.json
       # 引数を読めない時は 2、録画が無い時と出力先を作れない時は 1 で終わり、録画が無い時は報告を書き出さないことを確かめる。
       - name: 失敗の終了コードを確かめる

@@ -17,10 +17,16 @@
         let commitHash: String?
         /// 録画と問いの作り方の組み合わせごとの結果。実行した順。
         let runs: [QualityCheckRun]
+        /// `runs` の、問いの作り方ごとの合格の基準に対する結果 (`qualityCheckCriteriaResults`)。
+        ///
+        /// `runs` から求められる値を JSON に書き出すのは、前の回の JSON と基準の結果を jq で比べるため。値は `appending` が `runs` から求め直す。
+        let criteriaResults: [QualityCheckCriteriaResult]
     }
 
     /// 品質チェックの、見本の録画 1 本と問いの作り方 1 つの組み合わせの結果。
     nonisolated struct QualityCheckRun: Codable, Equatable {
+        /// 見本の録画の本 (`SampleReadingBook.id`)。
+        let bookID: String
         /// 見本の録画の書き方の向き。
         let writingDirection: SampleReadingWritingDirection
         /// 問いを作る時の入力。
@@ -69,6 +75,8 @@
         let closestCorrectPageNumber: Int
         /// 最も近い正解のページとの一致の度合い (`sampleReadingMatchRate`)。
         let matchRate: Double
+        /// 本文でない画面 (表紙・目次・索引・奥付のページか、本文の上の表示) から作られたページか (`SampleReadingPipelineResult.capturedPageMatches`)。
+        let isNonBodyScreen: Bool
     }
 
     /// 品質チェックの報告の、作った問い 1 つ。値は `Question` の同じ名前の値。
@@ -85,6 +93,12 @@
         let evidenceQuote: String
         /// 根拠の引用が正解の本文に、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。
         let evidenceQuoteIsInCorrectText: Bool
+        /// 根拠の引用が正解の本文に無く、本文でない画面の正解の文か本文でない画面から取り込んだページの文にあるか (本文でない画面から作った問いか)。
+        let evidenceQuoteIsOnlyInNonBodyText: Bool
+        /// 採点役のモデルの採点。採点しなかった時 (偽のモデル・検査で捨てた問い) と採点に失敗した時は nil。
+        let grade: QualityCheckQuestionGrade?
+        /// 採点に失敗した時の説明。失敗しなかった時は nil。
+        let gradingError: String?
     }
 
     /// 品質チェックの報告の、モデルが返したが検査で捨てた問い 1 つ。
@@ -98,32 +112,56 @@
     /// 品質チェックの報告で、偽のモデル (`PageQuotingQuizEngine`) で問いを作った時のモデルの名前。
     let qualityCheckFakeModelName = "fake"
 
-    /// 録画から問いまでを通しで動かした結果 `result` を、報告の組み合わせ 1 つの結果にして返す。
+    /// 見本の本 `bookID` の録画から問いまでを通しで動かした結果 `result` を、報告の組み合わせ 1 つの結果にして返す。
     ///
     /// 問いを作れなかった時 (`result.questionMakingError` がある時) は `failed` にし、失敗の説明を `reason` に入れる。
+    /// 作った問いの採点は `gradeQuestion` で付ける (`result.questionEvidenceChecks` の問いを 1 問ずつ渡し、採点か失敗の説明を返す)。
+    /// 採点しない時 (偽のモデル) は、nil を返す処理を渡す。
     func qualityCheckRun(
+        bookID: String,
         writingDirection: SampleReadingWritingDirection,
         quizGenerationInput: QuizGenerationInput,
         quizGenerationModelName: String,
-        result: SampleReadingPipelineResult
-    ) -> QualityCheckRun {
-        QualityCheckRun(
+        result: SampleReadingPipelineResult,
+        gradeQuestion: (Question) async -> Result<QualityCheckQuestionGrade, QualityCheckGradingError>?
+    ) async -> QualityCheckRun {
+        var questions: [QualityCheckQuestion] = []
+        for questionEvidenceCheck in result.questionEvidenceChecks {
+            questions.append(
+                qualityCheckQuestion(
+                    question: questionEvidenceCheck.question,
+                    evidenceQuoteIsInCorrectText: questionEvidenceCheck.evidenceQuoteIsInCorrectText,
+                    evidenceQuoteIsOnlyInNonBodyText: questionEvidenceCheck.evidenceQuoteIsOnlyInNonBodyText,
+                    gradeResult: await gradeQuestion(questionEvidenceCheck.question)
+                )
+            )
+        }
+        return QualityCheckRun(
+            bookID: bookID,
             writingDirection: writingDirection,
             quizGenerationInput: quizGenerationInput,
             quizGenerationModel: quizGenerationModelName,
             status: result.questionMakingError == nil ? .ok : .failed,
             reason: result.questionMakingError.map { String(describing: $0) },
             capturedPages: result.capturedPageMatches.map {
-                QualityCheckCapturedPage(text: $0.capturedPage.text, closestCorrectPageNumber: $0.closestCorrectPageIndex + 1, matchRate: $0.matchRate)
+                QualityCheckCapturedPage(
+                    text: $0.capturedPage.text,
+                    closestCorrectPageNumber: $0.closestCorrectPageIndex + 1,
+                    matchRate: $0.matchRate,
+                    isNonBodyScreen: $0.isNonBodyScreen
+                )
             },
             correctPageMatchRates: result.correctPageMatchRates,
             excludedScreens: result.excludedScreens,
-            questions: result.questionEvidenceChecks.map {
-                qualityCheckQuestion(question: $0.question, evidenceQuoteIsInCorrectText: $0.evidenceQuoteIsInCorrectText)
-            },
+            questions: questions,
             rejectedQuestions: result.rejectedQuestionChecks.map {
                 QualityCheckRejectedQuestion(
-                    question: qualityCheckQuestion(question: $0.question, evidenceQuoteIsInCorrectText: $0.evidenceQuoteIsInCorrectText),
+                    question: qualityCheckQuestion(
+                        question: $0.question,
+                        evidenceQuoteIsInCorrectText: $0.evidenceQuoteIsInCorrectText,
+                        evidenceQuoteIsOnlyInNonBodyText: $0.evidenceQuoteIsOnlyInNonBodyText,
+                        gradeResult: nil
+                    ),
                     rejectionReason: $0.rejectionReason
                 )
             },
@@ -134,26 +172,48 @@
         )
     }
 
-    /// `question` と、その根拠の引用が正解の本文に含まれるか `evidenceQuoteIsInCorrectText` を、報告の問い 1 つにして返す。
-    private func qualityCheckQuestion(question: Question, evidenceQuoteIsInCorrectText: Bool) -> QualityCheckQuestion {
+    /// `question` と、その根拠の引用が正解の本文に含まれるか `evidenceQuoteIsInCorrectText`、本文でない画面の文にだけ含まれるか
+    /// `evidenceQuoteIsOnlyInNonBodyText`、採点の結果 `gradeResult` (採点しなかった時は nil) を、報告の問い 1 つにして返す。
+    private func qualityCheckQuestion(
+        question: Question,
+        evidenceQuoteIsInCorrectText: Bool,
+        evidenceQuoteIsOnlyInNonBodyText: Bool,
+        gradeResult: Result<QualityCheckQuestionGrade, QualityCheckGradingError>?
+    ) -> QualityCheckQuestion {
         QualityCheckQuestion(
             kind: question.kind.rawValue,
             text: question.text,
             choices: question.choices,
             modelAnswer: question.modelAnswer,
             evidenceQuote: question.evidenceQuote,
-            evidenceQuoteIsInCorrectText: evidenceQuoteIsInCorrectText
+            evidenceQuoteIsInCorrectText: evidenceQuoteIsInCorrectText,
+            evidenceQuoteIsOnlyInNonBodyText: evidenceQuoteIsOnlyInNonBodyText,
+            grade: try? gradeResult?.get(),
+            gradingError: {
+                guard case .failure(let gradingError) = gradeResult else {
+                    return nil
+                }
+                return gradingError.description
+            }()
         )
+    }
+
+    /// 採点役のモデルが問い 1 問を採点できなかったことを表す error。
+    nonisolated struct QualityCheckGradingError: Error, CustomStringConvertible {
+        /// 採点できなかった理由。
+        let description: String
     }
 
     /// 使えないため動かさなかった組み合わせの結果を返す。`reason` は使えない理由 (`quizGenerationUnavailableReason` が返した文)。
     func skippedQualityCheckRun(
+        bookID: String,
         writingDirection: SampleReadingWritingDirection,
         quizGenerationInput: QuizGenerationInput,
         quizGenerationModelName: String,
         reason: String
     ) -> QualityCheckRun {
         QualityCheckRun(
+            bookID: bookID,
             writingDirection: writingDirection,
             quizGenerationInput: quizGenerationInput,
             quizGenerationModel: quizGenerationModelName,
@@ -190,12 +250,43 @@
                 "- 始めた日時: \(report.startedDateTime.formatted(.iso8601))",
                 "- commit: \(report.commitHash ?? "不明")",
                 "",
-                "| 録画 | 入力 | モデル | 状態 | ページ数 | 除いた画面の理由 | 正解の一致の最低 | モデルが返した問いの数 | 問いの数 | 検査で捨てた問いの理由 | 問いの失敗の数 | 引用が正解に含まれる問い | 抽出の秒数 | 問いの秒数 | 理由 |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+                "## 合格の基準に対する結果",
+                "",
+                "基準と根拠は documents/quality-check-macos.md の「合格の基準」。録画をまたいで問いの作り方ごとに合算する。引用が本文にある問いの欄は、合否に使わない参考の値。採点の欄は、問いを作ったモデルと別のモデルの採点だけを数える。",
+                "",
+                "| 入力 | モデル | 判定 | 録画の数 | 問いが 0 問の録画 | 問いの数 | 本文でない画面から作られた問い | 問いの文が答えの形と合わない問い | 引用が本文にある問い | 採点できた問い | 採点で合っていない項目のある問い | 採点に失敗した問い | 満たさなかった基準 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ] as [String]
+            + report.criteriaResults.map { criteriaResult in
+                "| "
+                    + [
+                        criteriaResult.quizGenerationInput.rawValue,
+                        criteriaResult.quizGenerationModel,
+                        criteriaResult.failedCriteria.isEmpty ? "合格" : "不合格",
+                        "\(criteriaResult.recordingCount)",
+                        "\(criteriaResult.recordingWithoutQuestionCount)",
+                        "\(criteriaResult.questionCount)",
+                        "\(criteriaResult.nonBodyQuestionCount)",
+                        "\(criteriaResult.formProblemQuestionCount)",
+                        "\(criteriaResult.evidenceQuoteInCorrectTextCount)",
+                        "\(criteriaResult.gradedQuestionCount)",
+                        "\(criteriaResult.gradedProblemQuestionCount)",
+                        "\(criteriaResult.gradingErrorQuestionCount)",
+                        criteriaResult.failedCriteria.joined(separator: "。"),
+                    ]
+                    .joined(separator: " | ") + " |"
+            }
+            + [
+                "",
+                "## 録画と問いの作り方ごとの結果",
+                "",
+                "| 本 | 録画 | 入力 | モデル | 状態 | ページ数 | 除いた画面の理由 | 正解の一致の最低 | モデルが返した問いの数 | 問いの数 | 検査で捨てた問いの理由 | 問いの失敗の数 | 引用が正解に含まれる問い | 本文でない画面から作られたページ | 抽出の秒数 | 問いの秒数 | 理由 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+            ]
             + report.runs.map { (run: QualityCheckRun) -> String in
                 // 値が無い欄 (飛ばした組み合わせ・正解のページが無い時) は、表の欄を空にせず「-」と書く (0 と読み違えないため)
                 [
+                    run.bookID,
                     run.writingDirection.rawValue,
                     run.quizGenerationInput.rawValue,
                     run.quizGenerationModel,
@@ -208,6 +299,7 @@
                     run.status == .skipped ? "-" : qualityCheckRejectionReasonsText(rejectedQuestions: run.rejectedQuestions),
                     run.status == .skipped ? "-" : "\(run.questionAttemptErrors.count)",
                     run.status == .skipped ? "-" : "\(run.questions.filter(\.evidenceQuoteIsInCorrectText).count)",
+                    run.status == .skipped ? "-" : "\(run.capturedPages.filter(\.isNonBodyScreen).count)",
                     run.pageSavingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
                     run.questionMakingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",  // 値が無い欄の印 (上のコメント)
                     // 表の区切りの縦棒と改行を、理由の文の中で表を壊さない文字に置き換える
@@ -217,9 +309,13 @@
             }
             .map { "| \($0) |" }
             + report.runs.filter { $0.status != .skipped }.flatMap { (run: QualityCheckRun) -> [String] in
-                ["", "## \(run.writingDirection.rawValue) × \(run.quizGenerationInput.rawValue) × \(run.quizGenerationModel)", "", "### 抽出した本文", ""]
+                ["", "## \(run.bookID) × \(run.writingDirection.rawValue) × \(run.quizGenerationInput.rawValue) × \(run.quizGenerationModel)", "", "### 抽出した本文", ""]
                     + run.capturedPages.enumerated().map { index, capturedPage in
-                        "- ページ \(index + 1) (最も近い正解は \(capturedPage.closestCorrectPageNumber) ページ目、一致の度合い \(qualityCheckNumberText(number: capturedPage.matchRate))): "
+                        "- ページ \(index + 1) ("
+                            + (capturedPage.isNonBodyScreen
+                                ? "本文でない画面"
+                                : "最も近い正解は本文の \(capturedPage.closestCorrectPageNumber) ページ目、一致の度合い \(qualityCheckNumberText(number: capturedPage.matchRate))")
+                            + "): "
                             + capturedPage.text.replacing("\n", with: " ")
                     }
                     + ["", "### 除いた画面", ""]
@@ -241,9 +337,17 @@
             }).joined(separator: "\n") + "\n"
     }
 
-    /// 報告の問い `question` を、本文の節の 1 行 (改行を空白に置き換えたもの) にして返す。
+    /// 報告の問い `question` を、本文の節の 1 行 (改行を空白に置き換えたもの) にして返す。採点があれば、項目ごとの採点と理由を後ろに足す。
     private func qualityCheckQuestionText(question: QualityCheckQuestion) -> String {
-        "[\(question.kind)] \(question.text) / 選択肢: \(question.choices.joined(separator: "・")) / 模範の答え: \(question.modelAnswer) / 根拠の引用 (正解に含まれる: \(question.evidenceQuoteIsInCorrectText)): \(question.evidenceQuote)"
+        ("[\(question.kind)] \(question.text) / 選択肢: \(question.choices.joined(separator: "・")) / 模範の答え: \(question.modelAnswer)"
+            + " / 根拠の引用 (正解に含まれる: \(question.evidenceQuoteIsInCorrectText)、本文でない画面にだけある: \(question.evidenceQuoteIsOnlyInNonBodyText)): \(question.evidenceQuote)"
+            + (question.grade.map { grade in
+                " / 採点 (\(grade.graderModel)): 本文から答えられる \(grade.verdict.answerableFromText)、問いと答えの形が合う \(grade.verdict.questionMatchesAnswerForm)、"
+                    + "模範の答えが正しい \(grade.verdict.modelAnswerIsCorrect)、本文と関係がある \(grade.verdict.relatedToText)。\(grade.verdict.comment)"
+            } ?? "")  // 採点しなかった問い (偽のモデル・捨てた問い) は、採点の欄を書かない
+            + (question.gradingError.map { " / 採点の失敗: \($0)" } ?? "")  // 採点に失敗していない問いは、失敗の欄を書かない
+            // 形が合っている問いは、形の欄を書かない
+            + (qualityCheckQuestionFormProblem(questionKind: question.kind, questionText: question.text).map { " / 形が合わない: \($0)" } ?? ""))
             .replacing("\n", with: " ")
     }
 

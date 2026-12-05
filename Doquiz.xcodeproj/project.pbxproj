@@ -41,8 +41,10 @@
 			membershipExceptions = (
 				DeveloperMenu/ErrorReportingPageTextExtractor.swift,
 				DeveloperMenu/PageQuotingQuizEngine.swift,
+				DeveloperMenu/QualityCheckCriteria.swift,
 				DeveloperMenu/QualityCheckOptions.swift,
 				DeveloperMenu/QualityCheckReport.swift,
+				DeveloperMenu/SampleReadingAozoraBooks.swift,
 				DeveloperMenu/SampleReadingBook.swift,
 				DeveloperMenu/SampleReadingPipeline.swift,
 				ModelContainerFactory.swift,

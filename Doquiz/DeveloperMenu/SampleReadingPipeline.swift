@@ -5,20 +5,24 @@
 
     /// 見本の録画から問いまでを通しで動かした結果 (`runSampleReadingPipeline`)。
     struct SampleReadingPipelineResult {
-        /// 録画から足したページと、そのページに最も近い正解のページの位置 (`correctPageTexts` の中の位置) と一致の度合い (`sampleReadingMatchRate`)。取り込んだ順。
+        /// 録画から足したページと、そのページに最も近い正解の本文のページの位置 (`sampleReadingCorrectBodyPageTexts` の中の位置) と一致の度合い (`sampleReadingMatchRate`)、
+        /// そのページが本文でない画面 (表紙・目次・索引・奥付のページか、本文の上の表示) から作られたか。取り込んだ順。
         ///
+        /// 本文でない画面から作られたかは、本文でない画面の正解の文 (`sampleReadingNonBodyTexts`) のどれかとの一致の度合いが、
+        /// 本文のページとの一致の度合いより高いかで決める。本文のページの上に表示が出た画面は、本文の方が長いため本文のページになる。
         /// めくる動きの途中の画面から抽出した本文も、直前のページと違えば 1 ページになる (アプリの取り込みと同じ見分け方のため)。
         /// そのため、ページの数は正解のページの数より多いことがある。
-        let capturedPageMatches: [(capturedPage: CapturedPage, closestCorrectPageIndex: Int, matchRate: Double)]
+        let capturedPageMatches: [(capturedPage: CapturedPage, closestCorrectPageIndex: Int, matchRate: Double, isNonBodyScreen: Bool)]
         /// 正解のページごとの、最も近い録画から足したページとの一致の度合い。正解の順。録画から足したページが無い時は、どのページも 0。
         let correctPageMatchRates: [Double]
         /// 録画の画面のうち、ページにせずに除いた画面と理由 (`saveCapturedPages` の `recordExcludedScreen`)。除いた順。
         let excludedScreens: [ExcludedCapturedScreen]
-        /// 作った問いと、その根拠の引用が正解の本文のどこかに、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。問いを作った順。問いを作れなかった時は空。
-        let questionEvidenceChecks: [(question: Question, evidenceQuoteIsInCorrectText: Bool)]
+        /// 作った問いと、その根拠の引用が正解の本文のどこかに、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか、
+        /// 正解の本文には無く、本文でない画面の正解の文 (`sampleReadingNonBodyTexts`) か本文でない画面から取り込んだページの文にあるか (本文でない画面から作った問いか)。問いを作った順。問いを作れなかった時は空。
+        let questionEvidenceChecks: [(question: Question, evidenceQuoteIsInCorrectText: Bool, evidenceQuoteIsOnlyInNonBodyText: Bool)]
         /// モデルが返したが検査で捨てた問いと、捨てた理由と、その根拠の引用が正解の本文のどこかに、検査と同じ比べ方 (`isEvidenceQuoteInReadingText`) で含まれるか。
         /// 生成器が `recordQuestionAttempt` に渡した順。生成器が結果を渡さない時 (偽の生成器) と、問いの段まで進まなかった時は空。
-        let rejectedQuestionChecks: [(question: Question, rejectionReason: QuestionRejectionReason, evidenceQuoteIsInCorrectText: Bool)]
+        let rejectedQuestionChecks: [(question: Question, rejectionReason: QuestionRejectionReason, evidenceQuoteIsInCorrectText: Bool, evidenceQuoteIsOnlyInNonBodyText: Bool)]
         /// モデルが問い 1 問を返せなかった時の error。生成器が `recordQuestionAttempt` に渡した順。
         /// 1 問でも作れた時は `questionMakingError` が nil でも、ここには失敗した問いの error が残る。
         let questionAttemptErrors: [any Error]
@@ -36,8 +40,8 @@
         let questionMakingError: (any Error)?
     }
 
-    /// 見本の読書の画面の録画 `videoURL` を、アプリの取り込みの後の処理 (ページの見分け・本文の抽出・問いの作成) にそのまま通し、
-    /// 段ごとの結果を正解の本文 `correctPageTexts` と比べて返す。
+    /// 見本の本 `book` を読んだ見本の読書の画面の録画 `videoURL` を、アプリの取り込みの後の処理 (ページの見分け・本文の抽出・問いの作成) にそのまま通し、
+    /// 段ごとの結果を `book` の正解の本文 (`sampleReadingCorrectBodyPageTexts`) と本文でない画面の正解の文 (`sampleReadingNonBodyTexts`) と比べて返す。
     ///
     /// 取り込みの部品だけを動画の読み出し (`VideoScreenCapture`) に差し替え、ページを足す処理は `saveCapturedPages`、問いを作る処理は `makeQuizQuestions` を使う。
     /// 足したページの画像はメモリの中にだけ持ち、問いを作る前に `makeQuizEngine` へ渡す (画像の入力で問いを作るため。保存データには書かない)。
@@ -45,7 +49,7 @@
     /// 本・読書の記録・ページ・問いを `modelContext` に保存する (呼び出し側は、端末に書き込まないメモリ内の保存先を渡す。`.claude/rules/swiftdata.md`)。
     /// 冪等ではない: 呼ぶたびに本と読書の記録を 1 件ずつ作り、ページと問いを足す。
     /// - Parameters:
-    ///   - correctPageTexts: 録画に映る本の正解の本文。読む順のページごと
+    ///   - book: 録画に映る見本の本
     ///   - pageTextExtractor: 本文の抽出 (アプリは `VisionPageTextExtractor`)
     ///   - makeQuizEngine: 問いの作成 (端末内のモデルか、偽の生成器) を返す。ページを足し終えた後に 1 回呼び、足したページの画像を取り込んだ順に渡す
     ///     (ページの本文と同じ数・同じ順)。問い 1 問ごとの結果を受け取る `recordQuestionAttempt` も渡し、生成器が渡した結果のうち、
@@ -55,13 +59,13 @@
     ///   `questionMakingError` に入れて返す
     func runSampleReadingPipeline(
         videoURL: URL,
-        correctPageTexts: [String],
+        book sampleReadingBook: SampleReadingBook,
         pageTextExtractor: any PageTextExtractor,
         makeQuizEngine: (_ capturedPageImages: [CGImage], _ recordQuestionAttempt: @escaping (QuestionAttempt) -> Void) -> any QuizEngine,
         questionKinds: [QuestionKind],
         modelContext: ModelContext
     ) async throws -> SampleReadingPipelineResult {
-        let book = Book(id: UUID(), createdDateTime: .now, title: sampleReadingBookTitle, questionKinds: questionKinds, questionGuidance: nil)
+        let book = Book(id: UUID(), createdDateTime: .now, title: sampleReadingBook.title, questionKinds: questionKinds, questionGuidance: nil)
         modelContext.insert(book)
         let readingSession = ReadingSession(id: UUID(), startedDateTime: .now, endedDateTime: nil, book: book)
         modelContext.insert(readingSession)
@@ -109,25 +113,53 @@
 
         let capturedPages = readingSession.capturedPages.sorted { $0.capturedDateTime < $1.capturedDateTime }
         // 根拠の引用が正解の本文に含まれるかは、検査 (`questionRejectionReason`) と同じ比べ方 (`isEvidenceQuoteInReadingText`) で決める
+        let correctPageTexts = sampleReadingCorrectBodyPageTexts(book: sampleReadingBook)
+        let nonBodyTexts = sampleReadingNonBodyTexts(book: sampleReadingBook)
         let correctText = correctPageTexts.joined()
+        let capturedPageMatches = capturedPages.map { capturedPage in
+            let matchRates = correctPageTexts.map { sampleReadingMatchRate(text: capturedPage.text, correctText: $0) }
+            // 正解のページが無い本は無いが、無い時は最初のページの位置と一致の度合い 0 にする (どのページとも一致しないことを表すため)
+            let closestCorrectPageIndex = matchRates.indices.max { matchRates[$0] < matchRates[$1] } ?? 0
+            let matchRate = matchRates.isEmpty ? 0 : matchRates[closestCorrectPageIndex]
+            return (
+                capturedPage: capturedPage,
+                closestCorrectPageIndex: closestCorrectPageIndex,
+                matchRate: matchRate,
+                isNonBodyScreen: sampleReadingIsNonBodyScreen(capturedText: capturedPage.text, bodyMatchRate: matchRate, nonBodyTexts: nonBodyTexts)
+            )
+        }
+        /// `evidenceQuote` が、この録画の本文でない画面から作った問いの引用か (`sampleReadingIsEvidenceQuoteOnlyInNonBodyText`)。
+        func isEvidenceQuoteOnlyInNonBodyText(evidenceQuote: String) -> Bool {
+            sampleReadingIsEvidenceQuoteOnlyInNonBodyText(
+                evidenceQuote: evidenceQuote,
+                correctText: correctText,
+                nonBodyTexts: nonBodyTexts,
+                nonBodyCapturedTexts: capturedPageMatches.filter(\.isNonBodyScreen).map(\.capturedPage.text)
+            )
+        }
         return SampleReadingPipelineResult(
-            capturedPageMatches: capturedPages.map { capturedPage in
-                let matchRates = correctPageTexts.map { sampleReadingMatchRate(text: capturedPage.text, correctText: $0) }
-                let closestCorrectPageIndex = matchRates.indices.max { matchRates[$0] < matchRates[$1] } ?? 0
-                return (capturedPage, closestCorrectPageIndex, matchRates.isEmpty ? 0 : matchRates[closestCorrectPageIndex])
-            },
+            capturedPageMatches: capturedPageMatches,
             correctPageMatchRates: correctPageTexts.map { correctPageText in
                 capturedPages.map { sampleReadingMatchRate(text: $0.text, correctText: correctPageText) }.max() ?? 0
             },
             excludedScreens: excludedScreens,
             questionEvidenceChecks: questions.map { question in
-                (question, isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: correctText))
+                (
+                    question,
+                    isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: correctText),
+                    isEvidenceQuoteOnlyInNonBodyText(evidenceQuote: question.evidenceQuote)
+                )
             },
             rejectedQuestionChecks: questionAttempts.compactMap { questionAttempt in
                 guard case .rejected(let question, let rejectionReason) = questionAttempt else {
                     return nil
                 }
-                return (question, rejectionReason, isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: correctText))
+                return (
+                    question,
+                    rejectionReason,
+                    isEvidenceQuoteInReadingText(evidenceQuote: question.evidenceQuote, readingText: correctText),
+                    isEvidenceQuoteOnlyInNonBodyText(evidenceQuote: question.evidenceQuote)
+                )
             },
             questionAttemptErrors: questionAttempts.compactMap { questionAttempt in
                 guard case .failed(let error) = questionAttempt else {
@@ -182,5 +214,28 @@
     /// 本文を比べるために、`text` から空白 (全角の空白を含む) と改行を除いて返す。
     nonisolated func sampleReadingComparedText(text: String) -> String {
         text.filter { !$0.isWhitespace }
+    }
+
+    /// 取り込んだ文 `capturedText` が、本文でない画面から作られたページかを返す。
+    ///
+    /// 本文でない画面の正解の文 `nonBodyTexts` のどれかとの一致の度合いが、最も近い本文のページとの一致の度合い `bodyMatchRate` より高い時に true。
+    /// 本文のページの上に表示が出た画面は、本文の方が長いため本文のページになる。`nonBodyTexts` が空の本 (このアプリのために書いた本) は、どのページも false。
+    func sampleReadingIsNonBodyScreen(capturedText: String, bodyMatchRate: Double, nonBodyTexts: [String]) -> Bool {
+        // 本文でない画面の文が無い時は 0 にして、本文との一致の度合い (0 以上) を超えないようにする
+        (nonBodyTexts.map { sampleReadingMatchRate(text: capturedText, correctText: $0) }.max() ?? 0) > bodyMatchRate
+    }
+
+    /// 問いの根拠の引用 `evidenceQuote` が、本文でない画面から作った問いの引用かを返す。
+    ///
+    /// 正解の本文 `correctText` に無く、本文でない画面の正解の文 `nonBodyTexts` か、本文でない画面から取り込んだページの文 `nonBodyCapturedTexts` のどれかにある時に true。
+    /// 取り込んだページの文でも見るのは、文字認識が読み違えた奥付・目次の文を引用した問いも数えるため。比べ方は問いの検査と同じ (`isEvidenceQuoteInReadingText`)。
+    func sampleReadingIsEvidenceQuoteOnlyInNonBodyText(
+        evidenceQuote: String,
+        correctText: String,
+        nonBodyTexts: [String],
+        nonBodyCapturedTexts: [String]
+    ) -> Bool {
+        !isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: correctText)
+            && (nonBodyTexts + nonBodyCapturedTexts).contains { isEvidenceQuoteInReadingText(evidenceQuote: evidenceQuote, readingText: $0) }
     }
 #endif

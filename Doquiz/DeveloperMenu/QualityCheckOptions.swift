@@ -5,7 +5,7 @@
 
     /// 品質チェックのコマンドの引数を読んだ値。
     nonisolated struct QualityCheckOptions: Equatable {
-        /// 見本の録画 (`sample-reading-<書き方の向き>.mp4`) を置いたディレクトリ。
+        /// 見本の録画 (`sampleReadingRecordingFileName` の名前のファイル) を置いたディレクトリ。
         var recordingsDirectoryURL = URL(filePath: "DoquizTests/SampleReadingRecordings")
         /// 報告 (`report.json`・`report.txt`) を書き出すディレクトリ。
         var outputDirectoryURL = URL(filePath: "tmp/quality-check")
@@ -13,10 +13,15 @@
         var usesFakeModel = false
         /// 動かすモデル。既定は全部。PCC を最後にするのは、PCC が使えない環境で失敗しても、ほかのモデルの結果を先に報告に残すため。
         var quizGenerationModels: [QuizGenerationModel] = [.onDevice, .openAI, .gemini, .privateCloudCompute]
+        /// 作った問いを採点するモデル (`gradeQuestion`)。偽のモデルの時は採点しない。
+        ///
+        /// 既定を OpenAI にしたのは、2026-12-02 の実測で、agent が読んで付けた良し悪しとの一致が最も多かったため
+        /// (OpenAI 30 問中 29 問・Gemini 29 問中 25 問・端末内のモデル 23 問中 14 問。`documents/quality-check-macos.md` の「採点役のモデル」)。
+        var graderModel = QuizGenerationModel.openAI
         /// 報告に書く commit。
         var commitHash: String?
         /// 出題する問いの種類。既定は全部 (問いの種類ごとの出来を同じ録画で比べるため)。
-        /// 見本の録画の本文は短く、問いが 1 問 (先頭の種類) だけになるため、ほかの種類を確かめる時は 1 つに絞って動かす。
+        /// このアプリのために書いた本 (misaki) の録画は本文が短く、問いが 1 問 (先頭の種類) だけになるため、その録画でほかの種類を確かめる時は 1 つに絞って動かす (青空文庫の本の録画では 3〜4 問作られる)。
         var questionKinds: [QuestionKind] = QuestionKind.allCases
     }
 
@@ -26,6 +31,7 @@
     /// - `--output <ディレクトリ>`: 報告を書き出すディレクトリ (既定は git 管理外の `tmp/quality-check`)
     /// - `--fake-model`: 偽のモデルで動かす
     /// - `--models <名前,…>`: 動かすモデルを `QuizGenerationModel` の生の値で絞る (例: `onDevice,privateCloudCompute`)
+    /// - `--grader-model <名前>`: 作った問いを採点するモデルを `QuizGenerationModel` の生の値で選ぶ (既定は `openAI`)
     /// - `--commit <hash>`: 報告に書く commit
     /// - `--question-kinds <名前,…>`: 出題する問いの種類を `QuestionKind` の生の値で、書いた順に選ぶ (例: `summaryTrueFalse`)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
@@ -35,7 +41,7 @@
             switch argument {
             case "--fake-model":
                 options.usesFakeModel = true
-            case "--recordings", "--output", "--models", "--commit", "--question-kinds":
+            case "--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -51,6 +57,11 @@
                         }
                         return quizGenerationModel
                     }
+                case "--grader-model":
+                    guard let graderModel = QuizGenerationModel(rawValue: value) else {
+                        throw QualityCheckArgumentError(description: "知らないモデルです: \(value)")
+                    }
+                    options.graderModel = graderModel
                 case "--question-kinds":
                     options.questionKinds = try value.split(separator: ",").map { name in
                         guard let questionKind = QuestionKind(rawValue: String(name)) else {
