@@ -9,7 +9,8 @@
     /// 見本の録画を作る workflow (`.github/workflows/sample-reading-recording.yml`) が、Simulator のログでこの合図を待って録画を始め、止める。
     /// 止める合図は、最後のページを開いた時ではなく、最後のページを開いたまま 3 秒たった時に書く。
     /// 最後のページを開いた時に止めると、めくりの途中で録画が終わり、最後のページが落ち着いた画面が動画に入らないため。
-    private let sampleReadingLogger = Logger(subsystem: "app.bannzai.doquiz", category: "sample-reading")
+    /// 読書アプリを模倣した見た目の台本 (`SampleReadingAppLookView`) も、同じ合図を書く。
+    let sampleReadingLogger = Logger(subsystem: "app.bannzai.doquiz", category: "sample-reading")
 
     /// 開発者メニューから開く、見本の読書の画面の設定。本・書き方の向き・ルビ・ページ番号を選んで、見本の本を読み始める。
     ///
@@ -27,6 +28,8 @@
         @State private var showsPageNumber = true
         /// 見本の本を読んでいる間か。
         @State private var isReading = false
+        /// 開いている、読書アプリを模倣した見た目の画面。開いていない時は nil。
+        @State private var appLookPresentation: SampleReadingAppLookPresentation?
 
         var body: some View {
             List {
@@ -81,10 +84,33 @@
                     }
                     .accessibilityIdentifier("sample_reading_start")
                 }
+                Section {
+                    ForEach(SampleReadingAppLook.allCases, id: \.self) { look in
+                        Button {
+                            appLookPresentation = SampleReadingAppLookPresentation(look: look, playsScenario: false)
+                        } label: {
+                            Text(verbatim: "\(look.displayName)で読む")
+                        }
+                        .accessibilityIdentifier("sample_reading_look_\(look.rawValue)")
+                        Button {
+                            appLookPresentation = SampleReadingAppLookPresentation(look: look, playsScenario: true)
+                        } label: {
+                            Text(verbatim: "\(look.displayName)の台本を再生する")
+                        }
+                        .accessibilityIdentifier("sample_reading_scenario_\(look.rawValue)")
+                    }
+                } header: {
+                    Text(verbatim: "読書アプリを模倣した見た目")
+                } footer: {
+                    Text(verbatim: "本物の読書アプリの画面ではなく 配置と動きだけを似せた画面\n台本は doquiz から読書アプリへ移って読み doquiz に戻るまでを自動で再生する")
+                }
             }
             .navigationTitle(Text(verbatim: "見本の読書の画面"))
             .fullScreenCover(isPresented: $isReading) {
                 SampleReadingView(book: book, writingDirection: writingDirection, showsRuby: showsRuby, showsPageNumber: showsPageNumber)
+            }
+            .fullScreenCover(item: $appLookPresentation) { appLookPresentation in
+                SampleReadingAppLookView(look: appLookPresentation.look, playsScenario: appLookPresentation.playsScenario)
             }
         }
     }
