@@ -33,6 +33,8 @@
         let recording: SampleReadingScenarioRecording?
         /// 台本を最後まで再生し終えた時の操作。nil の時は、閉じるボタンを出す。
         let onScenarioFinished: (() -> Void)?
+        /// 録画を始める合図を書いてから、台本の最初の歩を出し続ける秒数に足す秒数。
+        let leadInSeconds: Double
         /// 出している場面。
         @State private var scene: SampleReadingScenarioScene
         /// 場面に重ねている表示。無い時は nil。
@@ -54,9 +56,15 @@
         ///   - book: 読む本
         ///   - recording: 自動で再生する台本。無い時は nil
         ///   - onScenarioFinished: 台本を最後まで再生し終えた時の操作。nil の時は、閉じるボタンを出す
+        ///   - leadInSeconds: 録画を始める合図を書いてから、台本の最初の歩を出し続ける秒数に足す秒数。既定の 0 は、台本の最初の歩の長さだけで録画の遅れを吸収できる時
         init(
-            look: SampleReadingAppLook, book: SampleReadingAppBook, recording: SampleReadingScenarioRecording?, onScenarioFinished: (() -> Void)? = nil
+            look: SampleReadingAppLook,
+            book: SampleReadingAppBook,
+            recording: SampleReadingScenarioRecording?,
+            onScenarioFinished: (() -> Void)? = nil,
+            leadInSeconds: Double = 0
         ) {
+            self.leadInSeconds = leadInSeconds
             self.look = look
             self.book = book
             self.recording = recording
@@ -276,6 +284,7 @@
             for _ in 0..<30 where look.layout == .scrolling && scrollGeometry[1] == 0 {
                 guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return }
             }
+            guard (try? await Task.sleep(for: .seconds(leadInSeconds))) != nil else { return }
             var hasReachedScrollEnd = false
             for step in recording.steps {
                 if case .scroll(let screens) = step.scene, hasReachedScrollEnd, screens * scrollGeometry[0] >= scrollGeometry[1] {
@@ -337,7 +346,10 @@
                     look: recordings[recordingIndex].look,
                     book: recordings[recordingIndex].book,
                     recording: recordings[recordingIndex],
-                    onScenarioFinished: { recordingIndex += 1 }
+                    onScenarioFinished: { recordingIndex += 1 },
+                    // 最初の台本だけ 8 秒足す。job で最初の録画は、合図から録画が始まるまでが約 8 秒遅れ (2 本目以降は 2〜3 秒)、
+                    // 台本の最初の 10 秒ほどが録画に入らなかったため (run 47489454404 の Recording started の時刻と台本の長さの差)
+                    leadInSeconds: recordingIndex == 0 ? 8 : 0
                 )
                 // 台本ごとに画面の状態 (場面・ページ・スクロールの位置) を作り直すため
                 .id(recordingIndex)

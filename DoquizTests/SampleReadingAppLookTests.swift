@@ -74,10 +74,10 @@ import Testing
 
     /// 見出し・太字は太い字、本文・脚注は細い字で描く。
     @Test func 見出しと太字は太い字で描く() {
-        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .chapterHeading, segmentIndex: 0) == "HiraginoMinchoProN-W6")
+        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .chapterHeading, segmentIndex: 0) == "HiraMinProN-W6")
         #expect(sampleReadingAppFontName(typeface: .gothic, lineKind: .sectionHeading, segmentIndex: 0) == "HiraginoSans-W6")
-        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .body, segmentIndex: 1) == "HiraginoMinchoProN-W6")
-        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .body, segmentIndex: 0) == "HiraginoMinchoProN-W3")
+        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .body, segmentIndex: 1) == "HiraMinProN-W6")
+        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .body, segmentIndex: 0) == "HiraMinProN-W3")
         #expect(sampleReadingAppFontName(typeface: .gothic, lineKind: .footnote, segmentIndex: 2) == "HiraginoSans-W3")
     }
 
@@ -329,7 +329,7 @@ import Testing
     @Test func 開かなかったページと一秒未満のページのブロックは合わない所に数えない() {
         let result = sampleReadingScenarioComparison(
             bodyBlocks: [
-                (pageIndex: 0, text: "長く開いたページの文。"), (pageIndex: 1, text: "速くめくったページの文。"), (pageIndex: 2, text: "開かなかったページの文。"),
+                (pageIndex: 0, text: "長く開いたページの文。"), (pageIndex: 1, text: "途中で飛ばした説明。"), (pageIndex: 2, text: "開かなかったページの文。"),
                 (pageIndex: 3, text: "速くめくって残ったページの文。"),
             ],
             openedPageIndices: [0, 1, 3],
@@ -341,7 +341,7 @@ import Testing
         #expect(result.mismatches == [.bodyBlockMissing(block: "長く開いたページの文。", pageIndex: 0, excludedReason: nil)])
         #expect(
             result.briefBodyBlocks == [
-                SampleReadingBriefBodyBlock(block: "速くめくったページの文。", pageIndex: 1, remained: false),
+                SampleReadingBriefBodyBlock(block: "途中で飛ばした説明。", pageIndex: 1, remained: false),
                 SampleReadingBriefBodyBlock(block: "速くめくって残ったページの文。", pageIndex: 3, remained: true),
             ]
         )

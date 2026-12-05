@@ -111,11 +111,12 @@
             self == .mincho ? "明朝" : "ゴシック"
         }
 
-        /// 細い字 (本文) と太い字 (見出し・太字) の字の名前。明朝の W3・W6 と、ゴシックの W3・W6 は、どちらも iOS に入っている。
+        /// 細い字 (本文) と太い字 (見出し・太字) の PostScript 名。明朝の W3・W6 と、ゴシックの W3・W6 は、どちらも iOS に入っている。
+        /// 明朝の名前を「HiraginoMinchoProN-W3」にすると、iOS Simulator では見つからず Helvetica に置き換わった (CI の run 47497528750 の `字の形の細い字と太い字が端末に入っている`)。
         var fontNames: (regular: String, bold: String) {
             switch self {
             case .mincho:
-                (regular: "HiraginoMinchoProN-W3", bold: "HiraginoMinchoProN-W6")
+                (regular: "HiraMinProN-W3", bold: "HiraMinProN-W6")
             case .gothic:
                 (regular: "HiraginoSans-W3", bold: "HiraginoSans-W6")
             }
