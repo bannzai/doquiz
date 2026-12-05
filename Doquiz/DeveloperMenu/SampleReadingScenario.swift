@@ -96,7 +96,7 @@
     ///   - pageIndex: 開くページの位置。スクロールの形では、画面の高さの倍数として送る量 (`scrollScreens`) を使う
     ///   - seconds: 出しておく秒数
     ///   - overlay: 重ねる表示
-    private func sampleReadingPageStep(pageIndex: Int, seconds: Double, overlay: SampleReadingScenarioOverlay? = nil) -> SampleReadingScenarioStep {
+    nonisolated private func sampleReadingPageStep(pageIndex: Int, seconds: Double, overlay: SampleReadingScenarioOverlay? = nil) -> SampleReadingScenarioStep {
         SampleReadingScenarioStep(scene: .page(index: pageIndex), overlay: overlay, seconds: seconds)
     }
 
@@ -106,7 +106,7 @@
     /// - Parameters:
     ///   - seconds: 止まる秒数
     ///   - overlays: 止まる所ごとに重ねる表示 (前から順に、止まる所の 2 つ目から使う)。重ねる時は、重ねない画面を `seconds` 秒出してから、重ねた画面を同じ秒数出す
-    private func sampleReadingScrollStops(seconds: Double, overlays: [SampleReadingScenarioOverlay] = []) -> [SampleReadingScenarioStep] {
+    nonisolated private func sampleReadingScrollStops(seconds: Double, overlays: [SampleReadingScenarioOverlay] = []) -> [SampleReadingScenarioStep] {
         (0...22).flatMap { stopIndex -> [SampleReadingScenarioStep] in
             let scene = SampleReadingScenarioScene.scroll(screens: Double(stopIndex) * 0.45)
             let plainStep = SampleReadingScenarioStep(scene: scene, overlay: nil, seconds: stopIndex == 0 ? 4 : seconds)
@@ -119,7 +119,7 @@
 
     /// 読書の前の画面 (doquiz の本の画面 → 画面収録の案内 → おやすみモードの通知が出たホーム画面 → 本の一覧) の歩。
     /// 最初の歩を 4 秒にするのは、録画の workflow が合図のログを見てから録画を始めるまでの遅れ (1〜2 秒。`DoquizUITests/SampleReadingTests.swift` の `edgePageDwellSeconds`) の後にも最初の画面を残すため。
-    private let sampleReadingBeforeReadingSteps = [
+    nonisolated private let sampleReadingBeforeReadingSteps = [
         SampleReadingScenarioStep(scene: .doquizBook, overlay: nil, seconds: 4),
         SampleReadingScenarioStep(scene: .screenRecordingPrompt, overlay: nil, seconds: 3),
         SampleReadingScenarioStep(scene: .homeScreen, overlay: .focusNotification, seconds: 3),
@@ -133,7 +133,7 @@
     /// 1 秒未満の歩 (0.4 秒) は、取り込みが 1 秒ごとに画面を取り出す (`readingPauseAfterEachImage`) 間に 2 回以上めくる速さ。
     /// スクロールの形は、どの読み方でも本文の終わりまでを止まりながら送り (`sampleReadingScrollStops`)、読み方に応じた動きを足す。
     /// めくる形にしか無い読み方 (めくりかけて止める) をスクロールの形で選んだ時と、スクロールの形にしか無い読み方をめくる形で選んだ時は、1 ページずつ読む台本にする。
-    func sampleReadingScenarioSteps(layout: SampleReadingAppLayout, pageCount: Int, behavior: SampleReadingScenarioBehavior) -> [SampleReadingScenarioStep] {
+    nonisolated func sampleReadingScenarioSteps(layout: SampleReadingAppLayout, pageCount: Int, behavior: SampleReadingScenarioBehavior) -> [SampleReadingScenarioStep] {
         let lastPageIndex = pageCount - 1
         if layout == .scrolling {
             switch behavior {
@@ -278,7 +278,7 @@
     ///
     /// 1 秒にしたのは、取り込みが 1 秒に 1 回の画面だけを本文の抽出に渡す (`readingPauseAfterEachImage`) ため、
     /// それより短く開いたページは取り込まれるかが画面を取り出す時点で決まり、取り込めないことを誤りと決められないため。
-    let sampleReadingScenarioBriefPageSeconds = 1.0
+    nonisolated let sampleReadingScenarioBriefPageSeconds = 1.0
 
     /// 台本の歩 `steps` で、続けて開いていた秒数の最も長いものが `sampleReadingScenarioBriefPageSeconds` 未満のページの位置。
     /// めくりかけて止めた歩と、ページに重ねた表示の切り替わりは、そのページを開いたまま続いているとみなす (めくりかけの歩は、どちらのページを開いた時間にも数えない)。

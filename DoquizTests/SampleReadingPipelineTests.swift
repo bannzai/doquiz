@@ -23,7 +23,7 @@ func sampleReadingRecordingURL(writingDirection: SampleReadingWritingDirection) 
 }
 
 /// Vision の文字認識で抽出した本文の、後ろの半分を捨てて返す `PageTextExtractor`。本文の抽出を壊した写しとして、一致の度合いの下限がそれを見つけることを確かめる。
-nonisolated private struct HalfDroppingPageTextExtractor: PageTextExtractor {
+nonisolated struct HalfDroppingPageTextExtractor: PageTextExtractor {
     /// `VisionPageTextExtractor` が抽出した本文の、前の半分の文字だけを返す。
     func extractPageText(image: CGImage) async throws -> String {
         let pageText = try await VisionPageTextExtractor().extractPageText(image: image)
