@@ -93,7 +93,7 @@
 
     /// 本文のページを開いた時の歩。`overlay` を重ねて `seconds` 秒。
     /// - Parameters:
-    ///   - pageIndex: 開くページの位置。スクロールの形では、画面の高さの倍数として送る量 (`scrollScreens`) を使う
+    ///   - pageIndex: 開くページの位置 (めくる形の見た目だけで使う。スクロールの形の歩は `sampleReadingScrollStops` が作る)
     ///   - seconds: 出しておく秒数
     ///   - overlay: 重ねる表示
     nonisolated private func sampleReadingPageStep(pageIndex: Int, seconds: Double, overlay: SampleReadingScenarioOverlay? = nil) -> SampleReadingScenarioStep {
@@ -220,6 +220,21 @@
             ]
                 + (2...lastPageIndex).map { sampleReadingPageStep(pageIndex: $0, seconds: $0 == lastPageIndex ? 4 : 2) }
         }
+    }
+
+    /// 台本を再生する時に、スクロールの歩 `step` を飛ばすかを返す。
+    ///
+    /// 飛ばすのは、前の歩で既に本文の終わりまで送っていて (`hasReachedScrollEnd`)、その先 (画面の高さ `screenHeight` の倍数として送る量が、
+    /// 送れる量の最大 `maxScrollOffset` 以上) を指す、重ねる表示の無い歩。本文の長さが見た目の文字の大きさで変わり、台本は長い本文に合わせて止まる所を
+    /// 用意しているため、短い本文では同じ終わりの画面が続く。重ねる表示のある歩は飛ばさない (本文の短い本でも、通知やメニューが本文の終わりに重なった
+    /// 画面を録画に入れるため。run 47520495316 の技術書の録画は、本文が 1 画面と少しで、表示を重ねる歩が全部飛んだ)。スクロールでない歩は飛ばさない。
+    nonisolated func sampleReadingScenarioSkipsScrollStep(
+        step: SampleReadingScenarioStep, hasReachedScrollEnd: Bool, screenHeight: CGFloat, maxScrollOffset: CGFloat
+    ) -> Bool {
+        guard case .scroll(let screens) = step.scene, step.overlay == nil, hasReachedScrollEnd else {
+            return false
+        }
+        return screens * screenHeight >= maxScrollOffset
     }
 
     /// 録画 1 本の台本。見た目・本・読み方の組。

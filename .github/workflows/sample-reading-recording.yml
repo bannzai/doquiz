@@ -3,7 +3,7 @@ name: sample-reading-recording
 # 開発者メニューの見本の読書の画面を、見本の本ごとに (Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings) めくる間の
 # iOS Simulator の画面を録画し、artifact `sample-reading-recordings` に残す。
 # 録画は DoquizTests/SampleReadingRecordings/ に置く。録画から問いまでを通しで動かすテスト (DoquizTests/SampleReadingPipelineTests.swift) は
-# このアプリのために書いた本 (misaki) の録画を、品質チェック (documents/quality-check-macos.md) は全部の録画を使う:
+# このアプリのために書いた本 (misaki) の録画を、品質チェック (documents/quality-check-macos.md) は見本の本の録画 (sampleReadingRecordings) の全部を使う:
 #   gh run download <run ID> -n sample-reading-recordings -D tmp/sample-reading-recordings
 #   cp tmp/sample-reading-recordings/sample-reading-*.mp4 DoquizTests/SampleReadingRecordings/
 # めくる操作は DoquizUITests/SampleReadingTests.swift、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
@@ -103,7 +103,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO test-without-building > tmp/sample-reading-recordings/xcodebuild.log 2>&1 &
           test_pid=$!
           # 録画の数はここに書かず、UI テストが画面を開いた合図のたびに 1 本録画し、UI テストが終わるまで続ける
-          # (録画の数は Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings と UI テストが決めるため)
+          # (録画の数は Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings、
+          # Doquiz/DeveloperMenu/SampleReadingScenario.swift の sampleReadingScenarioRecordings と UI テストが決めるため)
           recording_number=0
           while :; do
             recording_number=$((recording_number + 1))

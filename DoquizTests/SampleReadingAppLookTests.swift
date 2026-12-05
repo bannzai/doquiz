@@ -196,20 +196,20 @@ import Testing
     /// 同じページを続けて開いた歩 (重ねる表示の切り替わり) は 1 つの続きとして足し、別のページか別の場面を挟むと数え直す。
     @Test func 同じページを続けて開いた秒数は足して数える() {
         /// `scene` に `overlay` を重ねて `seconds` 秒出す台本の歩を返す。
-        func step(_ scene: SampleReadingScenarioScene, _ seconds: Double, overlay: SampleReadingScenarioOverlay? = nil) -> SampleReadingScenarioStep {
+        func step(scene: SampleReadingScenarioScene, seconds: Double, overlay: SampleReadingScenarioOverlay? = nil) -> SampleReadingScenarioStep {
             SampleReadingScenarioStep(scene: scene, overlay: overlay, seconds: seconds)
         }
         // 0.5 + 0.6 (メニューを重ねた) で 1.1 秒続けて開いたページ 0 は、1 秒未満でない
-        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(.page(index: 0), 0.5), step(.page(index: 0), 0.6, overlay: .readingAppMenu)]).isEmpty)
+        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(scene: .page(index: 0), seconds: 0.5), step(scene: .page(index: 0), seconds: 0.6, overlay: .readingAppMenu)]).isEmpty)
         // ホーム画面を挟むと数え直すため、0.5 秒ずつの 2 回はどちらも 1 秒未満
-        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(.page(index: 0), 0.5), step(.homeScreen, 3), step(.page(index: 0), 0.5)]) == [0])
+        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(scene: .page(index: 0), seconds: 0.5), step(scene: .homeScreen, seconds: 3), step(scene: .page(index: 0), seconds: 0.5)]) == [0])
         // めくりかけの歩も続きを切る
         #expect(
-            sampleReadingScenarioBriefPageIndices(steps: [step(.page(index: 1), 0.5), step(.pageTurn(from: 1, to: 2, progress: 0.5), 2), step(.page(index: 1), 0.5)])
+            sampleReadingScenarioBriefPageIndices(steps: [step(scene: .page(index: 1), seconds: 0.5), step(scene: .pageTurn(from: 1, to: 2, progress: 0.5), seconds: 2), step(scene: .page(index: 1), seconds: 0.5)])
                 == [1]
         )
         // ちょうど 1 秒は 1 秒未満でない (境界)
-        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(.page(index: 3), 1)]).isEmpty)
+        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(scene: .page(index: 3), seconds: 1)]).isEmpty)
         #expect(sampleReadingScenarioBriefPageIndices(steps: []).isEmpty)
     }
 
@@ -442,5 +442,70 @@ import Testing
             sampleReadingScenarioReport(title: "t", comparison: SampleReadingScenarioComparison(mismatches: [], briefBodyBlocks: [], comparedBodyBlockCount: 3))
                 == "t: 合わない所 0 件 (比べた本文のブロック 3 個)\n- なし"
         )
+    }
+
+    /// スクロールの歩を飛ばすのは、重ねる表示が無く、既に本文の終わりまで送っていて、送る量が終わり以上の時だけ。条件を 1 つずつ外すと飛ばさない。
+    @Test func スクロールの歩は終わりより先で重ねる表示が無い時だけ飛ばす() {
+        let plainStep = SampleReadingScenarioStep(scene: .scroll(screens: 2), overlay: nil, seconds: 1.5)
+        // 画面の高さ 800・送れる量の最大 1000 で、2 画面分 (1600) は終わりより先
+        #expect(sampleReadingScenarioSkipsScrollStep(step: plainStep, hasReachedScrollEnd: true, screenHeight: 800, maxScrollOffset: 1000))
+        // 重ねる表示がある (run 47520495316 で全部飛んだ歩)
+        #expect(
+            !sampleReadingScenarioSkipsScrollStep(
+                step: SampleReadingScenarioStep(scene: .scroll(screens: 2), overlay: .dictionary, seconds: 1.5),
+                hasReachedScrollEnd: true, screenHeight: 800, maxScrollOffset: 1000
+            )
+        )
+        // まだ終わりまで送っていない
+        #expect(!sampleReadingScenarioSkipsScrollStep(step: plainStep, hasReachedScrollEnd: false, screenHeight: 800, maxScrollOffset: 1000))
+        // 送る量が終わり未満 (1600 < 2000)
+        #expect(!sampleReadingScenarioSkipsScrollStep(step: plainStep, hasReachedScrollEnd: true, screenHeight: 800, maxScrollOffset: 2000))
+        // ちょうど終わり (1600 == 1600) は飛ばす (境界)
+        #expect(sampleReadingScenarioSkipsScrollStep(step: plainStep, hasReachedScrollEnd: true, screenHeight: 800, maxScrollOffset: 1600))
+        // スクロールでない歩と、本文の終わりの歩は飛ばさない
+        #expect(
+            !sampleReadingScenarioSkipsScrollStep(
+                step: SampleReadingScenarioStep(scene: .page(index: 0), overlay: nil, seconds: 1), hasReachedScrollEnd: true, screenHeight: 800, maxScrollOffset: 0
+            )
+        )
+        #expect(
+            !sampleReadingScenarioSkipsScrollStep(
+                step: SampleReadingScenarioStep(scene: .scrollEnd, overlay: nil, seconds: 4), hasReachedScrollEnd: true, screenHeight: 800, maxScrollOffset: 0
+            )
+        )
+    }
+
+    /// スクロールの形で速く払う読み方は、止まる所 3 つごとに、0.4 秒だけ 1.6 画面先へ飛ぶ歩を、止まる所の前に挟む。ほかの読み方は挟まない。
+    @Test func 速く払う読み方は先へ飛ぶ歩を挟む() {
+        let steps = sampleReadingScenarioSteps(layout: .scrolling, pageCount: 7, behavior: .scrollFlick)
+        let flickIndices = steps.indices.filter { steps[$0].seconds == 0.4 }
+        #expect(!flickIndices.isEmpty)
+        for flickIndex in flickIndices {
+            guard case .scroll(let flickScreens) = steps[flickIndex].scene, case .scroll(let stopScreens) = steps[flickIndex + 1].scene else {
+                Issue.record("先へ飛ぶ歩の前後がスクロールの歩でない: \(flickIndex)")
+                continue
+            }
+            #expect(abs(flickScreens - (stopScreens + 1.6)) < 0.0001)
+        }
+        #expect(!sampleReadingScenarioSteps(layout: .scrolling, pageCount: 7, behavior: .steadyRead).contains { $0.seconds == 0.4 })
+    }
+
+    /// 途中で別のアプリに移る読み方は、めくる形でもスクロールの形でも、読書の画面の歩の間にホーム画面 (メッセージの通知つき)・doquiz・本の一覧 (カレンダーの通知つき) を挟む。
+    @Test(arguments: [SampleReadingAppLayout.paged, .scrolling, .verticalPaged])
+    func 別のアプリに移る読み方は読書の途中に別の画面を挟む(layout: SampleReadingAppLayout) throws {
+        let steps = sampleReadingScenarioSteps(layout: layout, pageCount: 5, behavior: .appSwitch)
+        let homeIndex = try #require(steps.firstIndex { $0.scene == .homeScreen })
+        #expect(steps[homeIndex].overlay == .messageNotification)
+        #expect(steps.contains { $0.scene == .doquizBook })
+        #expect(steps.contains { $0.scene == .library && $0.overlay == .calendarNotification })
+        // 別の画面の前にも後にも読書の画面の歩がある
+        let isReading: (SampleReadingScenarioStep) -> Bool = {
+            switch $0.scene {
+            case .page, .scroll, .scrollEnd: true
+            default: false
+            }
+        }
+        #expect(steps[..<homeIndex].contains(where: isReading))
+        #expect(steps[(homeIndex + 1)...].contains(where: isReading))
     }
 }
