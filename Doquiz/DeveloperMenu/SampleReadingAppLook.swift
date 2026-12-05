@@ -150,7 +150,7 @@
     /// 並べ方 3 つ × 背景 5 つ × 字の形 2 つ × 文字の大きさの組み合わせから、どの並べ方にも背景が 4 つ以上・字の形が 2 つ・小さい字と大きい字が入るように選んだ 13 個。
     /// 文字の大きさは 14〜21pt (電子書籍のアプリの初期の大きさの前後で、文字認識が小さい字と大きい字で外れる所を見つけるため)。
     /// 21pt より大きくしないのは、見本の本のページが iPhone 17 の画面の本文の枠に収まらなくなるため (`SampleReadingAppLookTests`)。
-    let sampleReadingAppLooks = [
+    nonisolated let sampleReadingAppLooks = [
         SampleReadingAppLook(layout: .paged, theme: .sepia, typeface: .mincho, fontSize: 18),
         SampleReadingAppLook(layout: .paged, theme: .white, typeface: .gothic, fontSize: 16),
         SampleReadingAppLook(layout: .paged, theme: .black, typeface: .mincho, fontSize: 21),
@@ -170,7 +170,7 @@
     ///
     /// ビジネス書にある形 (章の見出し・小見出し・箇条書き・番号つきの手順・図と表の説明・脚注・太字) を入れている。
     /// 記法: 行頭の「# 」は章の見出し、「## 」は小見出し、「※」で始まる行は脚注、「**」で囲んだ所は太字 (`sampleReadingAppBookLine`)。
-    let sampleReadingBusinessPageMarkups = [
+    nonisolated let sampleReadingBusinessPageMarkups = [
         "# 第2章　会議を短くする三つの決まり\n　会議が長くなる理由の多くは、話し合う中身ではなく、始め方と終わり方にある。この章では、明日から使える**三つの決まり**を紹介する。\n## 決まり1　目的を一文で書く\n　招待を送る前に、会議で決めたいことを一文で書く。書けない時は、まだ会議を開く時ではない。",
         "　目的の一文は、次の形にすると書きやすい。\n・何を決めるか（例：新しい名札の色）\n・誰が決めるか（例：総務の三人）\n・いつまでに決めるか（例：金曜の夕方）\n　この三つがそろうと、呼ぶ人と時間の長さも自然に決まる※1。\n※1　呼ぶ人が五人を超える時は、決める人と聞くだけの人を分けるとよい。",
         "## 決まり2　時間を十五分ずつに切る\n　予定表の初期の長さは三十分か一時間のことが多い。だが、話し合う中身がその長さに合わせて伸びてしまう。\n　そこで、会議の長さを十五分単位で決め、残り五分になったら次の行動を確かめる。",
@@ -184,7 +184,7 @@
     ///
     /// ビジネス書の形に加えて、英字・数字・記号の多い行 (HTTP のヘッダーの例・数字の手順・表) を入れる。
     /// 縦書きの見た目では英字と数字が横に倒れて並び、文字認識が外れやすい所を見つけるため。記法はビジネス書と同じ。
-    let sampleReadingTechnicalPageMarkups = [
+    nonisolated let sampleReadingTechnicalPageMarkups = [
         "# 第5章　APIの呼び出しを数える\n　外部のAPIには、一定の時間に呼べる回数の上限がある。上限を超えると、サーバーは**HTTP 429**を返して、しばらく待つように求める。\n## 5.1　上限を確かめる\n　多くのAPIは、応答のヘッダーに残りの回数を書いて返す。",
         "　応答のヘッダーの例を次に示す。\nX-RateLimit-Limit: 100\nX-RateLimit-Remaining: 12\nRetry-After: 30\n　この例では、1分に100回まで呼べて、残りは12回である。上限に達した時は、30秒待ってから呼び直す。",
         "## 5.2　待ち時間を伸ばしながら呼び直す\n　失敗するたびに待ち時間を2倍にする方法を、指数バックオフと呼ぶ。\n1.　1回目の失敗の後は1秒待つ\n2.　2回目の失敗の後は2秒待つ\n3.　3回目の失敗の後は4秒待つ\n　待ち時間の上限は60秒にしておく※2。\n※2　上限が無いと、利用者が長く待たされることがある。",
@@ -203,13 +203,13 @@
     }
 
     /// 見本のビジネス書。
-    let sampleReadingBusinessBook = SampleReadingAppBook(id: "kaigi", title: "小さな会議の進め方", pageMarkups: sampleReadingBusinessPageMarkups)
+    nonisolated let sampleReadingBusinessBook = SampleReadingAppBook(id: "kaigi", title: "小さな会議の進め方", pageMarkups: sampleReadingBusinessPageMarkups)
 
     /// 見本の技術書。
-    let sampleReadingTechnicalBook = SampleReadingAppBook(id: "api", title: "APIとつきあう技術", pageMarkups: sampleReadingTechnicalPageMarkups)
+    nonisolated let sampleReadingTechnicalBook = SampleReadingAppBook(id: "api", title: "APIとつきあう技術", pageMarkups: sampleReadingTechnicalPageMarkups)
 
     /// 読書アプリを模倣した見た目で読める見本の本。本の一覧に似た画面にもこの順に並べる。
-    let sampleReadingAppBooks = [sampleReadingBusinessBook, sampleReadingTechnicalBook]
+    nonisolated let sampleReadingAppBooks = [sampleReadingBusinessBook, sampleReadingTechnicalBook]
 
     /// `book` を、録画から問いまでを通しで動かす処理 (`runSampleReadingPipeline`) に渡す形にした本。本文のページは記法を除いた正解の本文。
     ///

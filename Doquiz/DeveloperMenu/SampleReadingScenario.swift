@@ -252,7 +252,7 @@
     ///
     /// どの並べ方にも、読書の前後を通す読み方と速くめくる (スクロールでは速く払う) 読み方を入れ、どの見た目 (`sampleReadingAppLooks`) も 1 回以上、
     /// どの読み方も 1 回以上、どちらの本も各並べ方で 1 回以上使う。並べ方ごとに、めくる形 8 本・スクロールの形 5 本・縦書きの形 6 本の 19 本。
-    let sampleReadingScenarioRecordings: [SampleReadingScenarioRecording] = [
+    nonisolated let sampleReadingScenarioRecordings: [SampleReadingScenarioRecording] = [
         (0, sampleReadingBusinessBook, SampleReadingScenarioBehavior.journey),
         (1, sampleReadingBusinessBook, .rapidFlip),
         (2, sampleReadingBusinessBook, .steadyRead),

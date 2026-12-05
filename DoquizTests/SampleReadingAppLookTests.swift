@@ -8,7 +8,7 @@ import Testing
 /// 読書アプリを模倣した見た目の見本 (見た目・見本の本・台本・録画と正解の比べ方) を確かめる。録画を使わないテスト。
 @MainActor struct SampleReadingAppLookTests {
     /// めくる形の見た目と見本の本の全部の組。
-    static let pagedLookAndBooks: [(SampleReadingAppLook, SampleReadingAppBook)] = sampleReadingAppLooks.filter { $0.layout != .scrolling }
+    nonisolated static let pagedLookAndBooks: [(SampleReadingAppLook, SampleReadingAppBook)] = sampleReadingAppLooks.filter { $0.layout != .scrolling }
         .flatMap { look in sampleReadingAppBooks.map { (look, $0) } }
 
     /// めくる形の見た目 (横にめくる・縦書き) で、見本の本のどのページも iPhone 17 の画面の本文の枠に全部収まることを、見た目と本の全部の組で確かめる。
@@ -139,7 +139,7 @@ import Testing
     }
 
     /// 並べ方・読み方・本の全部の組。
-    static let layoutBehaviorBooks: [(SampleReadingAppLayout, SampleReadingScenarioBehavior, SampleReadingAppBook)] = SampleReadingAppLayout.allCases
+    nonisolated static let layoutBehaviorBooks: [(SampleReadingAppLayout, SampleReadingScenarioBehavior, SampleReadingAppBook)] = SampleReadingAppLayout.allCases
         .flatMap { layout in SampleReadingScenarioBehavior.allCases.flatMap { behavior in sampleReadingAppBooks.map { (layout, behavior, $0) } } }
 
     /// どの並べ方・読み方・本の組の台本も、最初と最後の歩が 4 秒以上で、開いたページは本のページの範囲にあり、本文の全部のページを開き、
