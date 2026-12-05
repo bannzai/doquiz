@@ -7,8 +7,8 @@ name: sample-reading-recording
 #   gh run download <run ID> -n sample-reading-recordings -D tmp/sample-reading-recordings
 #   cp tmp/sample-reading-recordings/sample-reading-*.mp4 DoquizTests/SampleReadingRecordings/
 # めくる操作は DoquizUITests/SampleReadingTests.swift、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
-# 読書アプリを模倣した 3 つの見た目の台本 (Doquiz/DeveloperMenu/SampleReadingAppLook.swift の sampleReadingScenarioSteps) も同じ合図で録画し、
-# sample-reading-scenario-<見た目>.mp4 になる。この 3 本は、録画を正解と比べるテスト (DoquizTests/SampleReadingAppLookTests.swift) だけが使い、品質チェックは使わない。
+# 読書アプリを模倣した見た目の台本 (Doquiz/DeveloperMenu/SampleReadingScenario.swift の sampleReadingScenarioRecordings) も同じ合図で 1 本ずつ録画し、
+# sample-reading-scenario-<読み方>-<本>-<見た目>.mp4 になる。この録画は、録画を正解と比べるテスト (DoquizTests/SampleReadingScenarioRecordingTests.swift) だけが使い、品質チェックは使わない。
 #
 # 起動: 見本の本文・画面を変えた後に `gh workflow run sample-reading-recording.yml --ref <ブランチ>` で作り直す。
 # 見本の画面・めくる操作・この workflow を変えた PR でも動き、変えた画面の録画を PR で確かめられる。
@@ -32,8 +32,8 @@ jobs:
     # iOS 27 の SDK が要るため、ci.yml と同じく Xcode 27 が入っている xcode-27 の image を使う。
     runs-on: xcode-27
     # ビルドと Simulator の起動 (20 分ほど) に、録画する UI テスト 6 本 (このアプリのために書いた本は 1 本 1 分ほど、青空文庫の本は 25 ページ前後を 3 秒ずつめくるため 1 本 2〜3 分ほど) と、
-    # 読書アプリを模倣した見た目の UI テスト 4 本 (台本は 22〜41 秒で、開発者メニューを開くのと合わせて 1 本 1 分ほど) を足して、余裕を持たせた長さ。
-    timeout-minutes: 60
+    # 読書アプリを模倣した見た目の UI テスト 5 本 (13 の見た目を開く 2 本で数分、台本 19 本を並べ方ごとに続けて再生する 3 本で計十数分) を足して、余裕を持たせた長さ。
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

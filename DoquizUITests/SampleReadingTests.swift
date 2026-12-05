@@ -181,79 +181,109 @@ final class SampleReadingTests: XCTestCase {
         )
     }
 
-    /// 読書アプリを模倣した 3 つの見た目 (横にめくる・縦にスクロール・縦書きで右から左へめくる) を開発者メニューから開き、
-    /// それぞれの読書の画面と、触って出したメニューの画面を添付する。めくる形は 1 ページ送った画面も添付する。
+    /// 開発者メニューから開ける、読書アプリを模倣した見た目の accessibility identifier の末尾 (`SampleReadingAppLook.id`)。
+    /// UI テストはアプリの型を読めないため、`Doquiz/DeveloperMenu/SampleReadingAppLook.swift` の `sampleReadingAppLooks` と同じ並びをここに書く。
+    private let appLookIDs = [
+        "paged-sepia-mincho-18", "paged-white-gothic-16", "paged-black-mincho-21", "paged-gray-gothic-14", "paged-green-mincho-20",
+        "scrolling-white-gothic-17", "scrolling-black-gothic-15", "scrolling-sepia-mincho-20", "scrolling-green-mincho-14",
+        "verticalPaged-black-mincho-20", "verticalPaged-white-mincho-17", "verticalPaged-sepia-gothic-19", "verticalPaged-gray-mincho-15",
+    ]
+
+    /// 読書アプリを模倣した見た目 `appLookID` を開き、読書の画面と、触って出したメニューの画面を添付して閉じる。
+    /// `turnsPage` が true の時は、めくる形の見た目で 1 ページ送った画面も添付する (縦書きは右へ払って次のページへ送る)。
     @MainActor
-    func test読書アプリを模倣した3つの見た目を開ける() {
-        let app = launchAppAndOpenSampleReadingSettings()
-        for look in ["paged", "scrolling", "verticalPaged"] {
-            tapAppLookButton(app: app, identifier: "sample_reading_look_\(look)")
-            XCTAssertTrue(app.staticTexts["sample_reading_app_look_running_head"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
-            // ページを並べた TabView は accessibility の要素として出ないため、めくる形はページ番号で、スクロールの形はスクロールの要素で見分ける
-            if look == "scrolling" {
-                XCTAssertTrue(app.scrollViews["sample_reading_app_look_scroll"].exists)
-                XCTAssertFalse(app.staticTexts["sample_reading_app_look_page_number"].exists)
+    private func openAppLook(app: XCUIApplication, appLookID: String, turnsPage: Bool) {
+        tapAppLookButton(app: app, identifier: "sample_reading_look_\(appLookID)")
+        XCTAssertTrue(app.staticTexts["sample_reading_app_look_running_head"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        // ページを並べた TabView は accessibility の要素として出ないため、めくる形はページ番号で、スクロールの形はスクロールの要素で見分ける
+        if appLookID.hasPrefix("scrolling") {
+            XCTAssertTrue(app.scrollViews["sample_reading_app_look_scroll"].exists, appLookID)
+            XCTAssertFalse(app.staticTexts["sample_reading_app_look_page_number"].exists, appLookID)
+        } else {
+            XCTAssertTrue(app.staticTexts["sample_reading_app_look_page_number"].label.hasPrefix("1 / "), appLookID)
+        }
+        attachScreenshot(app: app, name: "app-look-\(appLookID)")
+        if turnsPage {
+            if appLookID.hasPrefix("verticalPaged") {
+                app.swipeRight()
             } else {
-                XCTAssertTrue(app.staticTexts["sample_reading_app_look_page_number"].label.hasPrefix("1 / "))
+                app.swipeLeft()
             }
-            attachScreenshot(app: app, name: "app-look-\(look)")
-            if look != "scrolling" {
-                // 縦書きの見た目は右から左へ読み進めるため、右へ払って次のページへ送る
-                if look == "verticalPaged" {
-                    app.swipeRight()
-                } else {
-                    app.swipeLeft()
-                }
-                XCTAssertEqual(
-                    XCTWaiter().wait(
-                        for: [
-                            XCTNSPredicateExpectation(
-                                predicate: NSPredicate(format: "label BEGINSWITH %@", "2 / "), object: app.staticTexts["sample_reading_app_look_page_number"]
-                            )
-                        ],
-                        timeout: sameScreenChangeWaitTimeout
-                    ),
-                    .completed
-                )
-                attachScreenshot(app: app, name: "app-look-\(look)-page-2")
-            }
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            XCTAssertTrue(app.buttons["sample_reading_look_close"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
-            attachScreenshot(app: app, name: "app-look-\(look)-menu")
-            app.buttons["sample_reading_look_close"].tap()
+            XCTAssertEqual(
+                XCTWaiter().wait(
+                    for: [
+                        XCTNSPredicateExpectation(
+                            predicate: NSPredicate(format: "label BEGINSWITH %@", "2 / "), object: app.staticTexts["sample_reading_app_look_page_number"]
+                        )
+                    ],
+                    timeout: sameScreenChangeWaitTimeout
+                ),
+                .completed,
+                appLookID
+            )
+            attachScreenshot(app: app, name: "app-look-\(appLookID)-page-2")
+        }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["sample_reading_look_close"].waitForExistence(timeout: sameScreenChangeWaitTimeout), appLookID)
+        attachScreenshot(app: app, name: "app-look-\(appLookID)-menu")
+        app.buttons["sample_reading_look_close"].tap()
+    }
+
+    /// 読書アプリを模倣した 13 の見た目 (並べ方 3 つ × 背景 5 つ × 字の形 2 つ × 文字の大きさ 14〜21pt から選んだもの) を、どれも開発者メニューから開ける。
+    /// それぞれの読書の画面とメニューの画面を添付し、めくる形の見た目は 1 ページ送った画面も添付する。
+    @MainActor
+    func test読書アプリを模倣した全部の見た目を開ける() {
+        let app = launchAppAndOpenSampleReadingSettings()
+        for appLookID in appLookIDs {
+            openAppLook(app: app, appLookID: appLookID, turnsPage: !appLookID.hasPrefix("scrolling"))
         }
     }
 
-    /// 読書アプリを模倣した見た目 `look` (`SampleReadingAppLook` の rawValue) の台本を再生し、最後まで再生し終えて閉じるボタンが出ることを確かめる。
+    /// 読む本を技術書に替えて、並べ方ごとに 1 つの見た目で開ける (英字と数字の多い本文が、横書き・スクロール・縦書きのどれでも出る)。
+    @MainActor
+    func test技術書を並べ方ごとの見た目で開ける() {
+        let app = launchAppAndOpenSampleReadingSettings()
+        XCTAssertTrue(app.buttons["sample_reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        for _ in 0..<10 where !app.buttons["sample_reading_app_book"].isHittable {
+            app.swipeUp()
+        }
+        app.buttons["sample_reading_app_book"].tap()
+        XCTAssertTrue(app.buttons["APIとつきあう技術"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        app.buttons["APIとつきあう技術"].tap()
+        for appLookID in ["paged-gray-gothic-14", "scrolling-black-gothic-15", "verticalPaged-sepia-gothic-19"] {
+            openAppLook(app: app, appLookID: appLookID, turnsPage: false)
+        }
+    }
+
+    /// 並べ方 `layout` (`SampleReadingAppLayout` の rawValue) の台本を全部続けて再生し、最後まで再生し終えて閉じるボタンが出ることを確かめる。
     ///
-    /// 録画の workflow は、台本が書く合図のログで、このテストを動かしている間の画面を録画する。
+    /// 録画の workflow は、台本ごとに書かれる合図のログで、台本ごとに 1 本ずつ録画する。
     /// 再生中は画面の要素を問い合わせない (アニメーションの終わりを待つ問い合わせが、台本の速いめくりの間に詰まらないようにするため)。
     @MainActor
-    private func playAppLookScenario(look: String) {
+    private func playAppLookScenarios(layout: String) {
         let app = launchAppAndOpenSampleReadingSettings()
-        tapAppLookButton(app: app, identifier: "sample_reading_scenario_\(look)")
-        // 120 秒は、最も長い台本 (横にめくる形の約 41 秒) と、終わりの合図の後に閉じるボタンを出すまでの 2 秒に、runner の遅れの余裕を足した長さ
-        XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 120))
-        attachScreenshot(app: app, name: "app-look-scenario-\(look)-end")
+        tapAppLookButton(app: app, identifier: "sample_reading_scenarios_\(layout)")
+        // 1200 秒は、最も多い並べ方 (めくる形の 8 本で、台本の合計が約 5 分) に、台本の間の 2 秒と runner の遅れの余裕を十分に足した長さ
+        XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 1200))
         app.buttons["sample_reading_scenario_close"].tap()
         XCTAssertTrue(app.buttons["sample_reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
     }
 
-    /// 横にめくる見た目の台本 (読書の前後の画面・速いめくり・戻る・メニューと辞書) を最後まで再生できる。
+    /// 横にめくる形の台本 (読書の前後・速くめくる・1 ページずつ・進んで戻る・メニューや通知・めくりかけて止める・別のアプリに移る) を全部再生できる。
     @MainActor
-    func test横にめくる見た目の台本を再生できる() {
-        playAppLookScenario(look: "paged")
+    func test横にめくる形の台本を全部再生できる() {
+        playAppLookScenarios(layout: "paged")
     }
 
-    /// 縦にスクロールする見た目の台本を最後まで再生できる。
+    /// 縦にスクロールする形の台本を全部再生できる。
     @MainActor
-    func test縦にスクロールする見た目の台本を再生できる() {
-        playAppLookScenario(look: "scrolling")
+    func test縦にスクロールする形の台本を全部再生できる() {
+        playAppLookScenarios(layout: "scrolling")
     }
 
-    /// 縦書きで右から左へめくる見た目の台本を最後まで再生できる。
+    /// 縦書きでめくる形の台本を全部再生できる。
     @MainActor
-    func test縦書きでめくる見た目の台本を再生できる() {
-        playAppLookScenario(look: "verticalPaged")
+    func test縦書きでめくる形の台本を全部再生できる() {
+        playAppLookScenarios(layout: "verticalPaged")
     }
 }

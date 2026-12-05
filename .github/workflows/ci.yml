@@ -60,16 +60,16 @@ jobs:
       # 移した後の見込みは、遅い方の値を組み合わせて other-tests が約 40 分 (16.6 + 32 - 7.6 - 2.1)、separated-ui-tests が約 39 分 (16.5 + 12.1 + 7.6 + 2.1)。
       SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests
       # SampleReadingTests のうち、青空文庫の本を表紙から奥付までめくる 4 本 (録画で 132〜174 秒ずつ、計約 10 分。run 46836877870) と、
-      # 読書アプリを模倣した見た目の台本を再生する 3 本 (台本だけで 22〜41 秒ずつ) は、この job では動かさない。
+      # 読書アプリを模倣した見た目の台本を並べ方ごとに全部再生する 3 本 (台本 19 本で計十数分) は、この job では動かさない。
       # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) が全部を動かす。55 分の上限の job に足さないため。
       SKIPPED_UI_TESTS: >-
         DoquizUITests/SampleReadingTests/test学問のすすめを最後のページまでめくれる
         DoquizUITests/SampleReadingTests/test科学者とあたまを最後のページまでめくれる
         DoquizUITests/SampleReadingTests/test私の個人主義を最後のページまでめくれる
         DoquizUITests/SampleReadingTests/test蜘蛛の糸を最後のページまでめくれる
-        DoquizUITests/SampleReadingTests/test横にめくる見た目の台本を再生できる
-        DoquizUITests/SampleReadingTests/test縦にスクロールする見た目の台本を再生できる
-        DoquizUITests/SampleReadingTests/test縦書きでめくる見た目の台本を再生できる
+        DoquizUITests/SampleReadingTests/test横にめくる形の台本を全部再生できる
+        DoquizUITests/SampleReadingTests/test縦にスクロールする形の台本を全部再生できる
+        DoquizUITests/SampleReadingTests/test縦書きでめくる形の台本を全部再生できる
       TESTS: ${{ matrix.tests }}
     # 55 分は、上の表から見込んだ遅い方の job の約 40 分が、分ける前の job が遅い時間帯に 39 分から 50 分まで伸びた (run 44735398775) のと
     # 同じ割合 (約 1.28 倍) で伸びた約 51 分に、UI テストが落ちた時の後始末の約 3.5 分 (run 44599776324) を足した値。

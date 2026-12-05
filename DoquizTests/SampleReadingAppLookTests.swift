@@ -5,91 +5,235 @@ import Testing
 
 @testable import Doquiz
 
-/// 読書アプリを模倣した見た目の見本 (見本のビジネス書・台本・録画と正解の比べ方) を確かめる。
+/// 読書アプリを模倣した見た目の見本 (見た目・見本の本・台本・録画と正解の比べ方) を確かめる。録画を使わないテスト。
 @MainActor struct SampleReadingAppLookTests {
-    /// めくる形の見た目 (横にめくる・縦書き) で、見本のビジネス書のどのページも iPhone 17 の画面の本文の枠に全部収まることを確かめる。
+    /// めくる形の見た目と見本の本の全部の組。
+    static let pagedLookAndBooks: [(SampleReadingAppLook, SampleReadingAppBook)] = sampleReadingAppLooks.filter { $0.layout != .scrolling }
+        .flatMap { look in sampleReadingAppBooks.map { (look, $0) } }
+
+    /// めくる形の見た目 (横にめくる・縦書き) で、見本の本のどのページも iPhone 17 の画面の本文の枠に全部収まることを、見た目と本の全部の組で確かめる。
     ///
     /// 収まらない文は画面に出ないまま正解に入り、本文が残らなかった所として数えられるため。
     /// 枠の大きさは、既存の見本の本の検査 (`SampleReadingBookTests`) と同じく、iPhone 17 の画面 (402 × 874pt) から安全な領域の外 (上 62pt・下 34pt) と `sampleReadingTextInsets` を引いた大きさ。
-    @Test(arguments: [SampleReadingAppLook.paged, .verticalPaged])
-    func ビジネス書のどのページも画面の枠に収まる(look: SampleReadingAppLook) {
+    @Test(arguments: pagedLookAndBooks)
+    func 見本の本のどのページも画面の枠に収まる(look: SampleReadingAppLook, book: SampleReadingAppBook) {
         let frameSize = CGSize(
             width: 402 - sampleReadingTextInsets.leading - sampleReadingTextInsets.trailing,
             height: 874 - 62 - 34 - sampleReadingTextInsets.top - sampleReadingTextInsets.bottom
         )
-        for pageMarkup in sampleReadingBusinessPageMarkups {
-            let attributedPage = sampleReadingBusinessAttributedPage(pageMarkup: pageMarkup, look: look)
+        for pageMarkup in book.pageMarkups {
+            let attributedPage = sampleReadingAppAttributedPage(pageMarkup: pageMarkup, look: look)
             #expect(
-                CTFrameGetVisibleStringRange(sampleReadingFrame(attributedPage: attributedPage, writingDirection: look.writingDirection, size: frameSize)).length
-                    == attributedPage.length,
-                "\(look) で枠に収まらないページ: \(pageMarkup)"
+                CTFrameGetVisibleStringRange(sampleReadingFrame(attributedPage: attributedPage, writingDirection: look.layout.writingDirection, size: frameSize))
+                    .length == attributedPage.length,
+                "\(look.id) で枠に収まらないページ: \(pageMarkup)"
             )
         }
+    }
+
+    /// 枠に収まる検査が、収まらないページを見つけられることを確かめる (上の検査が何でも通る検査でないことの確認)。
+    /// 最も長いページを 2 回つないだページは、最も大きい字の見た目で枠に収まらない。
+    @Test func 長すぎるページは枠に収まらないと判定される() throws {
+        let pageMarkup = try #require(sampleReadingBusinessPageMarkups.max { $0.count < $1.count })
+        let attributedPage = sampleReadingAppAttributedPage(
+            pageMarkup: pageMarkup + "\n" + pageMarkup,
+            look: try #require(sampleReadingAppLooks.filter { $0.layout == .paged }.max { $0.fontSize < $1.fontSize })
+        )
+        #expect(
+            CTFrameGetVisibleStringRange(
+                sampleReadingFrame(attributedPage: attributedPage, writingDirection: .horizontal, size: CGSize(width: 346, height: 666))
+            ).length < attributedPage.length
+        )
+    }
+
+    /// 見た目の一覧は、どの並べ方にも背景が 4 つ以上・字の形が 2 つとも・14〜15pt の小さい字と 19pt 以上の大きい字が入り、どの背景も使う。
+    @Test(arguments: SampleReadingAppLayout.allCases)
+    func 見た目の一覧は並べ方ごとに背景と字の形と大きさがばらける(layout: SampleReadingAppLayout) {
+        let looks = sampleReadingAppLooks.filter { $0.layout == layout }
+        #expect(Set(looks.map(\.theme)).count >= 4)
+        #expect(Set(looks.map(\.typeface)) == Set(SampleReadingAppTypeface.allCases))
+        #expect(looks.contains { $0.fontSize <= 15 })
+        #expect(looks.contains { $0.fontSize >= 19 })
+        #expect(Set(sampleReadingAppLooks.map(\.theme)) == Set(SampleReadingAppTheme.allCases))
+    }
+
+    /// 見た目を見分ける名前は重ならず、英数字とハイフンだけ (録画のファイルの名前と accessibility identifier に使うため)。
+    @Test func 見た目の名前は重ならずファイルの名前に使える() {
+        #expect(Set(sampleReadingAppLooks.map(\.id)).count == sampleReadingAppLooks.count)
+        #expect(sampleReadingAppLooks.allSatisfy { $0.id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") } })
+        #expect(sampleReadingAppLooks[0].id == "paged-sepia-mincho-18")
+    }
+
+    /// 字の形ごとの細い字と太い字が iOS に入っていて、名前のとおりの字が使われる (入っていない名前は別の字に置き換わり、太字を試せなくなるため)。
+    @Test(arguments: SampleReadingAppTypeface.allCases)
+    func 字の形の細い字と太い字が端末に入っている(typeface: SampleReadingAppTypeface) {
+        for fontName in [typeface.fontNames.regular, typeface.fontNames.bold] {
+            #expect(CTFontCopyPostScriptName(CTFontCreateWithName(fontName as CFString, 18, nil)) as String == fontName)
+        }
+    }
+
+    /// 見出し・太字は太い字、本文・脚注は細い字で描く。
+    @Test func 見出しと太字は太い字で描く() {
+        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .chapterHeading, segmentIndex: 0) == "HiraginoMinchoProN-W6")
+        #expect(sampleReadingAppFontName(typeface: .gothic, lineKind: .sectionHeading, segmentIndex: 0) == "HiraginoSans-W6")
+        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .body, segmentIndex: 1) == "HiraginoMinchoProN-W6")
+        #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .body, segmentIndex: 0) == "HiraginoMinchoProN-W3")
+        #expect(sampleReadingAppFontName(typeface: .gothic, lineKind: .footnote, segmentIndex: 2) == "HiraginoSans-W3")
+    }
+
+    /// 記法の 1 行の種類: 「# 」は章の見出し、「## 」は小見出し、「※」で始まる行は脚注、ほかは本文。記号だけで始まる行・空の行は本文。
+    @Test func 記法の行の種類を見分ける() {
+        #expect(sampleReadingAppBookLine(markupLine: "# 第1章").kind == .chapterHeading)
+        #expect(sampleReadingAppBookLine(markupLine: "# 第1章").text == "第1章")
+        #expect(sampleReadingAppBookLine(markupLine: "## 1.1　節").kind == .sectionHeading)
+        #expect(sampleReadingAppBookLine(markupLine: "## 1.1　節").text == "1.1　節")
+        #expect(sampleReadingAppBookLine(markupLine: "※1　脚注").kind == .footnote)
+        #expect(sampleReadingAppBookLine(markupLine: "#タグ").kind == .body)
+        #expect(sampleReadingAppBookLine(markupLine: "").kind == .body)
+        #expect(sampleReadingAppBookLine(markupLine: "　本文の※印").kind == .body)
     }
 
     /// 見出し・太字の記法は正解の本文から除き、脚注と字下げはそのまま残す。
     @Test func 見出しと太字の記法は正解の本文に残らない() {
         #expect(
-            sampleReadingBusinessPlainPageText(pageMarkup: "# 第1章　始め\n　**太字**の文。\n## 小見出し\n※1　脚注")
+            sampleReadingAppPlainPageText(pageMarkup: "# 第1章　始め\n　**太字**の文。\n## 小見出し\n※1　脚注")
                 == "第1章　始め\n　太字の文。\n小見出し\n※1　脚注"
         )
+        #expect(sampleReadingAppPlainPageText(pageMarkup: "") == "")
     }
 
-    /// 見本のビジネス書が、issue #166 の挙げたビジネス書の形 (見出し・小見出し・箇条書き・番号つきの手順・図と表の説明・脚注・太字) を全部含む。
-    @Test func 見本のビジネス書は見出し・箇条書き・手順・図表・脚注・太字を含む() {
-        let markup = sampleReadingBusinessPageMarkups.joined(separator: "\n")
-        #expect(markup.contains("\n# ") || markup.hasPrefix("# "))
+    /// 見本の本は、どれも issue #166 の挙げたビジネス書の形 (見出し・小見出し・箇条書きか手順・図か表の説明・脚注・太字) を含み、技術書は英字と数字の行を含む。
+    @Test(arguments: sampleReadingAppBooks)
+    func 見本の本はビジネス書の形を含む(book: SampleReadingAppBook) {
+        let markup = book.pageMarkups.joined(separator: "\n")
+        #expect(markup.hasPrefix("# "))
         #expect(markup.contains("\n## "))
-        #expect(markup.contains("\n・"))
         #expect(markup.contains("\n1.　"))
-        #expect(markup.contains("図1"))
-        #expect(markup.contains("表1"))
-        #expect(markup.contains("\n※1"))
+        #expect(markup.contains("表"))
+        #expect(markup.contains("\n※"))
         #expect(markup.contains("**"))
+        #expect(book.pageMarkups.count >= 5)
     }
 
-    /// 1 秒未満しか開かなかったページは、台本で続けてめくった途中のページだけで、後で戻って長く開いたページは含まない。
-    @Test func 一秒未満しか開かなかったページは続けてめくった途中のページだけ() {
-        // 横にめくる形は 2〜4 ページ目を 0.6 秒ずつめくり、4 ページ目には後で 3 秒戻る
-        #expect(sampleReadingScenarioBriefPageIndices(look: .paged) == [1, 2])
-        // 縦書きの形は 2・3 ページ目を 0.6 秒ずつめくり、3 ページ目には後で 2 秒戻る
-        #expect(sampleReadingScenarioBriefPageIndices(look: .verticalPaged) == [1])
-        #expect(sampleReadingScenarioBriefPageIndices(look: .scrolling).isEmpty)
+    /// 技術書は英字・数字・記号の多い行を含む (縦書きで英字と数字が横に倒れて並ぶ所を試すため)。
+    @Test func 技術書は英字と数字の行を含む() {
+        #expect(sampleReadingTechnicalPageMarkups.joined().contains("X-RateLimit-Remaining: 12"))
+        #expect(sampleReadingTechnicalPageMarkups.joined().contains("HTTP 429"))
     }
 
-    /// 台本は、どの見た目でも本文の全部のページ (スクロールの形は終わりまで) を開き、最初と最後の歩は録画の遅れの分だけ長い。
-    @Test(arguments: SampleReadingAppLook.allCases)
-    func 台本は本文の全部を開き最初と最後の歩が長い(look: SampleReadingAppLook) throws {
-        let steps = sampleReadingScenarioSteps(look: look)
-        if look == .scrolling {
-            #expect(steps.contains { $0.scene == .scrollEnd })
-        } else {
-            #expect(
-                Set(
-                    steps.compactMap { step -> Int? in
-                        if case .page(let pageIndex) = step.scene { return pageIndex }
-                        return nil
-                    }) == Set(sampleReadingBusinessPageMarkups.indices)
-            )
-        }
+    /// 見本の本の名前と本の id は重ならない (録画のファイルの名前と本の一覧に使うため)。
+    @Test func 見本の本の名前は重ならない() {
+        #expect(Set(sampleReadingAppBooks.map(\.id)).count == sampleReadingAppBooks.count)
+        #expect(Set(sampleReadingAppBooks.map(\.title)).count == sampleReadingAppBooks.count)
+        #expect(sampleReadingLibraryProgressTexts.count == sampleReadingAppBooks.count)
+    }
+
+    /// 本文のブロックは、記法を除いた正解の本文の空でない行で、ページの位置を持つ。
+    @Test func 本文のブロックは正解の本文の行() throws {
+        let blocks = sampleReadingAppBodyBlocks(book: sampleReadingBusinessBook)
+        #expect(try #require(blocks.first).text == "第2章　会議を短くする三つの決まり")
+        #expect(try #require(blocks.first).pageIndex == 0)
+        #expect(try #require(blocks.last).pageIndex == sampleReadingBusinessPageMarkups.count - 1)
+        #expect(blocks.contains { $0.text.contains("三つの決まり") && !$0.text.contains("**") })
+        #expect(blocks.allSatisfy { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty })
+    }
+
+    /// 並べ方・読み方・本の全部の組。
+    static let layoutBehaviorBooks: [(SampleReadingAppLayout, SampleReadingScenarioBehavior, SampleReadingAppBook)] = SampleReadingAppLayout.allCases
+        .flatMap { layout in SampleReadingScenarioBehavior.allCases.flatMap { behavior in sampleReadingAppBooks.map { (layout, behavior, $0) } } }
+
+    /// どの並べ方・読み方・本の組の台本も、最初と最後の歩が 4 秒以上で、開いたページは本のページの範囲にあり、本文の全部のページを開き、
+    /// めくりかけの歩は隣り合うページの間で、どの歩も 0 秒より長い。
+    @Test(arguments: layoutBehaviorBooks)
+    func 台本は本文の全部を開き最初と最後の歩が長い(layout: SampleReadingAppLayout, behavior: SampleReadingScenarioBehavior, book: SampleReadingAppBook) throws {
+        let steps = sampleReadingScenarioSteps(layout: layout, pageCount: book.pageMarkups.count, behavior: behavior)
         #expect(try #require(steps.first).seconds >= 4)
         #expect(try #require(steps.last).seconds >= 4)
-    }
-
-    /// 横にめくる形の台本だけが、読書の前後の画面 (doquiz の本の画面・画面収録の案内・ホーム画面・本の一覧・doquiz に戻った画面) とおやすみモードの通知を含む。
-    @Test func 横にめくる形の台本は読書の前後の画面を含む() {
-        let scenes = sampleReadingScenarioSteps(look: .paged).map(\.scene)
-        for scene in [SampleReadingScenarioScene.doquizBook, .screenRecordingPrompt, .homeScreen, .library, .doquizReturn] {
-            #expect(scenes.contains(scene), "\(scene) が無い")
+        #expect(steps.allSatisfy { $0.seconds > 0 })
+        #expect(sampleReadingScenarioOpenedPageIndices(steps: steps, pageCount: book.pageMarkups.count) == Set(book.pageMarkups.indices))
+        for step in steps {
+            switch step.scene {
+            case .page(let index):
+                #expect(book.pageMarkups.indices.contains(index))
+                #expect(layout != .scrolling)
+            case .pageTurn(let from, let to, let progress):
+                #expect(to == from + 1)
+                #expect(book.pageMarkups.indices.contains(to))
+                #expect(progress > 0 && progress < 1)
+            case .scroll, .scrollEnd:
+                #expect(layout == .scrolling)
+            case .doquizBook, .screenRecordingPrompt, .homeScreen, .library, .doquizReturn:
+                break
+            }
         }
-        #expect(Set(sampleReadingScenarioSteps(look: .paged).compactMap(\.overlay)) == Set(SampleReadingScenarioOverlay.allCases))
     }
 
-    /// 本文でない表示のどの行も、本文に出ない (本文に出る行は比べる対象から外れ、残っても見つけられないため)。
-    @Test(arguments: SampleReadingAppLook.allCases)
-    func 本文でない表示の行は本文に出ない(look: SampleReadingAppLook) {
-        let bodyBigrams = sampleReadingBigrams(text: sampleReadingBusinessBodyBlocks().map(\.text).joined(separator: "\n"))
-        for group in sampleReadingScenarioNonBodyLineGroups(look: look) {
+    /// 読書の前後を通す読み方の台本は、doquiz の本の画面・画面収録の案内・ホーム画面・本の一覧で始まり、doquiz に戻った画面で終わる。
+    @Test(arguments: SampleReadingAppLayout.allCases)
+    func 読書の前後を通す台本はdoquizで始まりdoquizに戻る(layout: SampleReadingAppLayout) {
+        let scenes = sampleReadingScenarioSteps(layout: layout, pageCount: 7, behavior: .journey).map(\.scene)
+        #expect(Array(scenes.prefix(4)) == [.doquizBook, .screenRecordingPrompt, .homeScreen, .library])
+        #expect(scenes.last == .doquizReturn)
+    }
+
+    /// 1 秒未満しか開かなかったページは、読み方ごとに決まる。速くめくる読み方は途中のページ (最初のページと、最後に戻って長く開く 2 ページ目と、最後のページを除く) で、
+    /// ほかの読み方とスクロールの形は無い。
+    @Test func 一秒未満しか開かなかったページは速くめくった途中のページだけ() {
+        /// `layout` の並べ方で `pageCount` ページの本を `behavior` の読み方で読む台本の、1 秒未満しか開かなかったページの位置を返す。
+        func briefPageIndices(layout: SampleReadingAppLayout, pageCount: Int, behavior: SampleReadingScenarioBehavior) -> Set<Int> {
+            sampleReadingScenarioBriefPageIndices(steps: sampleReadingScenarioSteps(layout: layout, pageCount: pageCount, behavior: behavior))
+        }
+        #expect(briefPageIndices(layout: .paged, pageCount: 7, behavior: .rapidFlip) == [2, 3, 4, 5])
+        #expect(briefPageIndices(layout: .verticalPaged, pageCount: 5, behavior: .rapidFlip) == [2, 3])
+        for behavior in SampleReadingScenarioBehavior.allCases where behavior != .rapidFlip {
+            #expect(briefPageIndices(layout: .paged, pageCount: 7, behavior: behavior).isEmpty, "\(behavior)")
+        }
+        for behavior in SampleReadingScenarioBehavior.allCases {
+            #expect(briefPageIndices(layout: .scrolling, pageCount: 7, behavior: behavior).isEmpty, "\(behavior)")
+        }
+    }
+
+    /// 同じページを続けて開いた歩 (重ねる表示の切り替わり) は 1 つの続きとして足し、別のページか別の場面を挟むと数え直す。
+    @Test func 同じページを続けて開いた秒数は足して数える() {
+        /// `scene` に `overlay` を重ねて `seconds` 秒出す台本の歩を返す。
+        func step(_ scene: SampleReadingScenarioScene, _ seconds: Double, overlay: SampleReadingScenarioOverlay? = nil) -> SampleReadingScenarioStep {
+            SampleReadingScenarioStep(scene: scene, overlay: overlay, seconds: seconds)
+        }
+        // 0.5 + 0.6 (メニューを重ねた) で 1.1 秒続けて開いたページ 0 は、1 秒未満でない
+        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(.page(index: 0), 0.5), step(.page(index: 0), 0.6, overlay: .readingAppMenu)]).isEmpty)
+        // ホーム画面を挟むと数え直すため、0.5 秒ずつの 2 回はどちらも 1 秒未満
+        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(.page(index: 0), 0.5), step(.homeScreen, 3), step(.page(index: 0), 0.5)]) == [0])
+        // めくりかけの歩も続きを切る
+        #expect(
+            sampleReadingScenarioBriefPageIndices(steps: [step(.page(index: 1), 0.5), step(.pageTurn(from: 1, to: 2, progress: 0.5), 2), step(.page(index: 1), 0.5)])
+                == [1]
+        )
+        // ちょうど 1 秒は 1 秒未満でない (境界)
+        #expect(sampleReadingScenarioBriefPageIndices(steps: [step(.page(index: 3), 1)]).isEmpty)
+        #expect(sampleReadingScenarioBriefPageIndices(steps: []).isEmpty)
+    }
+
+    /// 録画する台本の一覧は、名前が重ならず、どの見た目もどの読み方も 1 回以上使い、どの並べ方にも読書の前後を通す台本と、どちらの本もある。
+    @Test func 録画する台本は見た目と読み方と本をすべて使う() {
+        #expect(sampleReadingScenarioRecordings.count == 19)
+        #expect(Set(sampleReadingScenarioRecordings.map(\.recordingName)).count == sampleReadingScenarioRecordings.count)
+        #expect(Set(sampleReadingScenarioRecordings.map(\.look)) == Set(sampleReadingAppLooks))
+        #expect(Set(sampleReadingScenarioRecordings.map(\.behavior)) == Set(SampleReadingScenarioBehavior.allCases))
+        for layout in SampleReadingAppLayout.allCases {
+            let recordings = sampleReadingScenarioRecordings.filter { $0.look.layout == layout }
+            #expect(recordings.contains { $0.behavior == .journey }, "\(layout)")
+            #expect(Set(recordings.map(\.book)) == Set(sampleReadingAppBooks), "\(layout)")
+            #expect(recordings.count >= 5, "\(layout)")
+        }
+        // 録画の workflow は合図のログの末尾の語でファイルの名前を作るため、名前に空白を含めない
+        #expect(sampleReadingScenarioRecordings.allSatisfy { !$0.recordingName.contains(" ") && $0.recordingName.hasPrefix("scenario-") })
+    }
+
+    /// どの台本の、本文でない表示のどの行も、2 字以上で、読んでいる本の本文に出ない (本文に出る行は比べる対象から外れ、残っても見つけられないため)。
+    @Test(arguments: sampleReadingScenarioRecordings)
+    func 本文でない表示の行は本文に出ない(recording: SampleReadingScenarioRecording) {
+        let bodyBigrams = sampleReadingBigrams(text: sampleReadingAppBodyBlocks(book: recording.book).map(\.text).joined(separator: "\n"))
+        for group in sampleReadingScenarioNonBodyLineGroups(recording: recording) {
             for line in group.lines {
                 #expect(sampleReadingBigrams(text: line).count >= 1, "\(group.name) の「\(line)」が 2 字に満たない")
                 #expect(
@@ -100,105 +244,203 @@ import Testing
         }
     }
 
+    /// 台本に出る本文でない表示のまとまりは、台本の場面と重ねる表示から決まり、重ならない。読書の前後を通す台本は doquiz と画面収録の案内を含み、
+    /// それらはアプリでは状態で除く画面として印が付く。
+    @Test func 本文でない表示のまとまりは台本の場面から決まる() throws {
+        let groups = sampleReadingScenarioNonBodyLineGroups(
+            recording: try #require(sampleReadingScenarioRecordings.first { $0.behavior == .journey && $0.look.layout == .paged })
+        )
+        #expect(Set(groups).count == groups.count)
+        #expect(
+            groups.map(\.name)
+                == ["doquiz の本の画面", "画面収録の案内", "ホーム画面", "おやすみモードの通知", "本の一覧", "読書の画面の上端の本の名前", "doquiz に戻った画面"]
+        )
+        #expect(groups.filter(\.isExcludedByDoquizStateInApp).map(\.name) == ["doquiz の本の画面", "画面収録の案内", "doquiz に戻った画面"])
+        #expect(
+            Set(
+                sampleReadingScenarioNonBodyLineGroups(
+                    recording: try #require(sampleReadingScenarioRecordings.first { $0.behavior == .overlays && $0.look.layout == .paged })
+                )
+                .map(\.name)
+            )
+                == ["読書の画面の上端の本の名前", "読書アプリのメニュー", "辞書の表示", "ハイライトのメニュー", "おやすみモードの通知", "メッセージの通知", "カレンダーの通知"]
+        )
+    }
+
     /// 2 字の並びの重なりの割合は、空白と改行を除いて数え、2 字に満たない文は 0 になる。
     @Test func 二字の並びの重なりは空白と改行を除いて数える() {
         #expect(sampleReadingBigramCoverage(text: "会議を 短く", otherBigrams: sampleReadingBigrams(text: "会議を\n短く")) == 1)
         #expect(sampleReadingBigramCoverage(text: "会議を短く", otherBigrams: sampleReadingBigrams(text: "会議を")) == 0.5)
-        // 2 字に満たない文は比べられないため 0
         #expect(sampleReadingBigramCoverage(text: "会", otherBigrams: sampleReadingBigrams(text: "会議")) == 0)
+        #expect(sampleReadingBigramCoverage(text: "", otherBigrams: sampleReadingBigrams(text: "会議")) == 0)
+        #expect(sampleReadingBigramCoverage(text: "会議", otherBigrams: []) == 0)
+        // 同じ並びが 2 回出ても 1 つと数える
+        #expect(sampleReadingBigrams(text: "ああああ") == ["ああ"])
     }
 
-    /// 本文のブロックの比べ方の境界: 全部が取り込まれた時と 1 字だけ読み違えた時は残ったとみなし、半分を落とした時は残らなかったとみなす。
+    /// 1 つの本文のブロックだけを正解にして、取り込んだページの文 `capturedPageTexts` と除いた画面 `excludedScreens` を比べた結果を返す。
+    private func comparison(block: String, capturedPageTexts: [String], excludedScreens: [ExcludedCapturedScreen] = []) -> SampleReadingScenarioComparison {
+        sampleReadingScenarioComparison(
+            bodyBlocks: [(pageIndex: 0, text: block)],
+            openedPageIndices: [0],
+            briefPageIndices: [],
+            nonBodyLineGroups: [],
+            capturedPageTexts: capturedPageTexts,
+            excludedScreens: excludedScreens
+        )
+    }
+
+    /// 本文のブロックの比べ方の境界: 全部が取り込まれた時・2 つの画面にまたがった時・1 字だけ読み違えた時は残ったとみなし、半分を落とした時は残らなかったとみなす。
     /// 残らなかったブロックが除いた画面にあった時は、その理由を付ける。
     @Test func 本文のブロックは2字の並びの重なりで残ったかを決める() {
         let block = "会議の長さを十五分単位で決め、残り五分になったら次の行動を確かめる。"
-        /// `block` 1 つだけを正解の本文にして、取り込んだページの文 `capturedPageTexts` と除いた画面 `excludedScreens` を比べた結果を返す。
-        func comparison(capturedPageTexts: [String], excludedScreens: [ExcludedCapturedScreen] = []) -> SampleReadingScenarioComparison {
-            sampleReadingScenarioComparison(
-                bodyBlocks: [(pageIndex: 0, text: block)],
-                briefPageIndices: [],
-                nonBodyLineGroups: [],
-                capturedPageTexts: capturedPageTexts,
-                excludedScreens: excludedScreens
-            )
-        }
-        #expect(comparison(capturedPageTexts: ["前の行\n" + block]).mismatches.isEmpty)
-        // 2 つの画面にまたがって取り込まれた時も残ったとみなす (スクロールの形)
-        #expect(comparison(capturedPageTexts: [String(block.prefix(18)), String(block.dropFirst(17))]).mismatches.isEmpty)
-        // 1 字の読み違い (「五」を「玉」)
-        #expect(comparison(capturedPageTexts: [block.replacing("残り五分", with: "残り玉分")]).mismatches.isEmpty)
+        #expect(comparison(block: block, capturedPageTexts: ["前の行\n" + block]).mismatches.isEmpty)
+        #expect(comparison(block: block, capturedPageTexts: [String(block.prefix(18)), String(block.dropFirst(17))]).mismatches.isEmpty)
+        #expect(comparison(block: block, capturedPageTexts: [block.replacing("残り五分", with: "残り玉分")]).mismatches.isEmpty)
         #expect(
-            comparison(capturedPageTexts: [String(block.prefix(block.count / 2))]).mismatches
+            comparison(block: block, capturedPageTexts: [String(block.prefix(block.count / 2))]).mismatches
                 == [.bodyBlockMissing(block: block, pageIndex: 0, excludedReason: nil)]
         )
         #expect(
-            comparison(capturedPageTexts: [], excludedScreens: [ExcludedCapturedScreen(text: block, reason: .samePageAsPreviousPage)]).mismatches
+            comparison(block: block, capturedPageTexts: [], excludedScreens: [ExcludedCapturedScreen(text: block, reason: .samePageAsPreviousPage)]).mismatches
                 == [.bodyBlockMissing(block: block, pageIndex: 0, excludedReason: .samePageAsPreviousPage)]
+        )
+        #expect(
+            comparison(block: block, capturedPageTexts: [], excludedScreens: [ExcludedCapturedScreen(text: block, reason: .notBodyText)]).mismatches
+                == [.bodyBlockMissing(block: block, pageIndex: 0, excludedReason: .notBodyText)]
+        )
+        // 除いた画面にも無い時は理由が無い
+        #expect(
+            comparison(block: block, capturedPageTexts: [], excludedScreens: [ExcludedCapturedScreen(text: "別の画面", reason: .notBodyText)]).mismatches
+                == [.bodyBlockMissing(block: block, pageIndex: 0, excludedReason: nil)]
         )
     }
 
-    /// 1 秒未満しか開かなかったページのブロックは、残らなくても合わない所に数えず、残ったかだけを返す。
-    @Test func 一秒未満しか開かなかったページのブロックは合わない所に数えない() {
+    /// 2 字の並びの重なりがちょうど下限 (0.8) の時は残ったとみなし、下限を下回る時は残らなかったとみなす (境界)。
+    @Test func 重なりがちょうど下限の時は残ったとみなす() {
+        // 11 字の文の 2 字の並びは 10 個で、前の 9 字だけを取り込むと 8 個 (0.8)、前の 8 字だけだと 7 個 (0.7) が重なる
+        let block = "あいうえおかきくけこさ"
+        #expect(sampleReadingBigrams(text: block).count == 10)
+        #expect(comparison(block: block, capturedPageTexts: [String(block.prefix(9))]).mismatches.isEmpty)
+        #expect(comparison(block: block, capturedPageTexts: [String(block.prefix(8))]).mismatches.count == 1)
+    }
+
+    /// 台本が開かなかったページのブロックは比べず、1 秒未満しか開かなかったページのブロックは合わない所に数えずに残ったかだけを返す。
+    @Test func 開かなかったページと一秒未満のページのブロックは合わない所に数えない() {
         let result = sampleReadingScenarioComparison(
-            bodyBlocks: [(pageIndex: 0, text: "長く開いたページの文。"), (pageIndex: 1, text: "速くめくったページの文。")],
-            briefPageIndices: [1],
+            bodyBlocks: [
+                (pageIndex: 0, text: "長く開いたページの文。"), (pageIndex: 1, text: "速くめくったページの文。"), (pageIndex: 2, text: "開かなかったページの文。"),
+                (pageIndex: 3, text: "速くめくって残ったページの文。"),
+            ],
+            openedPageIndices: [0, 1, 3],
+            briefPageIndices: [1, 3],
             nonBodyLineGroups: [],
-            capturedPageTexts: [],
+            capturedPageTexts: ["速くめくって残ったページの文。"],
             excludedScreens: []
         )
         #expect(result.mismatches == [.bodyBlockMissing(block: "長く開いたページの文。", pageIndex: 0, excludedReason: nil)])
-        #expect(result.briefBodyBlocks == [SampleReadingBriefBodyBlock(block: "速くめくったページの文。", pageIndex: 1, remained: false)])
+        #expect(
+            result.briefBodyBlocks == [
+                SampleReadingBriefBodyBlock(block: "速くめくったページの文。", pageIndex: 1, remained: false),
+                SampleReadingBriefBodyBlock(block: "速くめくって残ったページの文。", pageIndex: 3, remained: true),
+            ]
+        )
         #expect(result.comparedBodyBlockCount == 1)
+        #expect(result.bodyBlockRecall == 0)
     }
 
     /// 本文でない表示の行は、取り込んだページに残った時だけ合わない所にし、残ったページの番号を返す。
-    /// 本文に出る行と 2 字に満たない行は、本文と見分けられないため比べない。
+    /// 本文に出る行と 2 字に満たない行は、本文と見分けられないため比べない。似ているが残っていない行は合わない所にしない。
     @Test func 本文でない表示の行は取り込んだページに残った時だけ合わない所にする() {
         let group = SampleReadingNonBodyLineGroup(
             name: "おやすみモードの通知", lines: ["通知は消音されています。", "会議の記録", "オ"], isExcludedByDoquizStateInApp: false
         )
-        #expect(
+        /// 1 つの本文のブロックと `group` を正解にして、取り込んだページの文 `capturedPageTexts` を比べた結果を返す。
+        func nonBodyComparison(capturedPageTexts: [String]) -> SampleReadingScenarioComparison {
             sampleReadingScenarioComparison(
                 bodyBlocks: [(pageIndex: 0, text: "会議の記録は長いほど読まれない。")],
+                openedPageIndices: [0],
                 briefPageIndices: [],
                 nonBodyLineGroups: [group],
-                capturedPageTexts: ["会議の記録は長いほど読まれない。", "会議の記録は長いほど読まれない。\n通知は消音されています。\nオ"],
+                capturedPageTexts: capturedPageTexts,
                 excludedScreens: []
-            ).mismatches
-                == [.nonBodyLineRemained(groupName: "おやすみモードの通知", line: "通知は消音されています。", capturedPageNumbers: [2], isExcludedByDoquizStateInApp: false)]
-        )
-        // 似ているが残っていない行 (2 字の並びの重なりが下限より少ない) は合わない所にしない
+            )
+        }
+        let result = nonBodyComparison(capturedPageTexts: ["会議の記録は長いほど読まれない。", "会議の記録は長いほど読まれない。\n通知は消音されています。\nオ", "通知は消音されています。"])
         #expect(
-            sampleReadingScenarioComparison(
-                bodyBlocks: [],
-                briefPageIndices: [],
-                nonBodyLineGroups: [group],
-                capturedPageTexts: ["通知は届いています。"],
-                excludedScreens: []
-            ).mismatches.isEmpty
+            result.mismatches
+                == [
+                    .nonBodyLineRemained(
+                        groupName: "おやすみモードの通知", line: "通知は消音されています。", capturedPageNumbers: [2, 3], isExcludedByDoquizStateInApp: false
+                    )
+                ]
         )
+        #expect(result.remainedNonBodyLineCount == 1)
+        #expect(result.bodyBlockRecall == 1)
+        #expect(nonBodyComparison(capturedPageTexts: ["会議の記録は長いほど読まれない。\n通知は届いています。"]).mismatches.isEmpty)
     }
 
-    /// 一覧の文に、合わない所の種類・場所・理由と、1 秒未満しか開かなかったページが出る。
+    /// 比べたブロックが無い時の残った割合は 1 (割る数が 0 にならない)。
+    @Test func 比べたブロックが無い時の残った割合は1() {
+        #expect(SampleReadingScenarioComparison(mismatches: [], briefBodyBlocks: [], comparedBodyBlockCount: 0).bodyBlockRecall == 1)
+    }
+
+    /// どの台本でも、台本が開いた本文のページを全部そのまま取り込んだ時は合わない所が無く、本文の後ろの半分を落とした時は本文が残らなかった所が出て、
+    /// 本文でない表示の行を全部取り込んだ時は、まとまりと行の組の数だけ残った所が出る (台本ごとの正解と比べ方が、録画の誤りを見つけられることの確認)。
+    @Test(arguments: sampleReadingScenarioRecordings)
+    func 台本ごとの正解は正しい取り込みを通し誤った取り込みを見つける(recording: SampleReadingScenarioRecording) {
+        let pageTexts = recording.book.pageMarkups.map { sampleReadingAppPlainPageText(pageMarkup: $0) }
+        let perfect = sampleReadingScenarioComparison(recording: recording, capturedPageTexts: pageTexts, excludedScreens: [])
+        #expect(perfect.mismatches.isEmpty, "\(sampleReadingScenarioReport(title: recording.recordingName, comparison: perfect))")
+        #expect(perfect.comparedBodyBlockCount > 0)
+        #expect(perfect.bodyBlockRecall == 1)
+
+        let halfDropped = sampleReadingScenarioComparison(
+            recording: recording, capturedPageTexts: pageTexts.map { String($0.prefix($0.count / 2)) }, excludedScreens: []
+        )
+        #expect(halfDropped.bodyBlockRecall < 0.8, "\(sampleReadingScenarioReport(title: recording.recordingName, comparison: halfDropped))")
+
+        // 同じ行 (本の名前・「ライブラリ」) が複数のまとまりに出るため、残った所はまとまりと行の組の数だけ出る
+        let nonBodyLineGroups = sampleReadingScenarioNonBodyLineGroups(recording: recording)
+        let withNonBody = sampleReadingScenarioComparison(
+            recording: recording, capturedPageTexts: pageTexts + [nonBodyLineGroups.flatMap(\.lines).joined(separator: "\n")], excludedScreens: []
+        )
+        #expect(withNonBody.remainedNonBodyLineCount == nonBodyLineGroups.map(\.lines.count).reduce(0, +))
+        #expect(withNonBody.bodyBlockRecall == 1)
+    }
+
+    /// 一覧の文に、合わない所の種類・場所・理由と、1 秒未満しか開かなかったページが出る。合わない所が無い時は「なし」。
     @Test func 一覧の文に合わない所と速くめくったページが出る() {
         #expect(
             sampleReadingScenarioReport(
-                look: .paged,
+                title: "scenario-rapidFlip-kaigi-paged-sepia-mincho-18",
                 comparison: SampleReadingScenarioComparison(
                     mismatches: [
                         .bodyBlockMissing(block: "本文の行", pageIndex: 2, excludedReason: .notBodyText),
+                        .bodyBlockMissing(block: "消えた行", pageIndex: 0, excludedReason: nil),
                         .nonBodyLineRemained(groupName: "ホーム画面", line: "時計", capturedPageNumbers: [1, 3], isExcludedByDoquizStateInApp: false),
+                        .nonBodyLineRemained(groupName: "doquiz の本の画面", line: "読書を始める", capturedPageNumbers: [1], isExcludedByDoquizStateInApp: true),
                     ],
-                    briefBodyBlocks: [SampleReadingBriefBodyBlock(block: "速い行", pageIndex: 1, remained: true)],
+                    briefBodyBlocks: [
+                        SampleReadingBriefBodyBlock(block: "速い行", pageIndex: 1, remained: true),
+                        SampleReadingBriefBodyBlock(block: "落ちた行", pageIndex: 3, remained: false),
+                    ],
                     comparedBodyBlockCount: 10
                 )
             ) == """
-                横にめくる (セピア) の録画: 合わない所 2 件 (比べた本文のブロック 10 個)
+                scenario-rapidFlip-kaigi-paged-sepia-mincho-18: 合わない所 4 件 (比べた本文のブロック 10 個)
                 - 本文が残らなかった: 3 ページ目の「本文の行」 (除いた画面にあった。理由: notBodyText)
+                - 本文が残らなかった: 1 ページ目の「消えた行」 (どの画面からも抽出されなかった)
                 - 本文でない表示が残った: ホーム画面 の「時計」 (取り込んだページ 1, 3)
+                - 本文でない表示が残った: doquiz の本の画面 の「読書を始める」 (取り込んだページ 1) ※アプリでは doquiz が前面にある間として除く画面
                 1 秒未満しか開かなかったページ (合わない所に数えない):
                 - 2 ページ目の「速い行」: 残った
+                - 4 ページ目の「落ちた行」: 残らなかった
                 """
+        )
+        #expect(
+            sampleReadingScenarioReport(title: "t", comparison: SampleReadingScenarioComparison(mismatches: [], briefBodyBlocks: [], comparedBodyBlockCount: 3))
+                == "t: 合わない所 0 件 (比べた本文のブロック 3 個)\n- なし"
         )
     }
 }

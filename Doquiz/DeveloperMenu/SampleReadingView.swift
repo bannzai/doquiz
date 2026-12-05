@@ -30,6 +30,10 @@
         @State private var isReading = false
         /// 開いている、読書アプリを模倣した見た目の画面。開いていない時は nil。
         @State private var appLookPresentation: SampleReadingAppLookPresentation?
+        /// 読書アプリを模倣した見た目で読む本。最初はビジネス書 (見本の本の一覧の先頭)。
+        @State private var appBook = sampleReadingBusinessBook
+        /// 台本を全部続けて再生している並べ方。再生していない時は nil。
+        @State private var scenarioSequenceLayout: SampleReadingAppLayout?
 
         var body: some View {
             List {
@@ -85,32 +89,59 @@
                     .accessibilityIdentifier("sample_reading_start")
                 }
                 Section {
-                    ForEach(SampleReadingAppLook.allCases, id: \.self) { look in
-                        Button {
-                            appLookPresentation = SampleReadingAppLookPresentation(look: look, playsScenario: false)
-                        } label: {
-                            Text(verbatim: "\(look.displayName)で読む")
+                    Picker(selection: $appBook) {
+                        ForEach(sampleReadingAppBooks, id: \.self) { book in
+                            Text(verbatim: book.title).tag(book)
                         }
-                        .accessibilityIdentifier("sample_reading_look_\(look.rawValue)")
+                    } label: {
+                        Text(verbatim: "読む本")
+                    }
+                    .accessibilityIdentifier("sample_reading_app_book")
+                    ForEach(sampleReadingAppLooks, id: \.self) { look in
                         Button {
-                            appLookPresentation = SampleReadingAppLookPresentation(look: look, playsScenario: true)
+                            appLookPresentation = SampleReadingAppLookPresentation(look: look, book: appBook, recording: nil)
                         } label: {
-                            Text(verbatim: "\(look.displayName)の台本を再生する")
+                            Text(verbatim: look.displayName)
                         }
-                        .accessibilityIdentifier("sample_reading_scenario_\(look.rawValue)")
+                        .accessibilityIdentifier("sample_reading_look_\(look.id)")
                     }
                 } header: {
-                    Text(verbatim: "読書アプリを模倣した見た目")
+                    Text(verbatim: "読書アプリを模倣した見た目で読む")
                 } footer: {
-                    Text(verbatim: "本物の読書アプリの画面ではなく 配置と動きだけを似せた画面\n台本は doquiz から読書アプリへ移って読み doquiz に戻るまでを自動で再生する")
+                    Text(verbatim: "本物の読書アプリの画面ではなく\n配置と動きだけを似せた画面")
+                }
+                Section {
+                    ForEach(sampleReadingScenarioRecordings, id: \.self) { recording in
+                        Button {
+                            appLookPresentation = SampleReadingAppLookPresentation(look: recording.look, book: recording.book, recording: recording)
+                        } label: {
+                            Text(verbatim: recording.displayName)
+                        }
+                        .accessibilityIdentifier("sample_reading_scenario_\(recording.recordingName)")
+                    }
+                    ForEach(SampleReadingAppLayout.allCases, id: \.self) { layout in
+                        Button {
+                            scenarioSequenceLayout = layout
+                        } label: {
+                            Text(verbatim: "\(layout.displayName)の台本を全部続けて再生する")
+                        }
+                        .accessibilityIdentifier("sample_reading_scenarios_\(layout.rawValue)")
+                    }
+                } header: {
+                    Text(verbatim: "台本を再生する")
+                } footer: {
+                    Text(verbatim: "doquiz から読書アプリへ移って読み\ndoquiz に戻るまでを自動で再生する")
                 }
             }
             .navigationTitle(Text(verbatim: "見本の読書の画面"))
             .fullScreenCover(isPresented: $isReading) {
                 SampleReadingView(book: book, writingDirection: writingDirection, showsRuby: showsRuby, showsPageNumber: showsPageNumber)
             }
+            .fullScreenCover(item: $scenarioSequenceLayout) { layout in
+                SampleReadingScenarioSequenceView(recordings: sampleReadingScenarioRecordings.filter { $0.look.layout == layout })
+            }
             .fullScreenCover(item: $appLookPresentation) { appLookPresentation in
-                SampleReadingAppLookView(look: appLookPresentation.look, playsScenario: appLookPresentation.playsScenario)
+                SampleReadingAppLookView(look: appLookPresentation.look, book: appLookPresentation.book, recording: appLookPresentation.recording)
             }
         }
     }
