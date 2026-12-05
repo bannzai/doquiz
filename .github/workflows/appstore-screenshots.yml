@@ -5,17 +5,12 @@ name: appstore-screenshots
 # artifact は fastlane の deliver の形 (<言語>/iPhone_<掲載順>_<値>.png) で、取り出すと fastlane/screenshots/ にそのまま置ける:
 #   gh run download <run ID> -n appstore-screenshots -D fastlane/screenshots
 #
-# 起動: 申請の前に `gh workflow run appstore-screenshots.yml` で作る。撮影に関わるファイルを変えた PR でも動き、変えた画面を PR で確かめられる
-# (アプリの画面の部品だけを変えた時は動かないため、申請の前に workflow_dispatch で作り直す)。
+# 起動: 申請の前に `gh workflow run appstore-screenshots.yml` で作る。macOS の runner を 5 分以上使うため、PR の push では動かさない。
+# 撮影に関わるファイルを変えた PR は、次の行の印により auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめ、変えた画面を PR で確かめられる
+# (アプリの画面の部品だけを変えた時は起動されないため、申請の前に workflow_dispatch で作り直す)。
+# dispatch-before-merge: paths=^(Doquiz/AppStoreScreenshots/|DoquizUITests/AppStoreScreenshotTests\.swift$|scripts/generate_screenshots/|scripts/test/test-check-appstore-screenshots\.sh$|\.github/workflows/appstore-screenshots\.yml$)
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - Doquiz/AppStoreScreenshots/**
-      - DoquizUITests/AppStoreScreenshotTests.swift
-      - scripts/generate_screenshots/**
-      - scripts/test/test-check-appstore-screenshots.sh
-      - .github/workflows/appstore-screenshots.yml
 
 permissions:
   contents: read # checkout のみ
