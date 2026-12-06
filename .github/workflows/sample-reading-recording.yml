@@ -133,12 +133,17 @@ jobs:
             # 録画が始まったら、iOS Simulator の中へ Darwin notification を送る。台本の画面はこの合図を受けてから再生を始める
             # (Doquiz/DeveloperMenu/SampleReadingAppLookView.swift の sampleReadingRecordingStartedNotificationName)。
             # 合図を見てから録画が始まるまでの遅れは 0.6〜10.2 秒とばらつき (run 47541867721)、決まった秒数を待つだけでは録画の頭が欠けた。
-            # 0.5 秒ごとに 60 回 (30 秒) は、遅れの最大の 3 倍ほど。来なかった時も送り、台本の画面の待ちの上限より前に再生を始めさせる
-            for _ in $(seq 1 60); do
+            # 0.5 秒ごとに 30 回 (15 秒) は、遅れの最大 (10.2 秒) より長く、台本の画面が合図を待つ上限 (20 秒。sampleReadingRecordingStartedTimeout) より短い長さ。
+            # 15 秒で録画が始まらない時は、台本の画面が合図なしで再生を始めて録画の頭が欠けるため、この録画を失敗にする
+            for _ in $(seq 1 30); do
               grep -q "Recording started" "$record_log" && break
               sleep 0.5
             done
             cat "$record_log"
+            if ! grep -q "Recording started" "$record_log"; then
+              echo "録画 $name が 15 秒で始まらないため失敗にする" >&2
+              exit 1
+            fi
             xcrun simctl spawn "$SIMULATOR_UDID" notifyutil -p app.bannzai.doquiz.sample-reading.recording-started
             # 同じ名前の録画を 2 回開いた時 (台本を 1 本だけ再生する UI テストと、台本を続けて再生する UI テストが同じ台本を開く) は、
             # この回までに開いた回数だけ終わりの合図が出るのを待つ。1 回で待つと、前の回の合図で録画を始めた直後に SIGINT を送り、
@@ -163,6 +168,12 @@ jobs:
               exit 1
             fi
             wait "$record_pid"
+            # 台本の画面が録画の開始の合図を受けずに (待ちの上限で) 再生を始めた時は、録画の頭が欠けているため失敗にする
+            # (SIGINT の送り直しで次の録画の開始が遅れた時など。合図の文は SampleReadingAppLookView.swift の「started without recording signal」)
+            if grep -q "sample reading started without recording signal $name\$" "$log_file"; then
+              echo "録画 $name は、台本の画面が録画の開始の合図を受けずに再生を始めたため失敗にする" >&2
+              exit 1
+            fi
             cat "$record_log"
           done
           if ! wait "$test_pid"; then

@@ -67,7 +67,12 @@ while IFS=$'\t' read -r name tag sha256; do
     failed=1
     continue
   fi
-  mv "$download" "$target"
+  if ! mv "$download" "$target"; then
+    echo "置けない: $target" >&2
+    rm -f "$download"
+    failed=1
+    continue
+  fi
   echo "取り出した: $name"
 done <<< "$entries"
 

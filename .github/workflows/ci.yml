@@ -57,7 +57,7 @@ jobs:
           - separated-ui-tests
           - other-tests
           # 読書アプリを模倣した見た目の台本の録画を Vision の文字認識で通しで動かす単体テスト (DoquizTests/SampleReadingScenarioRecordingTests.swift)。
-          # 録画の合計が約 6 分あり、ほかの 2 台の 55 分の上限に足さないため、別の台で動かす。
+          # 録画を取り出して Vision に流すのに 25 本で約 29 分かかり (run 47668371061)、ほかの 2 台の 55 分の上限に足さないため、別の台で動かす。
           - scenario-recordings
     env:
       # 時間のかかる UI テストの class。2 台の所要時間が近くなるように選ぶ。

@@ -154,7 +154,10 @@
                     let recordingStarted = sampleReadingRecordingStartedSignal()
                     // 合図の末尾を台本の名前にするのは、録画の workflow がこの末尾からファイルの名前を作るため
                     sampleReadingLogger.notice("sample reading opened \(recording.recordingName, privacy: .public)")
-                    await recordingStarted.wait(timeout: sampleReadingRecordingStartedTimeout)
+                    if await !recordingStarted.wait(timeout: sampleReadingRecordingStartedTimeout) {
+                        // 録画の workflow がこの行を見て、頭の欠けた録画を失敗にする (録画の workflow の外では合図が来ないため、この行が出ても問題ない)
+                        sampleReadingLogger.notice("sample reading started without recording signal \(recording.recordingName, privacy: .public)")
+                    }
                     await playScenario(recording: recording)
                 }
             }
