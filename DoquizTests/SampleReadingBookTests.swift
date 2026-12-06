@@ -26,6 +26,21 @@ import Testing
         #expect(attributedPage.attribute(NSAttributedString.Key(kCTRubyAnnotationAttributeName as String), at: 4, effectiveRange: nil) == nil)
     }
 
+    /// 本文の字が、iOS に入っている明朝 (ヒラギノ明朝 W3) のまま描かれることを確かめる。
+    ///
+    /// 入っていない名前を渡すと、`CTFontCreateWithName` は別の字 (Helvetica) を返し、明朝の本を読んだ時の文字認識を確かめられなくなるため。
+    @Test(arguments: SampleReadingWritingDirection.allCases)
+    func 本文の字が明朝で描かれる(writingDirection: SampleReadingWritingDirection) throws {
+        #expect(
+            CTFontCopyPostScriptName(
+                try #require(
+                    sampleReadingAttributedPage(pageMarkup: "灯台の｜岬《みさき》に", writingDirection: writingDirection, showsRuby: true)
+                        .attribute(NSAttributedString.Key(kCTFontAttributeName as String), at: 0, effectiveRange: nil)
+                ) as! CTFont
+            ) as String == "HiraMinProN-W3"
+        )
+    }
+
     /// ルビを付けない時は、描く文字列が正解の本文と同じで、どこにもルビが付かないことを確かめる。
     @Test func ルビを付けない時はルビが付かない() {
         let attributedPage = sampleReadingAttributedPage(pageMarkup: "灯台の｜岬《みさき》に", writingDirection: .horizontal, showsRuby: false)
