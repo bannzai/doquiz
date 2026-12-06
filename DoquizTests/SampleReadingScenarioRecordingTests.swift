@@ -58,8 +58,9 @@ func sampleReadingScenarioFirstSceneText(recording: SampleReadingScenarioRecordi
     case .library:
         sampleReadingLibraryHeaderLines[0]
     default:
-        // 本文の最初のページを開く場面 (めくる形の 1 ページ目・スクロールの先頭) は、本文の最初のブロック (章の見出し) を出す
-        sampleReadingAppBodyBlocks(book: recording.book).first?.text ?? ""
+        // 本文の最初のページを開く場面 (めくる形の 1 ページ目・スクロールの先頭) は、本文の最初の 2 つのブロック (章の見出しと最初の段落) を出す。
+        // 見出しだけで比べると、短い見出しの 1 字の読み違い (「第5章」を「男5草」。CI の run 47664658011) で、頭が欠けていない録画を欠けたと判定した
+        sampleReadingAppBodyBlocks(book: recording.book).prefix(2).map(\.text).joined(separator: "\n")
     }
 }
 
