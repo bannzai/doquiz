@@ -1,5 +1,6 @@
 #if DEBUG
     import Foundation
+    import notify
 
     /// 録画の workflow (`.github/workflows/sample-reading-recording.yml`) が、録画を始めた時に iOS Simulator の中へ送る Darwin notification の名前。
     /// workflow は `xcrun simctl spawn <端末> notifyutil -p <この名前>` で送る。
