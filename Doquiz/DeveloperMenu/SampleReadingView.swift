@@ -28,12 +28,6 @@
         @State private var showsPageNumber = true
         /// 見本の本を読んでいる間か。
         @State private var isReading = false
-        /// 開いている、読書アプリを模倣した見た目の画面。開いていない時は nil。
-        @State private var appLookPresentation: SampleReadingAppLookPresentation?
-        /// 読書アプリを模倣した見た目で読む本。最初はビジネス書 (見本の本の一覧の先頭)。
-        @State private var appBook = sampleReadingBusinessBook
-        /// 台本を全部続けて再生している並べ方。再生していない時は nil。
-        @State private var scenarioSequenceLayout: SampleReadingAppLayout?
 
         var body: some View {
             List {
@@ -89,6 +83,37 @@
                     .accessibilityIdentifier("sample_reading_start")
                 }
                 Section {
+                    // 見た目と台本のボタン (約 40 個) は別の画面に置く。この画面に並べると、見本の本を読む画面を開いている間も UI テストが
+                    // 画面の要素を問い合わせるたびに数え直し、見本の本を最後のページまでめくる UI テストが 132〜174 秒から 239 秒、
+                    // ボタンを 6 個足すと 500 秒を超えて録画の待ちの上限を過ぎた (run 47541867721・47656641193。ボタンの数が原因というのは、
+                    // この 2 回の所要時間からの見立て)
+                    NavigationLink {
+                        SampleReadingAppLookListView()
+                    } label: {
+                        Text(verbatim: "読書アプリを模倣した見た目と台本")
+                    }
+                    .accessibilityIdentifier("sample_reading_app_looks_entrance")
+                }
+            }
+            .navigationTitle(Text(verbatim: "見本の読書の画面"))
+            .fullScreenCover(isPresented: $isReading) {
+                SampleReadingView(book: book, writingDirection: writingDirection, showsRuby: showsRuby, showsPageNumber: showsPageNumber)
+            }
+        }
+    }
+
+    /// 読書アプリを模倣した見た目で読む画面と、台本を再生する画面を開く一覧。見本の読書の画面の設定から開く。
+    struct SampleReadingAppLookListView: View {
+        /// 開いている、読書アプリを模倣した見た目の画面。開いていない時は nil。
+        @State private var appLookPresentation: SampleReadingAppLookPresentation?
+        /// 読書アプリを模倣した見た目で読む本。最初はビジネス書 (見本の本の一覧の先頭)。
+        @State private var appBook = sampleReadingBusinessBook
+        /// 台本を全部続けて再生している並べ方。再生していない時は nil。
+        @State private var scenarioSequenceLayout: SampleReadingAppLayout?
+
+        var body: some View {
+            List {
+                Section {
                     Picker(selection: $appBook) {
                         ForEach(sampleReadingAppBooks, id: \.self) { book in
                             Text(verbatim: book.title).tag(book)
@@ -133,10 +158,7 @@
                     Text(verbatim: "doquiz から読書アプリへ移って読み\ndoquiz に戻るまでを自動で再生する")
                 }
             }
-            .navigationTitle(Text(verbatim: "見本の読書の画面"))
-            .fullScreenCover(isPresented: $isReading) {
-                SampleReadingView(book: book, writingDirection: writingDirection, showsRuby: showsRuby, showsPageNumber: showsPageNumber)
-            }
+            .navigationTitle(Text(verbatim: "読書アプリを模倣した見た目"))
             .fullScreenCover(item: $scenarioSequenceLayout) { layout in
                 SampleReadingScenarioSequenceView(recordings: sampleReadingScenarioRecordings.filter { $0.look.layout == layout })
             }

@@ -73,11 +73,24 @@ final class SampleReadingTests: XCTestCase {
         return app
     }
 
-    /// 見本の読書の設定の画面で、読書アプリを模倣した見た目のボタン (accessibility identifier が `identifier`) を、画面に出るまで送ってから押す。
+    /// アプリを起動し、見本の読書の設定の画面から、読書アプリを模倣した見た目と台本の一覧を開いて、起動したアプリを返す。
+    @MainActor
+    private func launchAppAndOpenAppLookList() -> XCUIApplication {
+        let app = launchAppAndOpenSampleReadingSettings()
+        XCTAssertTrue(app.buttons["sample_reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        // 一覧への入口は設定の一覧の一番下にあり、最初は画面の外にあるため、出るまで送る (回数は開発者メニューと同じ)
+        for _ in 0..<10 where !app.buttons["sample_reading_app_looks_entrance"].isHittable {
+            app.swipeUp()
+        }
+        app.buttons["sample_reading_app_looks_entrance"].tap()
+        XCTAssertTrue(app.buttons["sample_reading_app_book"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        return app
+    }
+
+    /// 読書アプリを模倣した見た目と台本の一覧で、ボタン (accessibility identifier が `identifier`) を、画面に出るまで送ってから押す。
     @MainActor
     private func tapAppLookButton(app: XCUIApplication, identifier: String) {
-        XCTAssertTrue(app.buttons["sample_reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
-        // 見た目のボタンは設定の一覧の一番下の section にあり、最初は画面の外にあるため、出るまで送る (回数は開発者メニューと同じ)
+        // 台本のボタンは一覧の下の方にあり、最初は画面の外にあるため、出るまで送る (回数は開発者メニューと同じ)
         for _ in 0..<10 where !app.buttons[identifier].isHittable {
             app.swipeUp()
         }
@@ -233,7 +246,7 @@ final class SampleReadingTests: XCTestCase {
     /// それぞれの読書の画面とメニューの画面を添付し、めくる形の見た目は 1 ページ送った画面も添付する。
     @MainActor
     func test読書アプリを模倣した全部の見た目を開ける() {
-        let app = launchAppAndOpenSampleReadingSettings()
+        let app = launchAppAndOpenAppLookList()
         for appLookID in appLookIDs {
             openAppLook(app: app, appLookID: appLookID, turnsPage: !appLookID.hasPrefix("scrolling"))
         }
@@ -242,11 +255,7 @@ final class SampleReadingTests: XCTestCase {
     /// 読む本を技術書に替えて、並べ方ごとに 1 つの見た目で開ける (英字と数字の多い本文が、横書き・スクロール・縦書きのどれでも出る)。
     @MainActor
     func test技術書を並べ方ごとの見た目で開ける() {
-        let app = launchAppAndOpenSampleReadingSettings()
-        XCTAssertTrue(app.buttons["sample_reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
-        for _ in 0..<10 where !app.buttons["sample_reading_app_book"].isHittable {
-            app.swipeUp()
-        }
+        let app = launchAppAndOpenAppLookList()
         app.buttons["sample_reading_app_book"].tap()
         XCTAssertTrue(app.buttons["APIとつきあう技術"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["APIとつきあう技術"].tap()
@@ -261,7 +270,7 @@ final class SampleReadingTests: XCTestCase {
     /// 再生中は画面の要素を問い合わせない (アニメーションの終わりを待つ問い合わせが、台本の速いめくりの間に詰まらないようにするため)。
     @MainActor
     private func playAppLookScenarios(layout: String) {
-        let app = launchAppAndOpenSampleReadingSettings()
+        let app = launchAppAndOpenAppLookList()
         tapAppLookButton(app: app, identifier: "sample_reading_scenarios_\(layout)")
         // 1200 秒は、最も多い並べ方 (めくる形の 8 本で、台本の合計が約 5 分) に、台本の間の 2 秒と runner の遅れの余裕を十分に足した長さ
         XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 1200))
@@ -288,11 +297,11 @@ final class SampleReadingTests: XCTestCase {
         playAppLookScenarios(layout: "verticalPaged")
     }
 
-    /// 台本を 1 本だけ開くと、最後まで再生し終えた後に閉じるボタンが出て、閉じると設定の一覧に戻る (台本を続けて再生する画面を通らない経路)。
+    /// 台本を 1 本だけ開くと、最後まで再生し終えた後に閉じるボタンが出て、閉じると見た目と台本の一覧に戻る (台本を続けて再生する画面を通らない経路)。
     /// 台本は、本文が 1 画面と少しで最も早く終わる、技術書をスクロールの形で 1 ページずつ読む台本。
     @MainActor
     func test台本を1本だけ再生して閉じられる() {
-        let app = launchAppAndOpenSampleReadingSettings()
+        let app = launchAppAndOpenAppLookList()
         let scenarioButtonIdentifier = "sample_reading_scenario_scenario-steadyRead-api-scrolling-black-gothic-15"
         tapAppLookButton(app: app, identifier: scenarioButtonIdentifier)
         // 120 秒は、この台本 (約 10 秒) と終わりの合図の後の 2 秒に、runner の遅れの余裕を足した長さ
