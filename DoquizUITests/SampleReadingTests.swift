@@ -229,7 +229,7 @@ final class SampleReadingTests: XCTestCase {
         app.buttons["sample_reading_look_close"].tap()
     }
 
-    /// 読書アプリを模倣した 13 の見た目 (並べ方 3 つ × 背景 5 つ × 字の形 2 つ × 文字の大きさ 14〜21pt から選んだもの) を、どれも開発者メニューから開ける。
+    /// 読書アプリを模倣した見た目 (`appLookIDs`) を、どれも開発者メニューから開ける。
     /// それぞれの読書の画面とメニューの画面を添付し、めくる形の見た目は 1 ページ送った画面も添付する。
     @MainActor
     func test読書アプリを模倣した全部の見た目を開ける() {

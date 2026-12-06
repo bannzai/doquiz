@@ -82,6 +82,11 @@
             }
         }
 
+        /// 本文の文字の色。めくる形の本文 (CoreText) とスクロールの形の本文・本の名前 (SwiftUI) の両方がこの色を使う。
+        var textColor: CGColor {
+            CGColor(red: textColorComponents.red, green: textColorComponents.green, blue: textColorComponents.blue, alpha: 1)
+        }
+
         /// 本文の文字の色 (赤・緑・青を 0 から 1 で)。
         var textColorComponents: (red: Double, green: Double, blue: Double) {
             switch self {
@@ -292,9 +297,6 @@
     /// `pageMarkup` を、`look` の見た目で読書の画面に描く文字列にして返す。見出しと太字は太い字、脚注は小さい字にする。
     func sampleReadingAppAttributedPage(pageMarkup: String, look: SampleReadingAppLook) -> NSAttributedString {
         let page = NSMutableAttributedString()
-        let textColor = CGColor(
-            red: look.theme.textColorComponents.red, green: look.theme.textColorComponents.green, blue: look.theme.textColorComponents.blue, alpha: 1
-        )
         for (lineIndex, markupLine) in pageMarkup.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
             let line = sampleReadingAppBookLine(markupLine: String(markupLine))
             let fontSize = look.fontSize * sampleReadingAppFontScale(lineKind: line.kind)
@@ -312,7 +314,7 @@
                             NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName(
                                 sampleReadingAppFontName(typeface: look.typeface, lineKind: line.kind, segmentIndex: segmentIndex) as CFString, fontSize, nil
                             ),
-                            NSAttributedString.Key(kCTForegroundColorAttributeName as String): textColor,
+                            NSAttributedString.Key(kCTForegroundColorAttributeName as String): look.theme.textColor,
                             NSAttributedString.Key(kCTVerticalFormsAttributeName as String): look.layout.writingDirection == .vertical,
                             .paragraphStyle: paragraphStyle,
                         ]

@@ -1,6 +1,14 @@
 #if DEBUG
     import SwiftUI
 
+    /// スクロールの形の見た目の、画面の高さと送れる量の最大 (本文の高さから画面の高さを引いた値。点)。
+    struct SampleReadingScrollGeometry: Equatable {
+        /// 画面 (スクロールの見える範囲) の高さ。
+        let screenHeight: CGFloat
+        /// 送れる量の最大。
+        let maxScrollOffset: CGFloat
+    }
+
     /// 開発者メニューから開く、読書アプリを模倣した見た目の画面の開き方。
     enum SampleReadingAppLookPresentation: Identifiable {
         /// 見た目 `look` で本 `book` を、触ってめくる・スクロールして読む。
@@ -46,8 +54,8 @@
         @State private var pageIndex = 0
         /// スクロールの形の見た目で送った位置。
         @State private var scrollPosition = ScrollPosition(edge: .top)
-        /// スクロールの形の見た目の、画面の高さと、送れる量の最大 (本文の高さから画面の高さを引いた値)。台本の送る量を点に直すために持つ。
-        @State private var scrollGeometry: [CGFloat] = [0, 0]
+        /// スクロールの形の見た目の、画面の高さと送れる量の最大。台本の送る量を点に直すために持つ。
+        @State private var scrollGeometry = SampleReadingScrollGeometry(screenHeight: 0, maxScrollOffset: 0)
         /// 台本を最後まで再生し終えたか。終えると閉じるボタンを出す。
         @State private var isScenarioFinished = false
         /// 画面を閉じる操作。
@@ -102,6 +110,8 @@
                 case .readingAppMenu:
                     SampleReadingAppMenuOverlay(
                         bookTitle: book.title,
+                        // スクロールの形は送った位置から進み具合を求めず、真ん中の 0.5 に固定する。進み具合の棒は本文でない表示の飾りで、
+                        // 比べる行 (`sampleReadingReadingAppMenuLines`) に入れておらず、値が台本の位置と合わなくても比べ方に影響しないため
                         progress: look.layout == .scrolling ? 0.5 : Double(pageIndex + 1) / Double(book.pageMarkups.count)
                     ) {
                         dismiss()
@@ -158,7 +168,7 @@
 
         /// 本文の文字の色。
         private var textColor: Color {
-            Color(red: look.theme.textColorComponents.red, green: look.theme.textColorComponents.green, blue: look.theme.textColorComponents.blue)
+            Color(cgColor: look.theme.textColor)
         }
 
         /// 背景の色。
@@ -259,8 +269,10 @@
                 .padding(sampleReadingTextInsets)
             }
             .scrollPosition($scrollPosition)
-            .onScrollGeometryChange(for: [CGFloat].self) { geometry in
-                [geometry.containerSize.height, max(0, geometry.contentSize.height - geometry.containerSize.height)]
+            .onScrollGeometryChange(for: SampleReadingScrollGeometry.self) { geometry in
+                SampleReadingScrollGeometry(
+                    screenHeight: geometry.containerSize.height, maxScrollOffset: max(0, geometry.contentSize.height - geometry.containerSize.height)
+                )
             } action: { _, newScrollGeometry in
                 scrollGeometry = newScrollGeometry
             }
@@ -285,7 +297,7 @@
             var hasReachedScrollEnd = false
             for step in recording.steps {
                 if sampleReadingScenarioSkipsScrollStep(
-                    step: step, hasReachedScrollEnd: hasReachedScrollEnd, screenHeight: scrollGeometry[0], maxScrollOffset: scrollGeometry[1]
+                    step: step, hasReachedScrollEnd: hasReachedScrollEnd, screenHeight: scrollGeometry.screenHeight, maxScrollOffset: scrollGeometry.maxScrollOffset
                 ) {
                     continue
                 }
@@ -293,8 +305,8 @@
                 withAnimation(.easeInOut(duration: 0.35)) {
                     showScenarioStep(step: step)
                 }
-                if case .scroll(let screens) = step.scene, scrollGeometry[0] > 0 {
-                    hasReachedScrollEnd = screens * scrollGeometry[0] >= scrollGeometry[1]
+                if case .scroll(let screens) = step.scene, scrollGeometry.screenHeight > 0 {
+                    hasReachedScrollEnd = screens * scrollGeometry.screenHeight >= scrollGeometry.maxScrollOffset
                 }
                 guard (try? await Task.sleep(for: .seconds(step.seconds))) != nil else { return }
             }
@@ -318,7 +330,7 @@
             case .pageTurn(let from, _, _):
                 pageIndex = from
             case .scroll(let screens):
-                scrollPosition.scrollTo(y: min(screens * scrollGeometry[0], scrollGeometry[1]))
+                scrollPosition.scrollTo(y: min(screens * scrollGeometry.screenHeight, scrollGeometry.maxScrollOffset))
             case .scrollEnd:
                 scrollPosition.scrollTo(edge: .bottom)
             case .doquizBook, .screenRecordingPrompt, .homeScreen, .library, .doquizReturn:
@@ -373,9 +385,7 @@
             displaySegment.font = Font.custom(
                 sampleReadingAppFontName(typeface: look.typeface, lineKind: line.kind, segmentIndex: segmentIndex), fixedSize: fontSize
             )
-            displaySegment.foregroundColor = Color(
-                red: look.theme.textColorComponents.red, green: look.theme.textColorComponents.green, blue: look.theme.textColorComponents.blue
-            )
+            displaySegment.foregroundColor = Color(cgColor: look.theme.textColor)
             displayLine.append(displaySegment)
         }
         return displayLine

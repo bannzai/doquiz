@@ -117,6 +117,12 @@
         } + [SampleReadingScenarioStep(scene: .scrollEnd, overlay: nil, seconds: 4)]
     }
 
+    /// スクロールの形で、止まる所 1 つに止まる秒数。
+    ///
+    /// 1.5 秒にしたのは、取り込みが 1 秒ごとに画面を取り出す (`readingPauseAfterEachImage`) ため、スクロールの動き (0.35 秒) が終わった後に
+    /// 1 秒以上止まり (1.5 - 0.35 = 1.15)、止まる所ごとに落ち着いた画面が 1 枚は取り込まれるようにするため。
+    nonisolated let sampleReadingScrollStopSeconds = 1.5
+
     /// 読書の前の画面 (doquiz の本の画面 → 画面収録の案内 → おやすみモードの通知が出たホーム画面 → 本の一覧) の歩。
     /// 最初の歩を 4 秒にするのは、録画の workflow が合図のログを見てから録画を始めるまでの遅れ (1〜2 秒。`DoquizUITests/SampleReadingTests.swift` の `edgePageDwellSeconds`) の後にも最初の画面を残すため。
     nonisolated private let sampleReadingBeforeReadingSteps = [
@@ -138,23 +144,23 @@
         if layout == .scrolling {
             switch behavior {
             case .journey:
-                return sampleReadingBeforeReadingSteps + sampleReadingScrollStops(seconds: 1.5)
+                return sampleReadingBeforeReadingSteps + sampleReadingScrollStops(seconds: sampleReadingScrollStopSeconds)
                     + [SampleReadingScenarioStep(scene: .doquizReturn, overlay: nil, seconds: 4)]
             case .overlays:
-                return sampleReadingScrollStops(seconds: 1.5, overlays: SampleReadingScenarioOverlay.allCases)
+                return sampleReadingScrollStops(seconds: sampleReadingScrollStopSeconds, overlays: SampleReadingScenarioOverlay.allCases)
             case .scrollFlick, .rapidFlip:
                 // 止まる所の間に、0.4 秒だけ先へ飛んで戻る歩を挟む (速く払って行き過ぎ、読まずに戻る動き)。
                 // 3 つごとにするのは、飛ぶ歩の間に止まる所を 2 つ挟み、飛んだ後に読み直す画面を録画に入れるため。
                 // 1.6 画面先にするのは、止まる所 (0.45 画面ずつ) を 3 つ以上越え、飛んだ先の画面が前後の止まる所の画面と重ならないようにするため
                 // (1.6 - 0.45 × 2 = 0.7 で、画面の半分より多くずれる)
-                return sampleReadingScrollStops(seconds: 1.5).enumerated().flatMap { stepIndex, step -> [SampleReadingScenarioStep] in
+                return sampleReadingScrollStops(seconds: sampleReadingScrollStopSeconds).enumerated().flatMap { stepIndex, step -> [SampleReadingScenarioStep] in
                     guard case .scroll(let screens) = step.scene, stepIndex % 3 == 1 else {
                         return [step]
                     }
                     return [SampleReadingScenarioStep(scene: .scroll(screens: screens + 1.6), overlay: nil, seconds: 0.4), step]
                 }
             case .appSwitch:
-                return sampleReadingScrollStops(seconds: 1.5).enumerated().flatMap { stepIndex, step -> [SampleReadingScenarioStep] in
+                return sampleReadingScrollStops(seconds: sampleReadingScrollStopSeconds).enumerated().flatMap { stepIndex, step -> [SampleReadingScenarioStep] in
                     stepIndex == 3
                         ? [
                             SampleReadingScenarioStep(scene: .homeScreen, overlay: .messageNotification, seconds: 2.5),
@@ -165,7 +171,7 @@
                         : [step]
                 }
             case .steadyRead, .backAndForth, .halfTurn:
-                return sampleReadingScrollStops(seconds: 1.5)
+                return sampleReadingScrollStops(seconds: sampleReadingScrollStopSeconds)
             }
         }
         switch behavior {
