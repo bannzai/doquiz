@@ -22,30 +22,30 @@ func isSampleReadingFirstPageScreen(screenText: String, book: SampleReadingBook)
 /// 録画は 2 ページ目から始まり、その録画を使うテストと品質チェックが、1 ページ目の欠けを本文の抽出の誤りとして数える (issue #173)。
 @MainActor struct SampleReadingRecordingFirstPageTests {
     /// どの見本の本の録画も、最初に取り出した画面が 1 ページ目を写している。
-    @Test(arguments: sampleReadingRecordings.map { ($0.book.id, $0.writingDirection) })
-    func 録画の最初の画面が1ページ目(bookID: String, writingDirection: SampleReadingWritingDirection) async throws {
-        let book = try #require(sampleReadingBooks.first { $0.id == bookID })
-        var images = try await VideoScreenCapture(
-            videoURL: try sampleReadingRecordingURL(book: book, writingDirection: writingDirection), frameInterval: readingPauseAfterEachImage
-        )
-        .start()
-        .makeAsyncIterator()
-        // 先に取り出してから #require に渡す (#require の中で await を使わないため)
-        let firstImage = try await images.next()
-        let firstText = try await VisionPageTextExtractor().extractPageText(image: try #require(firstImage))
-        #expect(
-            isSampleReadingFirstPageScreen(screenText: firstText, book: book),
-            "\(sampleReadingRecordingFileName(bookID: bookID, writingDirection: writingDirection)) の最初の画面: \(firstText)"
-        )
+    ///
+    /// 録画の一覧を `@Test(arguments:)` に渡さず中で回すのは、一覧が main actor の定数で、引数は main actor の外で読まれるため。
+    @Test func 録画の最初の画面が1ページ目() async throws {
+        for (book, writingDirection) in sampleReadingRecordings {
+            let fileName = sampleReadingRecordingFileName(bookID: book.id, writingDirection: writingDirection)
+            var images = try await VideoScreenCapture(
+                videoURL: try sampleReadingRecordingURL(book: book, writingDirection: writingDirection), frameInterval: readingPauseAfterEachImage
+            )
+            .start()
+            .makeAsyncIterator()
+            // 先に取り出してから #require に渡す (#require の中で await を使わないため)
+            let firstImage = try await images.next()
+            let firstText = try await VisionPageTextExtractor().extractPageText(image: try #require(firstImage, "\(fileName) から画面を取り出せなかった"))
+            #expect(isSampleReadingFirstPageScreen(screenText: firstText, book: book), "\(fileName) の最初の画面: \(firstText)")
+        }
     }
 
     /// どの見本の本でも、1 ページ目の正解の文は 1 ページ目の画面とみなし、2 ページ目の正解の文 (頭が欠けた録画の最初の画面) はみなさない
     /// (判定が、頭の欠けた録画を見つけられることの確認)。
-    @Test(arguments: sampleReadingBooks.map(\.id))
-    func 二ページ目の画面は一ページ目とみなさない(bookID: String) throws {
-        let book = try #require(sampleReadingBooks.first { $0.id == bookID })
-        let pages = sampleReadingPages(book: book)
-        #expect(isSampleReadingFirstPageScreen(screenText: sampleReadingCorrectPageText(pageMarkup: pages[0].markup), book: book))
-        #expect(!isSampleReadingFirstPageScreen(screenText: sampleReadingCorrectPageText(pageMarkup: pages[1].markup), book: book))
+    @Test func 二ページ目の画面は一ページ目とみなさない() {
+        for book in sampleReadingBooks {
+            let pages = sampleReadingPages(book: book)
+            #expect(isSampleReadingFirstPageScreen(screenText: sampleReadingCorrectPageText(pageMarkup: pages[0].markup), book: book), "\(book.id)")
+            #expect(!isSampleReadingFirstPageScreen(screenText: sampleReadingCorrectPageText(pageMarkup: pages[1].markup), book: book), "\(book.id)")
+        }
     }
 }
