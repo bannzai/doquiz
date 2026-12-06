@@ -326,7 +326,8 @@
     nonisolated let sampleReadingScenarioBriefPageSeconds = 1.0
 
     /// 台本の歩 `steps` で、続けて開いていた秒数の最も長いものが `sampleReadingScenarioBriefPageSeconds` 未満のページの位置。
-    /// めくりかけて止めた歩と、ページに重ねた表示の切り替わりは、そのページを開いたまま続いているとみなす (めくりかけの歩は、どちらのページを開いた時間にも数えない)。
+    /// 同じページを開いた歩が続く時 (重ねた表示の切り替わり) は、秒数を足して 1 つの続きとみなす。ページでない歩 (めくりかけて止めた歩・別のアプリの画面) を挟むと続きを切り、
+    /// めくりかけの歩は、どちらのページを開いた時間にも数えない。
     nonisolated func sampleReadingScenarioBriefPageIndices(steps: [SampleReadingScenarioStep]) -> Set<Int> {
         var longestSeconds: [Int: Double] = [:]
         var previousPageIndex: Int?

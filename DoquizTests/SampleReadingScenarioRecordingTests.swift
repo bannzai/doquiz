@@ -150,21 +150,19 @@ func sampleReadingScenarioRecordingComparison(
 
 /// 読み方 `behavior` の台本の録画で、比べた本文のブロックのうち取り込んだページに残る割合の下限。
 ///
-/// 値は、CI の run 47548939947 で 19 本の録画を流した実測の、読み方ごとの最小値から 0.1 ほど下げた値
-/// (同じ録画を流しても runner によって文字認識が少し揺れることを見込むため。最小値: 読書の前後 0.875・速くめくる 0.692・1 ページずつ 0.913・
-/// 進んで戻る 1.0・メニューや通知 0.957・めくりかけ 0.875・別のアプリに移る 0.696・速く払う 1.0)。
+/// 値は、録画の頭の欠けを直した 25 本を CI で流した実測 (run 47668371061) の、読み方ごとの最小値から 0.1 ほど下げた値
+/// (同じ録画を流しても runner によって文字認識が少し揺れることを見込むため。最小値: 読書の前後 0.84・1 ページずつ 0.84・1 秒強でめくる 0.88・
+/// メニューや通知 0.96・めくりかけ 0.96・速くめくる 1.0・進んで戻る 1.0・別のアプリに移る 1.0・速く払う 1.0)。
 /// 実測が下限より下がった時は、録画か本文の抽出のどちらかが変わったため、合わない所の一覧を読んで原因を確かめる。
 func sampleReadingScenarioRecallLowerBound(behavior: SampleReadingScenarioBehavior) -> Double {
     switch behavior {
-    case .journey, .halfTurn:
+    case .journey, .steadyRead:
+        0.7
+    case .moderateFlip:
         0.75
-    case .rapidFlip, .appSwitch, .moderateFlip:
-        0.6
-    case .steadyRead:
-        0.8
-    case .overlays:
+    case .overlays, .halfTurn:
         0.85
-    case .backAndForth, .scrollFlick:
+    case .rapidFlip, .backAndForth, .appSwitch, .scrollFlick:
         0.9
     }
 }

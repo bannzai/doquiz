@@ -185,7 +185,8 @@
                     pagedReader
                 }
                 VStack {
-                    // 上端の本の名前と下端のページ番号は、本文の抽出が上端と下端の帯 (`nonBodyBandHeight`) に置かれた行として扱う位置に出す
+                    // 上端の本の名前と下端のページ番号は、電子書籍のアプリと同じく上端と下端の帯 (`nonBodyBandHeight`) の中に出す。
+                    // 本文の抽出がその帯で除くのは数字の形の行 (ページ番号・時刻) だけで、本の名前は除かない (`isNonBodyLine`)
                     Text(verbatim: book.title)
                         .font(.caption)
                         .padding(.top, 4)

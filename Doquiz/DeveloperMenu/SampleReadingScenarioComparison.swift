@@ -173,6 +173,29 @@
         return Double(bigrams.intersection(otherBigrams).count) / Double(bigrams.count)
     }
 
+    /// 本文でない表示のまとまり `groups` の行のうち、取り込んだページに残ったかを比べる行 (まとまりと行の組。まとまりの順・行の順)。
+    ///
+    /// 比べないのは、2 字に満たない行と、本文 (2 字の並び `bodyBigrams`) に下限以上重なる行 (本文と見分けられないため) と、
+    /// ほかのまとまりの行の一部に下限以上重なる行 (ホーム画面の「設定」と通知の「設定から変更できます。」のように、どちらの表示から残ったかを見分けられないため。
+    /// CodeRabbit の代わりのレビューの指摘)。同じ行がほかのまとまりにもそのまま出る時 (本の名前など) は、その行の重なりは数えない。
+    func sampleReadingComparedNonBodyLines(
+        groups: [SampleReadingNonBodyLineGroup], bodyBigrams: Set<String>
+    ) -> [(group: SampleReadingNonBodyLineGroup, line: String)] {
+        groups.flatMap { group in
+            group.lines.filter { line in
+                !sampleReadingBigrams(text: line).isEmpty
+                    && sampleReadingBigramCoverage(text: line, otherBigrams: bodyBigrams) < sampleReadingBigramCoverageLowerBound
+                    && sampleReadingBigramCoverage(
+                        text: line,
+                        otherBigrams: sampleReadingBigrams(
+                            text: groups.filter { $0 != group }.flatMap(\.lines).filter { $0 != line }.joined(separator: "\n")
+                        )
+                    ) < sampleReadingBigramCoverageLowerBound
+            }
+            .map { (group: group, line: $0) }
+        }
+    }
+
     /// 録画を流して取り込んだページの文 `capturedPageTexts` (取り込んだ順) と除いた画面 `excludedScreens` を、正解と比べる。
     ///
     /// - 本文のブロック `bodyBlocks` のうち、台本が開いたページ `openedPageIndices` のものを、取り込んだページの全部をつないだ文に
@@ -180,7 +203,8 @@
     ///   (スクロールの形では、1 つのブロックが 2 つの画面にまたがって取り込まれるため、ページごとではなく全部で比べる)。
     ///   残らなかったブロックは、除いた画面のどれかに下限以上重なればその理由を付けて、合わない所にする。`briefPageIndices` のページのブロックは合わない所にせず、残ったかだけを返す
     /// - 本文でない表示の行 `nonBodyLineGroups` は、取り込んだページのどれかに下限以上重なれば残ったとみなし、合わない所にする。
-    ///   本文に出る行 (本文の全部に下限以上重なる行) と、2 字に満たない行は、本文と見分けられないため比べない
+    ///   本文に出る行 (本文の全部に下限以上重なる行) と、2 字に満たない行は、本文と見分けられないため比べない。
+    ///   ほかの表示の行の一部に重なる行も、どちらの表示から残ったかを見分けられないため比べない (同じ行がほかの表示にもそのまま出る時は比べる)
     func sampleReadingScenarioComparison(
         bodyBlocks: [(pageIndex: Int, text: String)],
         openedPageIndices: Set<Int>,
@@ -215,25 +239,20 @@
                 )
             }
         }
-        for group in nonBodyLineGroups {
-            for line in group.lines
-            where !sampleReadingBigrams(text: line).isEmpty
-                && sampleReadingBigramCoverage(text: line, otherBigrams: bodyBigrams) < sampleReadingBigramCoverageLowerBound
-            {
-                let capturedPageNumbers = capturedPageBigrams.indices.filter {
-                    sampleReadingBigramCoverage(text: line, otherBigrams: capturedPageBigrams[$0]) >= sampleReadingBigramCoverageLowerBound
-                }
-                .map { $0 + 1 }
-                if !capturedPageNumbers.isEmpty {
-                    mismatches.append(
-                        .nonBodyLineRemained(
-                            groupName: group.name,
-                            line: line,
-                            capturedPageNumbers: capturedPageNumbers,
-                            isExcludedByDoquizStateInApp: group.isExcludedByDoquizStateInApp
-                        )
+        for (group, line) in sampleReadingComparedNonBodyLines(groups: nonBodyLineGroups, bodyBigrams: bodyBigrams) {
+            let capturedPageNumbers = capturedPageBigrams.indices.filter {
+                sampleReadingBigramCoverage(text: line, otherBigrams: capturedPageBigrams[$0]) >= sampleReadingBigramCoverageLowerBound
+            }
+            .map { $0 + 1 }
+            if !capturedPageNumbers.isEmpty {
+                mismatches.append(
+                    .nonBodyLineRemained(
+                        groupName: group.name,
+                        line: line,
+                        capturedPageNumbers: capturedPageNumbers,
+                        isExcludedByDoquizStateInApp: group.isExcludedByDoquizStateInApp
                     )
-                }
+                )
             }
         }
         return SampleReadingScenarioComparison(

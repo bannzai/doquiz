@@ -5,7 +5,7 @@ name: sample-reading-recording
 # 録画は DoquizTests/SampleReadingRecordings/ に置く。録画から問いまでを通しで動かすテスト (DoquizTests/SampleReadingPipelineTests.swift) は
 # このアプリのために書いた本 (misaki) の録画を、品質チェック (documents/quality-check-macos.md) は見本の本の録画 (sampleReadingRecordings) の全部を使う:
 #   gh run download <run ID> -n sample-reading-recordings -D tmp/sample-reading-recordings
-#   cp tmp/sample-reading-recordings/sample-reading-*.mp4 DoquizTests/SampleReadingRecordings/
+#   find tmp/sample-reading-recordings -name 'sample-reading-*.mp4' ! -name 'sample-reading-scenario-*' -exec cp {} DoquizTests/SampleReadingRecordings/ \;
 # めくる操作は DoquizUITests/SampleReadingTests.swift、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
 # 読書アプリを模倣した見た目の台本 (Doquiz/DeveloperMenu/SampleReadingScenario.swift の sampleReadingScenarioRecordings) も同じ合図で 1 本ずつ録画し、
 # sample-reading-scenario-<読み方>-<本>-<見た目>.mp4 になる。この録画は、録画を正解と比べるテスト (DoquizTests/SampleReadingScenarioRecordingTests.swift) だけが使い、品質チェックは使わない。
