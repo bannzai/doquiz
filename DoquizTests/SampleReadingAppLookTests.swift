@@ -215,7 +215,7 @@ import Testing
 
     /// 録画する台本の一覧は、名前が重ならず、どの見た目もどの読み方も 1 回以上使い、どの並べ方にも読書の前後を通す台本と、どちらの本もある。
     @Test func 録画する台本は見た目と読み方と本をすべて使う() {
-        #expect(sampleReadingScenarioRecordings.count == 19)
+        #expect(sampleReadingScenarioRecordings.count == 25)
         #expect(Set(sampleReadingScenarioRecordings.map(\.recordingName)).count == sampleReadingScenarioRecordings.count)
         #expect(Set(sampleReadingScenarioRecordings.map(\.look)) == Set(sampleReadingAppLooks))
         #expect(Set(sampleReadingScenarioRecordings.map(\.behavior)) == Set(SampleReadingScenarioBehavior.allCases))
@@ -507,5 +507,20 @@ import Testing
         }
         #expect(steps[..<homeIndex].contains(where: isReading))
         #expect(steps[(homeIndex + 1)...].contains(where: isReading))
+    }
+
+    /// 1 秒強でめくる読み方は、最初と最後のページを 4 秒、間のページを 1.4 秒ずつ開き、どのページも 1 秒未満しか開かなかったページにならない。
+    @Test func 一秒強でめくる読み方はどのページも比べる対象に入る() {
+        let steps = sampleReadingScenarioSteps(layout: .paged, pageCount: 7, behavior: .moderateFlip)
+        #expect(steps.map(\.seconds) == [4, 1.4, 1.4, 1.4, 1.4, 1.4, 4])
+        #expect(sampleReadingScenarioBriefPageIndices(steps: steps).isEmpty)
+    }
+
+    /// 録画が始まった合図 (Darwin notification) を受け取ると true を返し、来ないまま上限が過ぎると false を返す。
+    @Test func 録画が始まった合図を待つ() async {
+        let signal = sampleReadingRecordingStartedSignal()
+        notify_post(sampleReadingRecordingStartedNotificationName)
+        #expect(await signal.wait(timeout: .seconds(10)))
+        #expect(await !sampleReadingRecordingStartedSignal().wait(timeout: .milliseconds(200)))
     }
 }

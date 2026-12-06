@@ -67,6 +67,8 @@
         case appSwitch
         /// スクロールの形で、速く払って先へ飛んで戻ることを混ぜて読む。
         case scrollFlick
+        /// 1 ページ 1 秒を少し超える速さで、最後まで続けてめくる (owner の「パラパラめくった」に近く、1 秒未満のページとして比べる対象から外れない速さ)。
+        case moderateFlip
 
         /// 開発者メニューに出す名前。
         var displayName: String {
@@ -87,6 +89,8 @@
                 "途中で別のアプリに移る"
             case .scrollFlick:
                 "速く払って飛ぶ"
+            case .moderateFlip:
+                "1 秒強でめくる"
             }
         }
     }
@@ -170,7 +174,7 @@
                         ]
                         : [step]
                 }
-            case .steadyRead, .backAndForth, .halfTurn:
+            case .steadyRead, .backAndForth, .halfTurn, .moderateFlip:
                 return sampleReadingScrollStops(seconds: sampleReadingScrollStopSeconds)
             }
         }
@@ -188,6 +192,10 @@
                 + [sampleReadingPageStep(pageIndex: 1, seconds: 4)]
         case .steadyRead, .scrollFlick:
             return (0...lastPageIndex).map { sampleReadingPageStep(pageIndex: $0, seconds: $0 == 0 || $0 == lastPageIndex ? 4 : 2.5) }
+        case .moderateFlip:
+            // 1.4 秒は、めくる動き (0.35 秒) が終わった後に 1 秒以上止まり (1.4 - 0.35 = 1.05)、1 秒ごとに取り出す画面 (`readingPauseAfterEachImage`) に
+            // 止まったページが 1 枚は入る速さのうち、いちばん速いもの (それより速いと、取り出す時点によってはページが動いている間の画面しか入らない)
+            return (0...lastPageIndex).map { sampleReadingPageStep(pageIndex: $0, seconds: $0 == 0 || $0 == lastPageIndex ? 4 : 1.4) }
         case .backAndForth:
             // 1.2 秒は、1 秒ごとに取り出す画面に 1 枚は入るが、めくる動き (0.35 秒) の途中の画面も混ざる長さ
             let pageIndices = [0] + (1...lastPageIndex).flatMap { $0 >= 2 ? [$0, $0 - 1, $0] : [$0] }
@@ -275,7 +283,9 @@
     /// 録画する台本の一覧。録画の workflow が、この順に録画する。
     ///
     /// どの並べ方にも、読書の前後を通す読み方と速くめくる (スクロールでは速く払う) 読み方を入れ、どの見た目 (`sampleReadingAppLooks`) も 1 回以上、
-    /// どの読み方も 1 回以上、どちらの本も各並べ方で 1 回以上使う。並べ方ごとに、めくる形 8 本・スクロールの形 5 本・縦書きの形 6 本の 19 本。
+    /// どの読み方も 1 回以上、どちらの本も各並べ方で 1 回以上使う。
+    /// 後ろの 6 本は、原因を 1 つに決めるための組 (読書の前後を通す録画と同じ本・同じ見た目を 1 ページずつ読む基準の録画 3 本)、
+    /// 1 秒強でめくる録画 2 本、縦書きで別のアプリに移る録画 1 本 (判断役 (Fable) の提案を owner が採った。2026-12-06)。
     nonisolated let sampleReadingScenarioRecordings: [SampleReadingScenarioRecording] = [
         (0, sampleReadingBusinessBook, SampleReadingScenarioBehavior.journey),
         (1, sampleReadingBusinessBook, .rapidFlip),
@@ -296,6 +306,12 @@
         (12, sampleReadingTechnicalBook, .overlays),
         (9, sampleReadingBusinessBook, .halfTurn),
         (10, sampleReadingTechnicalBook, .steadyRead),
+        (9, sampleReadingBusinessBook, .steadyRead),
+        (10, sampleReadingBusinessBook, .steadyRead),
+        (5, sampleReadingBusinessBook, .steadyRead),
+        (0, sampleReadingBusinessBook, .moderateFlip),
+        (9, sampleReadingBusinessBook, .moderateFlip),
+        (11, sampleReadingBusinessBook, .appSwitch),
     ].map { SampleReadingScenarioRecording(look: sampleReadingAppLooks[$0.0], book: $0.1, behavior: $0.2) }
 
     /// 本文のページを開いていた秒数の下限。これより短くしか開かなかったページは、取り込まれなくてもよいページとして、合わない所に数えない。

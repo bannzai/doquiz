@@ -44,8 +44,6 @@
         let recording: SampleReadingScenarioRecording?
         /// 台本を最後まで再生し終えた時の操作。nil の時は、閉じるボタンを出す。
         let onScenarioFinished: (() -> Void)?
-        /// 録画を始める合図を書いてから、台本の最初の歩を出し続ける秒数に足す秒数。
-        let leadInSeconds: Double
         /// 出している場面。
         @State private var scene: SampleReadingScenarioScene
         /// 場面に重ねている表示。無い時は nil。
@@ -67,15 +65,12 @@
         ///   - book: 読む本
         ///   - recording: 自動で再生する台本。無い時は nil
         ///   - onScenarioFinished: 台本を最後まで再生し終えた時の操作。nil の時は、閉じるボタンを出す
-        ///   - leadInSeconds: 録画を始める合図を書いてから、台本の最初の歩を出し続ける秒数に足す秒数。既定の 0 は、台本の最初の歩の長さだけで録画の遅れを吸収できる時
         init(
             look: SampleReadingAppLook,
             book: SampleReadingAppBook,
             recording: SampleReadingScenarioRecording?,
-            onScenarioFinished: (() -> Void)? = nil,
-            leadInSeconds: Double = 0
+            onScenarioFinished: (() -> Void)? = nil
         ) {
-            self.leadInSeconds = leadInSeconds
             self.look = look
             self.book = book
             self.recording = recording
@@ -153,14 +148,13 @@
                     .padding()
                 }
             }
-            .onAppear {
-                if let recording {
-                    // 合図の末尾を台本の名前にするのは、録画の workflow がこの末尾からファイルの名前を作るため
-                    sampleReadingLogger.notice("sample reading opened \(recording.recordingName, privacy: .public)")
-                }
-            }
             .task {
                 if let recording {
+                    // 録画が始まった合図を受け取る準備をしてから、録画を始める合図を書く (合図を書いた後に準備すると、早く来た合図を取りこぼすため)
+                    let recordingStarted = sampleReadingRecordingStartedSignal()
+                    // 合図の末尾を台本の名前にするのは、録画の workflow がこの末尾からファイルの名前を作るため
+                    sampleReadingLogger.notice("sample reading opened \(recording.recordingName, privacy: .public)")
+                    await recordingStarted.wait(timeout: sampleReadingRecordingStartedTimeout)
                     await playScenario(recording: recording)
                 }
             }
@@ -293,7 +287,6 @@
         /// スクロールの歩のうち、飛ばす歩 (`sampleReadingScenarioSkipsScrollStep`) は出さない。
         /// 画面が閉じられてタスクが取り消された時は、そこで止める。
         private func playScenario(recording: SampleReadingScenarioRecording) async {
-            guard (try? await Task.sleep(for: .seconds(leadInSeconds))) != nil else { return }
             var hasReachedScrollEnd = false
             for step in recording.steps {
                 if sampleReadingScenarioSkipsScrollStep(
@@ -357,10 +350,7 @@
                     look: recordings[recordingIndex].look,
                     book: recordings[recordingIndex].book,
                     recording: recordings[recordingIndex],
-                    onScenarioFinished: { recordingIndex += 1 },
-                    // 最初の台本だけ 8 秒足す。job で最初の録画は、合図から録画が始まるまでが約 8 秒遅れ (2 本目以降は 2〜3 秒)、
-                    // 台本の最初の 10 秒ほどが録画に入らなかったため (run 47489454404 の Recording started の時刻と台本の長さの差)
-                    leadInSeconds: recordingIndex == 0 ? 8 : 0
+                    onScenarioFinished: { recordingIndex += 1 }
                 )
                 // 台本ごとに画面の状態 (場面・ページ・スクロールの位置) を作り直すため
                 .id(recordingIndex)
