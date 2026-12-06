@@ -1,0 +1,129 @@
+{
+  "recordings": [
+    {
+      "name": "sample-reading-scenario-appSwitch-api-paged-sepia-mincho-18.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "06cdfe5d4bb9c59da66a19b9f8e6de7d8d6a48ca1219aff741627b0428915390"
+    },
+    {
+      "name": "sample-reading-scenario-appSwitch-api-scrolling-white-gothic-17.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "3919ffe66a1c04820745029800d62946cfb8cde6aa52f84e9df16209a0a52a8d"
+    },
+    {
+      "name": "sample-reading-scenario-appSwitch-kaigi-verticalPaged-sepia-gothic-19.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "0cbbbca69ff098f4454ccf9c461e194a1ed023b7f5b206a0328e30f46268035d"
+    },
+    {
+      "name": "sample-reading-scenario-backAndForth-api-paged-gray-gothic-14.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "512818b985143efae846c6d3bc34572704a502f8548bd92734f9dd47fb942b65"
+    },
+    {
+      "name": "sample-reading-scenario-backAndForth-kaigi-verticalPaged-sepia-gothic-19.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "fbedc6f7094056f0d2d8bb34a76f503c047bf3275b3c80f7afc23ad16b2996fe"
+    },
+    {
+      "name": "sample-reading-scenario-halfTurn-api-paged-white-gothic-16.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "25b13d099a64e8614b34956fbe98f29a3122659b64ed27f9cfd61f5d68551b82"
+    },
+    {
+      "name": "sample-reading-scenario-halfTurn-kaigi-verticalPaged-black-mincho-20.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "ebfd00507751ff39dba0e6122c67710ef0af941db5be98297c31908af25a1326"
+    },
+    {
+      "name": "sample-reading-scenario-journey-kaigi-paged-sepia-mincho-18.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "c0e12f7b810668408eb13ce7c8c3b404609366aefe9b3232660b12073cdd9785"
+    },
+    {
+      "name": "sample-reading-scenario-journey-kaigi-scrolling-white-gothic-17.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "98d8c38e41a2faf271b56f668104fa80cf5fa3e1b3cf8810f435eb243d348435"
+    },
+    {
+      "name": "sample-reading-scenario-journey-kaigi-verticalPaged-black-mincho-20.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "4156cf93d85ee69075fc7bbd2d789b1b5d12a278a808084fd755be5ff748c352"
+    },
+    {
+      "name": "sample-reading-scenario-moderateFlip-kaigi-paged-sepia-mincho-18.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "d165c548c1668973d5d2d8f7437648b3e7f59fc028d2746a29a9d2a868a36d6d"
+    },
+    {
+      "name": "sample-reading-scenario-moderateFlip-kaigi-verticalPaged-black-mincho-20.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "e860e2a04edd01849817367b50cdcaa7af39572580485c9827dc961ad6def1ea"
+    },
+    {
+      "name": "sample-reading-scenario-overlays-api-scrolling-green-mincho-14.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "bdbe8906709cb3d8efce484cc59e1fd1edc2a35c6f1f70bbcf2a9f3a7fd42eb2"
+    },
+    {
+      "name": "sample-reading-scenario-overlays-api-verticalPaged-gray-mincho-15.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "568a119ece0bd5d639e1695c093c5bd7e5bec0a79ecb5f60010597712510b3c4"
+    },
+    {
+      "name": "sample-reading-scenario-overlays-kaigi-paged-green-mincho-20.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "1e5d8401713554b560425f8985525abc371cc042bf8a5ffa529a38b4d7321d72"
+    },
+    {
+      "name": "sample-reading-scenario-rapidFlip-api-paged-black-mincho-21.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "51300fc3af9cc6b379b974ad22aa7f2d9b52f3fe2012349af80cd1ca29c2527b"
+    },
+    {
+      "name": "sample-reading-scenario-rapidFlip-kaigi-paged-white-gothic-16.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "bf5ea67ca6744a86c906102d2df083eb63db3ed2e20d50006b86c04c8f71b150"
+    },
+    {
+      "name": "sample-reading-scenario-rapidFlip-kaigi-verticalPaged-white-mincho-17.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "34d1de11a86a3c925191bc011066c74fabc29e1c9eb8bc84b5568eb75c40eaa4"
+    },
+    {
+      "name": "sample-reading-scenario-scrollFlick-kaigi-scrolling-sepia-mincho-20.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "4c3cd5b7600066b602d890af05817871834c670b0ad60f2b2aff0cd88e0bc51c"
+    },
+    {
+      "name": "sample-reading-scenario-steadyRead-api-scrolling-black-gothic-15.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "7124fa5af2a79ab78c95aef5ac5541808cfb4e30d1f567f5f98322d6779b3727"
+    },
+    {
+      "name": "sample-reading-scenario-steadyRead-api-verticalPaged-white-mincho-17.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "0b58b4b7f299e2c60ff6903fa723f4e7451242f170276e10607c6c6ee1689b79"
+    },
+    {
+      "name": "sample-reading-scenario-steadyRead-kaigi-paged-black-mincho-21.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "58b26a4e0504f1d0df9dc8e0635859d671de44dd35bdce91a92feb928f194094"
+    },
+    {
+      "name": "sample-reading-scenario-steadyRead-kaigi-scrolling-white-gothic-17.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "d50876f0c18404847be490ba7160a307463a5c4ce83455093deebd05bbde5fec"
+    },
+    {
+      "name": "sample-reading-scenario-steadyRead-kaigi-verticalPaged-black-mincho-20.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "3c4af01d4a32c65fe701eceb04eea2d1d4318e271f7b6d69bb09c7cf35dd7eb7"
+    },
+    {
+      "name": "sample-reading-scenario-steadyRead-kaigi-verticalPaged-white-mincho-17.mp4",
+      "tag": "sample-reading-scenarios-47660057874",
+      "sha256": "3912d1c54d17da99a2d47d5a4be8e953a21c9a91f97fcf7cd78dc4461ff28528"
+    }
+  ]
+}
