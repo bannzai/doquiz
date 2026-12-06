@@ -194,6 +194,9 @@
         @State private var showsOverlay = false
         /// メニューを出しているか。開いた時は出さない (電子書籍のアプリと同じく、本文だけの画面から読み始めるため)。
         @State private var showsMenu = false
+        /// 録画が始まった合図を待ち終えたか (合図が来た時と、来ないまま上限 `sampleReadingRecordingStartedTimeout` が過ぎた時に true)。
+        /// UI テストはページ番号の accessibility の値でこれを読み、待ち終えてから 1 ページ目で止まる秒数を数え始める。
+        @State private var hasFinishedWaitingForRecordingStart = false
         /// 画面を閉じる操作。
         @Environment(\.dismiss) private var dismiss
 
@@ -273,12 +276,24 @@
                             // 本文の抽出が本文でない行として除く下端の帯に入れるため。
                             .padding(.bottom, 8)
                             .accessibilityIdentifier("sample_reading_page_number")
+                            // 待ち終えたかを画面に描かず UI テストへ渡すため、ページ番号の accessibility の値に置く
+                            // (要素を足すと、UI テストが要素を問い合わせるたびに数える数が増えるため。設定の画面の見た目と台本のボタンの所のコメント)
+                            .accessibilityValue(
+                                Text(
+                                    verbatim: hasFinishedWaitingForRecordingStart
+                                        ? sampleReadingRecordingStartWaitFinishedValue : sampleReadingRecordingStartWaitingValue
+                                )
+                            )
                     }
                 }
             }
-            .onAppear {
+            .task {
+                // 録画が始まった合図を受け取る準備をしてから、録画を始める合図を書く (合図を書いた後に準備すると、早く来た合図を取りこぼすため)
+                let recordingStarted = sampleReadingRecordingStartedSignal()
                 // 本と向きを書くのは、録画の workflow が 1 回の xcodebuild で全部の本をめくる間に、どの録画のファイルに書くかを決めるため
                 sampleReadingLogger.notice("sample reading opened \(book.id, privacy: .public)-\(writingDirection.rawValue, privacy: .public)")
+                await recordingStarted.wait(timeout: sampleReadingRecordingStartedTimeout)
+                hasFinishedWaitingForRecordingStart = true
             }
             .task(id: pageIndex) {
                 showsOverlay = pages[pageIndex].overlay != nil
@@ -295,6 +310,13 @@
             }
         }
     }
+
+    /// 見本の読書の画面が録画の始まりの合図を待っている間の、ページ番号の accessibility の値。
+    let sampleReadingRecordingStartWaitingValue = "waiting-for-recording-start"
+
+    /// 見本の読書の画面が録画の始まりの合図を待ち終えた後の、ページ番号の accessibility の値。
+    /// UI テスト (`DoquizUITests/SampleReadingTests.swift` の `readSampleBook`) は、アプリの定義を読めないため同じ文字列を書いて待つ。
+    let sampleReadingRecordingStartWaitFinishedValue = "recording-start-wait-finished"
 
     /// 本文のページの上の表示を、ページを開いてから出しておく秒数。
     ///

@@ -130,8 +130,9 @@ jobs:
             record_log="$RUNNER_TEMP/record-$recording_number.log"
             xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$name.mp4" > "$record_log" 2>&1 &
             record_pid=$!
-            # 録画が始まったら、iOS Simulator の中へ Darwin notification を送る。台本の画面はこの合図を受けてから再生を始める
-            # (Doquiz/DeveloperMenu/SampleReadingAppLookView.swift の sampleReadingRecordingStartedNotificationName)。
+            # 録画が始まったら、iOS Simulator の中へ Darwin notification を送る。台本の画面はこの合図を受けてから再生を始め、
+            # 見本の本の UI テストはこの合図を受けてから 1 ページ目で止まる秒数を数え始める
+            # (Doquiz/DeveloperMenu/SampleReadingRecordingStartedSignal.swift の sampleReadingRecordingStartedNotificationName)。
             # 合図を見てから録画が始まるまでの遅れは 0.6〜10.2 秒とばらつき (run 47541867721)、決まった秒数を待つだけでは録画の頭が欠けた。
             # 0.5 秒ごとに 60 回 (30 秒) は、遅れの最大の 3 倍ほど。来なかった時も送り、台本の画面の待ちの上限より前に再生を始めさせる
             for _ in $(seq 1 60); do

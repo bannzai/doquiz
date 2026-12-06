@@ -11,12 +11,34 @@ final class SampleReadingTests: XCTestCase {
     /// めくる動きの途中の画面を避けても、各ページの画面が 2 枚以上は録画から取り出されるようにするため。
     private let pageDwellSeconds: UInt32 = 3
 
-    /// 最初と最後のページで止まる秒数。
+    /// 最初と最後のページで止まる秒数。最初のページでは、アプリが録画の始まりの合図を待ち終えてから数える (`waitForRecordingStart`)。
     ///
-    /// 4 秒にした理由: 録画の workflow は、画面を開いた合図のログを見てから録画を始め、最後のページを開いたまま 3 秒たった合図のログで止める。
-    /// 録画を始めるまでの遅れ (実測で 1〜2 秒ほど。https://github.com/bannzai/doquiz/actions/runs/46364522279 では、画面を開いた合図から最初のめくりまでの約 5 秒のうち、動画に入ったのは 3.4 秒だった) の後にも最初のページの画面が残り、
-    /// 最後のページでは、アプリが止める合図を書く 3 秒より長く止まるようにするため。
+    /// 4 秒にした理由: 最初のページでは、録画が始まった後に、録画から 1 秒ごとに取り出す画面 (`readingPauseAfterEachImage`) が 3 枚以上入るようにし、
+    /// 最後のページでは、アプリが録画を止める合図を書く 3 秒 (`Doquiz/DeveloperMenu/SampleReadingView.swift`) より長く止まるようにするため。
     private let edgePageDwellSeconds: UInt32 = 4
+
+    /// 見本の読書の画面が、録画の始まりの合図を待ち終えるまで待つ上限の秒数。
+    ///
+    /// 30 秒は、アプリが合図を待つ上限 (`Doquiz/DeveloperMenu/SampleReadingRecordingStartedSignal.swift` の `sampleReadingRecordingStartedTimeout` の 20 秒) より 10 秒長くし、
+    /// 合図が来ずに上限が過ぎた後、runner の描画が遅くても値が変わるのを読めるようにするため。
+    private let recordingStartWaitTimeout: TimeInterval = 30
+
+    /// 見本の読書の画面が録画の始まりの合図を待ち終えるまで待つ。上限を過ぎても待ち終えない時はテストを失敗にする。
+    ///
+    /// 録画の workflow (`.github/workflows/sample-reading-recording.yml`) の外では合図が来ず、アプリが上限の 20 秒まで待ってから待ち終える。
+    /// 値の文字列は `Doquiz/DeveloperMenu/SampleReadingView.swift` の `sampleReadingRecordingStartWaitFinishedValue` と同じ (UI テストはアプリの定義を読めないため)。
+    @MainActor
+    private func waitForRecordingStart(app: XCUIApplication) {
+        let pageNumberText = app.staticTexts["sample_reading_page_number"]
+        XCTAssertEqual(
+            XCTWaiter().wait(
+                for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "recording-start-wait-finished"), object: pageNumberText)],
+                timeout: recordingStartWaitTimeout
+            ),
+            .completed,
+            "録画の始まりの合図を待ち終えなかった (ページ番号の値: \(pageNumberText.exists ? String(describing: pageNumberText.value) : "要素が無い"))"
+        )
+    }
 
     /// 今の画面を `name` の名前でテスト結果に添付する。
     @MainActor
@@ -124,6 +146,9 @@ final class SampleReadingTests: XCTestCase {
         let pageCount = readPageCount(app: app)
         assertPageNumber(app: app, pageNumber: 1, pageCount: pageCount)
         attachScreenshot(app: app, name: "\(screenshotNamePrefix)-page-1")
+        // 録画が始まってから 1 ページ目で止まる秒数を数える。録画の workflow が画面を開いた合図のログを見てから録画が始まるまでの遅れは
+        // 0.6〜10.2 秒とばらつき (run 47541867721)、決まった秒数を止まるだけでは録画が 2 ページ目から始まることがあるため
+        waitForRecordingStart(app: app)
         sleep(edgePageDwellSeconds)
 
         for pageNumber in 2...pageCount {
