@@ -545,7 +545,8 @@ import notify
                     ),
                     SampleReadingNonBodyLineGroup(name: "本の一覧", lines: ["時計"], isExcludedByDoquizStateInApp: false),
                 ],
-                capturedPageTexts: ["通知は消音されています。設定から変更できます。\n時計"],
+                // 本文のブロックも残し、合わない所を本文でない表示の行だけにする
+                capturedPageTexts: ["会議の記録は長いほど読まれない。\n通知は消音されています。設定から変更できます。\n時計"],
                 excludedScreens: []
             ).mismatches == [
                 .nonBodyLineRemained(groupName: "ホーム画面", line: "時計", capturedPageNumbers: [1], isExcludedByDoquizStateInApp: false),
