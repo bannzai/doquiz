@@ -143,8 +143,8 @@ jobs:
             # 同じ名前の録画を 2 回開いた時 (台本を 1 本だけ再生する UI テストと、台本を続けて再生する UI テストが同じ台本を開く) は、
             # この回までに開いた回数だけ終わりの合図が出るのを待つ。1 回で待つと、前の回の合図で録画を始めた直後に SIGINT を送り、
             # recordVideo が止まらずに job が 90 分で打ち切られた (run 47575396160。始めた直後の SIGINT が効かない理由は未確認)
-            opened_count=$(grep "sample reading opened" "$log_file" | head -n "$recording_number" | awk '{print $NF}' | grep -cx -- "$name")
-            wait_for_log_count "sample reading stayed on last page $name" "$opened_count"
+            wait_for_log_count "sample reading stayed on last page $name" \
+              "$(grep "sample reading opened" "$log_file" | head -n "$recording_number" | awk '{print $NF}' | grep -cx -- "$name")"
             # SIGINT を送っても recordVideo が止まらないことがある (run 47647809803 で 42 分止まらず、その後の録画が全部遅れて撮られ、
             # job が 90 分で打ち切られた。止まらない理由は未確認)。20 秒ごとに SIGINT を送り直し、3 回送っても止まらなければこの録画を失敗にして止める
             # (止まらないまま待つと、後の録画が台本と合わない時刻に撮られるため)。20 秒は、録画の書き出し (数秒) を待つのに足りる長さ
