@@ -145,8 +145,25 @@ jobs:
             # recordVideo が止まらずに job が 90 分で打ち切られた (run 47575396160。始めた直後の SIGINT が効かない理由は未確認)
             opened_count=$(grep "sample reading opened" "$log_file" | head -n "$recording_number" | awk '{print $NF}' | grep -cx -- "$name")
             wait_for_log_count "sample reading stayed on last page $name" "$opened_count"
-            kill -INT "$record_pid"
+            # SIGINT を送っても recordVideo が止まらないことがある (run 47647809803 で 42 分止まらず、その後の録画が全部遅れて撮られ、
+            # job が 90 分で打ち切られた。止まらない理由は未確認)。20 秒ごとに SIGINT を送り直し、3 回送っても止まらなければこの録画を失敗にして止める
+            # (止まらないまま待つと、後の録画が台本と合わない時刻に撮られるため)。20 秒は、録画の書き出し (数秒) を待つのに足りる長さ
+            for attempt in 1 2 3; do
+              kill -INT "$record_pid" 2> /dev/null || true
+              for _ in $(seq 1 40); do
+                kill -0 "$record_pid" 2> /dev/null || break 2
+                sleep 0.5
+              done
+              echo "録画 $name が SIGINT の $attempt 回目で止まらない" >&2
+            done
+            if kill -0 "$record_pid" 2> /dev/null; then
+              kill -KILL "$record_pid"
+              cat "$record_log"
+              echo "録画 $name が止まらないため失敗にする" >&2
+              exit 1
+            fi
             wait "$record_pid"
+            cat "$record_log"
           done
           if ! wait "$test_pid"; then
             tail -n 80 tmp/sample-reading-recordings/xcodebuild.log
@@ -154,8 +171,9 @@ jobs:
           fi
           kill "$log_pid"
           ls -l tmp/sample-reading-recordings
+      # 打ち切られた時も、どこで止まったかを読めるよう、ログと撮れた録画を残す
       - name: 録画を残す
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sample-reading-recordings
