@@ -128,7 +128,10 @@
     nonisolated let sampleReadingScrollStopSeconds = 1.5
 
     /// 読書の前の画面 (doquiz の本の画面 → 画面収録の案内 → おやすみモードの通知が出たホーム画面 → 本の一覧) の歩。
-    /// 最初の歩を 4 秒にするのは、録画の workflow が合図のログを見てから録画を始めるまでの遅れ (1〜2 秒。`DoquizUITests/SampleReadingTests.swift` の `edgePageDwellSeconds`) の後にも最初の画面を残すため。
+    /// 台本の画面は録画が始まった合図を受けてから再生する (`SampleReadingAppLookView`) ため、録画の遅れ (0.6〜10.2 秒。run 47541867721) はここでは吸収しない。
+    /// 最初の歩を 4 秒にするのは、録画を正解と比べるテストが最初に取り出す画面 (1 秒ごと) に、最初の場面が落ち着いた画面で入るようにし、
+    /// 合図が来ずに待ちの上限 (`sampleReadingRecordingStartedTimeout`) で始めた時にも数秒は残すため。
+    /// 画面収録の案内・ホーム画面・本の一覧の 3 秒は、1 秒ごとに取り出す画面に、場面が切り替わる動きの後の落ち着いた画面が 2 枚は入る長さ。
     nonisolated private let sampleReadingBeforeReadingSteps = [
         SampleReadingScenarioStep(scene: .doquizBook, overlay: nil, seconds: 4),
         SampleReadingScenarioStep(scene: .screenRecordingPrompt, overlay: nil, seconds: 3),
@@ -138,7 +141,7 @@
 
     /// 本文のページが `pageCount` ページある本を、`layout` の並べ方で `behavior` の読み方で読む台本の歩。読む順。
     ///
-    /// 最初の歩と最後の歩は 4 秒以上にする。最初は録画を始めるまでの遅れの後にも画面を残すため (`sampleReadingBeforeReadingSteps`)、
+    /// 最初の歩と最後の歩は 4 秒以上にする。最初は最初の場面が落ち着いた画面を録画の最初に入れるため (`sampleReadingBeforeReadingSteps`)、
     /// 最後は終わりの合図 (最後の歩の後に書く) の前に、最後の画面が落ち着いたフレームを録画に入れるため。
     /// 1 秒未満の歩 (0.4 秒) は、取り込みが 1 秒ごとに画面を取り出す (`readingPauseAfterEachImage`) 間に 2 回以上めくる速さ。
     /// スクロールの形は、どの読み方でも本文の終わりまでを止まりながら送り (`sampleReadingScrollStops`)、読み方に応じた動きを足す。
@@ -180,6 +183,7 @@
         }
         switch behavior {
         case .journey:
+            // 2 秒は、1 秒ごとに取り出す画面にページが落ち着いた画面が 1 枚は入る長さ (めくる動き 0.35 秒の後に 1.65 秒止まる) のうち、読書の前後を含む台本を短くするための短い方
             return sampleReadingBeforeReadingSteps
                 + (0...lastPageIndex).map { sampleReadingPageStep(pageIndex: $0, seconds: 2, overlay: $0 == 2 ? .focusNotification : nil) }
                 + [SampleReadingScenarioStep(scene: .doquizReturn, overlay: nil, seconds: 4)]
@@ -191,6 +195,7 @@
                 + (2..<lastPageIndex).reversed().map { sampleReadingPageStep(pageIndex: $0, seconds: 0.4) }
                 + [sampleReadingPageStep(pageIndex: 1, seconds: 4)]
         case .steadyRead, .scrollFlick:
+            // 2.5 秒は、ほかの読み方と比べる基準として、1 秒ごとに取り出す画面にページが落ち着いた画面が 2 枚は入る長さ (めくる動き 0.35 秒の後に 2.15 秒止まる)
             return (0...lastPageIndex).map { sampleReadingPageStep(pageIndex: $0, seconds: $0 == 0 || $0 == lastPageIndex ? 4 : 2.5) }
         case .moderateFlip:
             // 1.4 秒は、めくる動き (0.35 秒) が終わった後に 1 秒以上止まり (1.4 - 0.35 = 1.05)、1 秒ごとに取り出す画面 (`readingPauseAfterEachImage`) に
@@ -321,7 +326,8 @@
     nonisolated let sampleReadingScenarioBriefPageSeconds = 1.0
 
     /// 台本の歩 `steps` で、続けて開いていた秒数の最も長いものが `sampleReadingScenarioBriefPageSeconds` 未満のページの位置。
-    /// めくりかけて止めた歩と、ページに重ねた表示の切り替わりは、そのページを開いたまま続いているとみなす (めくりかけの歩は、どちらのページを開いた時間にも数えない)。
+    /// 同じページを開いた歩が続く時 (重ねた表示の切り替わり) は、秒数を足して 1 つの続きとみなす。ページでない歩 (めくりかけて止めた歩・別のアプリの画面) を挟むと続きを切り、
+    /// めくりかけの歩は、どちらのページを開いた時間にも数えない。
     nonisolated func sampleReadingScenarioBriefPageIndices(steps: [SampleReadingScenarioStep]) -> Set<Int> {
         var longestSeconds: [Int: Double] = [:]
         var previousPageIndex: Int?

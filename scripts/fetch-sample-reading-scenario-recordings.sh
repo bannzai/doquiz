@@ -41,8 +41,9 @@ mkdir -p "$destination"
 
 failed=0
 while IFS=$'\t' read -r name tag sha256; do
-  # ファイル名とタグは URL とパスに入れるため、英数字と ._- だけにする (manifest を書き換えて別の場所を指させないため)
-  if [[ ! "$name" =~ ^[A-Za-z0-9._-]+$ || ! "$tag" =~ ^[A-Za-z0-9._-]+$ || ! "$sha256" =~ ^[0-9a-f]{64}$ ]]; then
+  # ファイル名とタグは URL とパスに入れるため、英数字と ._- だけにし、「.」と「..」を通さない (manifest を書き換えて別の場所を指させないため)
+  if [[ ! "$name" =~ ^[A-Za-z0-9._-]+$ || ! "$tag" =~ ^[A-Za-z0-9._-]+$ || ! "$sha256" =~ ^[0-9a-f]{64}$ ]] \
+    || [[ "$name" == "." || "$name" == ".." || "$tag" == "." || "$tag" == ".." ]]; then
     echo "manifest の行の形が違う: name=$name tag=$tag" >&2
     failed=1
     continue
@@ -67,7 +68,12 @@ while IFS=$'\t' read -r name tag sha256; do
     failed=1
     continue
   fi
-  mv "$download" "$target"
+  if ! mv "$download" "$target"; then
+    echo "置けない: $target" >&2
+    rm -f "$download"
+    failed=1
+    continue
+  fi
   echo "取り出した: $name"
 done <<< "$entries"
 

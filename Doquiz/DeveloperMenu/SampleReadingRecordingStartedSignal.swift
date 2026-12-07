@@ -47,8 +47,9 @@
     func sampleReadingRecordingStartedSignal() -> SampleReadingRecordingStartedSignal {
         let (stream, continuation) = AsyncStream<Void>.makeStream()
         var token: Int32 = 0
-        notify_register_dispatch(sampleReadingRecordingStartedNotificationName, &token, DispatchQueue.main) { _ in
-            continuation.yield()
+        // 登録に失敗した時は合図を受けられず、待ちの上限で再生を始める (その時は「started without recording signal」の行が出て、録画の workflow が録画を失敗にする)
+        if notify_register_dispatch(sampleReadingRecordingStartedNotificationName, &token, DispatchQueue.main, { _ in continuation.yield() }) != NOTIFY_STATUS_OK {
+            sampleReadingLogger.error("録画の開始の合図を受け取る登録に失敗した")
         }
         let registeredToken = token
         return SampleReadingRecordingStartedSignal(stream: stream) {

@@ -154,7 +154,10 @@
                     let recordingStarted = sampleReadingRecordingStartedSignal()
                     // 合図の末尾を台本の名前にするのは、録画の workflow がこの末尾からファイルの名前を作るため
                     sampleReadingLogger.notice("sample reading opened \(recording.recordingName, privacy: .public)")
-                    await recordingStarted.wait(timeout: sampleReadingRecordingStartedTimeout)
+                    if await !recordingStarted.wait(timeout: sampleReadingRecordingStartedTimeout) {
+                        // 録画の workflow がこの行を見て、頭の欠けた録画を失敗にする (録画の workflow の外では合図が来ないため、この行が出ても問題ない)
+                        sampleReadingLogger.notice("sample reading started without recording signal \(recording.recordingName, privacy: .public)")
+                    }
                     await playScenario(recording: recording)
                 }
             }
@@ -182,7 +185,8 @@
                     pagedReader
                 }
                 VStack {
-                    // 上端の本の名前と下端のページ番号は、本文の抽出が上端と下端の帯 (`nonBodyBandHeight`) に置かれた行として扱う位置に出す
+                    // 上端の本の名前と下端のページ番号は、電子書籍のアプリと同じく上端と下端の帯 (`nonBodyBandHeight`) の中に出す。
+                    // 本文の抽出がその帯で除くのは数字の形の行 (ページ番号・時刻) だけで、本の名前は除かない (`isNonBodyLine`)
                     Text(verbatim: book.title)
                         .font(.caption)
                         .padding(.top, 4)

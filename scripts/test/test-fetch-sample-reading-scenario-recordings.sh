@@ -86,6 +86,28 @@ bash "$script" "$work_directory/path.json" "$work_directory/out-path/inner" > "$
 assert_equal "ファイル名にパスの区切りがあれば exit 1" "$?" "1"
 assert_equal "ファイル名にパスの区切りがある行は置かない" "$(test -e "$work_directory/out-path/a.mp4" && echo exists || echo missing)" "missing"
 
+# タグにパスの区切りがある行と、ハッシュが 64 桁の 16 進でない行も取り出さずに exit 1 (ファイル名が正しくても通さない)
+write_manifest "$work_directory/tag.json" "{\"recordings\":[{\"name\":\"a.mp4\",\"tag\":\"../tag-1\",\"sha256\":\"$sha_a\"}]}"
+bash "$script" "$work_directory/tag.json" "$work_directory/out-tag" > /dev/null 2>&1
+assert_equal "タグにパスの区切りがあれば exit 1" "$?" "1"
+assert_equal "タグにパスの区切りがある行は置かない" "$(test -e "$work_directory/out-tag/a.mp4" && echo exists || echo missing)" "missing"
+write_manifest "$work_directory/sha.json" '{"recordings":[{"name":"a.mp4","tag":"tag-1","sha256":"ABC"}]}'
+bash "$script" "$work_directory/sha.json" "$work_directory/out-sha" > /dev/null 2>&1
+assert_equal "ハッシュの形が違えば exit 1" "$?" "1"
+assert_equal "ハッシュの形が違う行は置かない" "$(test -e "$work_directory/out-sha/a.mp4" && echo exists || echo missing)" "missing"
+
+# ファイル名が「..」の行は取り出さずに exit 1 (置き場所の 1 つ上を指させない)。「..」を含むが別の名前 (a..mp4) は取り出す
+mkdir -p "$work_directory/release/tag-1"
+printf 'recording-a' > "$work_directory/release/tag-1/a..mp4"
+write_manifest "$work_directory/dotdot.json" "{\"recordings\":[{\"name\":\"..\",\"tag\":\"tag-1\",\"sha256\":\"$sha_a\"}]}"
+bash "$script" "$work_directory/dotdot.json" "$work_directory/out-dotdot/inner" > /dev/null 2>&1
+assert_equal "ファイル名が .. なら exit 1" "$?" "1"
+assert_equal "ファイル名が .. の行は置き場所の 1 つ上に何も置かない" "$(ls -A "$work_directory/out-dotdot" | grep -vx inner | wc -l | tr -d ' ')" "0"
+write_manifest "$work_directory/dotname.json" "{\"recordings\":[{\"name\":\"a..mp4\",\"tag\":\"tag-1\",\"sha256\":\"$sha_a\"}]}"
+bash "$script" "$work_directory/dotname.json" "$work_directory/out-dotname" > /dev/null 2>&1
+assert_equal "名前に .. を含むが別の名前なら exit 0" "$?" "0"
+assert_equal "名前に .. を含む別の名前は置く" "$(cat "$work_directory/out-dotname/a..mp4")" "recording-a"
+
 # 録画が 1 つも無い manifest と、読めない manifest は exit 1
 write_manifest "$work_directory/empty.json" '{"recordings":[]}'
 bash "$script" "$work_directory/empty.json" "$work_directory/out-empty" > /dev/null 2>&1

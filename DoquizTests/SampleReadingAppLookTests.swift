@@ -401,12 +401,16 @@ import notify
         )
         #expect(halfDropped.bodyBlockRecall < 0.8, "\(sampleReadingScenarioReport(title: recording.recordingName, comparison: halfDropped))")
 
-        // 同じ行 (本の名前・「ライブラリ」) が複数のまとまりに出るため、残った所はまとまりと行の組の数だけ出る
+        // 残った所は、比べる行 (ほかの表示の行の一部に重なる行を除いた、まとまりと行の組) の数だけ出る
         let nonBodyLineGroups = sampleReadingScenarioNonBodyLineGroups(recording: recording)
         let withNonBody = sampleReadingScenarioComparison(
             recording: recording, capturedPageTexts: pageTexts + [nonBodyLineGroups.flatMap(\.lines).joined(separator: "\n")], excludedScreens: []
         )
-        #expect(withNonBody.remainedNonBodyLineCount == nonBodyLineGroups.map(\.lines.count).reduce(0, +))
+        let comparedNonBodyLines = sampleReadingComparedNonBodyLines(
+            groups: nonBodyLineGroups, bodyBigrams: sampleReadingBigrams(text: sampleReadingAppBodyBlocks(book: recording.book).map(\.text).joined(separator: "\n"))
+        )
+        #expect(!comparedNonBodyLines.isEmpty)
+        #expect(withNonBody.remainedNonBodyLineCount == comparedNonBodyLines.count)
         #expect(withNonBody.bodyBlockRecall == 1)
     }
 
@@ -523,5 +527,35 @@ import notify
         notify_post(sampleReadingRecordingStartedNotificationName)
         #expect(await signal.wait(timeout: .seconds(10)))
         #expect(await !sampleReadingRecordingStartedSignal().wait(timeout: .milliseconds(200)))
+    }
+
+    /// 本文でない表示の行が、ほかの表示の行の一部に重なる時は比べない (どちらの表示から残ったかを見分けられないため)。
+    /// 同じ行がほかの表示にもそのまま出る時と、どの表示にも重ならない行は比べる。
+    @Test func ほかの表示の行に重なる行は比べない() {
+        // 「設定」は通知の文の一部なので比べない。通知の文と、ほかの表示にもそのまま出る「時計」は比べる
+        #expect(
+            sampleReadingScenarioComparison(
+                bodyBlocks: [(pageIndex: 0, text: "会議の記録は長いほど読まれない。")],
+                openedPageIndices: [0],
+                briefPageIndices: [],
+                nonBodyLineGroups: [
+                    SampleReadingNonBodyLineGroup(name: "ホーム画面", lines: ["設定", "時計"], isExcludedByDoquizStateInApp: false),
+                    SampleReadingNonBodyLineGroup(
+                        name: "おやすみモードの通知", lines: ["通知は消音されています。設定から変更できます。"], isExcludedByDoquizStateInApp: false
+                    ),
+                    SampleReadingNonBodyLineGroup(name: "本の一覧", lines: ["時計"], isExcludedByDoquizStateInApp: false),
+                ],
+                // 本文のブロックも残し、合わない所を本文でない表示の行だけにする
+                capturedPageTexts: ["会議の記録は長いほど読まれない。\n通知は消音されています。設定から変更できます。\n時計"],
+                excludedScreens: []
+            ).mismatches == [
+                .nonBodyLineRemained(groupName: "ホーム画面", line: "時計", capturedPageNumbers: [1], isExcludedByDoquizStateInApp: false),
+                .nonBodyLineRemained(
+                    groupName: "おやすみモードの通知", line: "通知は消音されています。設定から変更できます。", capturedPageNumbers: [1],
+                    isExcludedByDoquizStateInApp: false
+                ),
+                .nonBodyLineRemained(groupName: "本の一覧", line: "時計", capturedPageNumbers: [1], isExcludedByDoquizStateInApp: false),
+            ]
+        )
     }
 }

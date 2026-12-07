@@ -256,7 +256,7 @@ final class SampleReadingTests: XCTestCase {
     private func playAppLookScenarios(layout: String) {
         let app = launchAppAndOpenAppLookList()
         tapAppLookButton(app: app, identifier: "sample_reading_scenarios_\(layout)")
-        // 1200 秒は、最も多い並べ方 (めくる形の 8 本で、台本の合計が約 5 分) に、台本の間の 2 秒と runner の遅れの余裕を十分に足した長さ
+        // 1200 秒は、最も多い並べ方 (縦書きの 10 本で、台本の合計が約 6 分) に、台本ごとの録画の開始の合図の待ち (最大 20 秒)・台本の間の 2 秒と runner の遅れの余裕を足した長さ
         XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 1200))
         app.buttons["sample_reading_scenario_close"].tap()
         // 閉じた後は、設定の一覧を押した台本のボタンまで送った位置に戻る。一覧の上にある「読書を始める」は画面の外にあり要素として出ないため、押したボタンで確かめる (run 47520495316)
@@ -288,7 +288,7 @@ final class SampleReadingTests: XCTestCase {
         let app = launchAppAndOpenAppLookList()
         let scenarioButtonIdentifier = "sample_reading_scenario_scenario-steadyRead-api-scrolling-black-gothic-15"
         tapAppLookButton(app: app, identifier: scenarioButtonIdentifier)
-        // 120 秒は、この台本 (約 10 秒) と終わりの合図の後の 2 秒に、runner の遅れの余裕を足した長さ
+        // 120 秒は、この台本 (約 10 秒)・録画の開始の合図の待ち (録画の workflow の外では合図が来ないため最大 20 秒)・終わりの合図の後の 2 秒に、runner の遅れの余裕を足した長さ
         XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 120))
         attachScreenshot(app: app, name: "app-look-single-scenario-end")
         app.buttons["sample_reading_scenario_close"].tap()
