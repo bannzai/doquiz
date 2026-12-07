@@ -69,7 +69,7 @@ func isSampleReadingFirstPageScreen(screenText: String, book: SampleReadingBook)
     @Test func 一ページ目の一部だけの画面は一ページ目とみなさない() throws {
         let pages = sampleReadingPages(book: sampleReadingMisakiBook)
         let firstPageText = sampleReadingCorrectPageText(pageMarkup: pages[0].markup)
-        // 初めの 3 分の 1 は、重なりが下限 (0.8) に届かず、2 ページ目の文とはほとんど重ならない長さ
+        // 初めの 3 分の 1 は、重なりが下限 (`sampleReadingBigramCoverageLowerBound`) に届かず、2 ページ目の文とはほとんど重ならない長さ
         let screenText = String(firstPageText.prefix(firstPageText.count / 3))
         let screenBigrams = sampleReadingBigrams(text: screenText)
         let firstPageCoverage = sampleReadingBigramCoverage(text: firstPageText, otherBigrams: screenBigrams)

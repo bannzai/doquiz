@@ -315,7 +315,7 @@
     let sampleReadingRecordingStartWaitingValue = "waiting-for-recording-start"
 
     /// 見本の読書の画面が録画の始まりの合図を待ち終えた後の、ページ番号の accessibility の値。
-    /// UI テスト (`DoquizUITests/SampleReadingTests.swift` の `readSampleBook`) は、アプリの定義を読めないため同じ文字列を書いて待つ。
+    /// UI テスト (`DoquizUITests/SampleReadingScreen.swift` の `waitForRecordingStart`) は、アプリの定義を読めないため同じ文字列を書いて待つ。
     let sampleReadingRecordingStartWaitFinishedValue = "recording-start-wait-finished"
 
     /// 本文のページの上の表示を、ページを開いてから出しておく秒数。
