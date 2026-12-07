@@ -153,14 +153,15 @@ func sampleReadingScenarioRecordingComparison(
 /// 値は、録画の頭の欠けを直した 25 本を CI で流した実測 (run 47668371061) の、読み方ごとの最小値から 0.1 ほど下げた値
 /// (同じ録画を流しても runner によって文字認識が少し揺れることを見込むため。最小値: 読書の前後 0.84・1 ページずつ 0.84・1 秒強でめくる 0.88・
 /// メニューや通知 0.96・めくりかけ 0.96・速くめくる 1.0・進んで戻る 1.0・別のアプリに移る 1.0・速く払う 1.0)。
+/// 約 10 分かけて長く読む読み方は、この読み方を足した 26 本を流した実測 (run 47859223402) の 0.94 から同じく 0.1 ほど下げた。
 /// 実測が下限より下がった時は、録画か本文の抽出のどちらかが変わったため、合わない所の一覧を読んで原因を確かめる。
 func sampleReadingScenarioRecallLowerBound(behavior: SampleReadingScenarioBehavior) -> Double {
     switch behavior {
-    case .journey, .steadyRead, .longRead:
+    case .journey, .steadyRead:
         0.7
     case .moderateFlip:
         0.75
-    case .overlays, .halfTurn:
+    case .overlays, .halfTurn, .longRead:
         0.85
     case .rapidFlip, .backAndForth, .appSwitch, .scrollFlick:
         0.9
