@@ -9,14 +9,16 @@ import Testing
 /// 見本の録画を読むために、このテストの bundle を指す class。Swift Testing の struct は `Bundle(for:)` に渡せないため置く。
 private final class SampleReadingRecordingBundleToken {}
 
-/// `DoquizTests/SampleReadingRecordings/` に置いた、このアプリのために書いた見本の本 (`sampleReadingMisakiBook`) の録画のファイルを返す。
+/// `DoquizTests/SampleReadingRecordings/` に置いた、見本の本の録画のファイルを返す。無い時はテストを落とす。
 ///
 /// 録画は `.github/workflows/sample-reading-recording.yml` が作る。置き方は同 workflow の先頭のコメント。
-/// - Parameter writingDirection: 録画した見本の読書の画面の書き方の向き
-func sampleReadingRecordingURL(writingDirection: SampleReadingWritingDirection) throws -> URL {
+/// - Parameters:
+///   - book: 録画した見本の本
+///   - writingDirection: 録画した見本の読書の画面の書き方の向き
+func sampleReadingRecordingURL(book: SampleReadingBook, writingDirection: SampleReadingWritingDirection) throws -> URL {
     try #require(
         Bundle(for: SampleReadingRecordingBundleToken.self).url(
-            forResource: sampleReadingRecordingFileName(bookID: sampleReadingMisakiBook.id, writingDirection: writingDirection),
+            forResource: sampleReadingRecordingFileName(bookID: book.id, writingDirection: writingDirection),
             withExtension: nil
         )
     )
@@ -108,7 +110,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     @Test(arguments: SampleReadingWritingDirection.allCases)
     func 録画から問いまで通しで動き正解と一致する(writingDirection: SampleReadingWritingDirection) async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: writingDirection),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: writingDirection),
             book: sampleReadingMisakiBook,
             pageTextExtractor: VisionPageTextExtractor(),
             makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
@@ -141,7 +143,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// 本文の抽出を壊した写し (後ろの半分を捨てる) を渡すと、正解のどれかのページの一致の度合いが下限を下回ることを確かめる。
     @Test func 本文の抽出を壊すと一致の度合いが下限を下回る() async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: HalfDroppingPageTextExtractor(),
             makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
@@ -154,7 +156,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// どの画面からも空の本文を抽出した時は、ページも問いも 0 件で、正解のどのページの一致の度合いも 0 になることを確かめる。
     @Test func 本文を何も抽出できない時は一致の度合いが0() async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: FixedPageTextExtractor(pageText: ""),
             makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
@@ -169,7 +171,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// どの画面からも目次の本文を抽出した時は、ページを 1 つも足さず、録画の画面を本文でない画面 (`notBodyText`) として、抽出した本文とともに通しの結果に残すことを確かめる。
     @Test func 本文でない画面は除いた画面として通しの結果に残る() async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: FixedPageTextExtractor(pageText: "目次\nはじめに……3"),
             makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
@@ -186,7 +188,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// 文字認識を動かさずに、どの画面からも決まった本文を抽出したことにして確かめる。
     @Test func 根拠の引用が正解の本文に含まれるかが返る() async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
             makeQuizEngine: { _, _ in
@@ -228,7 +230,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
         // 1 行目は奥付の正解の文のまま、2 行目は「底本」を「底木」と読み違えた文にする
         let capturedColophon = source.colophonLines[0] + "\n" + source.colophonLines[2].replacing("底本", with: "底木")
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: book,
             pageTextExtractor: FixedPageTextExtractor(pageText: capturedColophon),
             makeQuizEngine: { _, _ in
@@ -263,7 +265,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     @Test func 問いを作る生成器に足したページの画像が同じ数と順で渡る() async throws {
         var receivedPageImages: [CGImage] = []
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: VisionPageTextExtractor(),
             makeQuizEngine: { capturedPageImages, _ in
@@ -288,7 +290,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// 文字認識を動かさずに、どの画面からも決まった本文を抽出したことにして、ページを 1 つにする。
     @Test func 問いごとの結果が通しの結果に届く() async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
             makeQuizEngine: { _, recordQuestionAttempt in AttemptRecordingQuizEngine(recordQuestionAttempt: recordQuestionAttempt) },
@@ -309,7 +311,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// 問いごとの結果を渡した後に問いの段が失敗しても、それまでにモデルが返した問い (通った問いを含む) の数が結果に残ることを確かめる。
     @Test func 問いの段が後から失敗してもモデルが返した問いの数が残る() async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
             makeQuizEngine: { _, recordQuestionAttempt in
@@ -326,7 +328,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// 問いごとの結果を渡さない生成器 (偽の生成器) では、モデルが返した問いの数は作った問いの数になることを確かめる。
     @Test func 問いごとの結果を渡さない生成器では作った問いの数を数える() async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[1]),
             makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
@@ -340,7 +342,7 @@ private let sampleReadingMatchRateLowerBound = 0.9
     /// 問いを作る段が失敗した時は、投げずに、足したページと一致の度合いを残したまま、問いを空にして失敗を結果に入れることを確かめる。
     @Test func 問いを作れない時も抽出した本文を残して失敗を返す() async throws {
         let result = try await runSampleReadingPipeline(
-            videoURL: try sampleReadingRecordingURL(writingDirection: .horizontal),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             book: sampleReadingMisakiBook,
             pageTextExtractor: FixedPageTextExtractor(pageText: correctPageTexts[0]),
             makeQuizEngine: { _, _ in

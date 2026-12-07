@@ -11,11 +11,10 @@ final class SampleReadingTests: XCTestCase {
     /// めくる動きの途中の画面を避けても、各ページの画面が 2 枚以上は録画から取り出されるようにするため。
     private let pageDwellSeconds: UInt32 = 3
 
-    /// 最初と最後のページで止まる秒数。
+    /// 最初と最後のページで止まる秒数。最初のページでは、アプリが録画の始まりの合図を待ち終えてから数える (`waitForRecordingStart`)。
     ///
-    /// 4 秒にした理由: 録画の workflow は、画面を開いた合図のログを見てから録画を始め、最後のページを開いたまま 3 秒たった合図のログで止める。
-    /// 録画を始めるまでの遅れ (実測で 1〜2 秒ほど。https://github.com/bannzai/doquiz/actions/runs/46364522279 では、画面を開いた合図から最初のめくりまでの約 5 秒のうち、動画に入ったのは 3.4 秒だった) の後にも最初のページの画面が残り、
-    /// 最後のページでは、アプリが止める合図を書く 3 秒より長く止まるようにするため。
+    /// 4 秒にした理由: 最初のページでは、録画が始まった後に、録画から 1 秒ごとに取り出す画面 (`readingPauseAfterEachImage`) が 3 枚以上入るようにし、
+    /// 最後のページでは、アプリが録画を止める合図を書く 3 秒 (`Doquiz/DeveloperMenu/SampleReadingView.swift`) より長く止まるようにするため。
     private let edgePageDwellSeconds: UInt32 = 4
 
     /// 今の画面を `name` の名前でテスト結果に添付する。
@@ -53,24 +52,6 @@ final class SampleReadingTests: XCTestCase {
             .completed,
             "ページ番号が \(pageNumber) / \(pageCount) にならなかった (表示: \(pageNumberText.exists ? pageNumberText.label : "要素が無い"))"
         )
-    }
-
-    /// アプリを起動し、起動直後の一覧から開発者メニューの見本の読書の設定の画面を開いて、起動したアプリを返す。
-    @MainActor
-    private func launchAppAndOpenSampleReadingSettings() -> XCUIApplication {
-        let app = launchAppWithInMemoryStore()
-        // GitHub の runner の Simulator は起動直後の描画が遅いことがあるため、待ちの上限を長めに取る (ScreenshotTests と同じ値)。
-        XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: 30))
-        app.buttons["developer_menu_entrance"].tap()
-        let sampleReadingEntrance = app.buttons["developer_menu_open_sample_reading"]
-        XCTAssertTrue(app.buttons["developer_menu_toggle_fake_reading"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
-        // 見本の読書の行は開発者メニューの一番下にあり、最初は画面の外にあるため、出るまで送る。
-        // 10 回は、開発者メニューの全部の section を送り切るのに足りる回数 (iPhone 17 では 3 回ほど)。
-        for _ in 0..<10 where !sampleReadingEntrance.isHittable {
-            app.swipeUp()
-        }
-        sampleReadingEntrance.tap()
-        return app
     }
 
     /// アプリを起動し、見本の読書の設定の画面から、読書アプリを模倣した見た目と台本の一覧を開いて、起動したアプリを返す。
@@ -124,6 +105,9 @@ final class SampleReadingTests: XCTestCase {
         let pageCount = readPageCount(app: app)
         assertPageNumber(app: app, pageNumber: 1, pageCount: pageCount)
         attachScreenshot(app: app, name: "\(screenshotNamePrefix)-page-1")
+        // 録画が始まってから 1 ページ目で止まる秒数を数える。録画の workflow が画面を開いた合図のログを見てから録画が始まるまでの遅れは
+        // 0.6〜10.2 秒とばらつき (run 47541867721)、決まった秒数を止まるだけでは録画が 2 ページ目から始まることがあるため
+        waitForRecordingStart(app: app)
         sleep(edgePageDwellSeconds)
 
         for pageNumber in 2...pageCount {

@@ -12,7 +12,7 @@ import Testing
 
     /// 見本の横書きの録画を `DoquizTests/SampleReadingRecordings/` から読む。
     init() throws {
-        videoURL = try sampleReadingRecordingURL(writingDirection: .horizontal)
+        videoURL = try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal)
     }
 
     /// 1 秒ごとに取り出すと、動画の長さの秒数を切り上げた枚数 (0 秒・1 秒・… の、動画の長さより前の時点の数) と、最後のフレームの 1 枚の画面が、

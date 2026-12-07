@@ -6,7 +6,7 @@ name: sample-reading-recording
 # このアプリのために書いた本 (misaki) の録画を、品質チェック (documents/quality-check-macos.md) は見本の本の録画 (sampleReadingRecordings) の全部を使う:
 #   gh run download <run ID> -n sample-reading-recordings -D tmp/sample-reading-recordings
 #   find tmp/sample-reading-recordings -name 'sample-reading-*.mp4' ! -name 'sample-reading-scenario-*' -exec cp {} DoquizTests/SampleReadingRecordings/ \;
-# めくる操作は DoquizUITests/SampleReadingTests.swift、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
+# めくる操作は DoquizUITests/SampleReadingTests.swift (画面を開く処理と録画の始まりの合図を待つ処理は DoquizUITests/SampleReadingScreen.swift)、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
 # 読書アプリを模倣した見た目の台本 (Doquiz/DeveloperMenu/SampleReadingScenario.swift の sampleReadingScenarioRecordings) も同じ合図で 1 本ずつ録画し、
 # sample-reading-scenario-<読み方>-<本>-<見た目>.mp4 になる。この録画は、録画を正解と比べるテスト (DoquizTests/SampleReadingScenarioRecordingTests.swift) だけが使い、品質チェックは使わない。
 # 台本の録画はリポジトリに入れず、GitHub の Release の添付ファイルに置く (owner の決定: https://github.com/bannzai/doquiz/issues/166#issuecomment-7450524815 )。
@@ -18,7 +18,7 @@ name: sample-reading-recording
 # 起動: 見本の本文・画面を変えた後に `gh workflow run sample-reading-recording.yml --ref <ブランチ>` で作り直す。
 # macOS の runner を 5 分以上使うため、PR の push では動かさない。見本の画面・めくる操作・この workflow を変えた PR は、
 # 次の行の印により auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめ、変えた画面の録画を PR で確かめられる。
-# dispatch-before-merge: paths=^(Doquiz/DeveloperMenu/SampleReading[^/]*\.swift|DoquizUITests/SampleReadingTests\.swift|\.github/workflows/sample-reading-recording\.yml)$
+# dispatch-before-merge: paths=^(Doquiz/DeveloperMenu/SampleReading[^/]*\.swift|DoquizUITests/SampleReading(Tests|Screen)\.swift|\.github/workflows/sample-reading-recording\.yml)$
 on:
   workflow_dispatch:
     inputs:
@@ -131,8 +131,9 @@ jobs:
             record_log="$RUNNER_TEMP/record-$recording_number.log"
             xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$name.mp4" > "$record_log" 2>&1 &
             record_pid=$!
-            # 録画が始まったら、iOS Simulator の中へ Darwin notification を送る。台本の画面はこの合図を受けてから再生を始める
-            # (Doquiz/DeveloperMenu/SampleReadingAppLookView.swift の sampleReadingRecordingStartedNotificationName)。
+            # 録画が始まったら、iOS Simulator の中へ Darwin notification を送る。台本の画面はこの合図を受けてから再生を始め、
+            # 見本の本の UI テストはこの合図を受けてから 1 ページ目で止まる秒数を数え始める
+            # (Doquiz/DeveloperMenu/SampleReadingRecordingStartedSignal.swift の sampleReadingRecordingStartedNotificationName)。
             # 合図を見てから録画が始まるまでの遅れは 0.6〜10.2 秒とばらつき (run 47541867721)、決まった秒数を待つだけでは録画の頭が欠けた。
             # 0.5 秒ごとに 30 回 (15 秒) は、遅れの最大 (10.2 秒) より長く、台本の画面が合図を待つ上限 (20 秒。sampleReadingRecordingStartedTimeout) より短い長さ。
             # 15 秒で録画が始まらない時は、台本の画面が合図なしで再生を始めて録画の頭が欠けるため、この録画を失敗にする
