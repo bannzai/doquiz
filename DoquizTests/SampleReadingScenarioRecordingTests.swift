@@ -156,7 +156,7 @@ func sampleReadingScenarioRecordingComparison(
 /// 実測が下限より下がった時は、録画か本文の抽出のどちらかが変わったため、合わない所の一覧を読んで原因を確かめる。
 func sampleReadingScenarioRecallLowerBound(behavior: SampleReadingScenarioBehavior) -> Double {
     switch behavior {
-    case .journey, .steadyRead:
+    case .journey, .steadyRead, .longRead:
         0.7
     case .moderateFlip:
         0.75

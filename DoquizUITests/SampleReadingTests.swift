@@ -272,14 +272,15 @@ final class SampleReadingTests: XCTestCase {
     private func playAppLookScenarios(layout: String) {
         let app = launchAppAndOpenAppLookList()
         tapAppLookButton(app: app, identifier: "sample_reading_scenarios_\(layout)")
-        // 1200 秒は、最も多い並べ方 (縦書きの 10 本で、台本の合計が約 6 分) に、台本ごとの録画の開始の合図の待ち (最大 20 秒)・台本の間の 2 秒と runner の遅れの余裕を足した長さ
-        XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 1200))
+        // 1800 秒は、最も長い並べ方 (横にめくる 10 本で、約 10 分かけて長く読む台本を含み台本の合計が約 13 分) に、
+        // 台本ごとの録画の開始の合図の待ち (最大 20 秒)・台本の間の 2 秒 (10 本で約 4 分) と runner の遅れの余裕を足した長さ
+        XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 1800))
         app.buttons["sample_reading_scenario_close"].tap()
         // 閉じた後は、設定の一覧を押した台本のボタンまで送った位置に戻る。一覧の上にある「読書を始める」は画面の外にあり要素として出ないため、押したボタンで確かめる (run 47520495316)
         XCTAssertTrue(app.buttons["sample_reading_scenarios_\(layout)"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
     }
 
-    /// 横にめくる形の台本 (読書の前後・速くめくる・1 ページずつ・進んで戻る・メニューや通知・めくりかけて止める・別のアプリに移る) を全部再生できる。
+    /// 横にめくる形の台本 (読書の前後・速くめくる・1 ページずつ・進んで戻る・メニューや通知・めくりかけて止める・別のアプリに移る・約 10 分かけて長く読む) を全部再生できる。
     @MainActor
     func test横にめくる形の台本を全部再生できる() {
         playAppLookScenarios(layout: "paged")

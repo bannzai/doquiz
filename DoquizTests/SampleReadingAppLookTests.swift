@@ -116,10 +116,29 @@ import notify
         #expect(book.pageMarkups.count >= 5)
     }
 
-    /// 技術書は英字・数字・記号の多い行を含む (縦書きで英字と数字が横に倒れて並ぶ所を試すため)。
+    /// 技術書は英字・数字・記号の多い行を含む (縦書きで英字が横に倒れ、数字が縦中横で立って並ぶ所を試すため)。
     @Test func 技術書は英字と数字の行を含む() {
         #expect(sampleReadingTechnicalPageMarkups.joined().contains("X-RateLimit-Remaining: 12"))
         #expect(sampleReadingTechnicalPageMarkups.joined().contains("HTTP 429"))
+    }
+
+    /// 縦書きの見た目では、4 桁までの続いた半角の数字だけを縦中横にして立てる。5 桁以上の数字・英字・全角の数字・漢数字は立てず、横書きの見た目ではどれも立てない。
+    @Test func 縦書きでは四桁までの数字だけを縦中横にする() throws {
+        /// `pageMarkup` を `layout` の並べ方で描く文字列の、縦中横にする範囲の文字と桁の数を返す。
+        func horizontalInVerticalTexts(pageMarkup: String, layout: SampleReadingAppLayout) throws -> [String] {
+            let ranges = sampleReadingAppHorizontalInVerticalRanges(
+                attributedPage: sampleReadingAppAttributedPage(pageMarkup: pageMarkup, look: try #require(sampleReadingAppLooks.first { $0.layout == layout }))
+            )
+            #expect(ranges.allSatisfy { $0.digitCount == $0.text.count })
+            return ranges.map(\.text)
+        }
+        #expect(try horizontalInVerticalTexts(pageMarkup: "## 決まり2　時間\n※1　**HTTP 429**は1分に1000回", layout: .verticalPaged) == ["2", "1", "429", "1", "1000"])
+        #expect(try horizontalInVerticalTexts(pageMarkup: "12345回 API ２回 三回", layout: .verticalPaged).isEmpty)
+        #expect(try horizontalInVerticalTexts(pageMarkup: "## 決まり2　時間", layout: .paged).isEmpty)
+        // 文字列は変えない (正解の本文と同じ字を描く)
+        #expect(
+            sampleReadingAppAttributedPage(pageMarkup: "決まり2", look: try #require(sampleReadingAppLooks.first { $0.layout == .verticalPaged })).string == "決まり2"
+        )
     }
 
     /// 見本の本の名前と本の id は重ならない (録画のファイルの名前と本の一覧に使うため)。
@@ -194,6 +213,21 @@ import notify
         }
     }
 
+    /// 約 10 分かけて長く読む読み方は、7 ページの本で 590〜610 秒で、読書の前の画面で始まり doquiz に戻った画面で終わり、重ねる表示を全部使い、
+    /// 別のアプリの画面 (ホーム画面・doquiz の本の画面・本の一覧) を途中に挟み、どのページも 2 回以上開く。5 ページの本ではそれより短い。
+    @Test func 長く読む読み方は七ページの本で約十分() {
+        let steps = sampleReadingScenarioSteps(layout: .paged, pageCount: 7, behavior: .longRead)
+        #expect((590.0...610.0).contains(steps.reduce(0) { $0 + $1.seconds }))
+        #expect(Array(steps.map(\.scene).prefix(4)) == [.doquizBook, .screenRecordingPrompt, .homeScreen, .library])
+        #expect(steps.last?.scene == .doquizReturn)
+        #expect(Set(steps.compactMap(\.overlay)) == Set(SampleReadingScenarioOverlay.allCases))
+        #expect(steps.dropFirst(4).contains { $0.scene == .homeScreen } && steps.dropFirst(4).contains { $0.scene == .library })
+        for pageIndex in 0..<7 {
+            #expect(steps.count { $0.scene == .page(index: pageIndex) && $0.seconds >= 30 } >= 2, "\(pageIndex)")
+        }
+        #expect(sampleReadingScenarioSteps(layout: .verticalPaged, pageCount: 5, behavior: .longRead).reduce(0) { $0 + $1.seconds } < 590)
+    }
+
     /// 同じページを続けて開いた歩 (重ねる表示の切り替わり) は 1 つの続きとして足し、別のページか別の場面を挟むと数え直す。
     @Test func 同じページを続けて開いた秒数は足して数える() {
         /// `scene` に `overlay` を重ねて `seconds` 秒出す台本の歩を返す。
@@ -216,7 +250,7 @@ import notify
 
     /// 録画する台本の一覧は、名前が重ならず、どの見た目もどの読み方も 1 回以上使い、どの並べ方にも読書の前後を通す台本と、どちらの本もある。
     @Test func 録画する台本は見た目と読み方と本をすべて使う() {
-        #expect(sampleReadingScenarioRecordings.count == 25)
+        #expect(sampleReadingScenarioRecordings.count == 26)
         #expect(Set(sampleReadingScenarioRecordings.map(\.recordingName)).count == sampleReadingScenarioRecordings.count)
         #expect(Set(sampleReadingScenarioRecordings.map(\.look)) == Set(sampleReadingAppLooks))
         #expect(Set(sampleReadingScenarioRecordings.map(\.behavior)) == Set(SampleReadingScenarioBehavior.allCases))

@@ -189,7 +189,7 @@
     /// 見本の技術書の本文のページ。読む順。このアプリのために書いた文で、実在の本の本文ではない。
     ///
     /// ビジネス書の形に加えて、英字・数字・記号の多い行 (HTTP のヘッダーの例・数字の手順・表) を入れる。
-    /// 縦書きの見た目では英字と数字が横に倒れて並び、文字認識が外れやすい所を見つけるため。記法はビジネス書と同じ。
+    /// 縦書きの見た目では英字が横に倒れ、数字が縦中横で立って並び、文字認識が外れやすい所を見つけるため。記法はビジネス書と同じ。
     nonisolated let sampleReadingTechnicalPageMarkups = [
         "# 第5章　APIの呼び出しを数える\n　外部のAPIには、一定の時間に呼べる回数の上限がある。上限を超えると、サーバーは**HTTP 429**を返して、しばらく待つように求める。\n## 5.1　上限を確かめる\n　多くのAPIは、応答のヘッダーに残りの回数を書いて返す。",
         "　応答のヘッダーの例を次に示す。\nX-RateLimit-Limit: 100\nX-RateLimit-Remaining: 12\nRetry-After: 30\n　この例では、1分に100回まで呼べて、残りは12回である。上限に達した時は、30秒待ってから呼び直す。",
@@ -295,6 +295,7 @@
     }
 
     /// `pageMarkup` を、`look` の見た目で読書の画面に描く文字列にして返す。見出しと太字は太い字、脚注は小さい字にする。
+    /// 縦書きの見た目では、4 桁までの続いた半角の数字を縦中横にして立てる (文字列は変えない)。
     func sampleReadingAppAttributedPage(pageMarkup: String, look: SampleReadingAppLook) -> NSAttributedString {
         let page = NSMutableAttributedString()
         for (lineIndex, markupLine) in pageMarkup.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
@@ -322,6 +323,31 @@
                 )
             }
         }
+        if look.layout.writingDirection == .vertical {
+            // 縦書きでは、半角の数字が英字と同じく横に倒れて描かれる (run 47660057874 の録画で「決まり2」「※1」の数字が倒れていた)。
+            // 縦書きの本は 1〜2 桁の数字を立てて組むため、続いた数字を縦中横にして立てる (owner の指摘。2026-12-07)。
+            // 4 桁までにするのは、縦中横の属性が受ける桁の数が 1〜4 のため (CoreText の CTStringAttributes.h の kCTHorizontalInVerticalFormsAttributeName)。
+            let pageString = page.string
+            for digitsMatch in pageString.matches(of: #/[0-9]+/#) where digitsMatch.output.count <= 4 {
+                page.addAttribute(
+                    NSAttributedString.Key(kCTHorizontalInVerticalFormsAttributeName as String), value: digitsMatch.output.count,
+                    range: NSRange(digitsMatch.range, in: pageString)
+                )
+            }
+        }
         return page
+    }
+
+    /// `attributedPage` の中で、縦中横にして立てる文字の範囲と桁の数。読む順。
+    func sampleReadingAppHorizontalInVerticalRanges(attributedPage: NSAttributedString) -> [(text: String, digitCount: Int)] {
+        var ranges: [(text: String, digitCount: Int)] = []
+        attributedPage.enumerateAttribute(
+            NSAttributedString.Key(kCTHorizontalInVerticalFormsAttributeName as String), in: NSRange(location: 0, length: attributedPage.length)
+        ) { value, range, _ in
+            if let digitCount = value as? Int {
+                ranges.append((text: attributedPage.attributedSubstring(from: range).string, digitCount: digitCount))
+            }
+        }
+        return ranges
     }
 #endif

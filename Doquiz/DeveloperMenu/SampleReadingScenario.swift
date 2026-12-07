@@ -69,6 +69,9 @@
         case scrollFlick
         /// 1 ページ 1 秒を少し超える速さで、最後まで続けてめくる (owner の「パラパラめくった」に近く、1 秒未満のページとして比べる対象から外れない速さ)。
         case moderateFlip
+        /// 読書の前後を通し、1 ページを数十秒かけて読み、途中で表示を重ね、別のアプリに移り、読み終えたら最初に戻って読み直す。7 ページの本で約 10 分
+        /// (owner の「もっと長いやつ一個あっていい。10分くらいのやつあるだろうし」。2026-12-07)。
+        case longRead
 
         /// 開発者メニューに出す名前。
         var displayName: String {
@@ -91,6 +94,8 @@
                 "速く払って飛ぶ"
             case .moderateFlip:
                 "1 秒強でめくる"
+            case .longRead:
+                "約 10 分かけて長く読む"
             }
         }
     }
@@ -145,7 +150,7 @@
     /// 最後は終わりの合図 (最後の歩の後に書く) の前に、最後の画面が落ち着いたフレームを録画に入れるため。
     /// 1 秒未満の歩 (0.4 秒) は、取り込みが 1 秒ごとに画面を取り出す (`readingPauseAfterEachImage`) 間に 2 回以上めくる速さ。
     /// スクロールの形は、どの読み方でも本文の終わりまでを止まりながら送り (`sampleReadingScrollStops`)、読み方に応じた動きを足す。
-    /// めくる形にしか無い読み方 (めくりかけて止める) をスクロールの形で選んだ時と、スクロールの形にしか無い読み方をめくる形で選んだ時は、1 ページずつ読む台本にする。
+    /// めくる形にしか無い読み方 (めくりかけて止める・約 10 分かけて長く読む) をスクロールの形で選んだ時と、スクロールの形にしか無い読み方をめくる形で選んだ時は、1 ページずつ読む台本にする。
     nonisolated func sampleReadingScenarioSteps(layout: SampleReadingAppLayout, pageCount: Int, behavior: SampleReadingScenarioBehavior) -> [SampleReadingScenarioStep] {
         let lastPageIndex = pageCount - 1
         if layout == .scrolling {
@@ -177,7 +182,7 @@
                         ]
                         : [step]
                 }
-            case .steadyRead, .backAndForth, .halfTurn, .moderateFlip:
+            case .steadyRead, .backAndForth, .halfTurn, .moderateFlip, .longRead:
                 return sampleReadingScrollStops(seconds: sampleReadingScrollStopSeconds)
             }
         }
@@ -241,6 +246,32 @@
                 SampleReadingScenarioStep(scene: .library, overlay: .calendarNotification, seconds: 2),
             ]
                 + (2...lastPageIndex).map { sampleReadingPageStep(pageIndex: $0, seconds: $0 == lastPageIndex ? 4 : 2) }
+        case .longRead:
+            // 1 回目は 1 ページ 45 秒 (読む 30 秒・表示を重ねて 5 秒・続きを読む 10 秒)、読み直しは 1 ページ 35 秒。
+            // 7 ページの本で、読書の前 13 秒 + 45 × 7 + 別のアプリ 23 秒 + 戻る 0.4 × 6 + 35 × 7 + doquiz に戻る 4 秒 = 約 602 秒になり、owner の言う約 10 分になる長さ。
+            // 別のアプリに移る歩の 8 秒・5 秒は、短い台本 (`.appSwitch` の 2〜2.5 秒) より長く別の画面にとどまり、取り込みが別の画面を何枚も続けて受け取る長さ。
+            return sampleReadingBeforeReadingSteps
+                + (0...lastPageIndex).flatMap { pageIndex -> [SampleReadingScenarioStep] in
+                    [
+                        sampleReadingPageStep(pageIndex: pageIndex, seconds: 30),
+                        sampleReadingPageStep(
+                            pageIndex: pageIndex, seconds: 5,
+                            overlay: SampleReadingScenarioOverlay.allCases[pageIndex % SampleReadingScenarioOverlay.allCases.count]
+                        ),
+                        sampleReadingPageStep(pageIndex: pageIndex, seconds: 10),
+                    ]
+                        + (pageIndex == lastPageIndex / 2
+                            ? [
+                                SampleReadingScenarioStep(scene: .homeScreen, overlay: .messageNotification, seconds: 8),
+                                sampleReadingPageStep(pageIndex: pageIndex, seconds: 5),
+                                SampleReadingScenarioStep(scene: .doquizBook, overlay: nil, seconds: 5),
+                                SampleReadingScenarioStep(scene: .library, overlay: .calendarNotification, seconds: 5),
+                            ]
+                            : [])
+                }
+                + (0..<lastPageIndex).reversed().map { sampleReadingPageStep(pageIndex: $0, seconds: 0.4) }
+                + (0...lastPageIndex).map { sampleReadingPageStep(pageIndex: $0, seconds: 35) }
+                + [SampleReadingScenarioStep(scene: .doquizReturn, overlay: nil, seconds: 4)]
         }
     }
 
@@ -291,6 +322,7 @@
     /// どの読み方も 1 回以上、どちらの本も各並べ方で 1 回以上使う。
     /// 後ろの 6 本は、原因を 1 つに決めるための組 (読書の前後を通す録画と同じ本・同じ見た目を 1 ページずつ読む基準の録画 3 本)、
     /// 1 秒強でめくる録画 2 本、縦書きで別のアプリに移る録画 1 本 (判断役 (Fable) の提案を owner が採った。2026-12-06)。
+    /// 最後の 1 本は、横書きで横にめくる見た目のビジネス書を約 10 分かけて長く読む録画 (owner の指摘。2026-12-07)。
     nonisolated let sampleReadingScenarioRecordings: [SampleReadingScenarioRecording] = [
         (0, sampleReadingBusinessBook, SampleReadingScenarioBehavior.journey),
         (1, sampleReadingBusinessBook, .rapidFlip),
@@ -317,6 +349,7 @@
         (0, sampleReadingBusinessBook, .moderateFlip),
         (9, sampleReadingBusinessBook, .moderateFlip),
         (11, sampleReadingBusinessBook, .appSwitch),
+        (0, sampleReadingBusinessBook, .longRead),
     ].map { SampleReadingScenarioRecording(look: sampleReadingAppLooks[$0.0], book: $0.1, behavior: $0.2) }
 
     /// 本文のページを開いていた秒数の下限。これより短くしか開かなかったページは、取り込まれなくてもよいページとして、合わない所に数えない。
