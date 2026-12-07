@@ -48,4 +48,34 @@ func isSampleReadingFirstPageScreen(screenText: String, book: SampleReadingBook)
             #expect(!isSampleReadingFirstPageScreen(screenText: sampleReadingCorrectPageText(pageMarkup: pages[1].markup), book: book), "\(book.id)")
         }
     }
+
+    /// 1 ページ目にも 2 ページ目にも下限以上重なる画面 (めくりの途中で 2 つのページが写った画面) は、2 ページ目より多く重ならないため 1 ページ目とみなさない。
+    @Test func 二つのページが写った画面は一ページ目とみなさない() {
+        for book in sampleReadingBooks {
+            let pages = sampleReadingPages(book: book)
+            #expect(
+                !isSampleReadingFirstPageScreen(
+                    screenText: sampleReadingCorrectPageText(pageMarkup: pages[0].markup) + sampleReadingCorrectPageText(pageMarkup: pages[1].markup),
+                    book: book
+                ),
+                "\(book.id)"
+            )
+        }
+    }
+
+    /// 2 ページ目より多く重なっても下限に届かない画面 (1 ページ目の文の初めの一部だけを読んだ画面) は、1 ページ目とみなさない。
+    ///
+    /// 本文の長い見本の本 (`sampleReadingMisakiBook`) で確かめる。表紙だけの 1 ページ目は短く、一部を切り出すと 2 字の並びが残らないため。
+    @Test func 一ページ目の一部だけの画面は一ページ目とみなさない() throws {
+        let pages = sampleReadingPages(book: sampleReadingMisakiBook)
+        let firstPageText = sampleReadingCorrectPageText(pageMarkup: pages[0].markup)
+        // 初めの 3 分の 1 は、重なりが下限 (0.8) に届かず、2 ページ目の文とはほとんど重ならない長さ
+        let screenText = String(firstPageText.prefix(firstPageText.count / 3))
+        let screenBigrams = sampleReadingBigrams(text: screenText)
+        let firstPageCoverage = sampleReadingBigramCoverage(text: firstPageText, otherBigrams: screenBigrams)
+        // 入力が「下限に届かないが 2 ページ目より多く重なる」に当たることを先に確かめる (当たらなければこのテストは片方の条件を確かめていない)
+        try #require(firstPageCoverage < sampleReadingBigramCoverageLowerBound)
+        try #require(firstPageCoverage > sampleReadingBigramCoverage(text: sampleReadingCorrectPageText(pageMarkup: pages[1].markup), otherBigrams: screenBigrams))
+        #expect(!isSampleReadingFirstPageScreen(screenText: screenText, book: sampleReadingMisakiBook))
+    }
 }
