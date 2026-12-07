@@ -24,3 +24,6 @@ lib/firebase_options.dart
 fastlane/report.xml
 fastlane/README.md
 fastlane/metadata/review_information/
+
+# 読書アプリを模倣した見た目の台本の録画。GitHub の Release に置き、テストの前に scripts/fetch-sample-reading-scenario-recordings.sh が取り出す
+DoquizTests/SampleReadingRecordings/sample-reading-scenario-*.mp4

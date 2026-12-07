@@ -55,6 +55,48 @@ final class SampleReadingTests: XCTestCase {
         )
     }
 
+    /// アプリを起動し、起動直後の一覧から開発者メニューの見本の読書の設定の画面を開いて、起動したアプリを返す。
+    @MainActor
+    private func launchAppAndOpenSampleReadingSettings() -> XCUIApplication {
+        let app = launchAppWithInMemoryStore()
+        // GitHub の runner の Simulator は起動直後の描画が遅いことがあるため、待ちの上限を長めに取る (ScreenshotTests と同じ値)。
+        XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: 30))
+        app.buttons["developer_menu_entrance"].tap()
+        let sampleReadingEntrance = app.buttons["developer_menu_open_sample_reading"]
+        XCTAssertTrue(app.buttons["developer_menu_toggle_fake_reading"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        // 見本の読書の行は開発者メニューの一番下にあり、最初は画面の外にあるため、出るまで送る。
+        // 10 回は、開発者メニューの全部の section を送り切るのに足りる回数 (iPhone 17 では 3 回ほど)。
+        for _ in 0..<10 where !sampleReadingEntrance.isHittable {
+            app.swipeUp()
+        }
+        sampleReadingEntrance.tap()
+        return app
+    }
+
+    /// アプリを起動し、見本の読書の設定の画面から、読書アプリを模倣した見た目と台本の一覧を開いて、起動したアプリを返す。
+    @MainActor
+    private func launchAppAndOpenAppLookList() -> XCUIApplication {
+        let app = launchAppAndOpenSampleReadingSettings()
+        XCTAssertTrue(app.buttons["sample_reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        // 一覧への入口は設定の一覧の一番下にあり、最初は画面の外にあるため、出るまで送る (回数は開発者メニューと同じ)
+        for _ in 0..<10 where !app.buttons["sample_reading_app_looks_entrance"].isHittable {
+            app.swipeUp()
+        }
+        app.buttons["sample_reading_app_looks_entrance"].tap()
+        XCTAssertTrue(app.buttons["sample_reading_app_book"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        return app
+    }
+
+    /// 読書アプリを模倣した見た目と台本の一覧で、ボタン (accessibility identifier が `identifier`) を、画面に出るまで送ってから押す。
+    @MainActor
+    private func tapAppLookButton(app: XCUIApplication, identifier: String) {
+        // 台本のボタンは一覧の下の方にあり、最初は画面の外にあるため、出るまで送る (回数は開発者メニューと同じ)
+        for _ in 0..<10 where !app.buttons[identifier].isHittable {
+            app.swipeUp()
+        }
+        app.buttons[identifier].tap()
+    }
+
     /// 起動直後の一覧から開発者メニューの見本の読書の画面を開き、`bookID` の本と `writingDirection` の書き方の向きを選んで読み始め、
     /// 1 ページ目から最後のページまでめくる。めくるたびにページ番号を確かめ、1 ページ目と 2 ページ目と、最後の 2 ページの画面を添付する。
     /// 最後にページを触ってメニューを出し、メニューの画面を添付してから閉じる。
@@ -70,19 +112,7 @@ final class SampleReadingTests: XCTestCase {
         swipeToNextPage: (XCUIApplication) -> Void,
         screenshotNamePrefix: String
     ) {
-        let app = launchAppWithInMemoryStore()
-        // GitHub の runner の Simulator は起動直後の描画が遅いことがあるため、待ちの上限を長めに取る (ScreenshotTests と同じ値)。
-        XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: 30))
-        app.buttons["developer_menu_entrance"].tap()
-        let sampleReadingEntrance = app.buttons["developer_menu_open_sample_reading"]
-        XCTAssertTrue(app.buttons["developer_menu_toggle_fake_reading"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
-        // 見本の読書の行は開発者メニューの一番下にあり、最初は画面の外にあるため、出るまで送る。
-        // 10 回は、開発者メニューの全部の section を送り切るのに足りる回数 (iPhone 17 では 3 回ほど)。
-        for _ in 0..<10 where !sampleReadingEntrance.isHittable {
-            app.swipeUp()
-        }
-        sampleReadingEntrance.tap()
-
+        let app = launchAppAndOpenSampleReadingSettings()
         XCTAssertTrue(app.buttons["sample_reading_book_\(bookID)"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["sample_reading_book_\(bookID)"].tap()
         app.buttons[writingDirection].tap()
@@ -162,5 +192,123 @@ final class SampleReadingTests: XCTestCase {
         readSampleBook(
             bookID: "kumonoito", writingDirection: "縦書き", swipeToNextPage: { $0.swipeRight() }, screenshotNamePrefix: "sample-reading-kumonoito-vertical"
         )
+    }
+
+    /// 開発者メニューから開ける、読書アプリを模倣した見た目の accessibility identifier の末尾 (`SampleReadingAppLook.id`)。
+    /// UI テストはアプリの型を読めないため、`Doquiz/DeveloperMenu/SampleReadingAppLook.swift` の `sampleReadingAppLooks` と同じ並びをここに書く。
+    private let appLookIDs = [
+        "paged-sepia-mincho-18", "paged-white-gothic-16", "paged-black-mincho-21", "paged-gray-gothic-14", "paged-green-mincho-20",
+        "scrolling-white-gothic-17", "scrolling-black-gothic-15", "scrolling-sepia-mincho-20", "scrolling-green-mincho-14",
+        "verticalPaged-black-mincho-20", "verticalPaged-white-mincho-17", "verticalPaged-sepia-gothic-19", "verticalPaged-gray-mincho-15",
+    ]
+
+    /// 読書アプリを模倣した見た目 `appLookID` を開き、読書の画面と、触って出したメニューの画面を添付して閉じる。
+    /// `turnsPage` が true の時は、めくる形の見た目で 1 ページ送った画面も添付する (縦書きは右へ払って次のページへ送る)。
+    @MainActor
+    private func openAppLook(app: XCUIApplication, appLookID: String, turnsPage: Bool) {
+        tapAppLookButton(app: app, identifier: "sample_reading_look_\(appLookID)")
+        XCTAssertTrue(app.staticTexts["sample_reading_app_look_running_head"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        // ページを並べた TabView は accessibility の要素として出ないため、めくる形はページ番号で、スクロールの形はスクロールの要素で見分ける
+        if appLookID.hasPrefix("scrolling") {
+            XCTAssertTrue(app.scrollViews["sample_reading_app_look_scroll"].exists, appLookID)
+            XCTAssertFalse(app.staticTexts["sample_reading_app_look_page_number"].exists, appLookID)
+        } else {
+            XCTAssertTrue(app.staticTexts["sample_reading_app_look_page_number"].label.hasPrefix("1 / "), appLookID)
+        }
+        attachScreenshot(app: app, name: "app-look-\(appLookID)")
+        if turnsPage {
+            if appLookID.hasPrefix("verticalPaged") {
+                app.swipeRight()
+            } else {
+                app.swipeLeft()
+            }
+            XCTAssertEqual(
+                XCTWaiter().wait(
+                    for: [
+                        XCTNSPredicateExpectation(
+                            predicate: NSPredicate(format: "label BEGINSWITH %@", "2 / "), object: app.staticTexts["sample_reading_app_look_page_number"]
+                        )
+                    ],
+                    timeout: sameScreenChangeWaitTimeout
+                ),
+                .completed,
+                appLookID
+            )
+            attachScreenshot(app: app, name: "app-look-\(appLookID)-page-2")
+        }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["sample_reading_look_close"].waitForExistence(timeout: sameScreenChangeWaitTimeout), appLookID)
+        attachScreenshot(app: app, name: "app-look-\(appLookID)-menu")
+        app.buttons["sample_reading_look_close"].tap()
+    }
+
+    /// 読書アプリを模倣した見た目 (`appLookIDs`) を、どれも開発者メニューから開ける。
+    /// それぞれの読書の画面とメニューの画面を添付し、めくる形の見た目は 1 ページ送った画面も添付する。
+    @MainActor
+    func test読書アプリを模倣した全部の見た目を開ける() {
+        let app = launchAppAndOpenAppLookList()
+        for appLookID in appLookIDs {
+            openAppLook(app: app, appLookID: appLookID, turnsPage: !appLookID.hasPrefix("scrolling"))
+        }
+    }
+
+    /// 読む本を技術書に替えて、並べ方ごとに 1 つの見た目で開ける (英字と数字の多い本文が、横書き・スクロール・縦書きのどれでも出る)。
+    @MainActor
+    func test技術書を並べ方ごとの見た目で開ける() {
+        let app = launchAppAndOpenAppLookList()
+        app.buttons["sample_reading_app_book"].tap()
+        XCTAssertTrue(app.buttons["APIとつきあう技術"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        app.buttons["APIとつきあう技術"].tap()
+        for appLookID in ["paged-gray-gothic-14", "scrolling-black-gothic-15", "verticalPaged-sepia-gothic-19"] {
+            openAppLook(app: app, appLookID: appLookID, turnsPage: false)
+        }
+    }
+
+    /// 並べ方 `layout` (`SampleReadingAppLayout` の rawValue) の台本を全部続けて再生し、最後まで再生し終えて閉じるボタンが出ることを確かめる。
+    ///
+    /// 録画の workflow は、台本ごとに書かれる合図のログで、台本ごとに 1 本ずつ録画する。
+    /// 再生中は画面の要素を問い合わせない (アニメーションの終わりを待つ問い合わせが、台本の速いめくりの間に詰まらないようにするため)。
+    @MainActor
+    private func playAppLookScenarios(layout: String) {
+        let app = launchAppAndOpenAppLookList()
+        tapAppLookButton(app: app, identifier: "sample_reading_scenarios_\(layout)")
+        // 1800 秒は、最も長い並べ方 (横にめくる 10 本で、約 10 分かけて長く読む台本を含み台本の合計が約 13 分) に、
+        // 台本ごとの録画の開始の合図の待ち (最大 20 秒)・台本の間の 2 秒 (10 本で約 4 分) と runner の遅れの余裕を足した長さ
+        XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 1800))
+        app.buttons["sample_reading_scenario_close"].tap()
+        // 閉じた後は、設定の一覧を押した台本のボタンまで送った位置に戻る。一覧の上にある「読書を始める」は画面の外にあり要素として出ないため、押したボタンで確かめる (run 47520495316)
+        XCTAssertTrue(app.buttons["sample_reading_scenarios_\(layout)"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+    }
+
+    /// 横にめくる形の台本 (読書の前後・速くめくる・1 ページずつ・進んで戻る・メニューや通知・めくりかけて止める・別のアプリに移る・約 10 分かけて長く読む) を全部再生できる。
+    @MainActor
+    func test横にめくる形の台本を全部再生できる() {
+        playAppLookScenarios(layout: "paged")
+    }
+
+    /// 縦にスクロールする形の台本を全部再生できる。
+    @MainActor
+    func test縦にスクロールする形の台本を全部再生できる() {
+        playAppLookScenarios(layout: "scrolling")
+    }
+
+    /// 縦書きでめくる形の台本を全部再生できる。
+    @MainActor
+    func test縦書きでめくる形の台本を全部再生できる() {
+        playAppLookScenarios(layout: "verticalPaged")
+    }
+
+    /// 台本を 1 本だけ開くと、最後まで再生し終えた後に閉じるボタンが出て、閉じると見た目と台本の一覧に戻る (台本を続けて再生する画面を通らない経路)。
+    /// 台本は、本文が 1 画面と少しで最も早く終わる、技術書をスクロールの形で 1 ページずつ読む台本。
+    @MainActor
+    func test台本を1本だけ再生して閉じられる() {
+        let app = launchAppAndOpenAppLookList()
+        let scenarioButtonIdentifier = "sample_reading_scenario_scenario-steadyRead-api-scrolling-black-gothic-15"
+        tapAppLookButton(app: app, identifier: scenarioButtonIdentifier)
+        // 120 秒は、この台本 (約 10 秒)・録画の開始の合図の待ち (録画の workflow の外では合図が来ないため最大 20 秒)・終わりの合図の後の 2 秒に、runner の遅れの余裕を足した長さ
+        XCTAssertTrue(app.buttons["sample_reading_scenario_close"].waitForExistence(timeout: 120))
+        attachScreenshot(app: app, name: "app-look-single-scenario-end")
+        app.buttons["sample_reading_scenario_close"].tap()
+        XCTAssertTrue(app.buttons[scenarioButtonIdentifier].waitForExistence(timeout: sameScreenChangeWaitTimeout))
     }
 }

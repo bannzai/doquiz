@@ -58,7 +58,9 @@ install-device: device
 	xcrun devicectl device install app --device "$$device" "$(DEVICE_APP)"; \
 	xcrun devicectl device process launch --device "$$device" $(BUNDLE_ID)
 
+# 台本の録画は GitHub の Release に置くため、テストの前に取り出す (DoquizTests/SampleReadingScenarioRecordingTests.swift が使う)
 test: secrets-xcconfig
+	bash scripts/fetch-sample-reading-scenario-recordings.sh
 	@set -e; \
 	simulator_udid="$(SIMULATOR_UDID)"; \
 	[ -n "$$simulator_udid" ] || { echo "Error: sim-boot で Simulator を解決できません (SIMULATOR_UDID=<UDID> を指定してください)" >&2; exit 1; }; \

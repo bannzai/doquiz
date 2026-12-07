@@ -3,10 +3,17 @@ name: sample-reading-recording
 # 開発者メニューの見本の読書の画面を、見本の本ごとに (Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings) めくる間の
 # iOS Simulator の画面を録画し、artifact `sample-reading-recordings` に残す。
 # 録画は DoquizTests/SampleReadingRecordings/ に置く。録画から問いまでを通しで動かすテスト (DoquizTests/SampleReadingPipelineTests.swift) は
-# このアプリのために書いた本 (misaki) の録画を、品質チェック (documents/quality-check-macos.md) は全部の録画を使う:
+# このアプリのために書いた本 (misaki) の録画を、品質チェック (documents/quality-check-macos.md) は見本の本の録画 (sampleReadingRecordings) の全部を使う:
 #   gh run download <run ID> -n sample-reading-recordings -D tmp/sample-reading-recordings
-#   cp tmp/sample-reading-recordings/sample-reading-*.mp4 DoquizTests/SampleReadingRecordings/
+#   find tmp/sample-reading-recordings -name 'sample-reading-*.mp4' ! -name 'sample-reading-scenario-*' -exec cp {} DoquizTests/SampleReadingRecordings/ \;
 # めくる操作は DoquizUITests/SampleReadingTests.swift、画面は Doquiz/DeveloperMenu/SampleReading*.swift。
+# 読書アプリを模倣した見た目の台本 (Doquiz/DeveloperMenu/SampleReadingScenario.swift の sampleReadingScenarioRecordings) も同じ合図で 1 本ずつ録画し、
+# sample-reading-scenario-<読み方>-<本>-<見た目>.mp4 になる。この録画は、録画を正解と比べるテスト (DoquizTests/SampleReadingScenarioRecordingTests.swift) だけが使い、品質チェックは使わない。
+# 台本の録画はリポジトリに入れず、GitHub の Release の添付ファイルに置く (owner の決定: https://github.com/bannzai/doquiz/issues/166#issuecomment-7450524815 )。
+# 入力 publish_release を true にして起動すると、下の publish の job が台本の録画と、取得元とハッシュの一覧 (manifest) を新しい Release に上げる:
+#   gh workflow run sample-reading-recording.yml --ref <ブランチ> -f publish_release=true
+# その Release の sample-reading-scenario-recordings.json を DoquizTests/SampleReadingRecordings/ に置いて commit する。
+# テストの前に scripts/fetch-sample-reading-scenario-recordings.sh が、この一覧のとおりに録画を取り出してハッシュを確かめる。
 #
 # 起動: 見本の本文・画面を変えた後に `gh workflow run sample-reading-recording.yml --ref <ブランチ>` で作り直す。
 # macOS の runner を 5 分以上使うため、PR の push では動かさない。見本の画面・めくる操作・この workflow を変えた PR は、
@@ -14,6 +21,11 @@ name: sample-reading-recording
 # dispatch-before-merge: paths=^(Doquiz/DeveloperMenu/SampleReading[^/]*\.swift|DoquizUITests/SampleReadingTests\.swift|\.github/workflows/sample-reading-recording\.yml)$
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 台本の録画を新しい Release に上げる (既定は上げない。マージの前の確認の起動で Release を増やさないため)
+        type: boolean
+        default: false
 
 permissions:
   contents: read # checkout のみ
@@ -26,8 +38,10 @@ jobs:
   record:
     # iOS 27 の SDK が要るため、ci.yml と同じく Xcode 27 が入っている xcode-27 の image を使う。
     runs-on: xcode-27
-    # ビルドと Simulator の起動 (20 分ほど) に、録画する UI テスト 6 本 (このアプリのために書いた本は 1 本 1 分ほど、青空文庫の本は 25 ページ前後を 3 秒ずつめくるため 1 本 2〜3 分ほど) を足して、余裕を持たせた長さ。
-    timeout-minutes: 60
+    # ビルドと Simulator の起動 (20 分ほど) に、録画する UI テスト 6 本 (このアプリのために書いた本は 1 本 1 分ほど、青空文庫の本は 25 ページ前後を 3 秒ずつめくるため 1 本 2〜3 分ほど) と、
+    # 読書アプリを模倣した見た目の UI テスト 5 本 (見た目を全部開く 2 本で数分、台本を並べ方ごとに続けて再生する 3 本で計二十数分) を足して、余裕を持たせた長さ
+    # (約 10 分かけて長く読む台本を含む 26 本で 57 分。run 47844249578)。
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,15 +85,15 @@ jobs:
       # codec を h264 にするのは、単体テストが AVAssetImageGenerator で確実に読める形にするため。
       # UI テストは 1 回の xcodebuild で全部動かす。テストごとに xcodebuild を分けると、前の回の test runner のアンインストールが終わる前に
       # 次の回が起動し、「is installing or uninstalling, and cannot be launched」で落ちた (run 46784500762 の 3 本目)。
-      # テストを動かす順は xcodebuild が決めるため、どの録画かは合図のログに書かれた「<本>-<向き>」で決める。
+      # テストを動かす順は xcodebuild が決めるため、どの録画かは合図のログの末尾 (見本の本は「<本>-<向き>」、台本は「scenario-<読み方>-<本>-<見た目>」) で決める。
       - name: 録画する
         run: |
           set -euo pipefail
           mkdir -p tmp/sample-reading-recordings
           log_file=tmp/sample-reading-recordings/sample-reading.log
           wait_for_log_count() {
-            # 0.5 秒ごとに 600 回 (5 分) 待つ。UI テスト 1 本が開発者メニューを開いて最後のページまでめくるのは 3 分ほどで、遅い runner でも収まる長さ。
-            for _ in $(seq 1 600); do
+            # 0.5 秒ごとに 1500 回 (12 分 30 秒) 待つ。最も長い録画 (約 10 分かけて長く読む台本。約 602 秒) が、遅い runner でも収まる長さ。
+            for _ in $(seq 1 1500); do
               if [ "$(grep -c "$1" "$log_file" || true)" -ge "$2" ]; then
                 return 0
               fi
@@ -100,7 +114,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO test-without-building > tmp/sample-reading-recordings/xcodebuild.log 2>&1 &
           test_pid=$!
           # 録画の数はここに書かず、UI テストが画面を開いた合図のたびに 1 本録画し、UI テストが終わるまで続ける
-          # (録画の数は Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings と UI テストが決めるため)
+          # (録画の数は Doquiz/DeveloperMenu/SampleReadingBook.swift の sampleReadingRecordings、
+          # Doquiz/DeveloperMenu/SampleReadingScenario.swift の sampleReadingScenarioRecordings と UI テストが決めるため)
           recording_number=0
           while :; do
             recording_number=$((recording_number + 1))
@@ -111,13 +126,56 @@ jobs:
             if [ "$(grep -c "sample reading opened" "$log_file" || true)" -lt "$recording_number" ]; then
               break
             fi
-            # 合図の行の末尾が「<本>-<向き>」
+            # 合図の行の末尾が「<本>-<向き>」か「scenario-<読み方>-<本>-<見た目>」
             name=$(grep "sample reading opened" "$log_file" | sed -n "${recording_number}p" | awk '{print $NF}')
-            xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$name.mp4" &
+            record_log="$RUNNER_TEMP/record-$recording_number.log"
+            xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force "tmp/sample-reading-recordings/sample-reading-$name.mp4" > "$record_log" 2>&1 &
             record_pid=$!
-            wait_for_log_count "sample reading stayed on last page $name" 1
-            kill -INT "$record_pid"
+            # 録画が始まったら、iOS Simulator の中へ Darwin notification を送る。台本の画面はこの合図を受けてから再生を始める
+            # (Doquiz/DeveloperMenu/SampleReadingAppLookView.swift の sampleReadingRecordingStartedNotificationName)。
+            # 合図を見てから録画が始まるまでの遅れは 0.6〜10.2 秒とばらつき (run 47541867721)、決まった秒数を待つだけでは録画の頭が欠けた。
+            # 0.5 秒ごとに 30 回 (15 秒) は、遅れの最大 (10.2 秒) より長く、台本の画面が合図を待つ上限 (20 秒。sampleReadingRecordingStartedTimeout) より短い長さ。
+            # 15 秒で録画が始まらない時は、台本の画面が合図なしで再生を始めて録画の頭が欠けるため、この録画を失敗にする
+            for _ in $(seq 1 30); do
+              grep -q "Recording started" "$record_log" && break
+              sleep 0.5
+            done
+            cat "$record_log"
+            if ! grep -q "Recording started" "$record_log"; then
+              echo "録画 $name が 15 秒で始まらないため失敗にする" >&2
+              exit 1
+            fi
+            xcrun simctl spawn "$SIMULATOR_UDID" notifyutil -p app.bannzai.doquiz.sample-reading.recording-started
+            # 同じ名前の録画を 2 回開いた時 (台本を 1 本だけ再生する UI テストと、台本を続けて再生する UI テストが同じ台本を開く) は、
+            # この回までに開いた回数だけ終わりの合図が出るのを待つ。1 回で待つと、前の回の合図で録画を始めた直後に SIGINT を送り、
+            # recordVideo が止まらずに job が 90 分で打ち切られた (run 47575396160。始めた直後の SIGINT が効かない理由は未確認)
+            wait_for_log_count "sample reading stayed on last page $name" \
+              "$(grep "sample reading opened" "$log_file" | head -n "$recording_number" | awk '{print $NF}' | grep -cx -- "$name")"
+            # SIGINT を送っても recordVideo が止まらないことがある (run 47647809803 で 42 分止まらず、その後の録画が全部遅れて撮られ、
+            # job が 90 分で打ち切られた。止まらない理由は未確認)。20 秒ごとに SIGINT を送り直し、3 回送っても止まらなければこの録画を失敗にして止める
+            # (止まらないまま待つと、後の録画が台本と合わない時刻に撮られるため)。20 秒は、録画の書き出し (数秒) を待つのに足りる長さ
+            for attempt in 1 2 3; do
+              kill -INT "$record_pid" 2> /dev/null || true
+              for _ in $(seq 1 40); do
+                kill -0 "$record_pid" 2> /dev/null || break 2
+                sleep 0.5
+              done
+              echo "録画 $name が SIGINT の $attempt 回目で止まらない" >&2
+            done
+            if kill -0 "$record_pid" 2> /dev/null; then
+              kill -KILL "$record_pid"
+              cat "$record_log"
+              echo "録画 $name が止まらないため失敗にする" >&2
+              exit 1
+            fi
             wait "$record_pid"
+            # 台本の画面が録画の開始の合図を受けずに (待ちの上限で) 再生を始めた時は、録画の頭が欠けているため失敗にする
+            # (SIGINT の送り直しで次の録画の開始が遅れた時など。合図の文は SampleReadingAppLookView.swift の「started without recording signal」)
+            if grep -q "sample reading started without recording signal $name\$" "$log_file"; then
+              echo "録画 $name は、台本の画面が録画の開始の合図を受けずに再生を始めたため失敗にする" >&2
+              exit 1
+            fi
+            cat "$record_log"
           done
           if ! wait "$test_pid"; then
             tail -n 80 tmp/sample-reading-recordings/xcodebuild.log
@@ -125,10 +183,46 @@ jobs:
           fi
           kill "$log_pid"
           ls -l tmp/sample-reading-recordings
+      # 打ち切られた時も、どこで止まったかを読めるよう、ログと撮れた録画を残す
       - name: 録画を残す
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sample-reading-recordings
           path: tmp/sample-reading-recordings
           if-no-files-found: error
+
+  # 台本の録画を新しい Release に上げる。入力 publish_release が true の時だけ動く。
+  # 書き込みの権限 (contents: write) は、この job だけに渡す (録画の job はコードを動かすため読み取りだけにする)。認証は GITHUB_TOKEN だけを使う。
+  publish:
+    needs: record
+    if: ${{ inputs.publish_release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # Release を作る
+      actions: read # 同じ run の artifact を取り出す
+    steps:
+      - name: 録画を取り出す
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n sample-reading-recordings -D recordings
+      # manifest の形は scripts/fetch-sample-reading-scenario-recordings.sh のヘッダー。タグは run ごとに変え、前の Release を上書きしない
+      - name: manifest を作って Release に上げる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="sample-reading-scenarios-$GITHUB_RUN_ID"
+          cd recordings
+          ls sample-reading-scenario-*.mp4 > /dev/null
+          for file in sample-reading-scenario-*.mp4; do
+            printf '%s\t%s\n' "$file" "$(sha256sum "$file" | awk '{print $1}')"
+          done | jq -R -s --arg tag "$tag" '{recordings: [split("\n")[] | select(length > 0) | split("\t") | {name: .[0], tag: $tag, sha256: .[1]}]}' \
+            > sample-reading-scenario-recordings.json
+          cat sample-reading-scenario-recordings.json
+          # prerelease にするのは、アプリの配布の Release と見分け、最新の Release に出さないため
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "台本の録画 (run $GITHUB_RUN_ID)" \
+            --notes "読書アプリを模倣した見た目の台本の録画。sample-reading-scenario-recordings.json を DoquizTests/SampleReadingRecordings/ に置いて使う。" \
+            sample-reading-scenario-*.mp4 sample-reading-scenario-recordings.json
