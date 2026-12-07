@@ -14,9 +14,8 @@ final class SampleReadingRecordingStartWaitTests: XCTestCase {
 
     /// 合図を送った後に、待ち終えた値に変わるまで待つ上限の秒数。
     ///
-    /// 12 秒は、runner で合図を送り始めてから待ち終えた値を読めるまでにかかった約 6 秒 (run 47807922468) の 2 倍で、
-    /// 画面を開いてから送り始めるまでの 1 秒ほどを足しても、アプリが合図を待つ上限 (`sampleReadingRecordingStartedTimeout` の 20 秒) より 7 秒ほど短く、
-    /// 合図を受けずに上限で待ち終える作りなら届かない長さ。
+    /// 12 秒は、画面を開いてから送り始めるまでの数秒を足しても、アプリが合図を待つ上限 (`sampleReadingRecordingStartedTimeout` の 20 秒) より前に終わり、
+    /// 合図を受けずに上限で待ち終える作りなら届かない長さのうち、runner の遅れに備えて長めに取った値。
     private let finishedAfterSignalTimeout: TimeInterval = 12
 
     /// アプリを起動して見本の読書の画面 (設定の画面で選ばれている本) を開き、ページ番号の文字が出たアプリを返す。
@@ -54,16 +53,16 @@ final class SampleReadingRecordingStartWaitTests: XCTestCase {
         let pageNumberText = openSampleReading().staticTexts["sample_reading_page_number"]
         XCTAssertEqual(pageNumberText.value as? String, "waiting-for-recording-start")
         // 名前は `Doquiz/DeveloperMenu/SampleReadingRecordingStartedSignal.swift` の `sampleReadingRecordingStartedNotificationName` と同じ (UI テストはアプリの定義を読めないため)
-        let deadline = Date().addingTimeInterval(finishedAfterSignalTimeout)
-        var waiterResult = XCTWaiter.Result.timedOut
-        while waiterResult != .completed && Date() < deadline {
+        let sentAt = Date()
+        while pageNumberText.value as? String != "recording-start-wait-finished" && Date().timeIntervalSince(sentAt) < finishedAfterSignalTimeout {
             notify_post("app.bannzai.doquiz.sample-reading.recording-started")
-            // XCTest は 1 つの expectation を 1 回しか待てないため、送るたびに作る
-            waiterResult = XCTWaiter().wait(
-                for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "recording-start-wait-finished"), object: pageNumberText)],
-                timeout: 1
-            )
+            sleep(1)
         }
-        XCTAssertEqual(waiterResult, .completed, "合図を送ってから \(finishedAfterSignalTimeout) 秒のうちに待ち終えなかった (ページ番号の値: \(String(describing: pageNumberText.value)))")
+        XCTAssertEqual(
+            pageNumberText.value as? String,
+            "recording-start-wait-finished",
+            "合図を送ってから \(finishedAfterSignalTimeout) 秒のうちに待ち終えなかった"
+        )
+        print("合図を送り始めてから待ち終えた値を読むまで \(Date().timeIntervalSince(sentAt)) 秒")
     }
 }
