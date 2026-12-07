@@ -14,9 +14,10 @@ final class SampleReadingRecordingStartWaitTests: XCTestCase {
 
     /// 合図を送った後に、待ち終えた値に変わるまで待つ上限の秒数。
     ///
-    /// 5 秒は、アプリが合図を待つ上限 (`sampleReadingRecordingStartedTimeout` の 20 秒) より十分短く、合図を受けずに上限で待ち終える作りなら届かない長さで、
-    /// runner の描画の遅れ (値が変わってから UI テストが読むまで 1〜2 秒ほど) を見込んでも収まる長さ。
-    private let finishedAfterSignalTimeout: TimeInterval = 5
+    /// 12 秒は、runner で合図を送り始めてから待ち終えた値を読めるまでにかかった約 6 秒 (run 47807922468) の 2 倍で、
+    /// 画面を開いてから送り始めるまでの 1 秒ほどを足しても、アプリが合図を待つ上限 (`sampleReadingRecordingStartedTimeout` の 20 秒) より 7 秒ほど短く、
+    /// 合図を受けずに上限で待ち終える作りなら届かない長さ。
+    private let finishedAfterSignalTimeout: TimeInterval = 12
 
     /// アプリを起動して見本の読書の画面 (設定の画面で選ばれている本) を開き、ページ番号の文字が出たアプリを返す。
     @MainActor
@@ -44,7 +45,7 @@ final class SampleReadingRecordingStartWaitTests: XCTestCase {
         waitForRecordingStart(app: app)
     }
 
-    /// 合図が来た時、見本の読書の画面は上限 (20 秒) を待たずに、5 秒のうちに待ち終えた値に変わる。
+    /// 合図が来た時、見本の読書の画面は上限 (20 秒) を待たずに、合図を送り始めてから 12 秒のうちに待ち終えた値に変わる。
     ///
     /// 合図は、録画の workflow が `notifyutil -p` で送るのと同じ Darwin notification を、同じ iOS Simulator の中で動く UI テストから送る。
     /// 画面が合図を受け取り始める前に送ると取りこぼすため、待ち終えるまで 1 秒ごとに送り直す。
