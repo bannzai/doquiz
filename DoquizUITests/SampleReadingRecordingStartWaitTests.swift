@@ -53,12 +53,15 @@ final class SampleReadingRecordingStartWaitTests: XCTestCase {
         let pageNumberText = openSampleReading().staticTexts["sample_reading_page_number"]
         XCTAssertEqual(pageNumberText.value as? String, "waiting-for-recording-start")
         // 名前は `Doquiz/DeveloperMenu/SampleReadingRecordingStartedSignal.swift` の `sampleReadingRecordingStartedNotificationName` と同じ (UI テストはアプリの定義を読めないため)
-        let finished = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "recording-start-wait-finished"), object: pageNumberText)
         let deadline = Date().addingTimeInterval(finishedAfterSignalTimeout)
         var waiterResult = XCTWaiter.Result.timedOut
         while waiterResult != .completed && Date() < deadline {
             notify_post("app.bannzai.doquiz.sample-reading.recording-started")
-            waiterResult = XCTWaiter().wait(for: [finished], timeout: 1)
+            // XCTest は 1 つの expectation を 1 回しか待てないため、送るたびに作る
+            waiterResult = XCTWaiter().wait(
+                for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "recording-start-wait-finished"), object: pageNumberText)],
+                timeout: 1
+            )
         }
         XCTAssertEqual(waiterResult, .completed, "合図を送ってから \(finishedAfterSignalTimeout) 秒のうちに待ち終えなかった (ページ番号の値: \(String(describing: pageNumberText.value)))")
     }
