@@ -32,25 +32,28 @@ final class QuizUnavailableTests: XCTestCase {
     @MainActor
     private func leaveAndReturn(app: XCUIApplication) {
         XCUIDevice.shared.press(.home)
-        // 背面に回ったアプリは、iOS がすぐに一時停止 (`runningBackgroundSuspended`) へ移すことがある。
-        // runner が遅く状態を確かめるのが一時停止の後になると、`runningBackground` だけを待つ確かめ方は成り立たない
-        // (https://github.com/bannzai/doquiz/issues/175 。落ちた 2 回とも、戻った後の画面はホーム画面へ出た後の動きをしていた) ため、
-        // 背面に回った 2 つの状態のどちらかになるまで待つ。
+        // `runningBackground` だけを待つと、GitHub の runner でホーム画面が 30 秒以上出ていたのに待ちが終わらずに落ちた
+        // (https://github.com/bannzai/doquiz/issues/175 の 2 回。どちらも録画では待ちの間ずっとホーム画面だった)。
+        // 背面に回ったアプリは一時停止 (`runningBackgroundSuspended`) にもなるため、背面の 2 つの状態のどちらかを待つ。
         XCTAssertEqual(
             XCTWaiter().wait(
                 for: [
                     XCTNSPredicateExpectation(
-                        predicate: NSPredicate { _, _ in
-                            [.runningBackground, .runningBackgroundSuspended].contains(app.state)
-                        },
-                        object: nil
+                        predicate: NSPredicate(
+                            format: "state == %d OR state == %d",
+                            XCUIApplication.State.runningBackground.rawValue,
+                            XCUIApplication.State.runningBackgroundSuspended.rawValue
+                        ),
+                        object: app
                     ),
                 ],
                 timeout: sameScreenChangeWaitTimeout
             ),
             .completed,
-            "ホームのボタンを押した後にアプリが背面に回らなかった (今の状態: \(app.state.rawValue))"
+            "ホームのボタンを押した後にアプリが背面に回らなかった (今の状態の rawValue: \(app.state.rawValue))"
         )
+        // 待ちが終わった時の状態を CI の記録に残し、背面のどちらの状態で待ちが終わったかを後から確かめられるようにする。
+        XCTContext.runActivity(named: "ホームのボタンを押した後のアプリの状態の rawValue: \(app.state.rawValue)") { _ in }
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: sameScreenChangeWaitTimeout))
     }
