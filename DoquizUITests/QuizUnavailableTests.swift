@@ -52,7 +52,7 @@ final class QuizUnavailableTests: XCTestCase {
                             XCUIApplication.State.runningBackgroundSuspended.rawValue
                         ),
                         object: app
-                    ),
+                    )
                 ],
                 timeout: appStateReportWaitTimeout
             ),
