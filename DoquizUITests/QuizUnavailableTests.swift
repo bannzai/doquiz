@@ -59,7 +59,8 @@ final class QuizUnavailableTests: XCTestCase {
             .completed,
             "ホームのボタンを押した後にアプリが背面に回らなかった (今の状態の rawValue: \(app.state.rawValue))"
         )
-        // 待ちが終わった時の状態を CI の記録に残し、背面のどちらの状態で待ちが終わったかを後から確かめられるようにする。
+        // 待ちが終わった直後に問い合わせ直した状態を CI の記録に残し、背面のどちらの状態として返ったかの手がかりを後から読めるようにする。
+        // 待ちの後に一時停止へ移ることもあるため、待ちを終わらせた時の状態と同じとは限らない。
         XCTContext.runActivity(named: "ホームのボタンを押した後のアプリの状態の rawValue: \(app.state.rawValue)") { _ in }
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: appStateReportWaitTimeout))
