@@ -6,13 +6,14 @@ import XCTest
 /// 使えない状態は、対応していない端末か設定を切った実機でしか作れないため、開発者メニューで偽の値に切り替えて確かめる。
 /// UI テストの起動は、偽の「使える」から始まる。
 final class QuizUnavailableTests: XCTestCase {
-    /// ホームのボタンを押した後に、アプリが背面に回ったことが XCTest に届くまで待つ上限 (秒)。
+    /// ホーム画面へ出た後と戻った後に、アプリの状態 (背面・前面) が変わったことが XCTest に届くまで待つ上限 (秒)。
     ///
     /// CI で落ちた 2 回 (https://github.com/bannzai/doquiz/issues/175) では、録画では押した直後からホーム画面が出ていたのに、
-    /// 30 秒で終わるはずの状態の待ちが約 49 秒後と約 52 秒後まで終わらず、状態の問い合わせそのものが遅れていた。
+    /// 30 秒で終わるはずの背面の状態の待ちが約 49 秒後と約 52 秒後まで終わらず、状態の問い合わせそのものが遅れていた。
+    /// 前面の状態の待ちも同じ問い合わせを使うため、同じ上限にする。
     /// 同じ runner で、アプリが終わったことが XCTest に届くのが約 91 秒遅れた例 (`previousAppTerminationWaitTimeout` の根拠) があるため、
     /// その 91 秒に約 30 秒の余りを足して 120 秒にする。届けば待ちはすぐ終わるため、普段の実行は長くならない。
-    private let backgroundStateReportWaitTimeout: TimeInterval = 120
+    private let appStateReportWaitTimeout: TimeInterval = 120
 
     /// 今の画面を `name` の名前でテスト結果に添付する。
     @MainActor
@@ -53,7 +54,7 @@ final class QuizUnavailableTests: XCTestCase {
                         object: app
                     ),
                 ],
-                timeout: backgroundStateReportWaitTimeout
+                timeout: appStateReportWaitTimeout
             ),
             .completed,
             "ホームのボタンを押した後にアプリが背面に回らなかった (今の状態の rawValue: \(app.state.rawValue))"
@@ -61,7 +62,7 @@ final class QuizUnavailableTests: XCTestCase {
         // 待ちが終わった時の状態を CI の記録に残し、背面のどちらの状態で待ちが終わったかを後から確かめられるようにする。
         XCTContext.runActivity(named: "ホームのボタンを押した後のアプリの状態の rawValue: \(app.state.rawValue)") { _ in }
         app.activate()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: sameScreenChangeWaitTimeout))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: appStateReportWaitTimeout))
     }
 
     /// 一覧から開発者メニューを開き、端末内のモデルが使えるかを `quizAvailability` (開発者メニューの確かめ方の名前) に切り替えて、一覧に戻る。
