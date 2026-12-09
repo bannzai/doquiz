@@ -6,6 +6,15 @@ import XCTest
 /// 使えない状態は、対応していない端末か設定を切った実機でしか作れないため、開発者メニューで偽の値に切り替えて確かめる。
 /// UI テストの起動は、偽の「使える」から始まる。
 final class QuizUnavailableTests: XCTestCase {
+    /// ホーム画面へ出た後と戻った後に、アプリの状態 (背面・前面) が変わったことが XCTest に届くまで待つ上限 (秒)。
+    ///
+    /// CI で落ちた 2 回 (https://github.com/bannzai/doquiz/issues/175) では、録画では押した直後からホーム画面が出ていたのに、
+    /// 30 秒で終わるはずの背面の状態の待ちが約 49 秒後と約 52 秒後まで終わらず、状態の問い合わせそのものが遅れていた。
+    /// 前面の状態の待ちも同じ問い合わせを使うため、同じ上限にする。
+    /// 同じ runner で、アプリが終わったことが XCTest に届くのが約 91 秒遅れた例 (`previousAppTerminationWaitTimeout` の根拠) があるため、
+    /// その 91 秒に約 30 秒の余りを足して 120 秒にする。届けば待ちはすぐ終わるため、普段の実行は長くならない。
+    private let appStateReportWaitTimeout: TimeInterval = 120
+
     /// 今の画面を `name` の名前でテスト結果に添付する。
     @MainActor
     private func attachScreenshot(app: XCUIApplication, name: String) {
@@ -32,9 +41,29 @@ final class QuizUnavailableTests: XCTestCase {
     @MainActor
     private func leaveAndReturn(app: XCUIApplication) {
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: sameScreenChangeWaitTimeout))
+        // `XCUIApplication.State` には背面の状態が `runningBackground` と一時停止の `runningBackgroundSuspended` の 2 つあるため、どちらかを待つ。
+        XCTAssertEqual(
+            XCTWaiter().wait(
+                for: [
+                    XCTNSPredicateExpectation(
+                        predicate: NSPredicate(
+                            format: "state == %d OR state == %d",
+                            XCUIApplication.State.runningBackground.rawValue,
+                            XCUIApplication.State.runningBackgroundSuspended.rawValue
+                        ),
+                        object: app
+                    )
+                ],
+                timeout: appStateReportWaitTimeout
+            ),
+            .completed,
+            "ホームのボタンを押した後にアプリが背面に回らなかった (今の状態の rawValue: \(app.state.rawValue))"
+        )
+        // 待ちが終わった直後に問い合わせ直した状態を CI の記録に残し、背面のどちらの状態として返ったかの手がかりを後から読めるようにする。
+        // 待ちの後に一時停止へ移ることもあるため、待ちを終わらせた時の状態と同じとは限らない。
+        XCTContext.runActivity(named: "ホームのボタンを押した後のアプリの状態の rawValue: \(app.state.rawValue)") { _ in }
         app.activate()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: sameScreenChangeWaitTimeout))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: appStateReportWaitTimeout))
     }
 
     /// 一覧から開発者メニューを開き、端末内のモデルが使えるかを `quizAvailability` (開発者メニューの確かめ方の名前) に切り替えて、一覧に戻る。
