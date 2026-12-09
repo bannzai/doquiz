@@ -6,6 +6,14 @@ import XCTest
 /// 使えない状態は、対応していない端末か設定を切った実機でしか作れないため、開発者メニューで偽の値に切り替えて確かめる。
 /// UI テストの起動は、偽の「使える」から始まる。
 final class QuizUnavailableTests: XCTestCase {
+    /// ホームのボタンを押した後に、アプリが背面に回ったことが XCTest に届くまで待つ上限 (秒)。
+    ///
+    /// CI で落ちた 2 回 (https://github.com/bannzai/doquiz/issues/175) では、録画では押した直後からホーム画面が出ていたのに、
+    /// 30 秒で終わるはずの状態の待ちが約 49 秒後と約 52 秒後まで終わらず、状態の問い合わせそのものが遅れていた。
+    /// 同じ runner で、アプリが終わったことが XCTest に届くのが約 91 秒遅れた例 (`previousAppTerminationWaitTimeout` の根拠) があるため、
+    /// その 91 秒に約 30 秒の余りを足して 120 秒にする。届けば待ちはすぐ終わるため、普段の実行は長くならない。
+    private let backgroundStateReportWaitTimeout: TimeInterval = 120
+
     /// 今の画面を `name` の名前でテスト結果に添付する。
     @MainActor
     private func attachScreenshot(app: XCUIApplication, name: String) {
@@ -32,9 +40,7 @@ final class QuizUnavailableTests: XCTestCase {
     @MainActor
     private func leaveAndReturn(app: XCUIApplication) {
         XCUIDevice.shared.press(.home)
-        // `runningBackground` だけを待つと、GitHub の runner でホーム画面が 30 秒以上出ていたのに待ちが終わらずに落ちた
-        // (https://github.com/bannzai/doquiz/issues/175 の 2 回。どちらも録画では待ちの間ずっとホーム画面だった)。
-        // 背面に回ったアプリは一時停止 (`runningBackgroundSuspended`) にもなるため、背面の 2 つの状態のどちらかを待つ。
+        // `XCUIApplication.State` には背面の状態が `runningBackground` と一時停止の `runningBackgroundSuspended` の 2 つあるため、どちらかを待つ。
         XCTAssertEqual(
             XCTWaiter().wait(
                 for: [
@@ -47,7 +53,7 @@ final class QuizUnavailableTests: XCTestCase {
                         object: app
                     ),
                 ],
-                timeout: sameScreenChangeWaitTimeout
+                timeout: backgroundStateReportWaitTimeout
             ),
             .completed,
             "ホームのボタンを押した後にアプリが背面に回らなかった (今の状態の rawValue: \(app.state.rawValue))"
