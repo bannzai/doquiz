@@ -29,7 +29,7 @@ jobs:
       id-token: write # Tailscale の OIDC 認証に必要
       contents: read
     # simtunnel はタグを付けていないため、main の commit SHA で固定する (更新する時は SHA を書き換える)
-    uses: bannzai/simtunnel/.github/workflows/session.yml@e2bcf5492bde278d0def4c5fe317802b74e7ba1d # main 2026-12-09
+    uses: bannzai/simtunnel/.github/workflows/session.yml@2cd27b0946001ebdf61326d91d0bfbebebb1c3f5 # simtunnel#97 の計測用 (マージ後に main の commit へ置き換える)
     with:
       session: ${{ inputs.session }}
       device: ${{ inputs.device }}

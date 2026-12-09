@@ -18,7 +18,7 @@ jobs:
   build-cache:
     permissions:
       contents: read
-    uses: bannzai/simtunnel/.github/workflows/build-cache.yml@e2bcf5492bde278d0def4c5fe317802b74e7ba1d # main 2026-12-09
+    uses: bannzai/simtunnel/.github/workflows/build-cache.yml@2cd27b0946001ebdf61326d91d0bfbebebb1c3f5 # simtunnel#97 の計測用 (マージ後に main の commit へ置き換える)
     with:
       runner: xcode-27
       device: iPhone 17
