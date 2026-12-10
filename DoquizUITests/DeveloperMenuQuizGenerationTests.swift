@@ -103,7 +103,7 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         XCTAssertTrue(app.buttons["developer_menu_quiz_generation_model_openAI"].label.contains("API キーが保存されていない"))
     }
 
-    /// 指示の文の候補は、選んでいない時は配るビルドの候補 (問いは singleQuestion、判定は pointsBeforeVerdict) が選ばれていて、
+    /// 指示の文の候補は、選んでいない時は配るビルドの候補 (問いは readableQuestion、判定は pointsBeforeVerdict) が選ばれていて、
     /// main の文 (original) を押すとそれが選ばれる。押した後は、ほかの UI テストに残さないため配るビルドの候補に戻す。
     @MainActor
     func test開発者メニューで指示の文の候補を選べる() {
@@ -113,7 +113,7 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         app.buttons["developer_menu_entrance"].tap()
         XCTAssertTrue(app.buttons["developer_menu_replace_sample_data"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
 
-        let releasedQuestionRow = app.buttons["developer_menu_question_prompt_candidate_singleQuestion"]
+        let releasedQuestionRow = app.buttons["developer_menu_question_prompt_candidate_readableQuestion"]
         let originalQuestionRow = app.buttons["developer_menu_question_prompt_candidate_original"]
         let releasedJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_pointsBeforeVerdict"]
         let originalJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_original"]

@@ -51,9 +51,10 @@ nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
 
 /// 配るビルドが使う、問いを作るモデルへの指示の文の候補。
 ///
-/// `singleQuestion` にした理由: 品質チェックで、`original` より回りくどい問い (`isVerboseQuestionText`) の割合が減ったため
-/// (数は issue https://github.com/bannzai/doquiz/issues/183 の PR の本文)。
-nonisolated let releasedQuestionPromptCandidate = QuestionPromptCandidate.singleQuestion
+/// `readableQuestion` にした理由: 2026-12-10 の品質チェックで、見本の録画 6 本から作った四択と記述の問いの文を読み比べ、
+/// `singleQuestion` に残った問いの形でない文・本文の古い言い回しの写し・問いの文の空欄が、`readableQuestion` では無くなったため
+/// (問いの文の一覧は issue https://github.com/bannzai/doquiz/issues/183 の PR の本文)。
+nonisolated let releasedQuestionPromptCandidate = QuestionPromptCandidate.readableQuestion
 
 /// 候補 `questionPromptCandidate` の、問いを作るモデルへの指示の文を返す。どのモデル・入力でも同じ文を使う (入力とモデルの組み合わせを比べる時に、指示の違いを混ぜないため)。
 func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> String {

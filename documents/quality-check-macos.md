@@ -148,7 +148,7 @@ remote-mac run bannzai/doquiz <ブランチか commit> -- '
 
 ```sh
 # 録画から問いを作るのを、2 つの候補で比べる (端末内のモデルで、本文の文字列の入力だけ)
-DoquizQualityCheck --models onDevice --inputs pageText --question-prompt-candidates original,singleQuestion --skip-judgement-samples
+DoquizQualityCheck --models onDevice --inputs pageText --question-prompt-candidates original,readableQuestion --skip-judgement-samples
 # 判定の見本だけを、4 つの候補で 5 回ずつ判定する (録画の通しを飛ばす)
 DoquizQualityCheck --models onDevice --skip-recordings --judgement-prompt-candidates original,listedMismatches,pointsBeforeVerdict,pointsBeforeVerdictWithoutQuestionText --judgement-repetitions 5
 ```
