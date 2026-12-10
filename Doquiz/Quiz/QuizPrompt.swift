@@ -161,6 +161,10 @@ nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
     /// 品質チェックで、`listedMismatches` は逆の意味を合っているとする回数を `original` より減らしたが、
     /// 「四十冊ほど」に対する「40冊くらい」のような言い換えを合っていないとする回数が増えたため
     case listedMismatchesWithSameMeaningExamples
+    /// `listedMismatchesWithSameMeaningExamples` の指示の文で、`pointsBeforeVerdict` と同じく要点を書かせてから判定させる (`GeneratedJudgement`)。
+    /// 品質チェックで、owner の画像の問いの逆の答えを毎回合っていないとしたのは `pointsBeforeVerdict` だけで、
+    /// 言い換えを合っていないとする回数と安全の検査の失敗を減らしたのは言い換えの例を足した文だったため、2 つを合わせる
+    case pointsBeforeVerdictWithSameMeaningExamples
 
     /// 判定のモデルを呼ぶ前に、答えの形だけで合っていないと決める検査 (`answerFormMismatch`) を使うか。
     /// `original` は main の判定と比べる基準のため使わない。
@@ -195,7 +199,7 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
         - 問いの文をそのまま写しただけで、答えを述べていない
         表記や言い回しが違っても、要点と向きが同じなら true を返す。
         """
-    case .listedMismatchesWithSameMeaningExamples:
+    case .listedMismatchesWithSameMeaningExamples, .pointsBeforeVerdictWithSameMeaningExamples:
         judgementInstructions(judgementPromptCandidate: .listedMismatches) + "\n" + """
         次のような違いは、同じ意味として true を返す。
         - 数字の書き方の違い (例: 「三十人」と「30人」)

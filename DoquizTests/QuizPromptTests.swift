@@ -145,7 +145,7 @@ import Testing
     @Test func 判定の指示の文は逆の意味と一部だけを合っていないとする() {
         #expect(judgementInstructions(judgementPromptCandidate: .original).contains("同じ意味なら true、違う意味なら false"))
         #expect(judgementInstructions(judgementPromptCandidate: .contradictionCheck) == judgementInstructions(judgementPromptCandidate: .original))
-        for judgementPromptCandidate in [JudgementPromptCandidate.listedMismatches, .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .listedMismatchesWithSameMeaningExamples] {
+        for judgementPromptCandidate in [JudgementPromptCandidate.listedMismatches, .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .listedMismatchesWithSameMeaningExamples, .pointsBeforeVerdictWithSameMeaningExamples] {
             let instructions = judgementInstructions(judgementPromptCandidate: judgementPromptCandidate)
             #expect(instructions.contains("逆のこと"))
             #expect(instructions.contains("一部しか"))
@@ -159,6 +159,7 @@ import Testing
         let listedInstructions = judgementInstructions(judgementPromptCandidate: .listedMismatches)
         let exampleInstructions = judgementInstructions(judgementPromptCandidate: .listedMismatchesWithSameMeaningExamples)
         #expect(exampleInstructions.hasPrefix(listedInstructions))
+        #expect(judgementInstructions(judgementPromptCandidate: .pointsBeforeVerdictWithSameMeaningExamples) == exampleInstructions)
         #expect(exampleInstructions.contains("「三十人」と「30人」"))
         #expect(exampleInstructions.contains("「ほど」「くらい」"))
         #expect(!listedInstructions.contains("「三十人」と「30人」"))

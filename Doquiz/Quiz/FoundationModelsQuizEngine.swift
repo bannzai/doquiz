@@ -381,7 +381,7 @@ func judgeAnswer(
     switch judgementPromptCandidate {
     case .original, .listedMismatches, .listedMismatchesWithSameMeaningExamples:
         return try await languageModelSession.respond(to: prompt, generating: Bool.self).content
-    case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText:
+    case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .pointsBeforeVerdictWithSameMeaningExamples:
         return try await languageModelSession.respond(to: prompt, generating: GeneratedJudgement.self).content.isCorrect
     case .contradictionCheck:
         let contradictionJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictionJudgement.self).content
