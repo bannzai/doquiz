@@ -84,26 +84,6 @@ nonisolated struct GeneratedParaphraseAwareJudgement {
     var isCorrect: Bool
 }
 
-/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdictWithNotationCheck` の時だけ使う)。
-/// 受け取った後は、`differsOnlyInNotation` か `isCorrect` が true なら合っているとする。
-///
-/// 要点を書かせる前に、表記・活用・丁寧さだけの違いかを答えさせるため、`differsOnlyInNotation` を先に置く (モデルは値を宣言の順に作る。`GeneratedJudgement` と同じ)。
-@Generable(description: "利用者の答えの判定")
-nonisolated struct GeneratedNotationAwareJudgement {
-    /// 利用者の答えと模範の答えの違いが、表記・活用・丁寧さだけか。
-    @Guide(description: "利用者の答えと模範の答えの違いが、ひらがなと漢字・送り仮名・数字の書き方・活用 (「〜ました」と「〜た」)・丁寧な言い方と普通の言い方だけで、意味が同じなら true。意味が違えば false")
-    var differsOnlyInNotation: Bool
-    /// 模範の答えが述べている要点。
-    @Guide(description: "模範の答えが述べている要点を、短く書いた文")
-    var modelAnswerPoint: String
-    /// 利用者の答えが述べている要点。
-    @Guide(description: "利用者の答えが述べている要点を、短く書いた文。答えが空か意味の無い文字の並びなら「なし」")
-    var answerPoint: String
-    /// 利用者の答えが模範の答えの要点を全部、同じ向きで述べているか。
-    @Guide(description: "利用者の答えの要点が、模範の答えの要点と全部同じで、向き (肯定と否定・増減・大小) も同じなら true")
-    var isCorrect: Bool
-}
-
 /// Foundation Models のモデルで問いを作り、回答を判定する、実物の `QuizEngine`。
 ///
 /// 配るビルドは `FoundationModelsQuizEngine()` (端末内のモデル `SystemLanguageModel.default` に本文の文字列) で作り、本文を端末の外に出さない
@@ -225,25 +205,29 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
     func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
         #if compiler(>=6.4)
-            try await judgeAnswer(
-                languageModelSession: makeLanguageModelSession(
-                    languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey),
-                    instructions: judgementInstructions(judgementPromptCandidate: judgementPromptCandidate)
-                ),
-                question: question,
-                answerText: answerText,
-                judgementPromptCandidate: judgementPromptCandidate
-            )
+            try await judgeFallingBackOnGuardrailViolation(judgementPromptCandidate: judgementPromptCandidate) { judgedPromptCandidate in
+                try await judgeAnswer(
+                    languageModelSession: makeLanguageModelSession(
+                        languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey),
+                        instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)
+                    ),
+                    question: question,
+                    answerText: answerText,
+                    judgementPromptCandidate: judgedPromptCandidate
+                )
+            }
         #else
             guard quizGenerationModel == .onDevice else {
                 throw QuizGenerationUnavailableError(reason: quizGenerationNotInSDKReason)
             }
-            return try await judgeAnswer(
-                languageModelSession: LanguageModelSession(instructions: judgementInstructions(judgementPromptCandidate: judgementPromptCandidate)),
-                question: question,
-                answerText: answerText,
-                judgementPromptCandidate: judgementPromptCandidate
-            )
+            return try await judgeFallingBackOnGuardrailViolation(judgementPromptCandidate: judgementPromptCandidate) { judgedPromptCandidate in
+                try await judgeAnswer(
+                    languageModelSession: LanguageModelSession(instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)),
+                    question: question,
+                    answerText: answerText,
+                    judgementPromptCandidate: judgedPromptCandidate
+                )
+            }
         #endif
     }
 }
@@ -400,6 +384,46 @@ func makeQuestion(languageModelSession: LanguageModelSession, questionKind: Ques
     }
 }
 
+/// 判定のモデルが安全の検査で判定を返せなかった時に、判定し直す候補。
+///
+/// 品質チェックで、`pointsBeforeVerdictWithParaphraseExamples` が安全の検査に当たった見本 (関係の無い答えと意味の無い文字) を、
+/// この候補は 2 台の Mac (macOS 27.0 と 27.2.1) で安全の検査に当たらずに合っていないとすることが多く、`original` はそれらを合っているとしたため
+/// (数は issue https://github.com/bannzai/doquiz/issues/182 の Pull Request の本文)。
+nonisolated let guardrailFallbackJudgementPromptCandidate = JudgementPromptCandidate.pointsBeforeVerdictWithSameMeaningExamples
+
+/// 候補 `judgementPromptCandidate` で `judge` した結果を返す。モデルの安全の検査で判定を返せなかった時だけ、
+/// `guardrailFallbackJudgementPromptCandidate` で `judge` し直した結果を返す (同じ答えでは安全の検査に何度も当たり、利用者が判定を受け取れないため)。
+///
+/// `original` (main の判定と比べる基準) と `guardrailFallbackJudgementPromptCandidate` そのものは判定し直さず、そのエラーを投げる。
+/// 安全の検査以外のエラーと、判定し直しのエラーもそのまま投げる。
+func judgeFallingBackOnGuardrailViolation(
+    judgementPromptCandidate: JudgementPromptCandidate,
+    judge: (JudgementPromptCandidate) async throws -> Bool
+) async throws -> Bool {
+    do {
+        return try await judge(judgementPromptCandidate)
+    } catch where isGuardrailViolation(error: error) && ![.original, guardrailFallbackJudgementPromptCandidate].contains(judgementPromptCandidate) {
+        return try await judge(guardrailFallbackJudgementPromptCandidate)
+    }
+}
+
+/// `error` が、モデルの安全の検査で出力を返せなかったエラーかを返す。
+///
+/// macOS 27.0 と 27.2.1 の端末内のモデルは、安全の検査で `LanguageModelError.guardrailViolation` を投げた (品質チェックの見本で確かめた。文言は版で違う)。
+func isGuardrailViolation(error: any Error) -> Bool {
+    #if compiler(>=6.4)
+        if case .guardrailViolation? = error as? LanguageModelError {
+            return true
+        }
+        return false
+    #else
+        if case .guardrailViolation? = error as? LanguageModelSession.GenerationError {
+            return true
+        }
+        return false
+    #endif
+}
+
 /// `languageModelSession` でモデルを 1 回呼び、`answerText` が `question` の模範の答えと同じ意味かを、候補 `judgementPromptCandidate` の形で判定して返す。
 ///
 /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
@@ -422,9 +446,5 @@ func judgeAnswer(
         let contradictionJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictionJudgement.self).content
         return !contradictionJudgement.contradictsModelAnswer && contradictionJudgement.isSameMeaning
     case .pointsBeforeVerdictWithParaphraseExamples:
-        return try await languageModelSession.respond(to: prompt, generating: GeneratedParaphraseAwareJudgement.self).content.isCorrect
-    case .pointsBeforeVerdictWithNotationCheck:
-        let notationAwareJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedNotationAwareJudgement.self).content
-        return notationAwareJudgement.differsOnlyInNotation || notationAwareJudgement.isCorrect
-    }
+        return try await languageModelSession.respond(to: prompt, generating: GeneratedParaphraseAwareJudgement.self).content.isCorrect    }
 }

@@ -115,7 +115,7 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
 
         let releasedQuestionRow = app.buttons["developer_menu_question_prompt_candidate_readableQuestion"]
         let originalQuestionRow = app.buttons["developer_menu_question_prompt_candidate_original"]
-        let releasedJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_pointsBeforeVerdict"]
+        let releasedJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_pointsBeforeVerdictWithParaphraseExamples"]
         let originalJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_original"]
         scrollUntilHittable(app: app, element: releasedQuestionRow)
         XCTAssertTrue(releasedQuestionRow.isSelected)

@@ -198,11 +198,6 @@ nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
     /// 品質チェックで、owner の画像の問いの逆の答えを毎回合っていないとしたのは `pointsBeforeVerdict` だけで、
     /// 言い換えを合っていないとする回数と安全の検査の失敗を減らしたのは言い換えの例を足した文だったため、2 つを合わせる
     case pointsBeforeVerdictWithSameMeaningExamples
-    /// `pointsBeforeVerdictWithSameMeaningExamples` の指示の文で、要点を書かせる前に、表記・活用・丁寧さだけの違いかを答えさせ、
-    /// そうなら合っているとする (`GeneratedNotationAwareJudgement`)。
-    /// 品質チェックで、`pointsBeforeVerdictWithSameMeaningExamples` は「いい」に対する「良い」、「笑いました」に対する「笑った」のような
-    /// 短い穴埋めの答えの言い換えを合っていないとすることがあったため
-    case pointsBeforeVerdictWithNotationCheck
     /// 要点を書かせてから判定する (`GeneratedParaphraseAwareJudgement`)。指示の文は、合っていない場合を「逆・否定」「関係が無い」「空」に絞り、
     /// 同じ内容とする言い換えの例 (表記・活用・丁寧さ、同じ意味の語や言い回し、数字の書き方) を並べる。例の語は、判定の見本の答えと模範の答えに無い語にする
     /// (`listedMismatchesWithSameMeaningExamples` と同じ理由)。
@@ -220,7 +215,7 @@ nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
 /// 配るビルドが使う、答えを判定するモデルへの指示の文の候補。
 ///
 /// 選んだ理由は、品質チェックの判定の見本 (`judgementSamples`) での期待どおりの回数 (数は issue https://github.com/bannzai/doquiz/issues/182 の PR の本文)。
-nonisolated let releasedJudgementPromptCandidate = JudgementPromptCandidate.pointsBeforeVerdict
+nonisolated let releasedJudgementPromptCandidate = JudgementPromptCandidate.pointsBeforeVerdictWithParaphraseExamples
 
 /// 候補 `judgementPromptCandidate` の、答えを判定するモデルへの指示の文を返す。どのモデルでも同じ文を使う。
 func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -> String {
@@ -256,7 +251,7 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
         - 問いと関係の無いことを述べている
         - 空か、意味の無い文字の並び
         """
-    case .listedMismatchesWithSameMeaningExamples, .pointsBeforeVerdictWithSameMeaningExamples, .pointsBeforeVerdictWithNotationCheck:
+    case .listedMismatchesWithSameMeaningExamples, .pointsBeforeVerdictWithSameMeaningExamples:
         judgementInstructions(judgementPromptCandidate: .listedMismatches) + "\n" + """
         次のような違いは、同じ意味として true を返す。
         - 数字の書き方の違い (例: 「三十人」と「30人」)
