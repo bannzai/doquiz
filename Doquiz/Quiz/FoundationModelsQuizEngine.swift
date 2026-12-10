@@ -379,7 +379,7 @@ func judgeAnswer(
     }
     let prompt = Prompt(makeJudgementPrompt(question: question, answerText: answerText, judgementPromptCandidate: judgementPromptCandidate))
     switch judgementPromptCandidate {
-    case .original, .listedMismatches:
+    case .original, .listedMismatches, .listedMismatchesWithSameMeaningExamples:
         return try await languageModelSession.respond(to: prompt, generating: Bool.self).content
     case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText:
         return try await languageModelSession.respond(to: prompt, generating: GeneratedJudgement.self).content.isCorrect

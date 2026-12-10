@@ -156,6 +156,11 @@ nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
     /// 品質チェックで、指示の文に合っていない場合を並べた候補 (`listedMismatches` 系) は、言い換えを合っていないとする回数が `original` より増え、
     /// 端末内のモデルの安全の検査 (「May contain unsafe content」) で判定を返せない見本も出たため、`original` の文を変えずに逆か否定かだけを足す
     case contradictionCheck
+    /// `listedMismatches` の指示の文に、同じ意味として合っているとする言い換えの例 (数字の書き方・「ほど」と「くらい」・丁寧な言い方と普通の言い方・同じ意味の別の語) を足す。
+    /// 例の語は、判定の見本 (`judgementSamples`) の答えに無い語にする (見本の答えを書き写すと、見本での回数が実際より良く出るため)。
+    /// 品質チェックで、`listedMismatches` は逆の意味を合っているとする回数を `original` より減らしたが、
+    /// 「四十冊ほど」に対する「40冊くらい」のような言い換えを合っていないとする回数が増えたため
+    case listedMismatchesWithSameMeaningExamples
 
     /// 判定のモデルを呼ぶ前に、答えの形だけで合っていないと決める検査 (`answerFormMismatch`) を使うか。
     /// `original` は main の判定と比べる基準のため使わない。
@@ -189,6 +194,14 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
         - 空か、意味の無い文字の並び
         - 問いの文をそのまま写しただけで、答えを述べていない
         表記や言い回しが違っても、要点と向きが同じなら true を返す。
+        """
+    case .listedMismatchesWithSameMeaningExamples:
+        judgementInstructions(judgementPromptCandidate: .listedMismatches) + "\n" + """
+        次のような違いは、同じ意味として true を返す。
+        - 数字の書き方の違い (例: 「三十人」と「30人」)
+        - 「ほど」「くらい」「程度」「約」のような、おおよその量を表す語の違い
+        - 丁寧な言い方と普通の言い方、ひらがなと漢字の違い (例: 「話しました」と「はなした」)
+        - 同じ意味の別の語 (例: 「重さ」と「重量」、「書く力」と「文章の力」)
         """
     }
 }

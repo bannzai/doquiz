@@ -145,12 +145,24 @@ import Testing
     @Test func 判定の指示の文は逆の意味と一部だけを合っていないとする() {
         #expect(judgementInstructions(judgementPromptCandidate: .original).contains("同じ意味なら true、違う意味なら false"))
         #expect(judgementInstructions(judgementPromptCandidate: .contradictionCheck) == judgementInstructions(judgementPromptCandidate: .original))
-        for judgementPromptCandidate in [JudgementPromptCandidate.listedMismatches, .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText] {
+        for judgementPromptCandidate in [JudgementPromptCandidate.listedMismatches, .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .listedMismatchesWithSameMeaningExamples] {
             let instructions = judgementInstructions(judgementPromptCandidate: judgementPromptCandidate)
             #expect(instructions.contains("逆のこと"))
             #expect(instructions.contains("一部しか"))
             #expect(instructions.contains("問いの文をそのまま写しただけ"))
         }
+    }
+
+    /// 言い換えの例を足す候補は、`listedMismatches` の文を変えずに後ろへ、数字の書き方とおおよその量の語の違いを合っているとする例を足す
+    /// (品質チェックで「四十冊ほど」に対する「40冊くらい」を合っていないとしたため)。ほかの候補にはこの例を入れない。
+    @Test func 言い換えの例を足す候補は数字の書き方の違いを合っているとする() {
+        let listedInstructions = judgementInstructions(judgementPromptCandidate: .listedMismatches)
+        let exampleInstructions = judgementInstructions(judgementPromptCandidate: .listedMismatchesWithSameMeaningExamples)
+        #expect(exampleInstructions.hasPrefix(listedInstructions))
+        #expect(exampleInstructions.contains("「三十人」と「30人」"))
+        #expect(exampleInstructions.contains("「ほど」「くらい」"))
+        #expect(!listedInstructions.contains("「三十人」と「30人」"))
+        #expect(!judgementInstructions(judgementPromptCandidate: .original).contains("「三十人」と「30人」"))
     }
 
     /// 短い問いの文を頼む候補 (`singleQuestion`) は、四択・要約の正誤・記述に長さの指定を足し、穴埋めは main の文のまま (本文の 1 文を写す形を変えないため)。
