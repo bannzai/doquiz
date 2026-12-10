@@ -90,63 +90,75 @@
         guard !judgementRuns.isEmpty else {
             return []
         }
-        let cells = JudgementSampleAnswerCase.allCases.flatMap { answerCase in
-            [QuestionKind.fillInTheBlank, .written].flatMap { questionKind in
-                JudgementSampleQuestionLength.allCases.map { (answerCase: answerCase, questionKind: questionKind, questionLength: $0) }
+        let answerCaseNames: [String] = JudgementSampleAnswerCase.allCases.map(\.rawValue)
+        let headerLines: [String] = [
+            "",
+            "## 答えの判定の見本",
+            "",
+            "欄は「期待どおりだった回数 / モデルが判定した回数」。期待は同じ意味の言い換えだけを合っているとし、ほかを合っていないとする。判定の失敗は回数に入れず、失敗の欄に数える。",
+            "",
+            "| モデル | 判定の指示の文 | 状態 | 全部 | owner の画像の問い | 失敗 | 秒数 | " + answerCaseNames.joined(separator: " | ") + " |",
+            "| --- | --- | --- | --- | --- | --- | --- | " + answerCaseNames.map { _ in "---" }.joined(separator: " | ") + " |",
+        ]
+        let summaryLines: [String] = judgementRuns.map(qualityCheckJudgementSummaryLine(judgementRun:))
+        let detailLines: [String] = judgementRuns.filter { $0.status != .skipped }.flatMap(qualityCheckJudgementDetailLines(judgementRun:))
+        return headerLines + summaryLines + detailLines
+    }
+
+    /// 判定の組み合わせ `judgementRun` の、報告の要約の表の 1 行を返す。
+    private func qualityCheckJudgementSummaryLine(judgementRun: QualityCheckJudgementRun) -> String {
+        let ownerReportedSampleResults = judgementRun.sampleResults.filter { $0.sampleID.hasPrefix(ownerReportedJudgementSampleQuestionID + "/") }
+        let errorCount: Int = judgementRun.sampleResults.map(\.judgementErrors.count).reduce(0, +)
+        // 飛ばした組み合わせの秒数は「-」にする (値が無い欄を 0 と読み違えないため)
+        let secondsText: String = judgementRun.judgingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-"
+        let answerCaseTexts: [String] = JudgementSampleAnswerCase.allCases.map { answerCase in
+            qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults.filter { $0.answerCase == answerCase })
+        }
+        let cellTexts: [String] =
+            [
+                judgementRun.judgementModel,
+                judgementRun.judgementPromptCandidate.rawValue,
+                judgementRun.status.rawValue,
+                qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults),
+                qualityCheckJudgementCountText(sampleResults: ownerReportedSampleResults),
+                "\(errorCount)",
+                secondsText,
+            ] + answerCaseTexts
+        return "| " + cellTexts.joined(separator: " | ") + " |"
+    }
+
+    /// 判定の組み合わせ `judgementRun` の、場合 × 問いの種類 × 問いの文の長さの表と、期待どおりでない回があった見本の一覧の行を返す。
+    private func qualityCheckJudgementDetailLines(judgementRun: QualityCheckJudgementRun) -> [String] {
+        var detailLines: [String] = [
+            "",
+            "### \(judgementRun.judgementModel) × \(judgementRun.judgementPromptCandidate.rawValue)",
+            "",
+            "| 場合 | 種類 | 問いの文 | 期待どおり / 判定 |",
+            "| --- | --- | --- | --- |",
+        ]
+        for answerCase in JudgementSampleAnswerCase.allCases {
+            for questionKind in [QuestionKind.fillInTheBlank, .written] {
+                for questionLength in JudgementSampleQuestionLength.allCases {
+                    let cellSampleResults = judgementRun.sampleResults.filter {
+                        $0.answerCase == answerCase && $0.questionKind == questionKind && $0.questionLength == questionLength
+                    }
+                    detailLines.append(
+                        "| \(answerCase.rawValue) | \(questionKind.rawValue) | \(questionLength.rawValue) | "
+                            + qualityCheckJudgementCountText(sampleResults: cellSampleResults) + " |"
+                    )
+                }
             }
         }
-        return
-            [
-                "",
-                "## 答えの判定の見本",
-                "",
-                "欄は「期待どおりだった回数 / モデルが判定した回数」。期待は同じ意味の言い換えだけを合っているとし、ほかを合っていないとする。判定の失敗は回数に入れず、失敗の欄に数える。",
-                "",
-                "| モデル | 判定の指示の文 | 状態 | 全部 | owner の画像の問い | 失敗 | 秒数 | "
-                    + JudgementSampleAnswerCase.allCases.map(\.rawValue).joined(separator: " | ") + " |",
-                "| --- | --- | --- | --- | --- | --- | --- | " + JudgementSampleAnswerCase.allCases.map { _ in "---" }.joined(separator: " | ") + " |",
-            ]
-            + judgementRuns.map { judgementRun in
-                "| "
-                    + ([
-                        judgementRun.judgementModel,
-                        judgementRun.judgementPromptCandidate.rawValue,
-                        judgementRun.status.rawValue,
-                        qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults),
-                        qualityCheckJudgementCountText(
-                            sampleResults: judgementRun.sampleResults.filter { $0.sampleID.hasPrefix(ownerReportedJudgementSampleQuestionID + "/") }
-                        ),
-                        "\(judgementRun.sampleResults.map(\.judgementErrors.count).reduce(0, +))",
-                        judgementRun.judgingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",  // 飛ばした組み合わせの印 (値が無い欄を 0 と読み違えないため)
-                    ]
-                    + JudgementSampleAnswerCase.allCases.map { answerCase in
-                        qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults.filter { $0.answerCase == answerCase })
-                    })
-                    .joined(separator: " | ") + " |"
-            }
-            + judgementRuns.filter { $0.status != .skipped }.flatMap { judgementRun in
-                [
-                    "",
-                    "### \(judgementRun.judgementModel) × \(judgementRun.judgementPromptCandidate.rawValue)",
-                    "",
-                    "| 場合 | 種類 | 問いの文 | 期待どおり / 判定 |",
-                    "| --- | --- | --- | --- |",
-                ]
-                    + cells.map { cell in
-                        "| \(cell.answerCase.rawValue) | \(cell.questionKind.rawValue) | \(cell.questionLength.rawValue) | "
-                            + qualityCheckJudgementCountText(
-                                sampleResults: judgementRun.sampleResults.filter {
-                                    $0.answerCase == cell.answerCase && $0.questionKind == cell.questionKind && $0.questionLength == cell.questionLength
-                                }
-                            ) + " |"
-                    }
-                    + ["", "期待どおりでない回があった見本:", ""]
-                    + judgementRun.sampleResults.filter { $0.expectedJudgementCount < $0.judgedCount || !$0.judgementErrors.isEmpty }.map { sampleResult in
-                        "- \(sampleResult.sampleID): 期待どおり \(sampleResult.expectedJudgementCount) / \(sampleResult.judgedCount)、失敗 \(sampleResult.judgementErrors.count)"
-                            // 失敗が無い見本は括弧ごと書かない (空の括弧を、失敗の説明が空だったと読み違えないため)
-                            + (sampleResult.judgementErrors.first.map { " (\($0.replacing("\n", with: " ")))" } ?? "")
-                    }
-            }
+        detailLines += ["", "期待どおりでない回があった見本:", ""]
+        for sampleResult in judgementRun.sampleResults where sampleResult.expectedJudgementCount < sampleResult.judgedCount || !sampleResult.judgementErrors.isEmpty {
+            // 失敗が無い見本は括弧ごと書かない (空の括弧を、失敗の説明が空だったと読み違えないため)
+            let errorText: String = sampleResult.judgementErrors.first.map { " (\($0.replacing("\n", with: " ")))" } ?? ""
+            detailLines.append(
+                "- \(sampleResult.sampleID): 期待どおり \(sampleResult.expectedJudgementCount) / \(sampleResult.judgedCount)、失敗 \(sampleResult.judgementErrors.count)"
+                    + errorText
+            )
+        }
+        return detailLines
     }
 
     /// `sampleResults` の期待どおりの回数と判定した回数を合算して「期待どおり / 判定」の文にして返す。
