@@ -154,7 +154,7 @@ DoquizQualityCheck --models onDevice --skip-recordings --judgement-prompt-candid
 ```
 
 - 判定の見本は、場合 6 つ (逆の意味・一部だけ・同じ意味の言い換え・関係の無い答え・意味の無い文字・問いの写し) × 問いの種類 2 つ (穴埋め・記述) × 問いの文の長さ 2 つ (短い・長い) のどの組み合わせにも 1 件以上ある (`DoquizTests/JudgementSamplesTests.swift`)。期待する判定は、同じ意味の言い換えだけを合っているとし、ほかを合っていないとする (一部だけ合っている答えの扱いは `documents/DIRECTION.md` の「決めたこと」の 2026-12-10 の行)
-- 報告の「答えの判定の見本」の表は、「期待どおりだった回数 / モデルが判定した回数」。モデルが判定を返せなかった回は、判定した回数に入れず「失敗」の欄に数える。owner が実機で見た問い (`ownerReportedJudgementSampleQuestionID`) の見本だけの回数も別の欄に出す
+- 報告の「答えの判定の見本」の表は、「期待どおりだった回数 / モデルが判定した回数」。モデルが判定を返せなかった回は、判定した回数に入れず「失敗」の欄に数える。安全の検査に当たって別の候補で判定し直した回 (`Doquiz/Quiz/FoundationModelsQuizEngine.swift` の `judgeFallingBackOnGuardrailViolation`) は、配るビルドと同じく判定し直した結果を判定した回数に数え、判定し直しも当たった時だけ「失敗」に数える。owner が実機で見た問い (`ownerReportedJudgementSampleQuestionID`) の見本だけの回数も別の欄に出す
 - 回りくどいとして捨てた問い (`QuestionRejectionReason.questionTextVerbose`。基準は `Doquiz/Quiz/QuestionAcceptance.swift` の `isVerboseQuestionText`) の数は、「合格の基準に対する結果」の表の「回りくどいとして捨てた問い」に、問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに出る
 
 ## 偽のモデルで動かす (CI と同じ)
