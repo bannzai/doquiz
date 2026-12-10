@@ -166,6 +166,23 @@ import Testing
         #expect(!judgementInstructions(judgementPromptCandidate: .original).contains("「三十人」と「30人」"))
     }
 
+    /// 言い換えの例を並べる候補 (`pointsBeforeVerdictWithParaphraseExamples`) は、合っていない場合を逆・否定・関係が無い・空に絞り
+    /// (一部だけの答えを合っていないとする文を入れない)、例に挙げる語 (「」の中) は判定の見本の答えと模範の答えに無い
+    /// (見本の答えを書き写すと、品質チェックでの回数が実際より良く出るため)。
+    @Test func 言い換えの例を並べる候補の例の語は判定の見本に無い() {
+        let instructions = judgementInstructions(judgementPromptCandidate: .pointsBeforeVerdictWithParaphraseExamples)
+        #expect(instructions.contains("逆のこと"))
+        #expect(instructions.contains("「三十人」と「30人」"))
+        #expect(!instructions.contains("一部しか"))
+        let exampleWords = instructions.split(separator: "「").dropFirst().compactMap { $0.split(separator: "」").first.map(String.init) }
+        #expect(exampleWords.count >= 10)
+        #expect(
+            exampleWords.filter { exampleWord in
+                (judgementSamples.map(\.answerText) + judgementSampleQuestions.map(\.modelAnswer)).contains { $0.contains(exampleWord) }
+            } == []
+        )
+    }
+
     /// 読みやすい問いを頼む候補 (`readableQuestion`) は、`singleQuestion` の文の後ろに足し、四択と記述を疑問文にするよう頼み、
     /// 穴埋めは `singleQuestion` (main) の文のまま (本文の 1 文を写す形を変えないため)。穴埋めでない種類は空欄を入れないよう頼み、指示の文は穴埋めに触れない。
     @Test func 読みやすい問いを頼む候補は四択と記述を疑問文にするよう頼む() {
