@@ -43,6 +43,10 @@ nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
     case original
     /// 問いの文を、聞きたいこと 1 つだけを書いた短い 1 文にするよう頼む (issue 183)
     case singleQuestion
+    /// `singleQuestion` に、読み手が一度読んで分かる問いにするための指定を足す。2026-12-10 の品質チェックで `singleQuestion` の問いを読み、
+    /// 四択と記述の問いの文が問いの形でない (本文の言い換えの平叙文)、本文の古い言い回し (「なり」「べからず」) をそのまま写す、
+    /// 要約の正誤と選択肢と模範の答えが本文の長い文の写しになる、を見つけたため (owner の指摘「質問文が回りくどすぎる」。issue https://github.com/bannzai/doquiz/issues/183 )
+    case readableQuestion
 }
 
 /// 配るビルドが使う、問いを作るモデルへの指示の文の候補。
@@ -63,6 +67,12 @@ func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> S
         """
     case .singleQuestion:
         questionInstructions(questionPromptCandidate: .original) + "\n読み手は本文を読み終えたばかりなので、問いの文に本文の説明や前置きを書き写さない。"
+    case .readableQuestion:
+        questionInstructions(questionPromptCandidate: .singleQuestion) + "\n" + """
+        問いの文・選択肢・模範の答えは、読み手が一度読んで分かる、今の話し言葉に近い言葉で書く。
+        本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、問いの文・選択肢・模範の答えには写さない。
+        ただし、穴埋めの問いの文と evidenceQuote は、本文のまま写す。
+        """
     }
 }
 
@@ -70,6 +80,7 @@ func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> S
 ///
 /// 文の中の `questionText`・`modelAnswer`・`wrongChoices` は、モデルの出力の型 (`GeneratedQuestion`・`GeneratedChoiceQuestion`) の値の名前。
 /// `singleQuestion` は、`original` の文の後ろに問いの文の長さの指定を足す (穴埋めは本文の 1 文を写す形と決まっているため足さない。issue 183 の「手段を選ぶ時の制約」)。
+/// `readableQuestion` は、`singleQuestion` の文の後ろに、四択と記述を疑問文にすることと、要約・選択肢・模範の答えに本文の文を写さないことの指定を足す (穴埋めは同じ理由で足さない)。
 func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate: QuestionPromptCandidate) -> String {
     switch (questionPromptCandidate, questionKind) {
     case (.original, .comprehension):
@@ -92,6 +103,19 @@ func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
             + "questionText は、聞きたいこと 1 つだけを問う 1 文にし、\(verboseQuestionTextCharacterLimit) 文字までにする。"
             + "問いかけの後ろに、本文の説明や実験の手順を続けない。"
+    case (.readableQuestion, .fillInTheBlank):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+    case (.readableQuestion, .summaryTrueFalse):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+            + "要約は、本文の文をそのまま写さず、自分の言葉でまとめた 1 文にする。"
+    case (.readableQuestion, .comprehension):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+            + "questionText は「何」「なぜ」「どのように」「どれ」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
+            + "選択肢は、それぞれ短い言葉か短い句にし、本文の文をそのまま写さない。"
+    case (.readableQuestion, .written):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+            + "questionText は「何」「なぜ」「どのように」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
+            + "modelAnswer は、本文の文をそのまま写さず、問いに答える 1 文か 2 文にする。"
     }
 }
 

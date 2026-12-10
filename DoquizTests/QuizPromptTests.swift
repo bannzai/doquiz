@@ -166,6 +166,25 @@ import Testing
         #expect(!judgementInstructions(judgementPromptCandidate: .original).contains("「三十人」と「30人」"))
     }
 
+    /// 読みやすい問いを頼む候補 (`readableQuestion`) は、`singleQuestion` の文の後ろに足し、四択と記述を疑問文にするよう頼み、
+    /// 穴埋めは `singleQuestion` (main) の文のまま (本文の 1 文を写す形を変えないため)。指示の文は、穴埋めと根拠の引用を本文のまま写す例外を書く。
+    @Test func 読みやすい問いを頼む候補は四択と記述を疑問文にするよう頼む() {
+        for questionKind in [QuestionKind.comprehension, .written] {
+            let request = makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion)
+            #expect(request.hasPrefix(makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)))
+            #expect(request.contains("「か。」で終わる疑問文にする"))
+            #expect(!makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion).contains("「か。」で終わる疑問文にする"))
+        }
+        #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse, questionPromptCandidate: .readableQuestion).contains("本文の文をそのまま写さず"))
+        #expect(
+            makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: .readableQuestion)
+                == makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: .original)
+        )
+        let instructions = questionInstructions(questionPromptCandidate: .readableQuestion)
+        #expect(instructions.hasPrefix(questionInstructions(questionPromptCandidate: .singleQuestion)))
+        #expect(instructions.contains("穴埋めの問いの文と evidenceQuote は、本文のまま写す"))
+    }
+
     /// 短い問いの文を頼む候補 (`singleQuestion`) は、四択・要約の正誤・記述に長さの指定を足し、穴埋めは main の文のまま (本文の 1 文を写す形を変えないため)。
     @Test func 短い問いを頼む候補は穴埋めの文を変えない() {
         #expect(

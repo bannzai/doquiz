@@ -27,6 +27,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case fillInTheBlankAnswerNotOneWord
     /// 四択・要約の正誤・記述で、問いの文が回りくどい (`isVerboseQuestionText`)。
     case questionTextVerbose
+    /// 四択・記述で、問いの文が問いの形 (`isQuestionSentence`) でない (本文の文をそのまま写した平叙文など)。
+    case questionTextNotQuestion
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -40,6 +42,9 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
 /// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
 /// - 四択・要約の正誤・記述で、問いの文が回りくどい (`questionTextVerbose`。基準は `isVerboseQuestionText`。穴埋めは本文の 1 文を写す形と決まっているため確かめない)
+/// - 四択・記述で、問いの文が問いの形でない (`questionTextNotQuestion`。基準は `isQuestionSentence`。2026-12-10 の品質チェックで、端末内のモデルが
+///   「罪人は蜘蛛の糸を細く光っている糸で登る。」のような本文の言い換えの平叙文を四択の問いの文に返し、何を聞かれているか読み手に分からないことを観測した。
+///   owner の指摘「質問文が回りくどすぎる」(issue https://github.com/bannzai/doquiz/issues/183 の作業中のセッション))
 /// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
 ///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
 /// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
@@ -72,6 +77,9 @@ func questionRejectionReason(
     }
     guard question.kind == .fillInTheBlank || !isVerboseQuestionText(text: question.text) else {
         return .questionTextVerbose
+    }
+    guard ![.comprehension, .written].contains(question.kind) || isQuestionSentence(text: question.text) else {
+        return .questionTextNotQuestion
     }
     switch question.kind {
     case .comprehension:
@@ -185,12 +193,24 @@ private let interrogativeSentenceEndingsWithRaka = ["からか", "いくらか"]
 
 /// `text` が疑問文か (末尾が `interrogativeSentenceEndingsWithRaka` のどれかか、`interrogativeSentenceEndings` のどれかで `declarativeSentenceEndingsWithKa` のどれでもない) を返す。
 func isInterrogativeSentence(text: String) -> Bool {
-    let textWithoutTrailingPeriods = String(
-        text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed()
-    )
+    let textWithoutTrailingPeriods = sentenceWithoutTrailingPeriods(text: text)
     return interrogativeSentenceEndingsWithRaka.contains { textWithoutTrailingPeriods.hasSuffix($0) }
         || (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
             && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) })
+}
+
+/// `text` の末尾から、空白・改行・句点 (「。」「．」「.」)・閉じ括弧 (「」」「』」「）」「)」) を除いた文を返す (文末の言葉で文の形を見分けるため)。
+private func sentenceWithoutTrailingPeriods(text: String) -> String {
+    String(text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed())
+}
+
+/// 疑問文でなくても問いの形と見なす、答えを求める文末。「…を説明しなさい」「…を書いてください」「…を選べ」の形の問いを、問いの形でないとして捨てないため。
+/// 「ください」は、偽の問いを返すエンジン (`PageQuotingQuizEngine`) の「…を書いてください」の形も含む。
+private let questionRequestEndings = ["なさい", "ください", "せよ", "えよ", "べ"]
+
+/// `text` が問いの形か (疑問文 `isInterrogativeSentence` か、末尾の空白・句点・閉じ括弧を除いた文が `questionRequestEndings` のどれかで終わるか) を返す。
+func isQuestionSentence(text: String) -> Bool {
+    isInterrogativeSentence(text: text) || questionRequestEndings.contains { sentenceWithoutTrailingPeriods(text: text).hasSuffix($0) }
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため

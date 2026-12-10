@@ -16,7 +16,8 @@ import Testing
             id: UUID(),
             createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
             kind: kind,
-            text: "問いの文",
+            // 四択と記述は問いの形の検査 (`isQuestionSentence`) を通る疑問文にし、要約の正誤は疑問文にしない検査を通る平叙文にする
+            text: kind == .summaryTrueFalse ? "問いの文" : "問いの文は何か。",
             choices: choices,
             modelAnswer: modelAnswer,
             evidenceQuote: evidenceQuote,
@@ -478,5 +479,34 @@ import Testing
         #expect(!isVerboseQuestionText(text: String(repeating: "あ", count: 80) + " \n"))
         #expect(isVerboseQuestionText(text: String(repeating: "あ", count: 81)))
         #expect(isVerboseQuestionText(text: "一。二。三。"))
+    }
+
+    /// 疑問文と、答えを求める文末 (「なさい」「ください」「せよ」「えよ」「べ」) の文は問いの形とし、本文を写した平叙文は問いの形としない。
+    /// 平叙文の側は、品質チェックで端末内のモデルが四択と記述の問いの文に返した文 (2026-12-10 の run3)。
+    @Test(arguments: [
+        ("極楽はどの時間帯だったか。", true),
+        ("犍陀多が笑ったのはなぜですか？", true),
+        ("霧笛を鳴らした理由を説明しなさい。", true),
+        ("この場面で起きたことを書いてください", true),
+        ("地理学とは何かを述べよ。", true),
+        ("学問の大切さを本文に沿って答えよ。", true),
+        ("正しいものを選べ。", true),
+        ("罪人は蜘蛛の糸を細く光っている糸で登る。", false),
+        ("日本の政風は、外は万国の公法をもって外国に交わり、内は人民に自由独立の趣旨を示した。", false),
+        ("海は穏やか。", false),
+        ("問いを並べ替えた。", false),
+    ])
+    func 問いの形は疑問文か答えを求める文末で見分ける(text: String, isQuestion: Bool) {
+        #expect(isQuestionSentence(text: text) == isQuestion)
+    }
+
+    /// 四択と記述で問いの形でない問いの文は捨て、要約の正誤と穴埋めの平叙文は問いの形の検査で捨てない。
+    @Test func 四択と記述で問いの形でない文は捨てられる() {
+        for kind in [QuestionKind.comprehension, .written] {
+            #expect(rejectionReason(question: makeQuestion(kind: kind, text: "罪人は蜘蛛の糸を細く光っている糸で登る。"), selectedQuestionKinds: [kind]) == .questionTextNotQuestion)
+            #expect(rejectionReason(question: makeQuestion(kind: kind, text: "罪人は何を登ったか。"), selectedQuestionKinds: [kind]) == nil)
+        }
+        #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "罪人は蜘蛛の糸を登った。"), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
+        #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
     }
 }
