@@ -509,4 +509,13 @@ import Testing
         #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "罪人は蜘蛛の糸を登った。"), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
         #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
     }
+
+    /// 穴埋めでない問いの文に空欄「＿＿」があれば捨て、穴埋めの空欄は捨てない (品質チェックで端末内のモデルが返した問いの文で確かめる)。
+    @Test func 穴埋めでない問いの文に空欄があれば捨てられる() {
+        for kind in [QuestionKind.comprehension, .written] {
+            #expect(rejectionReason(question: makeQuestion(kind: kind, text: "なぜ大森教授は私に、＿＿について失礼な事を云ったのか。"), selectedQuestionKinds: [kind]) == .questionTextHasBlankOutsideFillInTheBlank)
+        }
+        #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "頭のいい学者は＿＿という理由で仕事をやめることが多い。"), selectedQuestionKinds: [.summaryTrueFalse]) == .questionTextHasBlankOutsideFillInTheBlank)
+        #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+    }
 }

@@ -167,7 +167,7 @@ import Testing
     }
 
     /// 読みやすい問いを頼む候補 (`readableQuestion`) は、`singleQuestion` の文の後ろに足し、四択と記述を疑問文にするよう頼み、
-    /// 穴埋めは `singleQuestion` (main) の文のまま (本文の 1 文を写す形を変えないため)。指示の文は、穴埋めと根拠の引用を本文のまま写す例外を書く。
+    /// 穴埋めは `singleQuestion` (main) の文のまま (本文の 1 文を写す形を変えないため)。穴埋めでない種類は空欄を入れないよう頼み、指示の文は穴埋めに触れない。
     @Test func 読みやすい問いを頼む候補は四択と記述を疑問文にするよう頼む() {
         for questionKind in [QuestionKind.comprehension, .written] {
             let request = makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion)
@@ -180,9 +180,13 @@ import Testing
             makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: .readableQuestion)
                 == makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: .original)
         )
+        for questionKind in [QuestionKind.comprehension, .written, .summaryTrueFalse] {
+            #expect(makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion).contains("questionText に空欄「＿＿」を入れない"))
+        }
         let instructions = questionInstructions(questionPromptCandidate: .readableQuestion)
         #expect(instructions.hasPrefix(questionInstructions(questionPromptCandidate: .singleQuestion)))
-        #expect(instructions.contains("穴埋めの問いの文と evidenceQuote は、本文のまま写す"))
+        #expect(instructions.contains("主語や対象を省かずに書く"))
+        #expect(!instructions.contains("穴埋め"))
     }
 
     /// 短い問いの文を頼む候補 (`singleQuestion`) は、四択・要約の正誤・記述に長さの指定を足し、穴埋めは main の文のまま (本文の 1 文を写す形を変えないため)。

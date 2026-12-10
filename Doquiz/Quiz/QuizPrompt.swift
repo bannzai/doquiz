@@ -69,9 +69,7 @@ func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> S
         questionInstructions(questionPromptCandidate: .original) + "\n読み手は本文を読み終えたばかりなので、問いの文に本文の説明や前置きを書き写さない。"
     case .readableQuestion:
         questionInstructions(questionPromptCandidate: .singleQuestion) + "\n" + """
-        問いの文・選択肢・模範の答えは、読み手が一度読んで分かる、今の話し言葉に近い言葉で書く。
-        本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、問いの文・選択肢・模範の答えには写さない。
-        ただし、穴埋めの問いの文と evidenceQuote は、本文のまま写す。
+        問いの文は、本文を読んだ人が何を聞かれているか一度読んで分かるように、主語や対象を省かずに書く。
         """
     }
 }
@@ -108,16 +106,26 @@ func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate
     case (.readableQuestion, .summaryTrueFalse):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
             + "要約は、本文の文をそのまま写さず、自分の言葉でまとめた 1 文にする。"
+            + readableQuestionWordingRequest
     case (.readableQuestion, .comprehension):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
             + "questionText は「何」「なぜ」「どのように」「どれ」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
             + "選択肢は、それぞれ短い言葉か短い句にし、本文の文をそのまま写さない。"
+            + readableQuestionWordingRequest
     case (.readableQuestion, .written):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
             + "questionText は「何」「なぜ」「どのように」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
             + "modelAnswer は、本文の文をそのまま写さず、問いに答える 1 文か 2 文にする。"
+            + readableQuestionWordingRequest
     }
 }
+
+/// `readableQuestion` の、穴埋めでない種類の依頼の文の後ろに足す、言葉づかいの指定。
+///
+/// 指示の文 (`questionInstructions`) でなく種類ごとの依頼の文に置くのは、穴埋めは本文を写す形と決まっていて、指示の文に穴埋めの例外を書くと、
+/// 2026-12-10 の品質チェックで、ほかの種類の問いの文にも空欄「＿＿」が入ったため。
+private let readableQuestionWordingRequest = "本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、questionText・選択肢・modelAnswer は今の話し言葉に近い言葉で書く。"
+    + "questionText に空欄「＿＿」を入れない。"
 
 /// 問い 1 問を作る時に端末内のモデルに渡す依頼の文を返す。
 ///

@@ -29,6 +29,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case questionTextVerbose
     /// 四択・記述で、問いの文が問いの形 (`isQuestionSentence`) でない (本文の文をそのまま写した平叙文など)。
     case questionTextNotQuestion
+    /// 穴埋めでない問いの文に、空欄 (`fillInTheBlankBlankPattern`) がある。
+    case questionTextHasBlankOutsideFillInTheBlank
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -45,6 +47,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 /// - 四択・記述で、問いの文が問いの形でない (`questionTextNotQuestion`。基準は `isQuestionSentence`。2026-12-10 の品質チェックで、端末内のモデルが
 ///   「罪人は蜘蛛の糸を細く光っている糸で登る。」のような本文の言い換えの平叙文を四択の問いの文に返し、何を聞かれているか読み手に分からないことを観測した。
 ///   owner の指摘「質問文が回りくどすぎる」(issue https://github.com/bannzai/doquiz/issues/183 の作業中のセッション))
+/// - 穴埋めでない問いの文に空欄がある (`questionTextHasBlankOutsideFillInTheBlank`)。穴埋めでない問いでは、空欄に何を入れるかを答える形にならず、
+///   読み手が何を聞かれているか分からないため (2026-12-10 の品質チェックで「なぜ大森教授は私に、＿＿について失礼な事を云ったのか。」を観測した)
 /// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
 ///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
 /// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
@@ -77,6 +81,9 @@ func questionRejectionReason(
     }
     guard question.kind == .fillInTheBlank || !isVerboseQuestionText(text: question.text) else {
         return .questionTextVerbose
+    }
+    guard question.kind == .fillInTheBlank || !question.text.contains(fillInTheBlankBlankPattern()) else {
+        return .questionTextHasBlankOutsideFillInTheBlank
     }
     guard ![.comprehension, .written].contains(question.kind) || isQuestionSentence(text: question.text) else {
         return .questionTextNotQuestion
