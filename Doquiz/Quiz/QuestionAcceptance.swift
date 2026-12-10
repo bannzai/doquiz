@@ -25,6 +25,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case fillInTheBlankFilledTextNotInReadingText
     /// 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) を含むか、問いの文に空欄と記号のほかの字が無い (空欄が言葉 1 つでなく、文の全部か複数の文になっている)。
     case fillInTheBlankAnswerNotOneWord
+    /// 四択・要約の正誤・記述で、問いの文が回りくどい (`isVerboseQuestionText`)。
+    case questionTextVerbose
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -37,6 +39,7 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///   比べ方は `isEvidenceQuoteInReadingText`。両端の囲み (「」・『』) を除くと空になる引用も空として扱う。
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
 /// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
+/// - 四択・要約の正誤・記述で、問いの文が回りくどい (`questionTextVerbose`。基準は `isVerboseQuestionText`。穴埋めは本文の 1 文を写す形と決まっているため確かめない)
 /// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
 ///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
 /// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
@@ -66,6 +69,9 @@ func questionRejectionReason(
     }
     guard !question.text.allSatisfy(\.isWhitespace), !question.modelAnswer.allSatisfy(\.isWhitespace) else {
         return .questionTextOrModelAnswerEmpty
+    }
+    guard question.kind == .fillInTheBlank || !isVerboseQuestionText(text: question.text) else {
+        return .questionTextVerbose
     }
     switch question.kind {
     case .comprehension:
@@ -103,6 +109,44 @@ func questionRejectionReason(
     case .written:
         return nil
     }
+}
+
+/// 回りくどいとする問いの文の、文の数の下限。この数より多い文を持つ問いの文を回りくどいとする。
+///
+/// 2 にした理由は `documents/DIRECTION.md` の「決めたこと」の 2026-12-10 の行 (問いの文の基準。issue https://github.com/bannzai/doquiz/issues/183 )。
+let verboseQuestionTextSentenceLimit = 2
+
+/// 回りくどいとする問いの文の、文字の数 (空白と改行を除く) の下限。この数より多い文字を持つ問いの文を回りくどいとする。
+///
+/// 80 にした理由は `documents/DIRECTION.md` の「決めたこと」の 2026-12-10 の行 (問いの文の基準。issue https://github.com/bannzai/doquiz/issues/183 )。
+let verboseQuestionTextCharacterLimit = 80
+
+/// 問いの文 `text` が回りくどいか (文の数 `questionTextSentenceCount` が `verboseQuestionTextSentenceLimit` より多いか、
+/// 空白と改行を除いた文字の数が `verboseQuestionTextCharacterLimit` より多いか) を返す。
+func isVerboseQuestionText(text: String) -> Bool {
+    questionTextSentenceCount(text: text) > verboseQuestionTextSentenceLimit
+        || text.filter { !$0.isWhitespace }.count > verboseQuestionTextCharacterLimit
+}
+
+/// 問いの文 `text` の文の数を返す。文末の記号 (「。」「．」「？」「?」「！」「!」) か改行で区切り、区切りの間に字か数字のある部分を 1 文と数える。
+///
+/// 括弧 (「」・『』・（）・()) の中の文末の記号では区切らない (「「しめた。しめた。」と笑った。」のように会話を引いた 1 文を、3 文と数えないため)。
+func questionTextSentenceCount(text: String) -> Int {
+    text.reduce(into: (sentences: [""], bracketDepth: 0)) { counting, character in
+        if "「『（(".contains(character) {
+            counting.bracketDepth += 1
+        } else if "」』）)".contains(character) {
+            counting.bracketDepth = max(0, counting.bracketDepth - 1)
+        }
+        if counting.bracketDepth == 0, "。．？?！!\n".contains(character) {
+            counting.sentences.append("")
+        } else {
+            counting.sentences[counting.sentences.count - 1].append(character)
+        }
+    }
+    .sentences
+    .filter { $0.contains(where: { $0.isLetter || $0.isNumber }) }
+    .count
 }
 
 /// 穴埋めの空欄 1 つ。依頼の文 (`makeQuestionKindRequest`) が空欄を「＿＿」で頼むため、全角の「＿」の続きを 1 つの空欄とする。

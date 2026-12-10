@@ -16,6 +16,51 @@ struct QualityCheckOptionsTests {
         #expect(options.graderModel == .openAI)
         #expect(options.commitHash == nil)
         #expect(options.questionKinds == [.comprehension, .summaryTrueFalse, .fillInTheBlank, .written])
+        #expect(options.quizGenerationInputs == [.pageText, .pageImage])
+        #expect(options.questionPromptCandidates == [releasedQuestionPromptCandidate])
+        #expect(options.judgementPromptCandidates == [releasedJudgementPromptCandidate])
+        #expect(options.runsRecordings)
+        #expect(options.runsJudgementSamples)
+        #expect(options.judgementRepetitions == qualityCheckDefaultJudgementRepetitions)
+    }
+
+    /// 指示の文の候補・入力・判定の回数・動かす部分の引数を読む。
+    @Test func 候補と判定の引数を読む() throws {
+        let options = try qualityCheckOptions(arguments: [
+            "--inputs", "pageText", "--question-prompt-candidates", "singleQuestion,original", "--judgement-prompt-candidates",
+            "pointsBeforeVerdictWithoutQuestionText,original", "--judgement-repetitions", "7", "--skip-recordings", "--skip-judgement-samples",
+        ])
+        #expect(options.quizGenerationInputs == [.pageText])
+        #expect(options.questionPromptCandidates == [.singleQuestion, .original])
+        #expect(options.judgementPromptCandidates == [.pointsBeforeVerdictWithoutQuestionText, .original])
+        #expect(options.judgementRepetitions == 7)
+        #expect(!options.runsRecordings)
+        #expect(!options.runsJudgementSamples)
+    }
+
+    /// 知らない候補の名前と、1 より小さい判定の回数は読めない。
+    @Test(arguments: [
+        ["--question-prompt-candidates", "Original"],
+        ["--judgement-prompt-candidates", "original,unknown"],
+        ["--judgement-repetitions", "0"],
+        ["--judgement-repetitions", "abc"],
+        ["--inputs", "image"],
+    ])
+    func 知らない候補と1より小さい回数は読めない(arguments: [String]) {
+        #expect(throws: QualityCheckArgumentError.self) {
+            try qualityCheckOptions(arguments: arguments)
+        }
+    }
+
+    /// 本物のモデルの時は、モデルごと・問いを作る指示の文の候補ごと・入力ごとに組み合わせを返す。
+    @Test func 候補ごとの組み合わせを返す() throws {
+        #expect(
+            qualityCheckCombinations(
+                options: try qualityCheckOptions(arguments: ["--models", "onDevice", "--inputs", "pageText", "--question-prompt-candidates", "original,singleQuestion"]),
+                apiKeys: [:]
+            ).map { "\($0.quizGenerationModelName) × \($0.questionPromptCandidate.rawValue) × \($0.quizGenerationInput.rawValue)" } == [
+                "onDevice × original × pageText", "onDevice × singleQuestion × pageText",
+            ])
     }
 
     /// 全部の引数を読み、`--models` は書いた順のモデルにすることを確かめる。

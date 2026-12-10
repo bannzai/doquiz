@@ -23,6 +23,18 @@
         /// 出題する問いの種類。既定は全部 (問いの種類ごとの出来を同じ録画で比べるため)。
         /// このアプリのために書いた本 (misaki) の録画は本文が短く、問いが 1 問 (先頭の種類) だけになるため、その録画でほかの種類を確かめる時は 1 つに絞って動かす (青空文庫の本の録画では 3〜4 問作られる)。
         var questionKinds: [QuestionKind] = QuestionKind.allCases
+        /// 動かす問いを作る時の入力。既定は全部 (入力ごとの出来を同じ録画で比べるため)。
+        var quizGenerationInputs: [QuizGenerationInput] = QuizGenerationInput.allCases
+        /// 問いを作るモデルへの指示の文の候補。書いた順に動かす。既定は配るビルドの候補だけ (候補を比べない時は、配るビルドの文を確かめるため)。
+        var questionPromptCandidates = [releasedQuestionPromptCandidate]
+        /// 答えを判定するモデルへの指示の文の候補。書いた順に動かす。既定は配るビルドの候補だけ (理由は `questionPromptCandidates` と同じ)。
+        var judgementPromptCandidates = [releasedJudgementPromptCandidate]
+        /// true の時は見本の録画から問いを作る。既定は true (判定の見本だけを繰り返す時に、録画の通し (端末内のモデルで約 20 分) を飛ばせるようにするため、引数で false にできる)。
+        var runsRecordings = true
+        /// true の時は答えの判定の見本 (`judgementSamples`) を判定する。既定は true (録画の通しだけを繰り返す時に飛ばせるようにするため、引数で false にできる)。
+        var runsJudgementSamples = true
+        /// 判定の見本 1 件を判定する回数。既定の理由は `qualityCheckDefaultJudgementRepetitions`。
+        var judgementRepetitions = qualityCheckDefaultJudgementRepetitions
     }
 
     /// `arguments` (コマンドの引数。実行ファイルの名前を除く) を読んで返す。読めない引数がある時は、その説明を投げる。
@@ -34,6 +46,12 @@
     /// - `--grader-model <名前>`: 作った問いを採点するモデルを `QuizGenerationModel` の生の値で選ぶ (既定は `openAI`)
     /// - `--commit <hash>`: 報告に書く commit
     /// - `--question-kinds <名前,…>`: 出題する問いの種類を `QuestionKind` の生の値で、書いた順に選ぶ (例: `summaryTrueFalse`)
+    /// - `--inputs <名前,…>`: 問いを作る時の入力を `QuizGenerationInput` の生の値で絞る (例: `pageText`)
+    /// - `--question-prompt-candidates <名前,…>`: 問いを作る指示の文の候補を `QuestionPromptCandidate` の生の値で、書いた順に選ぶ (例: `original,singleQuestion`)
+    /// - `--judgement-prompt-candidates <名前,…>`: 答えを判定する指示の文の候補を `JudgementPromptCandidate` の生の値で、書いた順に選ぶ
+    /// - `--judgement-repetitions <回数>`: 判定の見本 1 件を判定する回数 (1 以上)
+    /// - `--skip-recordings`: 見本の録画から問いを作らない
+    /// - `--skip-judgement-samples`: 答えの判定の見本を判定しない
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
         var restArguments = arguments[...]
@@ -41,7 +59,12 @@
             switch argument {
             case "--fake-model":
                 options.usesFakeModel = true
-            case "--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds":
+            case "--skip-recordings":
+                options.runsRecordings = false
+            case "--skip-judgement-samples":
+                options.runsJudgementSamples = false
+            case "--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds", "--inputs", "--question-prompt-candidates",
+                "--judgement-prompt-candidates", "--judgement-repetitions":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -72,6 +95,17 @@
                     guard !options.questionKinds.isEmpty else {
                         throw QualityCheckArgumentError(description: "問いの種類が 1 つもありません")
                     }
+                case "--inputs":
+                    options.quizGenerationInputs = try qualityCheckRawValues(argument: argument, value: value)
+                case "--question-prompt-candidates":
+                    options.questionPromptCandidates = try qualityCheckRawValues(argument: argument, value: value)
+                case "--judgement-prompt-candidates":
+                    options.judgementPromptCandidates = try qualityCheckRawValues(argument: argument, value: value)
+                case "--judgement-repetitions":
+                    guard let judgementRepetitions = Int(value), judgementRepetitions > 0 else {
+                        throw QualityCheckArgumentError(description: "\(argument) は 1 以上の数にしてください: \(value)")
+                    }
+                    options.judgementRepetitions = judgementRepetitions
                 default:
                     options.commitHash = value
                 }
@@ -80,6 +114,20 @@
             }
         }
         return options
+    }
+
+    /// 引数 `argument` の値 `value` (生の値を「,」で区切った文) を、書いた順の値にして返す。知らない値があるか、値が 1 つも無い時は、その説明を投げる。
+    func qualityCheckRawValues<Value: RawRepresentable<String>>(argument: String, value: String) throws -> [Value] {
+        let values = try value.split(separator: ",").map { name in
+            guard let parsedValue = Value(rawValue: String(name)) else {
+                throw QualityCheckArgumentError(description: "\(argument) の知らない値です: \(name)")
+            }
+            return parsedValue
+        }
+        guard !values.isEmpty else {
+            throw QualityCheckArgumentError(description: "\(argument) の値が 1 つもありません")
+        }
+        return values
     }
 
     /// コマンドの引数を読めなかったことを表す error。
@@ -94,6 +142,8 @@
         let quizGenerationInput: QuizGenerationInput
         /// 報告に書くモデルの名前 (`QuizGenerationModel` の生の値か、偽のモデルの時は `qualityCheckFakeModelName`)。
         let quizGenerationModelName: String
+        /// 問いを作るモデルへの指示の文の候補。
+        let questionPromptCandidate: QuestionPromptCandidate
         /// この組み合わせが使えるかを確かめ、使える時は生成器の作り方 (足したページの画像と、問い 1 問ごとの結果を受け取る処理を受け取って生成器を返す) を、使えない時は理由を返す。
         ///
         /// 組み合わせを動かす直前に呼ぶ (モデルが使えるかを聞くだけで PCC のモデルを作るため、PCC を聞くのを PCC の番まで遅らせ、
@@ -115,7 +165,8 @@
     /// `options` が選んだ、動かす問いの作り方を、動かす順に返す。
     ///
     /// 偽のモデルの時は、本文の文字列の入力 1 つだけを返す (偽のモデルは入力を見分けないため)。
-    /// 本物のモデルの時は、モデルごと (`options.quizGenerationModels` の順)・入力ごと (`QuizGenerationInput.allCases` の順) に返す。
+    /// 本物のモデルの時は、モデルごと (`options.quizGenerationModels` の順)・問いを作る指示の文の候補ごと (`options.questionPromptCandidates` の順)・
+    /// 入力ごと (`options.quizGenerationInputs` の順) に返す。
     /// 端末内のモデルが使えるかは実物の値 (`SystemLanguageModel.default.isAvailable`) で決め、OpenAI と Gemini には `apiKeys` のキーを渡す。
     func qualityCheckCombinations(options: QualityCheckOptions, apiKeys: [QuizGenerationModel: String]) -> [QualityCheckCombination] {
         guard !options.usesFakeModel else {
@@ -123,40 +174,45 @@
                 QualityCheckCombination(
                     quizGenerationInput: .pageText,
                     quizGenerationModelName: qualityCheckFakeModelName,
+                    questionPromptCandidate: releasedQuestionPromptCandidate,
                     checkAvailabilityAndMakeQuizEngineMaker: { .success({ _, _ in PageQuotingQuizEngine() }) }
                 )
             ]
         }
         return options.quizGenerationModels.flatMap { quizGenerationModel in
-            QuizGenerationInput.allCases.map { quizGenerationInput in
-                QualityCheckCombination(
-                    quizGenerationInput: quizGenerationInput,
-                    quizGenerationModelName: quizGenerationModel.rawValue,
-                    checkAvailabilityAndMakeQuizEngineMaker: {
-                        let quizGenerationModelState = quizGenerationModelState(
-                            quizGenerationModel: quizGenerationModel,
-                            isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
-                            apiKey: apiKeys[quizGenerationModel]
-                        )
-                        if let unavailableReason = quizGenerationUnavailableReason(
-                            quizGenerationInput: quizGenerationInput,
-                            quizGenerationModel: quizGenerationModel,
-                            isModelAvailable: quizGenerationModelState.isModelAvailable,
-                            acceptsImages: quizGenerationModelState.acceptsImages
-                        ) {
-                            return .failure(QuizGenerationUnavailableError(reason: unavailableReason))
-                        }
-                        return .success({ capturedPageImages, recordQuestionAttempt in
-                            FoundationModelsQuizEngine(
+            options.questionPromptCandidates.flatMap { questionPromptCandidate in
+                options.quizGenerationInputs.map { quizGenerationInput in
+                    QualityCheckCombination(
+                        quizGenerationInput: quizGenerationInput,
+                        quizGenerationModelName: quizGenerationModel.rawValue,
+                        questionPromptCandidate: questionPromptCandidate,
+                        checkAvailabilityAndMakeQuizEngineMaker: {
+                            let quizGenerationModelState = quizGenerationModelState(
+                                quizGenerationModel: quizGenerationModel,
+                                isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
+                                apiKey: apiKeys[quizGenerationModel]
+                            )
+                            if let unavailableReason = quizGenerationUnavailableReason(
                                 quizGenerationInput: quizGenerationInput,
                                 quizGenerationModel: quizGenerationModel,
-                                currentReadingPageImages: capturedPageImages,
-                                apiKey: apiKeys[quizGenerationModel],
-                                recordQuestionAttempt: recordQuestionAttempt
-                            )
-                        })
-                    }
-                )
+                                isModelAvailable: quizGenerationModelState.isModelAvailable,
+                                acceptsImages: quizGenerationModelState.acceptsImages
+                            ) {
+                                return .failure(QuizGenerationUnavailableError(reason: unavailableReason))
+                            }
+                            return .success({ capturedPageImages, recordQuestionAttempt in
+                                FoundationModelsQuizEngine(
+                                    quizGenerationInput: quizGenerationInput,
+                                    quizGenerationModel: quizGenerationModel,
+                                    currentReadingPageImages: capturedPageImages,
+                                    apiKey: apiKeys[quizGenerationModel],
+                                    questionPromptCandidate: questionPromptCandidate,
+                                    recordQuestionAttempt: recordQuestionAttempt
+                                )
+                            })
+                        }
+                    )
+                }
             }
         }
     }

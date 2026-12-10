@@ -40,20 +40,21 @@ nonisolated struct GeneratedQuestion {
     var modelAnswer: String
 }
 
-/// 問いを作るモデルへの指示の文。どのモデル・入力でも同じ文を使う (入力とモデルの組み合わせを比べる時に、指示の違いを混ぜないため)。
-let questionInstructions = """
-    あなたは、読書の後に理解を確かめる問いを作る。
-    問いは、渡された本文に書かれている内容だけから作る。
-    evidenceQuote には、答えの根拠になる部分を、本文から一字も変えずに抜き出す。
-    問いと答えは、本文と同じ言語で書く。
-    """
-
-/// 答えを判定するモデルへの指示の文。どのモデルでも同じ文を使う。
-let judgementInstructions = """
-    あなたは、読書の理解を確かめる問いへの答えを判定する。
-    利用者の答えが模範の答えと同じ意味なら true、違う意味なら false を返す。
-    表記や言い回しの違いは、同じ意味として扱う。
-    """
+/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdict` 系の時だけ使う)。モデルの出力を受け取る用途だけに使い、受け取った後は `isCorrect` だけを使う。
+///
+/// モデルは値を宣言の順に作る (`GeneratedChoiceQuestion` と同じ出典)。要点を先に書かせてから判定させるため、`isCorrect` を最後に置く。
+@Generable(description: "利用者の答えの判定")
+nonisolated struct GeneratedJudgement {
+    /// 模範の答えが述べている要点。
+    @Guide(description: "模範の答えが述べている要点を、短く書いた文")
+    var modelAnswerPoint: String
+    /// 利用者の答えが述べている要点。
+    @Guide(description: "利用者の答えが述べている要点を、短く書いた文。答えが空か意味の無い文字の並びなら「なし」")
+    var answerPoint: String
+    /// 利用者の答えが模範の答えの要点を全部、同じ向きで述べているか。
+    @Guide(description: "利用者の答えの要点が、模範の答えの要点と全部同じで、向き (肯定と否定・増減・大小) も同じなら true")
+    var isCorrect: Bool
+}
 
 /// Foundation Models のモデルで問いを作り、回答を判定する、実物の `QuizEngine`。
 ///
@@ -71,6 +72,10 @@ struct FoundationModelsQuizEngine: QuizEngine {
     var currentReadingPageImages: [CGImage] = []
     /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドは API キーを使わないため)。
     var apiKey: String?
+    /// 問いを作るモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドは引数を渡さずに作るため)。
+    var questionPromptCandidate = releasedQuestionPromptCandidate
+    /// 答えを判定するモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドは引数を渡さずに作るため)。
+    var judgementPromptCandidate = releasedJudgementPromptCandidate
     /// 問い 1 問ごとの結果 (通った・捨てた・失敗した) を受け取る。品質チェックの報告に出すため。
     /// 既定は何もしない (配るビルドと開発者メニューの画面は、問いごとの結果を出さないため)。
     var recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
@@ -111,12 +116,16 @@ struct FoundationModelsQuizEngine: QuizEngine {
             case .pageText:
                 return try await makePageTextQuestions(
                     makeLanguageModelSession: {
-                        makeLanguageModelSession(languageModel: languageModel, instructions: questionInstructions)
+                        makeLanguageModelSession(
+                            languageModel: languageModel,
+                            instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
+                        )
                     },
                     currentReadingPageTexts: currentReadingPageTexts,
                     previousReadingPageTexts: previousReadingPageTexts,
                     questionKinds: questionKinds,
                     questionGuidance: questionGuidance,
+                    questionPromptCandidate: questionPromptCandidate,
                     characterLimit: try pageTextCharacterLimit(
                         onDeviceContextSize: SystemLanguageModel.default.contextSize,
                         quizGenerationModel: quizGenerationModel
@@ -126,13 +135,17 @@ struct FoundationModelsQuizEngine: QuizEngine {
             case .pageImage:
                 return try await makePageImageQuestions(
                     makeLanguageModelSession: {
-                        makeLanguageModelSession(languageModel: languageModel, instructions: questionInstructions)
+                        makeLanguageModelSession(
+                            languageModel: languageModel,
+                            instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
+                        )
                     },
                     acceptsImages: languageModel.capabilities.contains(.vision),
                     currentReadingPageTexts: currentReadingPageTexts,
                     currentReadingPageImages: currentReadingPageImages,
                     questionKinds: questionKinds,
                     questionGuidance: questionGuidance,
+                    questionPromptCandidate: questionPromptCandidate,
                     recordQuestionAttempt: recordQuestionAttempt
                 )
             }
@@ -142,12 +155,13 @@ struct FoundationModelsQuizEngine: QuizEngine {
             }
             return try await makePageTextQuestions(
                 makeLanguageModelSession: {
-                    LanguageModelSession(instructions: questionInstructions)
+                    LanguageModelSession(instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate))
                 },
                 currentReadingPageTexts: currentReadingPageTexts,
                 previousReadingPageTexts: previousReadingPageTexts,
                 questionKinds: questionKinds,
                 questionGuidance: questionGuidance,
+                questionPromptCandidate: questionPromptCandidate,
                 characterLimit: try pageTextCharacterLimit(
                     onDeviceContextSize: SystemLanguageModel.default.contextSize,
                     quizGenerationModel: quizGenerationModel
@@ -166,19 +180,21 @@ struct FoundationModelsQuizEngine: QuizEngine {
             try await judgeAnswer(
                 languageModelSession: makeLanguageModelSession(
                     languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey),
-                    instructions: judgementInstructions
+                    instructions: judgementInstructions(judgementPromptCandidate: judgementPromptCandidate)
                 ),
                 question: question,
-                answerText: answerText
+                answerText: answerText,
+                judgementPromptCandidate: judgementPromptCandidate
             )
         #else
             guard quizGenerationModel == .onDevice else {
                 throw QuizGenerationUnavailableError(reason: quizGenerationNotInSDKReason)
             }
             return try await judgeAnswer(
-                languageModelSession: LanguageModelSession(instructions: judgementInstructions),
+                languageModelSession: LanguageModelSession(instructions: judgementInstructions(judgementPromptCandidate: judgementPromptCandidate)),
                 question: question,
-                answerText: answerText
+                answerText: answerText,
+                judgementPromptCandidate: judgementPromptCandidate
             )
         #endif
     }
@@ -217,6 +233,7 @@ func makePageTextQuestions(
     previousReadingPageTexts: [String],
     questionKinds: [QuestionKind],
     questionGuidance: String?,
+    questionPromptCandidate: QuestionPromptCandidate,
     characterLimit: Int,
     // 既定で何もしない理由は `collectAcceptableQuestions` の同じ引数と同じ
     recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
@@ -238,7 +255,8 @@ func makePageTextQuestions(
                         questionKind: questionPlan.questionKind,
                         currentReadingText: questionPlan.currentReadingText,
                         previousReadingText: questionPlan.previousReadingText,
-                        questionGuidance: questionGuidance
+                        questionGuidance: questionGuidance,
+                        questionPromptCandidate: questionPromptCandidate
                     )
                 )
             )
@@ -265,6 +283,7 @@ func makePageTextQuestions(
         currentReadingPageImages: [CGImage],
         questionKinds: [QuestionKind],
         questionGuidance: String?,
+        questionPromptCandidate: QuestionPromptCandidate,
         // 既定で何もしない理由は `collectAcceptableQuestions` の同じ引数と同じ
         recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
     ) async throws -> [Question] {
@@ -292,7 +311,11 @@ func makePageTextQuestions(
                     languageModelSession: makeLanguageModelSession(),
                     questionKind: questionPlan.questionKind,
                     prompt: Prompt {
-                        makePageImageQuestionPrompt(questionKind: questionPlan.questionKind, questionGuidance: questionGuidance)
+                        makePageImageQuestionPrompt(
+                            questionKind: questionPlan.questionKind,
+                            questionGuidance: questionGuidance,
+                            questionPromptCandidate: questionPromptCandidate
+                        )
                         Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
                     }
                 )
@@ -329,11 +352,20 @@ func makeQuestion(languageModelSession: LanguageModelSession, questionKind: Ques
     }
 }
 
-/// `languageModelSession` でモデルを 1 回呼び、`answerText` が `question` の模範の答えと同じ意味かを判定して返す。
+/// `languageModelSession` でモデルを 1 回呼び、`answerText` が `question` の模範の答えと同じ意味かを、候補 `judgementPromptCandidate` の形で判定して返す。
 ///
 /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
-func judgeAnswer(languageModelSession: LanguageModelSession, question: Question, answerText: String) async throws -> Bool {
-    try await languageModelSession
-        .respond(to: Prompt(makeJudgementPrompt(question: question, answerText: answerText)), generating: Bool.self)
-        .content
+func judgeAnswer(
+    languageModelSession: LanguageModelSession,
+    question: Question,
+    answerText: String,
+    judgementPromptCandidate: JudgementPromptCandidate
+) async throws -> Bool {
+    let prompt = Prompt(makeJudgementPrompt(question: question, answerText: answerText, judgementPromptCandidate: judgementPromptCandidate))
+    switch judgementPromptCandidate {
+    case .original, .listedMismatches:
+        return try await languageModelSession.respond(to: prompt, generating: Bool.self).content
+    case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText:
+        return try await languageModelSession.respond(to: prompt, generating: GeneratedJudgement.self).content.isCorrect
+    }
 }

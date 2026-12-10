@@ -278,4 +278,37 @@ struct QualityCheckCriteriaTests {
         )
         #expect(!sampleReadingIsEvidenceQuoteOnlyInNonBodyText(evidenceQuote: "猫が来た", correctText: correctText, nonBodyTexts: nonBodyTexts, nonBodyCapturedTexts: nonBodyCapturedTexts))
     }
+
+    /// 回りくどいとして捨てた問いの数は、問いを作る指示の文の候補ごとに、捨てた理由が `questionTextVerbose` の問いだけを数える。
+    @Test func 回りくどいとして捨てた問いを候補ごとに数える() {
+        /// 問いを作る指示の文の候補が `questionPromptCandidate` で、捨てた理由が `rejectionReasons` の問いを捨て、問いが 1 問残った録画 1 本の結果を作る。
+        func makeRejectedRun(questionPromptCandidate: QuestionPromptCandidate, rejectionReasons: [QuestionRejectionReason]) -> QualityCheckRun {
+            QualityCheckRun(
+                bookID: "gakumon",
+                writingDirection: .horizontal,
+                quizGenerationInput: .pageText,
+                quizGenerationModel: "onDevice",
+                questionPromptCandidate: questionPromptCandidate,
+                status: .ok,
+                reason: nil,
+                capturedPages: [],
+                correctPageMatchRates: [],
+                excludedScreens: [],
+                questions: [makeQuestion(grade: makeGrade(hasProblem: false))],
+                rejectedQuestions: rejectionReasons.map {
+                    QualityCheckRejectedQuestion(question: makeQuestion(grade: nil), rejectionReason: $0)
+                },
+                questionAttemptErrors: [],
+                returnedQuestionCount: 1 + rejectionReasons.count,
+                pageSavingSeconds: nil,
+                questionMakingSeconds: nil
+            )
+        }
+        let results = qualityCheckCriteriaResults(runs: [
+            makeRejectedRun(questionPromptCandidate: .original, rejectionReasons: [.questionTextVerbose, .questionTextVerbose, .evidenceQuoteNotInReadingText]),
+            makeRejectedRun(questionPromptCandidate: .singleQuestion, rejectionReasons: [.evidenceQuoteNotInReadingText]),
+        ])
+        #expect(results.map(\.questionPromptCandidate) == [.original, .singleQuestion])
+        #expect(results.map(\.verboseQuestionCount) == [2, 0])
+    }
 }

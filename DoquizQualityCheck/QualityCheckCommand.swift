@@ -32,7 +32,7 @@
         .isModelAvailable
         do {
             try FileManager.default.createDirectory(at: options.outputDirectoryURL, withIntermediateDirectories: true)
-            for recording in sampleReadingRecordings {
+            for recording in options.runsRecordings ? sampleReadingRecordings : [] {
                 let videoURL = qualityCheckRecordingURL(options: options, bookID: recording.book.id, writingDirection: recording.writingDirection)
                 guard FileManager.default.fileExists(atPath: videoURL.path()) else {
                     writeStandardError(text: "見本の録画がありません: \(videoURL.path())")
@@ -41,13 +41,15 @@
             }
             // 問いの作り方を外側、録画を内側にするのは、PCC を全部の録画のほかのモデルの後に動かすため
             // (PCC でプロセスが落ちても、それより前の組み合わせの報告を全部の録画で残す。documents/DIRECTION.md の 2026-12-01 の行)
-            for combination in qualityCheckCombinations(options: options, apiKeys: apiKeys) {
+            for combination in options.runsRecordings ? qualityCheckCombinations(options: options, apiKeys: apiKeys) : [] {
                 let quizGenerationInput = combination.quizGenerationInput
                 let quizGenerationModelName = combination.quizGenerationModelName
                 let quizEngineMaker = combination.checkAvailabilityAndMakeQuizEngineMaker()
                 for recording in sampleReadingRecordings {
                     let writingDirection = recording.writingDirection
-                    print("\(recording.book.id) × \(writingDirection.rawValue) × \(quizGenerationInput.rawValue) × \(quizGenerationModelName) を動かす")
+                    print(
+                        "\(recording.book.id) × \(writingDirection.rawValue) × \(quizGenerationInput.rawValue) × \(quizGenerationModelName) × \(combination.questionPromptCandidate.rawValue) を動かす"
+                    )
                     switch quizEngineMaker {
                     case .failure(let unavailableError):
                         report = report.appending(
@@ -56,6 +58,7 @@
                                 writingDirection: writingDirection,
                                 quizGenerationInput: quizGenerationInput,
                                 quizGenerationModelName: quizGenerationModelName,
+                                questionPromptCandidate: combination.questionPromptCandidate,
                                 reason: unavailableError.reason
                             )
                         )
@@ -66,6 +69,7 @@
                                 writingDirection: writingDirection,
                                 quizGenerationInput: quizGenerationInput,
                                 quizGenerationModelName: quizGenerationModelName,
+                                questionPromptCandidate: combination.questionPromptCandidate,
                                 result: try await runSampleReadingPipeline(
                                     videoURL: qualityCheckRecordingURL(options: options, bookID: recording.book.id, writingDirection: writingDirection),
                                     book: recording.book,
@@ -95,6 +99,11 @@
                     try writeQualityCheckReport(report: report, outputDirectoryURL: options.outputDirectoryURL)
                 }
             }
+            for judgementCombination in options.runsJudgementSamples ? qualityCheckJudgementCombinations(options: options, apiKeys: apiKeys) : [] {
+                print("答えの判定の見本 × \(judgementCombination.judgementModelName) × \(judgementCombination.judgementPromptCandidate.rawValue) を動かす")
+                report = report.appending(judgementRun: await qualityCheckJudgementRun(judgementCombination: judgementCombination, options: options))
+                try writeQualityCheckReport(report: report, outputDirectoryURL: options.outputDirectoryURL)
+            }
         } catch {
             writeStandardError(text: "品質チェックを続けられません: \(error)")
             return 1
@@ -110,7 +119,19 @@
                 startedDateTime: startedDateTime,
                 commitHash: commitHash,
                 runs: runs + [run],
-                criteriaResults: qualityCheckCriteriaResults(runs: runs + [run])
+                criteriaResults: qualityCheckCriteriaResults(runs: runs + [run]),
+                judgementRuns: judgementRuns
+            )
+        }
+
+        /// `judgementRun` を判定の結果の最後に足した報告を返す。
+        func appending(judgementRun: QualityCheckJudgementRun) -> QualityCheckReport {
+            QualityCheckReport(
+                startedDateTime: startedDateTime,
+                commitHash: commitHash,
+                runs: runs,
+                criteriaResults: criteriaResults,
+                judgementRuns: judgementRuns + [judgementRun]
             )
         }
     }
@@ -129,5 +150,90 @@
     /// `options` の録画のディレクトリにある、見本の本 `bookID` を `writingDirection` の向きで録画したファイルの URL を返す。ファイルがあるかは確かめない。
     func qualityCheckRecordingURL(options: QualityCheckOptions, bookID: String, writingDirection: SampleReadingWritingDirection) -> URL {
         options.recordingsDirectoryURL.appending(path: sampleReadingRecordingFileName(bookID: bookID, writingDirection: writingDirection))
+    }
+#endif
+
+#if DEBUG
+    /// 品質チェックで判定の見本を動かす、判定のモデルと判定の指示の文の候補の組み合わせ 1 つ。
+    struct QualityCheckJudgementCombination {
+        /// 報告に書くモデルの名前 (`QuizGenerationModel` の生の値か、偽のモデルの時は `qualityCheckFakeModelName`)。
+        let judgementModelName: String
+        /// 答えを判定するモデルへの指示の文の候補。
+        let judgementPromptCandidate: JudgementPromptCandidate
+        /// モデルが使えない時の理由。使える時は nil。
+        let unavailableReason: String?
+        /// 判定に使う生成器。アプリの判定と同じ `QuizEngine.judgeWithModel` を呼ぶため、アプリと同じ生成器を使う。
+        let quizEngine: any QuizEngine
+    }
+
+    /// `options` が選んだ、判定の見本を動かす組み合わせを、動かす順 (モデルごと・候補ごと) に返す。
+    ///
+    /// 偽のモデルの時は、偽のモデル (`PageQuotingQuizEngine`) 1 つを返す (偽のモデルは指示の文を見ないため、候補は配るビルドの候補だけにする)。
+    /// 本物のモデルが使えるかは、問いを作る組み合わせと同じ `quizGenerationModelState` で決める (OpenAI と Gemini には `apiKeys` のキーを渡す)。
+    func qualityCheckJudgementCombinations(options: QualityCheckOptions, apiKeys: [QuizGenerationModel: String]) -> [QualityCheckJudgementCombination] {
+        guard !options.usesFakeModel else {
+            return [
+                QualityCheckJudgementCombination(
+                    judgementModelName: qualityCheckFakeModelName,
+                    judgementPromptCandidate: releasedJudgementPromptCandidate,
+                    unavailableReason: nil,
+                    quizEngine: PageQuotingQuizEngine()
+                )
+            ]
+        }
+        return options.quizGenerationModels.flatMap { quizGenerationModel in
+            options.judgementPromptCandidates.map { judgementPromptCandidate in
+                QualityCheckJudgementCombination(
+                    judgementModelName: quizGenerationModel.rawValue,
+                    judgementPromptCandidate: judgementPromptCandidate,
+                    unavailableReason: quizGenerationModelState(
+                        quizGenerationModel: quizGenerationModel,
+                        isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
+                        apiKey: apiKeys[quizGenerationModel]
+                    )
+                    .isModelAvailable ? nil : qualityCheckJudgementModelUnavailableReason,
+                    quizEngine: FoundationModelsQuizEngine(
+                        quizGenerationModel: quizGenerationModel,
+                        apiKey: apiKeys[quizGenerationModel],
+                        judgementPromptCandidate: judgementPromptCandidate
+                    )
+                )
+            }
+        }
+    }
+
+    /// 判定のモデルが使えない時に、報告に書く理由。
+    let qualityCheckJudgementModelUnavailableReason = "判定のモデルが使えない"
+
+    /// 判定の見本を `judgementCombination` で `options.judgementRepetitions` 回ずつ判定した結果を返す。モデルが使えない時は判定せずに `skipped` を返す。
+    ///
+    /// 冪等ではない: モデルの判定と所要時間は呼ぶたびに変わる。
+    func qualityCheckJudgementRun(judgementCombination: QualityCheckJudgementCombination, options: QualityCheckOptions) async -> QualityCheckJudgementRun {
+        if let unavailableReason = judgementCombination.unavailableReason {
+            return QualityCheckJudgementRun(
+                judgementModel: judgementCombination.judgementModelName,
+                judgementPromptCandidate: judgementCombination.judgementPromptCandidate,
+                status: .skipped,
+                reason: unavailableReason,
+                sampleResults: [],
+                judgingSeconds: nil
+            )
+        }
+        let startedInstant = ContinuousClock.now
+        let sampleResults = await qualityCheckJudgementSampleResults(
+            judgementSamples: judgementSamples,
+            repetitions: options.judgementRepetitions,
+            judge: { question, answerText in
+                try await judgementCombination.quizEngine.judgeWithModel(question: question, answerText: answerText)
+            }
+        )
+        return QualityCheckJudgementRun(
+            judgementModel: judgementCombination.judgementModelName,
+            judgementPromptCandidate: judgementCombination.judgementPromptCandidate,
+            status: .ok,
+            reason: nil,
+            sampleResults: sampleResults,
+            judgingSeconds: (ContinuousClock.now - startedInstant) / .seconds(1)
+        )
     }
 #endif

@@ -7,22 +7,91 @@ let summaryTrueFalseChoices = ["正しい", "誤り"]
 /// 「用語の定義を中心に」のような短い文を書く欄として、数文が入る長さで切る (担当 (agent) が決めた)。
 let questionGuidanceCharacterLimit = 200
 
-/// 種類 `questionKind` の問いの作り方を、端末内のモデルに頼む文を返す。
+/// 開発者メニューで選んだ、問いを作るモデルへの指示の文の候補 (`QuestionPromptCandidate` の生の値) を保存する、UserDefaults のキー。
+let developerMenuQuestionPromptCandidateKey = "developerMenuQuestionPromptCandidate"
+
+/// 開発者メニューで選んだ、答えを判定するモデルへの指示の文の候補 (`JudgementPromptCandidate` の生の値) を保存する、UserDefaults のキー。
+let developerMenuJudgementPromptCandidateKey = "developerMenuJudgementPromptCandidate"
+
+/// 問いを作る時と答えを判定する時に使う、指示の文の候補を返す。
+///
+/// `storedQuestionPromptCandidate` と `storedJudgementPromptCandidate` は開発者メニューで選んで保存した値 (選んでいない時は nil)。
+/// `hasDeveloperMenu` が false の時 (配るビルド) は、保存した値を見ずに配るビルドの候補を返す
+/// (開発者メニューのあるビルドで候補を選んだ端末に、配るビルドを上書きで入れた時に、コードに書いた 1 通りの文だけを使うため)。
+/// 開発者メニューのあるビルドで選んでいない値も、配るビルドの候補にする (配るビルドと同じ文で確かめるのを既定にするため)。
+func promptCandidateSelection(
+    storedQuestionPromptCandidate: QuestionPromptCandidate?,
+    storedJudgementPromptCandidate: JudgementPromptCandidate?,
+    hasDeveloperMenu: Bool
+) -> (question: QuestionPromptCandidate, judgement: JudgementPromptCandidate) {
+    guard hasDeveloperMenu else {
+        return (question: releasedQuestionPromptCandidate, judgement: releasedJudgementPromptCandidate)
+    }
+    return (
+        question: storedQuestionPromptCandidate ?? releasedQuestionPromptCandidate,
+        judgement: storedJudgementPromptCandidate ?? releasedJudgementPromptCandidate
+    )
+}
+
+/// 問いを作るモデルへの指示の文 (指示と、種類ごとの依頼の文) の候補。
+///
+/// 配るビルドは `releasedQuestionPromptCandidate` だけを使い、開発用のビルドの開発者メニューと品質チェックの macOS アプリだけが候補を選ぶ
+/// (`promptCandidateSelection`)。生の値は、開発者メニューで選んだ候補の保存 (`developerMenuQuestionPromptCandidateKey`) と品質チェックの引数に書くため、変えない。
+/// 出力の形の説明 (`GeneratedQuestion` の `@Guide`) はコンパイル時に決まり、候補で変えられないため、候補が変えるのは文だけにする。
+nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
+    /// 2026-12-10 の main の文 (issue https://github.com/bannzai/doquiz/issues/183 の前)。直した文と比べる基準として、文を変えずに残す
+    case original
+    /// 問いの文を、聞きたいこと 1 つだけを書いた短い 1 文にするよう頼む (issue 183)
+    case singleQuestion
+}
+
+/// 配るビルドが使う、問いを作るモデルへの指示の文の候補。
+///
+/// `singleQuestion` にした理由: 品質チェックで、`original` より回りくどい問い (`isVerboseQuestionText`) の割合が減ったため
+/// (数は issue https://github.com/bannzai/doquiz/issues/183 の PR の本文)。
+let releasedQuestionPromptCandidate = QuestionPromptCandidate.singleQuestion
+
+/// 候補 `questionPromptCandidate` の、問いを作るモデルへの指示の文を返す。どのモデル・入力でも同じ文を使う (入力とモデルの組み合わせを比べる時に、指示の違いを混ぜないため)。
+func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> String {
+    switch questionPromptCandidate {
+    case .original:
+        """
+        あなたは、読書の後に理解を確かめる問いを作る。
+        問いは、渡された本文に書かれている内容だけから作る。
+        evidenceQuote には、答えの根拠になる部分を、本文から一字も変えずに抜き出す。
+        問いと答えは、本文と同じ言語で書く。
+        """
+    case .singleQuestion:
+        questionInstructions(questionPromptCandidate: .original) + "\n読み手は本文を読み終えたばかりなので、問いの文に本文の説明や前置きを書き写さない。"
+    }
+}
+
+/// 種類 `questionKind` の問いの作り方を、候補 `questionPromptCandidate` の文でモデルに頼む文を返す。
 ///
 /// 文の中の `questionText`・`modelAnswer`・`wrongChoices` は、モデルの出力の型 (`GeneratedQuestion`・`GeneratedChoiceQuestion`) の値の名前。
-func makeQuestionKindRequest(questionKind: QuestionKind) -> String {
-    switch questionKind {
-    case .comprehension:
-        return "本文の内容の理解を確かめる四択の問いを 1 問作る。modelAnswer に正しい選択肢を、wrongChoices に誤りの選択肢を 3 つ書く。"
+/// `singleQuestion` は、`original` の文の後ろに問いの文の長さの指定を足す (穴埋めは本文の 1 文を写す形と決まっているため足さない。issue 183 の「手段を選ぶ時の制約」)。
+func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate: QuestionPromptCandidate) -> String {
+    switch (questionPromptCandidate, questionKind) {
+    case (.original, .comprehension):
+        "本文の内容の理解を確かめる四択の問いを 1 問作る。modelAnswer に正しい選択肢を、wrongChoices に誤りの選択肢を 3 つ書く。"
             + "選択肢の先頭に「A.」「1)」のような記号を付けない。"
-    case .summaryTrueFalse:
-        return "本文の内容を要約した平叙文を 1 つ questionText に書く。疑問文にしない (「…か。」「…は何ですか？」で終えない)。要約は、本文と合っている文でも、合っていない文でもよい。"
+    case (.original, .summaryTrueFalse):
+        "本文の内容を要約した平叙文を 1 つ questionText に書く。疑問文にしない (「…か。」「…は何ですか？」で終えない)。要約は、本文と合っている文でも、合っていない文でもよい。"
             + "本文と合っていれば modelAnswer に「\(summaryTrueFalseChoices[0])」、合っていなければ「\(summaryTrueFalseChoices[1])」と書く。"
-    case .fillInTheBlank:
-        return "本文の 1 文を選び、その中の大事な言葉 1 つを「＿＿」に置き換えた文を questionText に書く。置き換えた言葉を modelAnswer に書く。"
+    case (.original, .fillInTheBlank):
+        "本文の 1 文を選び、その中の大事な言葉 1 つを「＿＿」に置き換えた文を questionText に書く。置き換えた言葉を modelAnswer に書く。"
             + "置き換える前の文は本文のまま写し、言い換えない。疑問文にしない。"
-    case .written:
-        return "本文の内容の理解を確かめる、文で答える問いを 1 問作る。答えの例を modelAnswer に書く。"
+    case (.original, .written):
+        "本文の内容の理解を確かめる、文で答える問いを 1 問作る。答えの例を modelAnswer に書く。"
+    case (.singleQuestion, .fillInTheBlank):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
+    case (.singleQuestion, .summaryTrueFalse):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
+            + "要約は \(verboseQuestionTextSentenceLimit) 文まで、\(verboseQuestionTextCharacterLimit) 文字までにする。"
+    case (.singleQuestion, .comprehension), (.singleQuestion, .written):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
+            + "questionText は、聞きたいこと 1 つだけを問う 1 文にし、\(verboseQuestionTextCharacterLimit) 文字までにする。"
+            + "問いかけの後ろに、本文の説明や実験の手順を続けない。"
     }
 }
 
@@ -30,15 +99,16 @@ func makeQuestionKindRequest(questionKind: QuestionKind) -> String {
 ///
 /// `questionKind` は作る問いの種類、`currentReadingText` と `previousReadingText` は `planQuestions` が選んだ本文、
 /// `questionGuidance` は本の出題への希望。`previousReadingText` が空なら前の読書の節を、`questionGuidance` が nil か空なら希望の行を入れない。
-/// `questionGuidance` は先頭から `questionGuidanceCharacterLimit` 文字までを入れる。
+/// `questionGuidance` は先頭から `questionGuidanceCharacterLimit` 文字までを入れる。`questionPromptCandidate` は種類ごとの依頼の文の候補。
 func makeQuestionPrompt(
     questionKind: QuestionKind,
     currentReadingText: String,
     previousReadingText: String,
-    questionGuidance: String?
+    questionGuidance: String?,
+    questionPromptCandidate: QuestionPromptCandidate
 ) -> String {
     ([
-        makeQuestionKindRequest(questionKind: questionKind),
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate),
         questionGuidanceLine(questionGuidance: questionGuidance),
         previousReadingText.isEmpty ? nil : "前に読んだ本文:\n" + previousReadingText,
         "今回読んだ本文:\n" + currentReadingText,
@@ -58,9 +128,10 @@ private func questionGuidanceLine(questionGuidance: String?) -> String? {
 ///
 /// `questionKind` は作る問いの種類、`questionGuidance` は本の出題への希望 (nil か空なら希望の行を入れない。先頭から `questionGuidanceCharacterLimit` 文字までを入れる)。
 /// 依頼の文は本文の文字列の入力 (`makeQuestionPrompt`) と同じ「本文」の言葉を使い、画像に写っている文を本文として扱うよう頼む。
-func makePageImageQuestionPrompt(questionKind: QuestionKind, questionGuidance: String?) -> String {
+/// `questionPromptCandidate` は種類ごとの依頼の文の候補。
+func makePageImageQuestionPrompt(questionKind: QuestionKind, questionGuidance: String?, questionPromptCandidate: QuestionPromptCandidate) -> String {
     ([
-        makeQuestionKindRequest(questionKind: questionKind),
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate),
         questionGuidanceLine(questionGuidance: questionGuidance),
         "今回読んだページの画像を添える。画像に写っている文を本文として扱う。",
     ] as [String?])
@@ -68,14 +139,60 @@ func makePageImageQuestionPrompt(questionKind: QuestionKind, questionGuidance: S
     .joined(separator: "\n\n")
 }
 
-/// 穴埋めか記述の `question` への答え `answerText` の判定を、端末内のモデルに頼む文を返す。
+/// 穴埋めと記述の答えを判定するモデルへの指示の文と、判定を頼む文・出力の形の候補。
 ///
-/// 問いの文・模範の答え・根拠の引用・利用者の答えを、この順に 1 行ずつ入れる。
-func makeJudgementPrompt(question: Question, answerText: String) -> String {
-    """
-    問い: \(question.text)
-    模範の答え: \(question.modelAnswer)
-    根拠の本文: \(question.evidenceQuote)
-    利用者の答え: \(answerText)
-    """
+/// 配るビルドは `releasedJudgementPromptCandidate` だけを使い、開発用のビルドの開発者メニューと品質チェックの macOS アプリだけが候補を選ぶ
+/// (`promptCandidateSelection`)。生の値は、開発者メニューで選んだ候補の保存 (`developerMenuJudgementPromptCandidateKey`) と品質チェックの引数に書くため、変えない。
+nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
+    /// 2026-12-10 の main の文 (issue https://github.com/bannzai/doquiz/issues/182 の前)。直した文と比べる基準として、文を変えずに残す
+    case original
+    /// 逆の意味・否定・一部だけ・関係の無い答え・意味の無い文字・問いの写しを false にするよう、指示の文に並べる
+    case listedMismatches
+    /// `listedMismatches` の指示の文で、模範の答えの要点と利用者の答えの要点を書かせてから判定させる (`GeneratedJudgement`)
+    case pointsBeforeVerdict
+    /// `pointsBeforeVerdict` から、判定を頼む文に問いの文を入れない形 (長い問いの文が答えと語を共有し、判定を引っ張るかを確かめるため)
+    case pointsBeforeVerdictWithoutQuestionText
+}
+
+/// 配るビルドが使う、答えを判定するモデルへの指示の文の候補。
+///
+/// 選んだ理由は、品質チェックの判定の見本 (`judgementSamples`) での期待どおりの回数 (数は issue https://github.com/bannzai/doquiz/issues/182 の PR の本文)。
+let releasedJudgementPromptCandidate = JudgementPromptCandidate.pointsBeforeVerdict
+
+/// 候補 `judgementPromptCandidate` の、答えを判定するモデルへの指示の文を返す。どのモデルでも同じ文を使う。
+func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -> String {
+    switch judgementPromptCandidate {
+    case .original:
+        """
+        あなたは、読書の理解を確かめる問いへの答えを判定する。
+        利用者の答えが模範の答えと同じ意味なら true、違う意味なら false を返す。
+        表記や言い回しの違いは、同じ意味として扱う。
+        """
+    case .listedMismatches, .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText:
+        """
+        あなたは、読書の理解を確かめる問いへの利用者の答えを判定する。
+        利用者の答えが、模範の答えの要点を全部、同じ向きで述べている時だけ true を返す。
+        次のどれかに当たる時は false を返す。
+        - 模範の答えと逆のことや、否定したことを述べている (例: 「残りやすい」に対して「残りにくい」「残らない」、「増える」に対して「減る」)
+        - 模範の答えの要点の一部しか述べていない
+        - 問いと関係の無いことを述べている
+        - 空か、意味の無い文字の並び
+        - 問いの文をそのまま写しただけで、答えを述べていない
+        表記や言い回しが違っても、要点と向きが同じなら true を返す。
+        """
+    }
+}
+
+/// 穴埋めか記述の `question` への答え `answerText` の判定を、候補 `judgementPromptCandidate` の形でモデルに頼む文を返す。
+///
+/// 問いの文 (候補が `pointsBeforeVerdictWithoutQuestionText` の時は入れない)・模範の答え・根拠の引用・利用者の答えを、この順に 1 行ずつ入れる。
+func makeJudgementPrompt(question: Question, answerText: String, judgementPromptCandidate: JudgementPromptCandidate) -> String {
+    ([
+        judgementPromptCandidate == .pointsBeforeVerdictWithoutQuestionText ? nil : "問い: \(question.text)",
+        "模範の答え: \(question.modelAnswer)",
+        "根拠の本文: \(question.evidenceQuote)",
+        "利用者の答え: \(answerText)",
+    ] as [String?])
+    .compactMap { $0 }
+    .joined(separator: "\n")
 }

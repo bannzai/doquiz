@@ -126,7 +126,7 @@ struct QualityCheckReportTests {
         #expect(run.returnedQuestionCount == 2)
         #expect(
             qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [run], criteriaResults: []))
-                .split(separator: "\n").contains { $0.hasPrefix("| misaki | horizontal | pageText | onDevice | failed | 1 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |") }
+                .split(separator: "\n").contains { $0.hasPrefix("| misaki | horizontal | pageText | onDevice | singleQuestion | failed | 1 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |") }
         )
     }
 
@@ -198,8 +198,8 @@ struct QualityCheckReportTests {
             )
         ).split(separator: "\n", omittingEmptySubsequences: false)
         #expect(lines.contains("- commit: 不明"))
-        #expect(lines.contains("| misaki | horizontal | pageText | onDevice | ok | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 1.5 | 2 |  |"))
-        #expect(lines.contains("| misaki | horizontal | pageImage | openAI | skipped | - | - | - | - | - | - | - | - | - | - | - | 使えない / 理由 2 行目 |"))
+        #expect(lines.contains("| misaki | horizontal | pageText | onDevice | singleQuestion | ok | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 1.5 | 2 |  |"))
+        #expect(lines.contains("| misaki | horizontal | pageImage | openAI | singleQuestion | skipped | - | - | - | - | - | - | - | - | - | - | - | 使えない / 理由 2 行目 |"))
     }
 
     /// テキストの「合格の基準に対する結果」の表は、問いの作り方ごとに 1 行を書き、満たさなかった基準が無い時は「合格」、
@@ -225,9 +225,9 @@ struct QualityCheckReportTests {
                 ]
             )
         ).split(separator: "\n", omittingEmptySubsequences: false)
-        #expect(lines.contains("| pageText | onDevice | 合格 | 6 | 0 | 20 | 0 | 0 | 19 | 20 | 2 | 0 |  |"))
+        #expect(lines.contains("| pageText | onDevice | singleQuestion | 合格 | 6 | 0 | 20 | 0 | 0 | 0 | 19 | 20 | 2 | 0 |  |"))
         #expect(
-            lines.contains("| pageImage | onDevice | 不合格 | 6 | 4 | 2 | 2 | 0 | 0 | 2 | 2 | 1 | 問いが 0 問の録画が 4 本ある。本文でない画面から作られた問いが 2 問ある |")
+            lines.contains("| pageImage | onDevice | singleQuestion | 不合格 | 6 | 4 | 2 | 0 | 2 | 0 | 0 | 2 | 2 | 1 | 問いが 0 問の録画が 4 本ある。本文でない画面から作られた問いが 2 問ある |")
         )
     }
 
@@ -244,8 +244,8 @@ struct QualityCheckReportTests {
                 criteriaResults: []
             )
         )
-        #expect(text.contains("## misaki × vertical × pageText × onDevice"))
-        #expect(!text.contains("## misaki × vertical × pageText × gemini"))
+        #expect(text.contains("## misaki × vertical × pageText × onDevice × singleQuestion"))
+        #expect(!text.contains("## misaki × vertical × pageText × gemini × singleQuestion"))
         #expect(text.contains("- ページ 1 (最も近い正解は本文の 1 ページ目、一致の度合い 0.875): 一ページ目の本文"))
         #expect(text.contains("- 問い 1 [comprehension] 誰が来たか / 選択肢: 猫・犬 / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: true、本文でない画面にだけある: false): 猫が来た"))
     }
@@ -278,7 +278,7 @@ struct QualityCheckReportTests {
                 criteriaResults: []
             )
         ).split(separator: "\n", omittingEmptySubsequences: false)
-        #expect(lines.contains("| misaki | vertical | pageImage | onDevice | ok | 1 | 0 | 0 | 4 | 1 | evidenceQuoteNotInReadingText 2, choicesNotDistinct 1 | 1 | 1 | 0 | 1.5 | 2 |  |"))
+        #expect(lines.contains("| misaki | vertical | pageImage | onDevice | singleQuestion | ok | 1 | 0 | 0 | 4 | 1 | evidenceQuoteNotInReadingText 2, choicesNotDistinct 1 | 1 | 1 | 0 | 1.5 | 2 |  |"))
         #expect(lines.contains("- 捨てた問い 1 (理由: evidenceQuoteNotInReadingText) [written] 捨てた問いの文 / 選択肢:  / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: false、本文でない画面にだけある: false): 本文に無い 引用"))
         #expect(lines.contains("- 捨てた問い 3 (理由: choicesNotDistinct) [comprehension] 捨てた問いの文 / 選択肢:  / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: true、本文でない画面にだけある: false): 猫が来た"))
         #expect(lines.contains { $0.hasPrefix("- 失敗 1: ") && $0.contains("失敗の 説明") })
@@ -316,7 +316,7 @@ struct QualityCheckReportTests {
             .split(separator: "\n", omittingEmptySubsequences: false)
 
         #expect(run.excludedScreens == excludedScreens)
-        #expect(lines.contains("| misaki | horizontal | pageText | onDevice | ok | 1 | doquizShown 2, notBodyText 1 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 1.5 | 2 |  |"))
+        #expect(lines.contains("| misaki | horizontal | pageText | onDevice | singleQuestion | ok | 1 | doquizShown 2, notBodyText 1 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 1.5 | 2 |  |"))
         #expect(lines.contains("- 除いた画面 1 (理由: doquizShown): "))
         #expect(lines.contains("- 除いた画面 2 (理由: notBodyText): 目次 はじめに……3"))
         #expect(lines.contains("- 除いた画面 3 (理由: doquizShown): "))
@@ -338,7 +338,7 @@ struct QualityCheckReportTests {
     @Test func 組み合わせが無い報告は表の見出しだけを書く() {
         #expect(
             qualityCheckReportText(report: QualityCheckReport(startedDateTime: Date(timeIntervalSince1970: 0), commitHash: nil, runs: [], criteriaResults: [])).split(separator: "\n").last
-                == "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+                == "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     }
 
     /// 採点できた問いは採点を grade に写して失敗を nil にし、採点に失敗した問いは失敗の説明を gradingError に写して grade を nil にすることと、

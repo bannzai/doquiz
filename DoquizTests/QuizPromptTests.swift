@@ -12,10 +12,11 @@ import Testing
                 questionKind: .written,
                 currentReadingText: "今回の本文",
                 previousReadingText: "前の本文",
-                questionGuidance: "用語の定義を中心に"
+                questionGuidance: "用語の定義を中心に",
+                questionPromptCandidate: releasedQuestionPromptCandidate
             )
                 == """
-                \(makeQuestionKindRequest(questionKind: .written))
+                \(makeQuestionKindRequest(questionKind: .written, questionPromptCandidate: releasedQuestionPromptCandidate))
 
                 出題への希望: 用語の定義を中心に
 
@@ -36,10 +37,11 @@ import Testing
                 questionKind: .written,
                 currentReadingText: "今回の本文",
                 previousReadingText: "",
-                questionGuidance: questionGuidance
+                questionGuidance: questionGuidance,
+                questionPromptCandidate: releasedQuestionPromptCandidate
             )
                 == """
-                \(makeQuestionKindRequest(questionKind: .written))
+                \(makeQuestionKindRequest(questionKind: .written, questionPromptCandidate: releasedQuestionPromptCandidate))
 
                 今回読んだ本文:
                 今回の本文
@@ -54,7 +56,8 @@ import Testing
                 questionKind: .written,
                 currentReadingText: "今回の本文",
                 previousReadingText: "",
-                questionGuidance: String(repeating: "希", count: 200)
+                questionGuidance: String(repeating: "希", count: 200),
+                questionPromptCandidate: releasedQuestionPromptCandidate
             ).contains("出題への希望: " + String(repeating: "希", count: 200) + "\n")
         )
         #expect(
@@ -62,7 +65,8 @@ import Testing
                 questionKind: .written,
                 currentReadingText: "今回の本文",
                 previousReadingText: "",
-                questionGuidance: String(repeating: "希", count: 200) + "望"
+                questionGuidance: String(repeating: "希", count: 200) + "望",
+                questionPromptCandidate: releasedQuestionPromptCandidate
             ).contains("出題への希望: " + String(repeating: "希", count: 200) + "\n")
         )
     }
@@ -72,19 +76,19 @@ import Testing
         #expect(
             Set(
                 [QuestionKind.comprehension, .summaryTrueFalse, .fillInTheBlank, .written].map {
-                    makeQuestionKindRequest(questionKind: $0)
+                    makeQuestionKindRequest(questionKind: $0, questionPromptCandidate: releasedQuestionPromptCandidate)
                 }
             ).count == 4
         )
-        #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse).contains("「正しい」"))
-        #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse).contains("「誤り」"))
+        #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse, questionPromptCandidate: releasedQuestionPromptCandidate).contains("「正しい」"))
+        #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse, questionPromptCandidate: releasedQuestionPromptCandidate).contains("「誤り」"))
     }
 
     /// 要約の正誤は疑問文にしないよう、四択は選択肢に記号を付けないよう、穴埋めは本文の文を言い換えないよう頼む (issue #146 で観測した形を避けるため)。
     @Test func 問いの形を種類ごとに頼む() {
-        #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse).contains("疑問文にしない"))
-        #expect(makeQuestionKindRequest(questionKind: .comprehension).contains("記号を付けない"))
-        #expect(makeQuestionKindRequest(questionKind: .fillInTheBlank).contains("言い換えない"))
+        #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse, questionPromptCandidate: releasedQuestionPromptCandidate).contains("疑問文にしない"))
+        #expect(makeQuestionKindRequest(questionKind: .comprehension, questionPromptCandidate: releasedQuestionPromptCandidate).contains("記号を付けない"))
+        #expect(makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: releasedQuestionPromptCandidate).contains("言い換えない"))
     }
 
     /// 判定を頼む文には、問いの文・模範の答え・根拠の引用・利用者の答えが、この順に 1 行ずつ入る。
@@ -101,7 +105,8 @@ import Testing
                     evidenceQuote: "吾輩は猫である。",
                     readingSession: nil
                 ),
-                answerText: "ねこ"
+                answerText: "ねこ",
+                judgementPromptCandidate: .original
             )
                 == """
                 問い: 吾輩は＿＿である
@@ -110,5 +115,78 @@ import Testing
                 利用者の答え: ねこ
                 """
         )
+    }
+
+    /// 判定を頼む文は、問いの文を入れない候補 (`pointsBeforeVerdictWithoutQuestionText`) の時だけ問いの行を入れず、ほかの行は同じ順に入る。
+    @Test func 問いの文を入れない候補では問いの行が入らない() {
+        let question = Question(
+            id: UUID(),
+            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+            kind: .written,
+            text: "長い問いの文",
+            choices: [],
+            modelAnswer: "模範",
+            evidenceQuote: "根拠",
+            readingSession: nil
+        )
+        #expect(
+            makeJudgementPrompt(question: question, answerText: "答え", judgementPromptCandidate: .pointsBeforeVerdictWithoutQuestionText)
+                == "模範の答え: 模範\n根拠の本文: 根拠\n利用者の答え: 答え"
+        )
+        #expect(
+            JudgementPromptCandidate.allCases.filter { $0 != .pointsBeforeVerdictWithoutQuestionText }.allSatisfy {
+                makeJudgementPrompt(question: question, answerText: "答え", judgementPromptCandidate: $0).hasPrefix("問い: 長い問いの文\n")
+            }
+        )
+    }
+
+    /// 直した判定の指示の文は、逆の意味・一部だけ・問いの写しを合っていないとするよう頼み、main の文 (`original`) は変えずに残す。
+    @Test func 判定の指示の文は逆の意味と一部だけを合っていないとする() {
+        #expect(judgementInstructions(judgementPromptCandidate: .original).contains("同じ意味なら true、違う意味なら false"))
+        for judgementPromptCandidate in JudgementPromptCandidate.allCases where judgementPromptCandidate != .original {
+            let instructions = judgementInstructions(judgementPromptCandidate: judgementPromptCandidate)
+            #expect(instructions.contains("逆のこと"))
+            #expect(instructions.contains("一部しか"))
+            #expect(instructions.contains("問いの文をそのまま写しただけ"))
+        }
+    }
+
+    /// 短い問いの文を頼む候補 (`singleQuestion`) は、四択・要約の正誤・記述に長さの指定を足し、穴埋めは main の文のまま (本文の 1 文を写す形を変えないため)。
+    @Test func 短い問いを頼む候補は穴埋めの文を変えない() {
+        #expect(
+            makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: .singleQuestion)
+                == makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: .original)
+        )
+        for questionKind in [QuestionKind.comprehension, .summaryTrueFalse, .written] {
+            let request = makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+            #expect(request != makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original))
+            #expect(request.contains("\(verboseQuestionTextCharacterLimit) 文字まで"))
+        }
+        #expect(questionInstructions(questionPromptCandidate: .singleQuestion).contains("前置きを書き写さない"))
+    }
+
+    /// 配るビルド (開発者メニューの無いビルド) は、開発者メニューで選んで保存した候補があっても、配るビルドの候補を使う。
+    @Test func 配るビルドは保存した候補を見ない() {
+        let selection = promptCandidateSelection(
+            storedQuestionPromptCandidate: .original,
+            storedJudgementPromptCandidate: .original,
+            hasDeveloperMenu: false
+        )
+        #expect(selection.question == releasedQuestionPromptCandidate)
+        #expect(selection.judgement == releasedJudgementPromptCandidate)
+    }
+
+    /// 開発者メニューのあるビルドは、保存した候補を使い、保存していない時は配るビルドの候補を使う。
+    @Test func 開発者メニューのあるビルドは保存した候補を使う() {
+        let storedSelection = promptCandidateSelection(
+            storedQuestionPromptCandidate: .original,
+            storedJudgementPromptCandidate: .listedMismatches,
+            hasDeveloperMenu: true
+        )
+        #expect(storedSelection.question == .original)
+        #expect(storedSelection.judgement == .listedMismatches)
+        let defaultSelection = promptCandidateSelection(storedQuestionPromptCandidate: nil, storedJudgementPromptCandidate: nil, hasDeveloperMenu: true)
+        #expect(defaultSelection.question == releasedQuestionPromptCandidate)
+        #expect(defaultSelection.judgement == releasedJudgementPromptCandidate)
     }
 }

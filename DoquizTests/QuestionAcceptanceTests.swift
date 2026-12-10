@@ -406,4 +406,70 @@ import Testing
             ) == nil
         )
     }
+
+    /// issue https://github.com/bannzai/doquiz/issues/182 の画像 (owner が 2026-12-10 に実機で見た記述の問い) の問いの文。issue 183 が「回りくどい」とした形。
+    private let ownerReportedVerboseQuestionText =
+        "ブリューマ・ツァイガルニクによって提唱された「ツァイガルニク効果」とは何か。この効果の実験では、被験者たちがパズルや計算問題、の組み立てや泥人形の作製といった複数の作業を、次の２つのグループに分けて行わせました。① それぞれの作業を最後まで完了してから次の作業へと移行することを繰り返し たグループ ② それぞれの作業を途中で中断してから次の作業へ移行することを繰り返したグループ そして、すべての作業が終わったタイミングで、被験者たちに「いまやった作業にはどのようなものがあったか」と質問しました。"
+
+    /// 問いの文が `text` で、本文 `currentReadingText` に根拠のある、種類 `kind` の問いを返す。
+    private func makeQuestion(kind: QuestionKind, text: String) -> Question {
+        Question(
+            id: UUID(),
+            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+            kind: kind,
+            text: text,
+            choices: kind == .comprehension ? ["猫", "犬", "人", "鳥"] : kind == .summaryTrueFalse ? summaryTrueFalseChoices : [],
+            modelAnswer: kind == .comprehension ? "猫" : kind == .summaryTrueFalse ? "正しい" : kind == .fillInTheBlank ? "猫" : "猫",
+            evidenceQuote: "吾輩は猫である。",
+            readingSession: nil
+        )
+    }
+
+    /// owner の画像の問いの文は、記述・四択・要約の正誤で回りくどいとして捨てられる。
+    @Test(arguments: [QuestionKind.written, .comprehension, .summaryTrueFalse])
+    func ownerの画像の問いの文は回りくどいとして捨てられる(kind: QuestionKind) {
+        #expect(isVerboseQuestionText(text: ownerReportedVerboseQuestionText))
+        #expect(rejectionReason(question: makeQuestion(kind: kind, text: ownerReportedVerboseQuestionText), selectedQuestionKinds: [kind]) == .questionTextVerbose)
+    }
+
+    /// 問いかけ 1 文の短い問いの文と、2 文までで 80 文字までの要約の文は通る。
+    @Test(arguments: [
+        (QuestionKind.written, "「ツァイガルニク効果」とは何か。"),
+        (.comprehension, "吾輩の名前について、本文は何と書いているか。"),
+        (.summaryTrueFalse, "吾輩は猫である。名前はまだ無い。"),
+        (.written, "犍陀多が「しめた。しめた。」と笑ったのはなぜか。"),
+    ])
+    func 短い問いの文は通る(kind: QuestionKind, text: String) {
+        #expect(!isVerboseQuestionText(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: kind, text: text), selectedQuestionKinds: [kind]) == nil)
+    }
+
+    /// 穴埋めは本文の 1 文を写す形のため、長い文でも回りくどいとしない (空欄が 1 つなら通る)。
+    @Test func 穴埋めは長い文でも通る() {
+        let text = "吾輩は＿＿である。" + String(repeating: "名前はまだ無い。", count: 12)
+        #expect(isVerboseQuestionText(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: .fillInTheBlank, text: text), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+    }
+
+    /// 文の数は、文末の記号と改行で区切って数え、括弧の中の文末の記号では区切らない。境界は 2 文で通り 3 文で捨てる。
+    @Test(arguments: [
+        ("何か。", 1),
+        ("何か？", 1),
+        ("犍陀多は「しめた。しめた。」と笑った。", 1),
+        ("一。二。", 2),
+        ("一。二。三。", 3),
+        ("一\n二\n三", 3),
+        ("① 一 ② 二", 1),
+    ])
+    func 文の数は括弧の中では区切らない(text: String, sentenceCount: Int) {
+        #expect(questionTextSentenceCount(text: text) == sentenceCount)
+    }
+
+    /// 文字の数は、80 文字 (空白を除く) までなら回りくどいとせず、81 文字で回りくどいとする。
+    @Test func 文字の数は80文字までなら通る() {
+        #expect(!isVerboseQuestionText(text: String(repeating: "あ", count: 80)))
+        #expect(!isVerboseQuestionText(text: String(repeating: "あ", count: 80) + " \n"))
+        #expect(isVerboseQuestionText(text: String(repeating: "あ", count: 81)))
+        #expect(isVerboseQuestionText(text: "一。二。三。"))
+    }
 }
