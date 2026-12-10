@@ -49,7 +49,7 @@ nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
 ///
 /// `singleQuestion` にした理由: 品質チェックで、`original` より回りくどい問い (`isVerboseQuestionText`) の割合が減ったため
 /// (数は issue https://github.com/bannzai/doquiz/issues/183 の PR の本文)。
-let releasedQuestionPromptCandidate = QuestionPromptCandidate.singleQuestion
+nonisolated let releasedQuestionPromptCandidate = QuestionPromptCandidate.singleQuestion
 
 /// 候補 `questionPromptCandidate` の、問いを作るモデルへの指示の文を返す。どのモデル・入力でも同じ文を使う (入力とモデルの組み合わせを比べる時に、指示の違いを混ぜないため)。
 func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> String {
@@ -157,7 +157,7 @@ nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
 /// 配るビルドが使う、答えを判定するモデルへの指示の文の候補。
 ///
 /// 選んだ理由は、品質チェックの判定の見本 (`judgementSamples`) での期待どおりの回数 (数は issue https://github.com/bannzai/doquiz/issues/182 の PR の本文)。
-let releasedJudgementPromptCandidate = JudgementPromptCandidate.pointsBeforeVerdict
+nonisolated let releasedJudgementPromptCandidate = JudgementPromptCandidate.pointsBeforeVerdict
 
 /// 候補 `judgementPromptCandidate` の、答えを判定するモデルへの指示の文を返す。どのモデルでも同じ文を使う。
 func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -> String {

@@ -44,7 +44,7 @@
     ///
     /// 5 にした理由: 判定するモデルの出力は呼ぶたびに変わり、1 回では候補の違いとぶれを見分けられない。99 件 × 5 回 = 495 回は、
     /// 端末内のモデルの判定 1 回を 1〜3 秒として 1 つの候補で 10〜25 分に収まり、候補 4 つを 1 回の実行で比べられるため (秒数は報告の `judgingSeconds` で確かめる)。
-    let qualityCheckDefaultJudgementRepetitions = 5
+    nonisolated let qualityCheckDefaultJudgementRepetitions = 5
 
     /// 見本 `judgementSamples` を 1 件ずつ `repetitions` 回、`judge` で判定して、見本ごとの結果を見本の順に返す。
     ///
