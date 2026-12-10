@@ -446,9 +446,16 @@ import Testing
 
     /// 穴埋めは本文の 1 文を写す形のため、長い文でも回りくどいとしない (空欄が 1 つなら通る)。
     @Test func 穴埋めは長い文でも通る() {
-        let text = "吾輩は＿＿である。" + String(repeating: "名前はまだ無い。", count: 12)
-        #expect(isVerboseQuestionText(text: text))
-        #expect(rejectionReason(question: makeQuestion(kind: .fillInTheBlank, text: text), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+        let repeatedText = String(repeating: "名前はまだ無い。", count: 12)
+        #expect(isVerboseQuestionText(text: "吾輩は＿＿である。" + repeatedText))
+        #expect(
+            questionRejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "吾輩は＿＿である。" + repeatedText),
+                selectedQuestionKinds: [.fillInTheBlank],
+                currentReadingText: "吾輩は猫である。" + repeatedText,
+                previousReadingText: previousReadingText
+            ) == nil
+        )
     }
 
     /// 文の数は、文末の記号と改行で区切って数え、括弧の中の文末の記号では区切らない。境界は 2 文で通り 3 文で捨てる。

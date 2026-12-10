@@ -37,6 +37,14 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
             app.swipeDown()
         }
         XCTAssertTrue(element.waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        // 下へ送って届いた行は、ナビゲーションバーの裏に隠れたまま isHittable が true になり、押すとナビゲーションバーに当たる
+        // (CI の run 48492104583 の失敗の画面で確かめた)。行の上端がバーの下端より下に来るまで、画面を少しずつ下へ送る。
+        // 上限の 4 回は、1 回に 200pt 送るため、バーの高さ (54pt) と行の高さを足しても 1 回で足りるところに余裕を足した数
+        for _ in 0..<4 where element.frame.minY < app.navigationBars.firstMatch.frame.maxY {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 200)))
+        }
+        XCTAssertGreaterThanOrEqual(element.frame.minY, app.navigationBars.firstMatch.frame.maxY, "\(element) がナビゲーションバーの裏に隠れたまま")
     }
 
     /// OpenAI の API キーを保存していない時は、OpenAI を選べず「API キーが保存されていない」が出る。
