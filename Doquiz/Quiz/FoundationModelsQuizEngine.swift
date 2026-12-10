@@ -40,9 +40,6 @@ nonisolated struct GeneratedQuestion {
     var modelAnswer: String
 }
 
-/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdict` 系の時だけ使う)。モデルの出力を受け取る用途だけに使い、受け取った後は `isCorrect` だけを使う。
-///
-/// モデルは値を宣言の順に作る (`GeneratedChoiceQuestion` と同じ出典)。要点を先に書かせてから判定させるため、`isCorrect` を最後に置く。
 /// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `contradictionCheck` の時だけ使う)。受け取った後は、2 つの値から合っているかを決める。
 ///
 /// 逆か否定かを先に答えさせるため、`contradictsModelAnswer` を先に置く (モデルは値を宣言の順に作る。`GeneratedJudgement` と同じ)。
@@ -56,8 +53,46 @@ nonisolated struct GeneratedContradictionJudgement {
     var isSameMeaning: Bool
 }
 
+/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdict` 系の時だけ使う)。モデルの出力を受け取る用途だけに使い、受け取った後は `isCorrect` だけを使う。
+///
+/// モデルは値を宣言の順に作る (`GeneratedChoiceQuestion` と同じ出典)。要点を先に書かせてから判定させるため、`isCorrect` を最後に置く。
 @Generable(description: "利用者の答えの判定")
 nonisolated struct GeneratedJudgement {
+    /// 模範の答えが述べている要点。
+    @Guide(description: "模範の答えが述べている要点を、短く書いた文")
+    var modelAnswerPoint: String
+    /// 利用者の答えが述べている要点。
+    @Guide(description: "利用者の答えが述べている要点を、短く書いた文。答えが空か意味の無い文字の並びなら「なし」")
+    var answerPoint: String
+    /// 利用者の答えが模範の答えの要点を全部、同じ向きで述べているか。
+    @Guide(description: "利用者の答えの要点が、模範の答えの要点と全部同じで、向き (肯定と否定・増減・大小) も同じなら true")
+    var isCorrect: Bool
+}
+
+/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdictWithParaphraseExamples` の時だけ使う)。
+/// 受け取った後は `isCorrect` だけを使う。要点を先に書かせてから判定させるため、`isCorrect` を最後に置く (`GeneratedJudgement` と同じ)。
+@Generable(description: "利用者の答えの判定")
+nonisolated struct GeneratedParaphraseAwareJudgement {
+    /// 模範の答えが述べている要点。
+    @Guide(description: "模範の答えが述べている要点を、短く書いた文")
+    var modelAnswerPoint: String
+    /// 利用者の答えが述べている要点。
+    @Guide(description: "利用者の答えが述べている要点を、短く書いた文。答えが空か意味の無い文字の並びなら「なし」")
+    var answerPoint: String
+    /// 利用者の答えの要点が、模範の答えの要点と同じ内容で、向きが反対でないか。
+    @Guide(description: "利用者の答えの要点が模範の答えの要点と同じ内容で、向き (肯定と否定・増減・大小) が反対でなければ true。言葉が違うだけなら true")
+    var isCorrect: Bool
+}
+
+/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdictWithNotationCheck` の時だけ使う)。
+/// 受け取った後は、`differsOnlyInNotation` か `isCorrect` が true なら合っているとする。
+///
+/// 要点を書かせる前に、表記・活用・丁寧さだけの違いかを答えさせるため、`differsOnlyInNotation` を先に置く (モデルは値を宣言の順に作る。`GeneratedJudgement` と同じ)。
+@Generable(description: "利用者の答えの判定")
+nonisolated struct GeneratedNotationAwareJudgement {
+    /// 利用者の答えと模範の答えの違いが、表記・活用・丁寧さだけか。
+    @Guide(description: "利用者の答えと模範の答えの違いが、ひらがなと漢字・送り仮名・数字の書き方・活用 (「〜ました」と「〜た」)・丁寧な言い方と普通の言い方だけで、意味が同じなら true。意味が違えば false")
+    var differsOnlyInNotation: Bool
     /// 模範の答えが述べている要点。
     @Guide(description: "模範の答えが述べている要点を、短く書いた文")
     var modelAnswerPoint: String
@@ -386,5 +421,10 @@ func judgeAnswer(
     case .contradictionCheck:
         let contradictionJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictionJudgement.self).content
         return !contradictionJudgement.contradictsModelAnswer && contradictionJudgement.isSameMeaning
+    case .pointsBeforeVerdictWithParaphraseExamples:
+        return try await languageModelSession.respond(to: prompt, generating: GeneratedParaphraseAwareJudgement.self).content.isCorrect
+    case .pointsBeforeVerdictWithNotationCheck:
+        let notationAwareJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedNotationAwareJudgement.self).content
+        return notationAwareJudgement.differsOnlyInNotation || notationAwareJudgement.isCorrect
     }
 }

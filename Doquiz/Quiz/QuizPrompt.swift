@@ -198,6 +198,16 @@ nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
     /// 品質チェックで、owner の画像の問いの逆の答えを毎回合っていないとしたのは `pointsBeforeVerdict` だけで、
     /// 言い換えを合っていないとする回数と安全の検査の失敗を減らしたのは言い換えの例を足した文だったため、2 つを合わせる
     case pointsBeforeVerdictWithSameMeaningExamples
+    /// `pointsBeforeVerdictWithSameMeaningExamples` の指示の文で、要点を書かせる前に、表記・活用・丁寧さだけの違いかを答えさせ、
+    /// そうなら合っているとする (`GeneratedNotationAwareJudgement`)。
+    /// 品質チェックで、`pointsBeforeVerdictWithSameMeaningExamples` は「いい」に対する「良い」、「笑いました」に対する「笑った」のような
+    /// 短い穴埋めの答えの言い換えを合っていないとすることがあったため
+    case pointsBeforeVerdictWithNotationCheck
+    /// 要点を書かせてから判定する (`GeneratedParaphraseAwareJudgement`)。指示の文は、合っていない場合を「逆・否定」「関係が無い」「空」に絞り、
+    /// 同じ内容とする言い換えの例 (表記・活用・丁寧さ、同じ意味の語や言い回し、数字の書き方) を並べる。
+    /// 品質チェックで、`pointsBeforeVerdictWithSameMeaningExamples` は「要点を全部」の指示で、
+    /// 「人の仕事の欠点に気づきやすく、自分が一番賢いと思い込みやすい」のような記述の言い換えを合っていないとし続けることがあったため
+    case pointsBeforeVerdictWithParaphraseExamples
 
     /// 判定のモデルを呼ぶ前に、答えの形だけで合っていないと決める検査 (`answerFormMismatch`) を使うか。
     /// `original` は main の判定と比べる基準のため使わない。
@@ -232,7 +242,20 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
         - 問いの文をそのまま写しただけで、答えを述べていない
         表記や言い回しが違っても、要点と向きが同じなら true を返す。
         """
-    case .listedMismatchesWithSameMeaningExamples, .pointsBeforeVerdictWithSameMeaningExamples:
+    case .pointsBeforeVerdictWithParaphraseExamples:
+        """
+        あなたは、読書の理解を確かめる問いへの利用者の答えを判定する。
+        利用者の答えが、模範の答えと同じ内容を述べていれば true を返す。言葉や表記が違うだけなら true を返す。
+        次のような違いは、同じ内容として true を返す。
+        - 表記・活用・丁寧さの違い (例: 「いい」と「良い」と「よい」、「笑いました」と「笑った」、「話しました」と「はなした」)
+        - 同じ意味の別の語や言い回し (例: 「あら」と「欠点」と「まずい所」、「錯覚に陥る」と「思い込む」と「勘違いする」、「重さ」と「重量」)
+        - 数字の書き方の違い (例: 「三十人」と「30人」)
+        次のどれかに当たる時は false を返す。
+        - 模範の答えと逆のことや、否定したことを述べている (例: 「残りやすい」に対して「残りにくい」「残らない」、「増える」に対して「減る」、「AのほうがB」に対して「AではないほうがB」)
+        - 問いと関係の無いことを述べている
+        - 空か、意味の無い文字の並び
+        """
+    case .listedMismatchesWithSameMeaningExamples, .pointsBeforeVerdictWithSameMeaningExamples, .pointsBeforeVerdictWithNotationCheck:
         judgementInstructions(judgementPromptCandidate: .listedMismatches) + "\n" + """
         次のような違いは、同じ意味として true を返す。
         - 数字の書き方の違い (例: 「三十人」と「30人」)
