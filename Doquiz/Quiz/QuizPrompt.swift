@@ -152,6 +152,16 @@ nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
     case pointsBeforeVerdict
     /// `pointsBeforeVerdict` から、判定を頼む文に問いの文を入れない形 (長い問いの文が答えと語を共有し、判定を引っ張るかを確かめるため)
     case pointsBeforeVerdictWithoutQuestionText
+    /// `original` の指示の文のまま、模範の答えと逆・否定のことを述べているかを先に答えさせ、逆か否定なら合っていないとする (`GeneratedContradictionJudgement`)。
+    /// 品質チェックで、指示の文に合っていない場合を並べた候補 (`listedMismatches` 系) は、言い換えを合っていないとする回数が `original` より増え、
+    /// 端末内のモデルの安全の検査 (「May contain unsafe content」) で判定を返せない見本も出たため、`original` の文を変えずに逆か否定かだけを足す
+    case contradictionCheck
+
+    /// 判定のモデルを呼ぶ前に、答えの形だけで合っていないと決める検査 (`answerFormMismatch`) を使うか。
+    /// `original` は main の判定と比べる基準のため使わない。
+    var checksAnswerFormBeforeModel: Bool {
+        self != .original
+    }
 }
 
 /// 配るビルドが使う、答えを判定するモデルへの指示の文の候補。
@@ -162,7 +172,7 @@ nonisolated let releasedJudgementPromptCandidate = JudgementPromptCandidate.poin
 /// 候補 `judgementPromptCandidate` の、答えを判定するモデルへの指示の文を返す。どのモデルでも同じ文を使う。
 func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -> String {
     switch judgementPromptCandidate {
-    case .original:
+    case .original, .contradictionCheck:
         """
         あなたは、読書の理解を確かめる問いへの答えを判定する。
         利用者の答えが模範の答えと同じ意味なら true、違う意味なら false を返す。
@@ -181,6 +191,20 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
         表記や言い回しが違っても、要点と向きが同じなら true を返す。
         """
     }
+}
+
+/// 答え `answerText` の形だけで、`question` に合っていないと決められるかを返す。決められない時は false (モデルで判定する)。
+///
+/// 合っていないと決めるのは次の 3 つ。どれも模範の答えと同じ意味になり得ず、端末内のモデルは品質チェックで合っていると判定することがあったため、モデルに頼らずに決める
+/// (数は issue https://github.com/bannzai/doquiz/issues/182 の Pull Request の本文)。
+/// - 空白を除くと、字も数字も無い (空・記号だけ)
+/// - 空白を除くと、同じ 1 文字が 3 回以上並んでいるだけ (「あああああ」「ｗｗｗｗｗ」)。3 回にしたのは、2 文字の答え (「いい」) を合っていないとしないため
+/// - 空白を除くと、問いの文と同じ (問いの文をそのまま写した答え)
+func answerFormMismatch(question: Question, answerText: String) -> Bool {
+    let comparedAnswerText = answerText.filter { !$0.isWhitespace }
+    return !comparedAnswerText.contains(where: { $0.isLetter || $0.isNumber })
+        || (comparedAnswerText.count >= 3 && Set(comparedAnswerText).count == 1)
+        || comparedAnswerText == question.text.filter { !$0.isWhitespace }
 }
 
 /// 穴埋めか記述の `question` への答え `answerText` の判定を、候補 `judgementPromptCandidate` の形でモデルに頼む文を返す。

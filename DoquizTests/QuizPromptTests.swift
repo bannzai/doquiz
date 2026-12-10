@@ -140,10 +140,12 @@ import Testing
         )
     }
 
-    /// 直した判定の指示の文は、逆の意味・一部だけ・問いの写しを合っていないとするよう頼み、main の文 (`original`) は変えずに残す。
+    /// 合っていない場合を並べる候補の指示の文は、逆の意味・一部だけ・問いの写しを合っていないとするよう頼み、
+    /// main の文 (`original`) は変えずに残し、`contradictionCheck` は main の文をそのまま使う。
     @Test func 判定の指示の文は逆の意味と一部だけを合っていないとする() {
         #expect(judgementInstructions(judgementPromptCandidate: .original).contains("同じ意味なら true、違う意味なら false"))
-        for judgementPromptCandidate in JudgementPromptCandidate.allCases where judgementPromptCandidate != .original {
+        #expect(judgementInstructions(judgementPromptCandidate: .contradictionCheck) == judgementInstructions(judgementPromptCandidate: .original))
+        for judgementPromptCandidate in [JudgementPromptCandidate.listedMismatches, .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText] {
             let instructions = judgementInstructions(judgementPromptCandidate: judgementPromptCandidate)
             #expect(instructions.contains("逆のこと"))
             #expect(instructions.contains("一部しか"))
@@ -188,5 +190,43 @@ import Testing
         let defaultSelection = promptCandidateSelection(storedQuestionPromptCandidate: nil, storedJudgementPromptCandidate: nil, hasDeveloperMenu: true)
         #expect(defaultSelection.question == releasedQuestionPromptCandidate)
         #expect(defaultSelection.judgement == releasedJudgementPromptCandidate)
+    }
+
+    /// 答えの形だけで合っていないと決めるのは、字も数字も無い答え・同じ 1 文字が 3 回以上並ぶだけの答え・問いの文を写した答えで、短い答えや言い換えは決めない。
+    @Test(arguments: [
+        ("", true),
+        ("  ", true),
+        ("。。。", true),
+        ("？？？", true),
+        ("あああああ", true),
+        ("ｗｗｗ", true),
+        ("吾輩は ＿＿ である。", true),
+        ("いい", false),
+        ("あ", false),
+        ("猫", false),
+        ("吾輩は猫である。", false),
+        ("asdfghjkl", false),
+    ])
+    func 答えの形だけで合っていないと決める(answerText: String, isMismatch: Bool) {
+        #expect(
+            answerFormMismatch(
+                question: Question(
+                    id: UUID(),
+                    createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+                    kind: .fillInTheBlank,
+                    text: "吾輩は＿＿である。",
+                    choices: [],
+                    modelAnswer: "猫",
+                    evidenceQuote: "吾輩は猫である。",
+                    readingSession: nil
+                ),
+                answerText: answerText
+            ) == isMismatch
+        )
+    }
+
+    /// 答えの形の検査を使うのは、main の判定 (`original`) 以外の候補。
+    @Test func 答えの形の検査はoriginal以外で使う() {
+        #expect(JudgementPromptCandidate.allCases.filter { !$0.checksAnswerFormBeforeModel } == [.original])
     }
 }

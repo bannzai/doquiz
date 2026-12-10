@@ -43,6 +43,19 @@ nonisolated struct GeneratedQuestion {
 /// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdict` 系の時だけ使う)。モデルの出力を受け取る用途だけに使い、受け取った後は `isCorrect` だけを使う。
 ///
 /// モデルは値を宣言の順に作る (`GeneratedChoiceQuestion` と同じ出典)。要点を先に書かせてから判定させるため、`isCorrect` を最後に置く。
+/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `contradictionCheck` の時だけ使う)。受け取った後は、2 つの値から合っているかを決める。
+///
+/// 逆か否定かを先に答えさせるため、`contradictsModelAnswer` を先に置く (モデルは値を宣言の順に作る。`GeneratedJudgement` と同じ)。
+@Generable(description: "利用者の答えの判定")
+nonisolated struct GeneratedContradictionJudgement {
+    /// 利用者の答えが、模範の答えと逆のことか、模範の答えを否定したことを述べているか。
+    @Guide(description: "利用者の答えが、模範の答えと逆のこと (多いと少ない、残りやすいと残りにくい等) か、模範の答えを否定したことを述べていれば true")
+    var contradictsModelAnswer: Bool
+    /// 利用者の答えが模範の答えと同じ意味か。
+    @Guide(description: "利用者の答えが模範の答えと同じ意味なら true。表記や言い回しの違いは同じ意味として扱う")
+    var isSameMeaning: Bool
+}
+
 @Generable(description: "利用者の答えの判定")
 nonisolated struct GeneratedJudgement {
     /// 模範の答えが述べている要点。
@@ -361,11 +374,17 @@ func judgeAnswer(
     answerText: String,
     judgementPromptCandidate: JudgementPromptCandidate
 ) async throws -> Bool {
+    guard !(judgementPromptCandidate.checksAnswerFormBeforeModel && answerFormMismatch(question: question, answerText: answerText)) else {
+        return false
+    }
     let prompt = Prompt(makeJudgementPrompt(question: question, answerText: answerText, judgementPromptCandidate: judgementPromptCandidate))
     switch judgementPromptCandidate {
     case .original, .listedMismatches:
         return try await languageModelSession.respond(to: prompt, generating: Bool.self).content
     case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText:
         return try await languageModelSession.respond(to: prompt, generating: GeneratedJudgement.self).content.isCorrect
+    case .contradictionCheck:
+        let contradictionJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictionJudgement.self).content
+        return !contradictionJudgement.contradictsModelAnswer && contradictionJudgement.isSameMeaning
     }
 }
