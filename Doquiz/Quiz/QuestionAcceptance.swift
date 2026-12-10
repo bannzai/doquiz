@@ -213,7 +213,7 @@ private func sentenceWithoutTrailingPeriods(text: String) -> String {
 
 /// 疑問文でなくても問いの形と見なす、答えを求める文末。「…を説明しなさい」「…を書いてください」「…を選べ」の形の問いを、問いの形でないとして捨てないため。
 /// 「ください」は、偽の問いを返すエンジン (`PageQuotingQuizEngine`) の「…を書いてください」の形も含む。
-private let questionRequestEndings = ["なさい", "ください", "せよ", "えよ", "べ"]
+private let questionRequestEndings = ["なさい", "ください", "せよ", "えよ", "べよ", "べ"]
 
 /// `text` が問いの形か (疑問文 `isInterrogativeSentence` か、末尾の空白・句点・閉じ括弧を除いた文が `questionRequestEndings` のどれかで終わるか) を返す。
 func isQuestionSentence(text: String) -> Bool {

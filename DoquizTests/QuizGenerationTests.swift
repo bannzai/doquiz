@@ -712,7 +712,7 @@ nonisolated func questionAttemptLabel(questionAttempt: QuestionAttempt) -> Strin
                             String(
                                 decoding: try JSONSerialization.data(withJSONObject: [
                                     "evidenceQuote": model.evidenceQuote,
-                                    "questionText": "偽のモデルの問い",
+                                    "questionText": "偽のモデルの問いは何か。",
                                     "modelAnswer": "偽のモデルの答え",
                                 ]),
                                 as: UTF8.self
