@@ -26,6 +26,10 @@ struct QuizView: View {
     @State private var preparationCount = 0
     /// 今出している問いの、`questions` の中の位置。
     @State private var questionIndex = 0
+    /// 開発者メニューで、フィードバックの機能を ON にしているか。既定を false にした理由は `FeedbackButton.isFeedbackEnabled`。
+    @AppStorage(feedbackEnabledKey) private var isFeedbackEnabled = false
+    /// このアプリの配り方。
+    @Environment(\.appDistribution) private var appDistribution
 
     var body: some View {
         Group {
@@ -55,15 +59,25 @@ struct QuizView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // 開発者メニューで選んだ問いの作り方を、どの組み合わせで作った問いかを見分けられるよう、問いの上に小さく出す (配るビルドでは出ない)。
+        // フィードバックのボタンも同じ行の左に出す (開発者メニューでフィードバックの機能を ON にしている時だけ)。問いを出している間は、出している問いでボタンを押したことにする。
         .safeAreaInset(edge: .top, spacing: 0) {
-            if let quizGenerationLabelText = quizEngine.quizGenerationLabelText {
-                Text(verbatim: quizGenerationLabelText)
-                    .font(.caption2)
-                    .foregroundStyle(doquizSecondaryTextColor)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 4)
-                    .accessibilityIdentifier("quiz_generation_label")
+            // どちらも出さない時は行を置かない (配るビルドの問いの位置を、フィードバックを足す前と同じにするため)。
+            if recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution) || quizEngine.quizGenerationLabelText != nil {
+                HStack(alignment: .firstTextBaseline) {
+                    FeedbackButton(
+                        readingSession: readingSession,
+                        pressedQuestion: questions.flatMap { $0.indices.contains(questionIndex) ? $0[questionIndex] : nil }
+                    )
+                    Spacer(minLength: 8)
+                    if let quizGenerationLabelText = quizEngine.quizGenerationLabelText {
+                        Text(verbatim: quizGenerationLabelText)
+                            .font(.caption2)
+                            .foregroundStyle(doquizSecondaryTextColor)
+                            .accessibilityIdentifier("quiz_generation_label")
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
             }
         }
         .background(doquizBackgroundColor)

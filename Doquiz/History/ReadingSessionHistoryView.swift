@@ -3,7 +3,7 @@ import SwiftUI
 
 /// 読書の記録の中身の画面。その読書の問いと、問いごとの回答 (答えた日時・答え・判定)・模範の答え・根拠にした本文の引用、取り込んだページの本文を出す。
 ///
-/// 読書の記録を 1 件消す操作を持つ。履歴の画面から進む。
+/// 読書の記録を 1 件消す操作と、開発者メニューでフィードバックの機能を ON にしている時はフィードバックのボタン (`FeedbackButton`) を持つ。履歴の画面から進む。
 struct ReadingSessionHistoryView: View {
     /// 中身を出す読書の記録。
     let readingSession: ReadingSession
@@ -102,6 +102,15 @@ struct ReadingSessionHistoryView: View {
         }
         .background(doquizBackgroundColor)
         .navigationBarTitleDisplayMode(.inline)
+        // 開発者メニューでフィードバックの機能を ON にしている時だけ、読書の記録ごとのフィードバックのボタンを出す。
+        // 問いを 1 つ選ぶ操作がこの画面に無いため、どの問いで押したかは書かない (`Feedback.pressedQuestionIndex` が nil)。
+        .toolbar {
+            if !isDeleted {
+                ToolbarItem(placement: .topBarTrailing) {
+                    FeedbackButton(readingSession: readingSession, pressedQuestion: nil)
+                }
+            }
+        }
     }
 
     /// 画面の中の区切りの見出し。
