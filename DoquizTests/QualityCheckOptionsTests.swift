@@ -46,6 +46,18 @@ struct QualityCheckOptionsTests {
         }
     }
 
+    /// `--feedback` はフィードバックのファイルの場所を読み、指定しない時は nil のまま。値の無い `--feedback` は読めない。
+    @Test func フィードバックのファイルの場所を読む() throws {
+        #expect(try qualityCheckOptions(arguments: []).feedbackURL == nil)
+        #expect(
+            try qualityCheckOptions(arguments: ["--fake-model", "--feedback", "tmp/feedback/doquiz-feedback.zip"]).feedbackURL
+                == URL(filePath: "tmp/feedback/doquiz-feedback.zip")
+        )
+        #expect(throws: QualityCheckArgumentError.self) {
+            try qualityCheckOptions(arguments: ["--feedback"])
+        }
+    }
+
     /// 知らない候補の名前と、1 より小さい判定の回数は読めない。
     @Test(arguments: [
         ["--question-prompt-candidates", "Original"],

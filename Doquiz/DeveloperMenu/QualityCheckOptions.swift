@@ -35,6 +35,9 @@
         var runsJudgementSamples = true
         /// 判定の見本 1 件を判定する回数。既定の理由は `qualityCheckDefaultJudgementRepetitions`。
         var judgementRepetitions = qualityCheckDefaultJudgementRepetitions
+        /// 実機から送られたフィードバックのファイル (zip) か、それを展開したディレクトリ。指定した時は、見本の録画と判定の見本を動かさず、
+        /// フィードバックの動画から問いを作り直して `feedback-report.json`・`feedback-report.txt` を書く。既定は nil (指定しない)。
+        var feedbackURL: URL?
     }
 
     /// `arguments` (コマンドの引数。実行ファイルの名前を除く) を読んで返す。読めない引数がある時は、その説明を投げる。
@@ -52,6 +55,7 @@
     /// - `--judgement-repetitions <回数>`: 判定の見本 1 件を判定する回数 (1 以上)
     /// - `--skip-recordings`: 見本の録画から問いを作らない
     /// - `--skip-judgement-samples`: 答えの判定の見本を判定しない (`--skip-recordings` と同時には指定できない)
+    /// - `--feedback <zip かディレクトリ>`: 実機から送られたフィードバックの動画から問いを作り直す (見本の録画と判定の見本は動かさない)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
         var restArguments = arguments[...]
@@ -64,7 +68,7 @@
             case "--skip-judgement-samples":
                 options.runsJudgementSamples = false
             case "--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds", "--inputs", "--question-prompt-candidates",
-                "--judgement-prompt-candidates", "--judgement-repetitions":
+                "--judgement-prompt-candidates", "--judgement-repetitions", "--feedback":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -106,6 +110,8 @@
                         throw QualityCheckArgumentError(description: "\(argument) は 1 以上の数にしてください: \(value)")
                     }
                     options.judgementRepetitions = judgementRepetitions
+                case "--feedback":
+                    options.feedbackURL = URL(filePath: value)
                 default:
                     options.commitHash = value
                 }
@@ -113,7 +119,7 @@
                 throw QualityCheckArgumentError(description: "知らない引数です: \(argument)")
             }
         }
-        guard options.runsRecordings || options.runsJudgementSamples else {
+        guard options.feedbackURL != nil || options.runsRecordings || options.runsJudgementSamples else {
             // 両方を飛ばすと何も動かさず報告も書かないまま成功で終わり、前の報告が残った出力先を今回の結果と読み違えるため
             throw QualityCheckArgumentError(description: "--skip-recordings と --skip-judgement-samples は同時に指定できません")
         }

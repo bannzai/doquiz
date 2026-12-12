@@ -24,6 +24,9 @@
         }
         // 環境変数から読むのは、キーの値をリポジトリにも引数にも書かずに渡すため (issue #114 の「やること」)
         let apiKeys = qualityCheckAPIKeys(environment: ProcessInfo.processInfo.environment)
+        if let feedbackURL = options.feedbackURL {
+            return await runFeedbackReplayCommand(feedbackURL: feedbackURL, options: options, apiKeys: apiKeys)
+        }
         var report = QualityCheckReport(startedDateTime: .now, commitHash: options.commitHash, runs: [], criteriaResults: [])
         let isGraderModelAvailable = quizGenerationModelState(
             quizGenerationModel: options.graderModel,
