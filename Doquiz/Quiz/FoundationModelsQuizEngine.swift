@@ -402,7 +402,7 @@ func judgeFallingBackOnGuardrailViolation(
 ) async throws -> Bool {
     do {
         return try await judge(judgementPromptCandidate)
-    } catch where isGuardrailViolation(error: error) && ![.original, guardrailFallbackJudgementPromptCandidate].contains(judgementPromptCandidate) {
+    } catch  where isGuardrailViolation(error: error) && ![.original, guardrailFallbackJudgementPromptCandidate].contains(judgementPromptCandidate) {
         return try await judge(guardrailFallbackJudgementPromptCandidate)
     }
 }
@@ -446,5 +446,6 @@ func judgeAnswer(
         let contradictionJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictionJudgement.self).content
         return !contradictionJudgement.contradictsModelAnswer && contradictionJudgement.isSameMeaning
     case .pointsBeforeVerdictWithParaphraseExamples:
-        return try await languageModelSession.respond(to: prompt, generating: GeneratedParaphraseAwareJudgement.self).content.isCorrect    }
+        return try await languageModelSession.respond(to: prompt, generating: GeneratedParaphraseAwareJudgement.self).content.isCorrect
+    }
 }

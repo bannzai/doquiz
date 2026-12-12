@@ -86,20 +86,22 @@
     ///
     /// 組み合わせごとに、場合 × 問いの種類 × 問いの文の長さの「期待どおりの回数 / 判定した回数」の表 (Markdown の表。PR の本文にそのまま貼れるため) と、
     /// owner が実機で見た問い (`ownerReportedJudgementSampleQuestionID`) の見本の行と、期待どおりでない回があった見本の一覧を並べる。
+    /// 飛ばした組み合わせ (`skipped`) は表の行の最後の「理由」の欄に飛ばした理由を出し、見本の一覧は出さない。
     func qualityCheckJudgementReportLines(judgementRuns: [QualityCheckJudgementRun]) -> [String] {
         guard !judgementRuns.isEmpty else {
             return []
         }
         let answerCaseNames: [String] = JudgementSampleAnswerCase.allCases.map(\.rawValue)
-        return ([
-            "",
-            "## 答えの判定の見本",
-            "",
-            "欄は「期待どおりだった回数 / モデルが判定した回数」。期待は同じ意味の言い換えだけを合っているとし、ほかを合っていないとする。判定の失敗は回数に入れず、失敗の欄に数える。",
-            "",
-            "| モデル | 判定の指示の文 | 状態 | 全部 | owner の画像の問い | 失敗 | 秒数 | " + answerCaseNames.joined(separator: " | ") + " |",
-            "| --- | --- | --- | --- | --- | --- | --- | " + answerCaseNames.map { _ in "---" }.joined(separator: " | ") + " |",
-        ] as [String])
+        return
+            ([
+                "",
+                "## 答えの判定の見本",
+                "",
+                "欄は「期待どおりだった回数 / モデルが判定した回数」。期待は同じ意味の言い換えだけを合っているとし、ほかを合っていないとする。判定の失敗は回数に入れず、失敗の欄に数える。",
+                "",
+                "| モデル | 判定の指示の文 | 状態 | 全部 | owner の画像の問い | 失敗 | 秒数 | " + answerCaseNames.joined(separator: " | ") + " | 理由 |",
+                "| --- | --- | --- | --- | --- | --- | --- | " + answerCaseNames.map { _ in "---" }.joined(separator: " | ") + " | --- |",
+            ] as [String])
             + judgementRuns.map(qualityCheckJudgementSummaryLine(judgementRun:))
             + judgementRuns.filter { $0.status != .skipped }.flatMap(qualityCheckJudgementDetailLines(judgementRun:))
     }
@@ -119,9 +121,11 @@
                 // 飛ばした組み合わせの秒数は「-」にする (値が無い欄を 0 と読み違えないため)
                 judgementRun.judgingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",
             ] as [String])
-                + JudgementSampleAnswerCase.allCases.map { answerCase in
-                    qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults.filter { $0.answerCase == answerCase })
-                })
+            + JudgementSampleAnswerCase.allCases.map { answerCase in
+                qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults.filter { $0.answerCase == answerCase })
+            }
+            // 飛ばした理由は表の 1 欄に収める (区切りの「|」と改行で表が崩れないため)
+            + [(judgementRun.reason ?? "").replacing("|", with: "/").replacing("\n", with: " ")])
             .joined(separator: " | ") + " |"
     }
 

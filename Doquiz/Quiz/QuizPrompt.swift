@@ -70,8 +70,8 @@ func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> S
         questionInstructions(questionPromptCandidate: .original) + "\n読み手は本文を読み終えたばかりなので、問いの文に本文の説明や前置きを書き写さない。"
     case .readableQuestion:
         questionInstructions(questionPromptCandidate: .singleQuestion) + "\n" + """
-        問いの文は、本文を読んだ人が何を聞かれているか一度読んで分かるように、主語や対象を省かずに書く。
-        """
+            問いの文は、本文を読んだ人が何を聞かれているか一度読んで分かるように、主語や対象を省かずに書く。
+            """
     }
 }
 
@@ -125,7 +125,8 @@ func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate
 ///
 /// 指示の文 (`questionInstructions`) でなく種類ごとの依頼の文に置くのは、穴埋めは本文を写す形と決まっていて、指示の文に穴埋めの例外を書くと、
 /// 2026-12-10 の品質チェックで、ほかの種類の問いの文にも空欄「＿＿」が入ったため。
-private let readableQuestionWordingRequest = "本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、questionText・選択肢・modelAnswer は今の話し言葉に近い言葉で書く。"
+private let readableQuestionWordingRequest =
+    "本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、questionText・選択肢・modelAnswer は今の話し言葉に近い言葉で書く。"
     + "questionText に空欄「＿＿」を入れない。"
 
 /// 問い 1 問を作る時に端末内のモデルに渡す依頼の文を返す。
@@ -253,27 +254,30 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
         """
     case .listedMismatchesWithSameMeaningExamples, .pointsBeforeVerdictWithSameMeaningExamples:
         judgementInstructions(judgementPromptCandidate: .listedMismatches) + "\n" + """
-        次のような違いは、同じ意味として true を返す。
-        - 数字の書き方の違い (例: 「三十人」と「30人」)
-        - 「ほど」「くらい」「程度」「約」のような、おおよその量を表す語の違い
-        - 丁寧な言い方と普通の言い方、ひらがなと漢字の違い (例: 「話しました」と「はなした」)
-        - 同じ意味の別の語 (例: 「重さ」と「重量」、「書く力」と「文章の力」)
-        """
+            次のような違いは、同じ意味として true を返す。
+            - 数字の書き方の違い (例: 「三十人」と「30人」)
+            - 「ほど」「くらい」「程度」「約」のような、おおよその量を表す語の違い
+            - 丁寧な言い方と普通の言い方、ひらがなと漢字の違い (例: 「話しました」と「はなした」)
+            - 同じ意味の別の語 (例: 「重さ」と「重量」、「書く力」と「文章の力」)
+            """
     }
 }
 
 /// 答え `answerText` の形だけで、`question` に合っていないと決められるかを返す。決められない時は false (モデルで判定する)。
 ///
+/// 空白を除いて模範の答えと同じ答えは、どの形でも決めない (記号だけの「○」・数字だけの「111」が模範の答えの時に、合っている答えを合っていないとしないため)。
 /// 合っていないと決めるのは次の 3 つ。どれも模範の答えと同じ意味になり得ず、端末内のモデルは品質チェックで合っていると判定することがあったため、モデルに頼らずに決める
 /// (数は issue https://github.com/bannzai/doquiz/issues/182 の Pull Request の本文)。
 /// - 空白を除くと、字も数字も無い (空・記号だけ)
-/// - 空白を除くと、同じ 1 文字が 3 回以上並んでいるだけ (「あああああ」「ｗｗｗｗｗ」)。3 回にしたのは、2 文字の答え (「いい」) を合っていないとしないため
+/// - 空白を除くと、数字でない同じ 1 文字が 3 回以上並んでいるだけ (「あああああ」「ｗｗｗｗｗ」)。3 回にしたのは、2 文字の答え (「いい」) を合っていないとしないため。
+///   数字を除くのは、「111」「000」のような数の答えがあり得るため
 /// - 空白を除くと、問いの文と同じ (問いの文をそのまま写した答え)
 func answerFormMismatch(question: Question, answerText: String) -> Bool {
     let comparedAnswerText = answerText.filter { !$0.isWhitespace }
-    return !comparedAnswerText.contains(where: { $0.isLetter || $0.isNumber })
-        || (comparedAnswerText.count >= 3 && Set(comparedAnswerText).count == 1)
-        || comparedAnswerText == question.text.filter { !$0.isWhitespace }
+    return comparedAnswerText != question.modelAnswer.filter { !$0.isWhitespace }
+        && (!comparedAnswerText.contains(where: { $0.isLetter || $0.isNumber })
+            || (comparedAnswerText.count >= 3 && Set(comparedAnswerText).count == 1 && !comparedAnswerText.allSatisfy(\.isNumber))
+            || comparedAnswerText == question.text.filter { !$0.isWhitespace })
 }
 
 /// 穴埋めか記述の `question` への答え `answerText` の判定を、候補 `judgementPromptCandidate` の形でモデルに頼む文を返す。

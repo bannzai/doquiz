@@ -259,6 +259,8 @@ import Testing
         ("猫", false),
         ("吾輩は猫である。", false),
         ("asdfghjkl", false),
+        ("111", false),
+        ("０００", false),
     ])
     func 答えの形だけで合っていないと決める(answerText: String, isMismatch: Bool) {
         #expect(
@@ -271,6 +273,27 @@ import Testing
                     choices: [],
                     modelAnswer: "猫",
                     evidenceQuote: "吾輩は猫である。",
+                    readingSession: nil
+                ),
+                answerText: answerText
+            ) == isMismatch
+        )
+    }
+
+    /// 模範の答えと同じ答えは、記号だけ・同じ 1 文字の並びでも合っていないと決めず、違う記号だけの答えは決める
+    /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、模範の答えが「○」の時に「○」を合っていないとすると指摘された)。
+    @Test(arguments: [("○", "○", false), ("○", "×", true), ("ーーー", "ーーー", false), ("ーーー", "長い", true)])
+    func 模範の答えと同じ答えは形で決めない(modelAnswer: String, answerText: String, isMismatch: Bool) {
+        #expect(
+            answerFormMismatch(
+                question: Question(
+                    id: UUID(),
+                    createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+                    kind: .fillInTheBlank,
+                    text: "正解の記号は＿＿である。",
+                    choices: [],
+                    modelAnswer: modelAnswer,
+                    evidenceQuote: "正解の記号は\(modelAnswer)である。",
                     readingSession: nil
                 ),
                 answerText: answerText

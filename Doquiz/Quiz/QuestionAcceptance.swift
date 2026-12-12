@@ -207,10 +207,15 @@ private let declarativeSentenceEndingsWithKa = [
 /// (PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
 private let interrogativeSentenceEndingsWithRaka = ["からか", "いくらか"]
 
-/// `text` が疑問文か (末尾が `interrogativeSentenceEndingsWithRaka` のどれかか、`interrogativeSentenceEndings` のどれかで `declarativeSentenceEndingsWithKa` のどれでもない) を返す。
+/// `declarativeSentenceEndingsWithKa` の「どちらか」「いずれか」に当たっても疑問文と見なす文末。「…はどちらか。」「正しいのはいずれか。」は、
+/// 選ぶものを聞く問いの形のため (「猫か犬のどちらか。」のように「の」が前に付く形は平叙文のまま。PR https://github.com/bannzai/doquiz/pull/184 のレビューで指摘された)。
+private let interrogativeSentenceEndingsWithWhich = ["はどちらか", "はいずれか"]
+
+/// `text` が疑問文か (末尾が `interrogativeSentenceEndingsWithRaka` か `interrogativeSentenceEndingsWithWhich` のどれかか、
+/// `interrogativeSentenceEndings` のどれかで `declarativeSentenceEndingsWithKa` のどれでもない) を返す。
 func isInterrogativeSentence(text: String) -> Bool {
     let textWithoutTrailingPeriods = sentenceWithoutTrailingPeriods(text: text)
-    return interrogativeSentenceEndingsWithRaka.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+    return (interrogativeSentenceEndingsWithRaka + interrogativeSentenceEndingsWithWhich).contains { textWithoutTrailingPeriods.hasSuffix($0) }
         || (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
             && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) })
 }

@@ -481,6 +481,16 @@ import Testing
         #expect(isVerboseQuestionText(text: "一。二。三。"))
     }
 
+    /// 「…はどちらか」「…はいずれか」で終わる文は選ぶものを聞く問いの形で、記述の問いとして残り、要約の正誤からは疑問文として捨てられる
+    /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、「主人公が向かった先はどちらか。」が捨てられると指摘された)。
+    /// 「猫か犬のどちらか。」のように「の」が前に付く形は平叙文のまま (上の `平叙文の要約の正誤は残る`)。
+    @Test(arguments: ["主人公が向かった先はどちらか。", "次のうち正しいのはいずれか"])
+    func 選ぶものを聞く文は問いの形(text: String) {
+        #expect(isInterrogativeSentence(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: .written, text: text), selectedQuestionKinds: [.written]) == nil)
+        #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == .summaryIsInterrogative)
+    }
+
     /// 英語の本から作った問いの文は、文字の数と問いの形の文末で捨てず、文の数だけで回りくどいかを見る。
     /// 1 つ目は 16 語で空白を除いて 84 文字の 1 文 (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、日本語の 80 文字の基準で捨てられると指摘された)。
     @Test(arguments: [

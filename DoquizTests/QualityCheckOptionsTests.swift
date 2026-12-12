@@ -28,14 +28,22 @@ struct QualityCheckOptionsTests {
     @Test func 候補と判定の引数を読む() throws {
         let options = try qualityCheckOptions(arguments: [
             "--inputs", "pageText", "--question-prompt-candidates", "singleQuestion,original", "--judgement-prompt-candidates",
-            "pointsBeforeVerdictWithoutQuestionText,original", "--judgement-repetitions", "7", "--skip-recordings", "--skip-judgement-samples",
+            "pointsBeforeVerdictWithoutQuestionText,original", "--judgement-repetitions", "7", "--skip-recordings",
         ])
         #expect(options.quizGenerationInputs == [.pageText])
         #expect(options.questionPromptCandidates == [.singleQuestion, .original])
         #expect(options.judgementPromptCandidates == [.pointsBeforeVerdictWithoutQuestionText, .original])
         #expect(options.judgementRepetitions == 7)
         #expect(!options.runsRecordings)
-        #expect(!options.runsJudgementSamples)
+        #expect(options.runsJudgementSamples)
+        #expect(try !qualityCheckOptions(arguments: ["--skip-judgement-samples"]).runsJudgementSamples)
+    }
+
+    /// 録画と判定の見本の両方を飛ばす指定は読めない (何も動かさず報告も書かないまま成功で終わらないため。PR https://github.com/bannzai/doquiz/pull/184 のレビューで指摘された)。
+    @Test func 録画と判定の見本の両方は飛ばせない() {
+        #expect(throws: QualityCheckArgumentError.self) {
+            try qualityCheckOptions(arguments: ["--skip-recordings", "--skip-judgement-samples"])
+        }
     }
 
     /// 知らない候補の名前と、1 より小さい判定の回数は読めない。

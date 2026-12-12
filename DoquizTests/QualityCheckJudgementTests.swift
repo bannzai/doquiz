@@ -92,8 +92,25 @@ struct QualityCheckJudgementTests {
                 judgingSeconds: 12
             )
         ])
-        #expect(reportLines.contains("| onDevice | pointsBeforeVerdict | ok | 4 / 5 | 1 / 2 | 1 | 12 | 1 / 2 | 0 / 0 | 3 / 3 | 0 / 0 | 0 / 0 | 0 / 0 |"))
+        #expect(reportLines.contains("| onDevice | pointsBeforeVerdict | ok | 4 / 5 | 1 / 2 | 1 | 12 | 1 / 2 | 0 / 0 | 3 / 3 | 0 / 0 | 0 / 0 | 0 / 0 |  |"))
         #expect(reportLines.contains("- \(ownerReportedJudgementSampleQuestionID)/opposite/1: 期待どおり 1 / 2、失敗 1 (失敗の説明)"))
         #expect(!reportLines.contains { $0.hasPrefix("- kumo-written-short/paraphrase/1") })
+    }
+
+    /// 飛ばした組み合わせの行に、飛ばした理由が表の 1 欄に収まる形 (「|」を「/」に、改行を空白に) で出る
+    /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、report.txt に理由が出ないと指摘された)。
+    @Test func 飛ばした組み合わせの行に理由が出る() {
+        #expect(
+            qualityCheckJudgementReportLines(judgementRuns: [
+                QualityCheckJudgementRun(
+                    judgementModel: "openAI",
+                    judgementPromptCandidate: .pointsBeforeVerdict,
+                    status: .skipped,
+                    reason: "使えない | 理由\n2 行目",
+                    sampleResults: [],
+                    judgingSeconds: nil
+                )
+            ]).contains("| openAI | pointsBeforeVerdict | skipped | 0 / 0 | 0 / 0 | 0 | - | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 使えない / 理由 2 行目 |")
+        )
     }
 }

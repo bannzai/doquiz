@@ -51,7 +51,7 @@
     /// - `--judgement-prompt-candidates <名前,…>`: 答えを判定する指示の文の候補を `JudgementPromptCandidate` の生の値で、書いた順に選ぶ
     /// - `--judgement-repetitions <回数>`: 判定の見本 1 件を判定する回数 (1 以上)
     /// - `--skip-recordings`: 見本の録画から問いを作らない
-    /// - `--skip-judgement-samples`: 答えの判定の見本を判定しない
+    /// - `--skip-judgement-samples`: 答えの判定の見本を判定しない (`--skip-recordings` と同時には指定できない)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
         var restArguments = arguments[...]
@@ -112,6 +112,10 @@
             default:
                 throw QualityCheckArgumentError(description: "知らない引数です: \(argument)")
             }
+        }
+        guard options.runsRecordings || options.runsJudgementSamples else {
+            // 両方を飛ばすと何も動かさず報告も書かないまま成功で終わり、前の報告が残った出力先を今回の結果と読み違えるため
+            throw QualityCheckArgumentError(description: "--skip-recordings と --skip-judgement-samples は同時に指定できません")
         }
         return options
     }
