@@ -82,6 +82,15 @@ struct BookView: View {
     @State private var screenCapture: (any ScreenCapture)?
     /// 続いている読書の、ページを足す処理を動かしているタスク。読書中でなければ nil。
     @State private var pageSaving: Task<Void, any Error>?
+    /// 続いている読書の画面を動画に残す書き手。フィードバックの動画を残さない読書 (`recordsFeedbackVideo` が false) と、読書中でない時は nil。
+    @State private var feedbackVideoRecorder: FeedbackVideoRecorder?
+    /// 開発者メニューで、フィードバックの機能を ON にしているか。読書を始める時に読み、読書の途中で切り替えても、その読書の動画は始めた時の値で決める。
+    /// 既定を false にした理由は `FeedbackButton.isFeedbackEnabled`。
+    @AppStorage(feedbackEnabledKey) private var isFeedbackEnabled = false
+    /// このアプリの配り方。
+    @Environment(\.appDistribution) private var appDistribution
+    /// フィードバックの動画を置くディレクトリ。
+    @Environment(\.feedbackRecordingsDirectoryURL) private var feedbackRecordingsDirectoryURL
     /// doquiz が背面にあるか (`ScenePhase.background`)。読書中に取り込んだ画面に doquiz が出ているかを決める (`capturedImagesShownOutsideDoquiz`)。
     /// 背面は画面に出ていない状態、inactive は前面にあるが操作を止めている状態 (出典: https://developer.apple.com/documentation/swiftui/scenephase )。
     /// 画面共有の選択画面や iOS の案内が doquiz の上に出ている間に inactive のまま background にならないことと、読書アプリへ切り替えた時に background になる時刻は、実機で確かめていない。
@@ -254,6 +263,7 @@ struct BookView: View {
                 readingSession: readingSession,
                 isShowingQuiz: $isShowingQuiz,
                 makeQuizEngine: makeQuizEngineForReading,
+                isRecordingFeedbackVideo: feedbackVideoRecorder != nil,
                 endReading: {
                     Task {
                         await finishReading()
@@ -414,6 +424,14 @@ struct BookView: View {
                     currentDateTime: { Date() },
                     save: modelContext.save
                 )
+                let feedbackVideoRecorder =
+                    recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution)
+                    ? startFeedbackVideoRecording(
+                        readingSession: startedReading.readingSession,
+                        readingSessions: (try? modelContext.fetch(FetchDescriptor<ReadingSession>())) ?? [startedReading.readingSession],
+                        directoryURL: feedbackRecordingsDirectoryURL
+                    )
+                    : nil
                 let pageSaving = Task {
                     try await saveCapturedPages(
                         capturedImages: capturedImagesShownOutsideDoquiz(capturedImages: startedReading.capturedImages),
@@ -424,6 +442,9 @@ struct BookView: View {
                         // 除いた画面は品質チェックの報告にだけ出し、アプリでは残さない (本文でない画面の文を保存しないため)。
                         recordExcludedScreen: { _ in },
                         pauseAfterEachImage: readingPauseAfterEachImage,
+                        recordCapturedImage: { capturedImage in
+                            feedbackVideoRecorder?.append(image: capturedImage, capturedDateTime: Date())
+                        },
                         keepPageImage: { capturedImage in
                             currentReadingPageImages = keptPageImages(
                                 currentReadingPageImages: currentReadingPageImages,
@@ -436,6 +457,7 @@ struct BookView: View {
                 }
                 self.screenCapture = screenCapture
                 self.pageSaving = pageSaving
+                self.feedbackVideoRecorder = feedbackVideoRecorder
                 isShowingQuiz = false
                 readingSession = startedReading.readingSession
                 isStartingReading = false
@@ -483,6 +505,9 @@ struct BookView: View {
         }
         self.screenCapture = nil
         self.pageSaving = nil
+        // 取り込みを止めた後に書き終える (止めるまでに届いた画面を動画に入れるため)。
+        await feedbackVideoRecorder?.finish(finishedDateTime: Date())
+        feedbackVideoRecorder = nil
         if readingGuide == nil {
             isShowingQuiz = true
         } else {
@@ -503,6 +528,8 @@ private struct ReadingAndQuizView: View {
     @Binding var isShowingQuiz: Bool
     /// クイズで使う `QuizEngine` を作る操作。クイズの画面に切り替えた時に呼ぶ。
     let makeQuizEngine: () -> any QuizEngine
+    /// 読書の画面を、フィードバックのために動画に残しているか。
+    let isRecordingFeedbackVideo: Bool
     /// 「読書を終える」を押した時に呼ぶ操作。
     let endReading: () -> Void
     /// クイズを終えて本の画面に戻る時に呼ぶ操作。
@@ -512,7 +539,7 @@ private struct ReadingAndQuizView: View {
         if isShowingQuiz {
             QuizView(book: book, readingSession: readingSession, quizEngine: makeQuizEngine(), endQuiz: endQuiz)
         } else {
-            ReadingView(book: book, readingSession: readingSession, endReading: endReading)
+            ReadingView(book: book, readingSession: readingSession, isRecordingFeedbackVideo: isRecordingFeedbackVideo, endReading: endReading)
         }
     }
 }

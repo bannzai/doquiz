@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 読書中の画面。取り込み中であること、読んでいる本の名前、読んだ時間、本文の扱いの説明、「読書を終える」を出す。
+/// 読書中の画面。取り込み中であること、読んでいる本の名前、読んだ時間、本文と画面の画像の扱いの説明、「読書を終える」を出す。
 ///
 /// 本の画面の上に、画面全体を覆って出す。閉じる操作は「読書を終える」だけにする。
 struct ReadingView: View {
@@ -8,6 +8,8 @@ struct ReadingView: View {
     let book: Book
     /// 続いている読書の記録。
     let readingSession: ReadingSession
+    /// この読書の画面を、フィードバックのために動画に残しているか (開発者メニューでフィードバックの機能を ON にして始めた読書)。
+    let isRecordingFeedbackVideo: Bool
     /// 「読書を終える」を押した時に呼ぶ操作。
     let endReading: () -> Void
 
@@ -52,7 +54,14 @@ struct ReadingView: View {
                     .font(.subheadline.bold())
                     .foregroundStyle(doquizTextColor)
                 Text(verbatim: "ページが変わるたびに本文だけを残します")
-                Text(verbatim: "画面の画像は保存しません")
+                if isRecordingFeedbackVideo {
+                    // 開発者メニューでフィードバックの機能を ON にした間だけ、取り込んだ画像を保存しない決まりの例外になるため、事実のとおりに出す
+                    // (`documents/DIRECTION.md`「決めたこと」の 2026-12-13 の行)。
+                    Text(verbatim: "フィードバックのために画面を動画で端末に残しています")
+                        .accessibilityIdentifier("reading_feedback_recording_notice")
+                } else {
+                    Text(verbatim: "画面の画像は保存しません")
+                }
                 Text(verbatim: "本文をサーバーに送りません")
             }
             .font(.subheadline)

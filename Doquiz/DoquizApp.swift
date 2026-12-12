@@ -12,6 +12,8 @@ struct DoquizApp: App {
     private let freeReadingStartCount: FreeReadingStartCount
     /// 開発者メニューで保存する、問いを作るモデルの API キーの保存先。
     private let quizModelAPIKeyStore: QuizModelAPIKeyStore
+    /// フィードバックの動画を置くディレクトリ。画面には environment で渡す。
+    private let feedbackRecordingsDirectoryURL: URL
 
     /// 端末内の保存先を開いてアプリを始める。
     ///
@@ -49,6 +51,12 @@ struct DoquizApp: App {
             isStoredInMemoryOnly || isLaunchedAsUnitTestHost(environment: ProcessInfo.processInfo.environment)
             ? makeInMemoryQuizModelAPIKeyStore()
             : makeKeychainQuizModelAPIKeyStore(keychainService: quizModelAPIKeyKeychainService)
+        // UI テストの起動と単体テストの起動では、端末の Application Support に触れず、起動ごとの一時ディレクトリに動画を置く
+        // (UI テストが起動のたびに動画の無い状態から始まり、端末に動画を残さないため。保存データと同じ扱い)。
+        feedbackRecordingsDirectoryURL =
+            isStoredInMemoryOnly || isLaunchedAsUnitTestHost(environment: ProcessInfo.processInfo.environment)
+            ? makeTestLaunchFeedbackRecordingsDirectoryURL()
+            : appFeedbackRecordingsDirectoryURL
         do {
             modelContainer = try makeModelContainer(isStoredInMemoryOnly: isStoredInMemoryOnly)
         } catch {
@@ -79,5 +87,6 @@ struct DoquizApp: App {
             .defaultAppStorage(userDefaults)
             .environment(freeReadingStartCount)
             .environment(quizModelAPIKeyStore)
+            .environment(\.feedbackRecordingsDirectoryURL, feedbackRecordingsDirectoryURL)
     }
 }

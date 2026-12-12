@@ -8,7 +8,7 @@ import SwiftData
 /// - 本の本文でない画面は、ページを足さずに `recordExcludedScreen` に渡す。抽出した本文が本文のページでない時と、直前に足したページと同じページの時は
 ///   `capturedScreenExclusionReason` の理由で除く。doquiz が出ている間の画面は、`capturedImages` に渡す前に `imagesShownOutsideDoquiz` で除く
 /// - 本文の抽出に失敗した画像は、ページを足さずに次の画像へ進む (1 枚の失敗で読書を止めないため)
-/// - 画像は本文の抽出に渡すだけで、ファイルにも保存データにも書かない
+/// - 画像は本文の抽出と `recordCapturedImage` に渡すだけで、この関数はファイルにも保存データにも書かない
 /// - 流れが error で終わった時 (取り込みが途中で止まった時) と、ページの保存に失敗した時は、その error を投げる。それまでに保存できたページは残り、保存できなかったページは残さない
 /// - 呼び出したタスクが取り消された時は `CancellationError` を投げる
 ///
@@ -17,6 +17,8 @@ import SwiftData
 ///   - currentDateTime: 今の日時を返す。ページを足すたびに呼び、取り込んだ日時にする
 ///   - recordExcludedScreen: ページにせずに除いた画面ごとに、除いた順に呼ぶ (品質チェックの報告に、何を除いたかを残すため)
 ///   - pauseAfterEachImage: 画像を 1 枚処理した後、次の画像を受け取るまで待つ時間 (同じページを繰り返し処理しないための間引き)
+///   - recordCapturedImage: 画像を受け取るたびに、本文を抽出する前に、受け取った順に呼ぶ。ページにしなかった画像も渡す
+///     (開発者メニューでフィードバックを ON にした時に、受け取った画面を動画に残し、Mac で同じ画面の並びから問いを作り直すため。`FeedbackVideoRecorder`)
 ///   - keepPageImage: ページを足して保存できた時に、そのページの画像を渡して呼ぶ (開発者メニューで画像の入力を選んだ時に、画像をメモリに持つため。保存データには書かない)
 ///   - save: 保存先への書き込み。ページを足すたびに呼ぶ (アプリは `modelContext.save` を渡す。保存の失敗をテストで起こせるよう引数にしている)
 func saveCapturedPages(
@@ -27,11 +29,13 @@ func saveCapturedPages(
     currentDateTime: () -> Date,
     recordExcludedScreen: (ExcludedCapturedScreen) -> Void,
     pauseAfterEachImage: Duration,
+    recordCapturedImage: (CGImage) -> Void,
     keepPageImage: (CGImage) -> Void,
     save: () throws -> Void
 ) async throws {
     var lastPageText: String?
     for try await capturedImage in capturedImages {
+        recordCapturedImage(capturedImage)
         if let pageText = try await pageTextToAdd(
             image: capturedImage,
             pageTextExtractor: pageTextExtractor,
