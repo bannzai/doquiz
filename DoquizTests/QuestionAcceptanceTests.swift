@@ -468,6 +468,10 @@ import Testing
         ("一。二。三。", 3),
         ("一\n二\n三", 3),
         ("① 一 ② 二", 1),
+        // 英語の問いの文は、空白か文の終わりが続く「.」でも区切り、小数点では区切らない (PR https://github.com/bannzai/doquiz/pull/184 の Codex のレビューで指摘された)
+        ("Why did he leave? He was tired. He needed rest.", 3),
+        ("Why did the price rise 3.5 percent?", 1),
+        ("He left. Why?", 2),
     ])
     func 文の数は括弧の中では区切らない(text: String, sentenceCount: Int) {
         #expect(questionTextSentenceCount(text: text) == sentenceCount)

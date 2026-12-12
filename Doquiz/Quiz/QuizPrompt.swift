@@ -265,17 +265,18 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
 
 /// 答え `answerText` の形だけで、`question` に合っていないと決められるかを返す。決められない時は false (モデルで判定する)。
 ///
-/// 空白を除いて模範の答えと同じ答えは、どの形でも決めない (記号だけの「○」・数字だけの「111」が模範の答えの時に、合っている答えを合っていないとしないため)。
+/// 空白を除いて模範の答えと同じ答えは、どの形でも決めない (句読点だけの「？」・数字だけの「111」が模範の答えの時に、合っている答えを合っていないとしないため)。
 /// 合っていないと決めるのは次の 3 つ。どれも模範の答えと同じ意味になり得ず、端末内のモデルは品質チェックで合っていると判定することがあったため、モデルに頼らずに決める
 /// (数は issue https://github.com/bannzai/doquiz/issues/182 の Pull Request の本文)。
-/// - 空白を除くと、字も数字も無い (空・記号だけ)
+/// - 空白を除くと、字も数字も記号も無い (空・句読点だけの「。。。」「？？？」)。「+」「○」「×」のような記号 (`Character.isSymbol`) は、
+///   模範の答えの「プラス」「正しい」と同じ意味になり得るため、モデルで判定する (PR https://github.com/bannzai/doquiz/pull/184 の Codex のレビューで指摘された)
 /// - 空白を除くと、数字でない同じ 1 文字が 3 回以上並んでいるだけ (「あああああ」「ｗｗｗｗｗ」)。3 回にしたのは、2 文字の答え (「いい」) を合っていないとしないため。
 ///   数字を除くのは、「111」「000」のような数の答えがあり得るため
 /// - 空白を除くと、問いの文と同じ (問いの文をそのまま写した答え)
 func answerFormMismatch(question: Question, answerText: String) -> Bool {
     let comparedAnswerText = answerText.filter { !$0.isWhitespace }
     return comparedAnswerText != question.modelAnswer.filter { !$0.isWhitespace }
-        && (!comparedAnswerText.contains(where: { $0.isLetter || $0.isNumber })
+        && (!comparedAnswerText.contains(where: { $0.isLetter || $0.isNumber || $0.isSymbol })
             || (comparedAnswerText.count >= 3 && Set(comparedAnswerText).count == 1 && !comparedAnswerText.allSatisfy(\.isNumber))
             || comparedAnswerText == question.text.filter { !$0.isWhitespace })
 }

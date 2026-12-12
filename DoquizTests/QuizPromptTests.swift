@@ -261,6 +261,8 @@ import Testing
         ("asdfghjkl", false),
         ("111", false),
         ("０００", false),
+        ("+", false),
+        ("○", false),
     ])
     func 答えの形だけで合っていないと決める(answerText: String, isMismatch: Bool) {
         #expect(
@@ -280,9 +282,12 @@ import Testing
         )
     }
 
-    /// 模範の答えと同じ答えは、記号だけ・同じ 1 文字の並びでも合っていないと決めず、違う記号だけの答えは決める
-    /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、模範の答えが「○」の時に「○」を合っていないとすると指摘された)。
-    @Test(arguments: [("○", "○", false), ("○", "×", true), ("ーーー", "ーーー", false), ("ーーー", "長い", true)])
+    /// 模範の答えと同じ答えは、句読点だけ・同じ 1 文字の並びでも合っていないと決めず、違う句読点だけの答えは決める
+    /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、模範の答えが記号の時に同じ記号の答えを合っていないとすると指摘された)。
+    /// 記号の答え (「+」) は模範の答えと違っても形では決めない (模範の答え「プラス」と同じ意味になり得るため)。
+    @Test(arguments: [
+        ("？", "？", false), ("？", "！", true), ("ーーー", "ーーー", false), ("ーーー", "長い", true), ("プラス", "+", false), ("正しい", "○", false),
+    ])
     func 模範の答えと同じ答えは形で決めない(modelAnswer: String, answerText: String, isMismatch: Bool) {
         #expect(
             answerFormMismatch(

@@ -152,11 +152,12 @@ func containsKana(text: String) -> Bool {
     text.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) }
 }
 
-/// 問いの文 `text` の文の数を返す。文末の記号 (「。」「．」「？」「?」「！」「!」) か改行で区切り、区切りの間に字か数字のある部分を 1 文と数える。
+/// 問いの文 `text` の文の数を返す。文末の記号 (「。」「．」「？」「?」「！」「!」と、空白か文の終わりが続く半角の「.」) か改行で区切り、
+/// 区切りの間に字か数字のある部分を 1 文と数える。半角の「.」は英語の問いの文の文末で、後ろに空白か文の終わりが続く時だけ区切る (「3.5」の小数点で区切らないため)。
 ///
 /// 括弧 (「」・『』・（）・()) の中の文末の記号では区切らない (「「しめた。しめた。」と笑った。」のように会話を引いた 1 文を、3 文と数えないため)。
 func questionTextSentenceCount(text: String) -> Int {
-    text.reduce(into: (sentences: [""], bracketDepth: 0)) { counting, character in
+    text.replacing(#/\.(?=\s|$)/#, with: "。").reduce(into: (sentences: [""], bracketDepth: 0)) { counting, character in
         if "「『（(".contains(character) {
             counting.bracketDepth += 1
         } else if "」』）)".contains(character) {
