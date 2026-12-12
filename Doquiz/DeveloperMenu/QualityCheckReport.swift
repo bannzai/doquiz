@@ -3,7 +3,8 @@
 
     /// 品質チェックの macOS アプリ (`DoquizQualityCheck`) が 1 回の実行で書き出す報告。JSON (`qualityCheckReportJSON`) とテキスト (`qualityCheckReportText`) に書き出す。
     ///
-    /// 見本の録画ごと・問いの作り方 (入力 × モデル) ごとに、録画から問いまでを通しで動かした結果 (`runSampleReadingPipeline`) を並べる。
+    /// 見本の録画ごと・問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに、録画から問いまでを通しで動かした結果 (`runSampleReadingPipeline`) と、
+    /// 判定のモデル × 判定の指示の文の候補ごとに、答えの判定の見本を判定した結果 (`judgementRuns`) を並べる。
     /// JSON は前の回と値を比べるため、テキストは人が表で読むために書き出す。
     ///
     /// 報告の型 (`QualityCheckRun`・`QualityCheckCapturedPage`・`QualityCheckQuestion`) を通しの結果 (`SampleReadingPipelineResult`) と

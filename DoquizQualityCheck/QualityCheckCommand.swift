@@ -6,9 +6,10 @@
 
     /// 品質チェックのコマンドを動かし、プロセスの終了コードを返す。
     ///
-    /// 問いの作り方 (入力 × モデル) ごとに、その中で見本の録画 (`sampleReadingRecordings`) ごとに `runSampleReadingPipeline` を動かし (PCC を全部の録画の最後にするため)、
+    /// 問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに、その中で見本の録画 (`sampleReadingRecordings`) ごとに `runSampleReadingPipeline` を動かし (PCC を全部の録画の最後にするため)、
     /// 作った問いを採点役のモデル (`options.graderModel`。偽のモデルの時は採点しない) で採点して、組み合わせが 1 つ終わるたびに
     /// `report.json` と `report.txt` を書き直す (途中でプロセスが落ちても、それまでの結果を残すため)。
+    /// 録画を動かすのは `options.runsRecordings` の時だけで、`options.runsJudgementSamples` の時は録画の後に、判定の組み合わせごとに答えの判定の見本を判定して同じく書き直す。
     /// 使えない組み合わせは動かさずに理由を書く。OpenAI と Gemini の API キーは環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読み
     /// (無い時は「API キーが保存されていない」で飛ばす)、値を報告にも出力にも書かない。
     /// 冪等ではない: モデルの出力と所要時間は呼ぶたびに変わり、報告を上書きする。

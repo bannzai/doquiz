@@ -91,7 +91,7 @@
             return []
         }
         let answerCaseNames: [String] = JudgementSampleAnswerCase.allCases.map(\.rawValue)
-        let headerLines: [String] = [
+        return ([
             "",
             "## 答えの判定の見本",
             "",
@@ -99,32 +99,30 @@
             "",
             "| モデル | 判定の指示の文 | 状態 | 全部 | owner の画像の問い | 失敗 | 秒数 | " + answerCaseNames.joined(separator: " | ") + " |",
             "| --- | --- | --- | --- | --- | --- | --- | " + answerCaseNames.map { _ in "---" }.joined(separator: " | ") + " |",
-        ]
-        let summaryLines: [String] = judgementRuns.map(qualityCheckJudgementSummaryLine(judgementRun:))
-        let detailLines: [String] = judgementRuns.filter { $0.status != .skipped }.flatMap(qualityCheckJudgementDetailLines(judgementRun:))
-        return headerLines + summaryLines + detailLines
+        ] as [String])
+            + judgementRuns.map(qualityCheckJudgementSummaryLine(judgementRun:))
+            + judgementRuns.filter { $0.status != .skipped }.flatMap(qualityCheckJudgementDetailLines(judgementRun:))
     }
 
     /// 判定の組み合わせ `judgementRun` の、報告の要約の表の 1 行を返す。
     private func qualityCheckJudgementSummaryLine(judgementRun: QualityCheckJudgementRun) -> String {
-        let ownerReportedSampleResults = judgementRun.sampleResults.filter { $0.sampleID.hasPrefix(ownerReportedJudgementSampleQuestionID + "/") }
-        let errorCount: Int = judgementRun.sampleResults.map(\.judgementErrors.count).reduce(0, +)
-        // 飛ばした組み合わせの秒数は「-」にする (値が無い欄を 0 と読み違えないため)
-        let secondsText: String = judgementRun.judgingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-"
-        let answerCaseTexts: [String] = JudgementSampleAnswerCase.allCases.map { answerCase in
-            qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults.filter { $0.answerCase == answerCase })
-        }
-        let cellTexts: [String] =
-            [
+        "| "
+            + (([
                 judgementRun.judgementModel,
                 judgementRun.judgementPromptCandidate.rawValue,
                 judgementRun.status.rawValue,
                 qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults),
-                qualityCheckJudgementCountText(sampleResults: ownerReportedSampleResults),
-                "\(errorCount)",
-                secondsText,
-            ] + answerCaseTexts
-        return "| " + cellTexts.joined(separator: " | ") + " |"
+                qualityCheckJudgementCountText(
+                    sampleResults: judgementRun.sampleResults.filter { $0.sampleID.hasPrefix(ownerReportedJudgementSampleQuestionID + "/") }
+                ),
+                String(judgementRun.sampleResults.map(\.judgementErrors.count).reduce(0, +)),
+                // 飛ばした組み合わせの秒数は「-」にする (値が無い欄を 0 と読み違えないため)
+                judgementRun.judgingSeconds.map { qualityCheckNumberText(number: $0) } ?? "-",
+            ] as [String])
+                + JudgementSampleAnswerCase.allCases.map { answerCase in
+                    qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults.filter { $0.answerCase == answerCase })
+                })
+            .joined(separator: " | ") + " |"
     }
 
     /// 判定の組み合わせ `judgementRun` の、場合 × 問いの種類 × 問いの文の長さの表と、期待どおりでない回があった見本の一覧の行を返す。
