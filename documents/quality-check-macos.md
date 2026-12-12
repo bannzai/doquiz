@@ -173,6 +173,37 @@ DoquizQualityCheck --corpus QualityCheckCorpus --corpus-reading-limit 20 --quest
 - bannzai-mbp-3 では、上の「bannzai-mbp-3 で本物のモデルで動かす」の `remote-mac run` の最後の行を、`tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck --corpus QualityCheckCorpus --corpus-reading-limit <回数> --output tmp/quality-check-corpus --commit "$(git rev-parse HEAD)"` に置き換える。`remote-mac run` は 2 時間で止まるため、`--corpus-reading-limit` を増やしながら同じ出力先で何回かに分けて動かす。結果は `scp bannzai-mbp-3:<worktree>/tmp/quality-check-corpus/corpus-attempts.jsonl tmp/` で手元に取り出す
 - CI (`quality-check-macos` の job) は偽のモデルで 6 回の読書だけを動かし、表が出ることと、動かし直しても結果が増えないことを確かめる
 
+### 問いを読んで良し悪しを付ける
+
+利用者に出る問いのうち悪い問いの割合は、アプリの検査 (`Doquiz/Quiz/QuestionAcceptance.swift` の `questionRejectionReason`) と別に、問いを人か agent が読んで数える。問いを作ったモデルにも、外部の LLM の API にも付けさせない (端末内のモデルの採点は良し悪しを分けられなかった。外部の API は呼ぶ回数を増やさない。issue 186)。
+
+```sh
+# 利用者に出る問いから、種類ごとに 80 問ずつ (足りない種類は全部) を選び、読む人に渡す batch-NN.jsonl と、伏せた値を引く key.jsonl を書く
+python3 scripts/quality-check-question-review.py sample tmp/corpus-attempts.jsonl QualityCheckReviews/<名前> --seed <名前>
+# 読む人が書いた labels-NN.jsonl を確かめ、種類ごと・類型ごとの悪い問いの割合の表を出す
+python3 scripts/quality-check-question-review.py summarize tmp/corpus-attempts.jsonl QualityCheckReviews/<名前>
+```
+
+- 読む人には、`batch-NN.jsonl` と下の類型の定義だけを渡す。どの指示の文の候補・どの版・どの本文が作った問いかは伏せる (`key.jsonl` は読む人に渡さない)。agent に読ませる時は、問いを作った・検査を直したセッションと別の、新しい agent (会話を引き継がないもの) に batch ごとに渡す
+- 読む人は、問い 1 問ごとに `labels-NN.jsonl` に `{"id": "q001", "verdict": "good" か "bad", "categories": [類型の ID], "note": "悪い時の理由 1 文"}` を 1 行で書く。悪い問いには類型を 1 つ以上付け、良い問いには付けない
+- 読む時に見るのは、問いの種類・問いの文・選択肢・模範の答え・根拠の引用と、モデルに渡した本文 (今回の読書の本文と、前の読書の本文の今回に近い側 1000 文字)。根拠の引用が渡した本文にあることはアプリの検査が確かめている
+- 全体の割合は、種類ごとの割合を利用者に出る問いの種類ごとの数で重み付けして求める (種類ごとに同じ数を選ぶため)
+- 読んだ結果 (`batch-NN.jsonl`・`labels-NN.jsonl`・`key.jsonl`) は `QualityCheckReviews/<名前>/` に置き、次に指示の文や検査を変えた時に同じ形の問いを探せるようにする
+
+悪い問いの類型 (ID と定義)。問いの種類の答え方は、四択 (`comprehension`) は 4 つから 1 つ選ぶ、要約の正誤 (`summaryTrueFalse`) は文が本文に合うかを「正しい」「誤り」で答える、穴埋め (`fillInTheBlank`) は空欄に入る 1 語を書く、記述 (`written`) は文で答える。
+
+| ID | 類型 | 当てはまる問い |
+| --- | --- | --- |
+| `answerFormMismatch` | 答えの形で答えられない | 問いの文が、その種類の答え方で答えられる形でない。要約の正誤の文が答えを書く・挙げるよう頼む (例: 「…をすべて挙げてください。」に「正しい」「誤り」で答える)、要約の正誤の文が疑問文で何が正しいかが決まらない、四択の問いの文と選択肢が噛み合わない、穴埋めの空欄に 1 語で入らない |
+| `unclearQuestion` | 何を聞いているか分からない | 本文を読んだ人でも、何を答えればよいかが決まらない。指す先の無い「この」「それ」、本文に書かれていない前提、壊れた文 |
+| `answerNotInText` | 本文に答えが無い | 渡した本文から答えを決められない。本文に無い知識・推測が要る |
+| `wrongModelAnswer` | 模範の答えが誤り | 本文に照らすと、模範の答え (要約の正誤では「正しい」「誤り」の別) が誤っている |
+| `multipleCorrectAnswers` | 正解が 2 つ以上ある | 四択で模範の答えのほかにも本文に合う選択肢がある。穴埋めで模範の答えのほかの語も同じく本文に合う |
+| `copiedText` | 本文をほぼ写しただけ | 要約の正誤の文・四択の正解の選択肢・記述の模範の答えが、本文の長い文 (おおむね 40 文字以上) をほぼそのまま写していて、要点をつかめたかを確かめていない (例: 要約の正誤の「犍陀多の無慈悲な心が、元の地獄へ落ちてしまったのは、…」。Pull Request 184 の「やらないこと」の形) |
+| `answerableWithoutReading` | 本文を読まずに答えられる | 一般の知識だけで答えが決まる。正解の選択肢だけが目立つ。問いの文に答えが書いてある |
+| `trivialDetail` | 理解と関係の無い細部を聞く | 図表の番号・出典・注・書誌・数値の桁など、本文の理解を確かめない所を聞く |
+| `other` | そのほか | 上のどれにも当たらない悪い問い (`note` に理由を書く) |
+
 ### 本文を集め直す
 
 `QualityCheckCorpus/` は `scripts/collect-quality-check-corpus.py` が言語モデルを通さずに決まった規則で書く (規則と数はスクリプトの定数とヘッダーが正。テストは `scripts/test_collect_quality_check_corpus.py`)。青空文庫の作品の一覧の CSV から、著作権の切れた新字新仮名の作品を、評論・実用・講演・随筆・記録を半分以上にして、著者ごとに 2 作品まで選ぶ。1 つの本文は 12000 文字までにする。本文はリポジトリに置き、配るアプリには入れない (同じ本文で前後を比べるため・bannzai-mbp-3 が取得し直さなくて済むため)。
