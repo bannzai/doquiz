@@ -44,9 +44,10 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
 /// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
 /// - 四択・要約の正誤・記述で、問いの文が回りくどい (`questionTextVerbose`。基準は `isVerboseQuestionText`。穴埋めは本文の 1 文を写す形と決まっているため確かめない)
-/// - 四択・記述で、問いの文が問いの形でない (`questionTextNotQuestion`。基準は `isQuestionSentence`。2026-12-10 の品質チェックで、端末内のモデルが
+/// - 四択・記述で、仮名を含む (`containsKana`) 問いの文が問いの形でない (`questionTextNotQuestion`。基準は `isQuestionSentence`。2026-12-10 の品質チェックで、端末内のモデルが
 ///   「罪人は蜘蛛の糸を細く光っている糸で登る。」のような本文の言い換えの平叙文を四択の問いの文に返し、何を聞かれているか読み手に分からないことを観測した。
-///   owner の指摘「質問文が回りくどすぎる」(issue https://github.com/bannzai/doquiz/issues/183 の作業中のセッション))
+///   owner の指摘「質問文が回りくどすぎる」(issue https://github.com/bannzai/doquiz/issues/183 の作業中のセッション)。
+///   問いの形の文末は日本語の文末だけを並べているため、仮名を含まない問いの文 (英語の本から作った「Explain why …」など) には当てない)
 /// - 穴埋めでない問いの文に空欄がある (`questionTextHasBlankOutsideFillInTheBlank`)。穴埋めでない問いでは、空欄に何を入れるかを答える形にならず、
 ///   読み手が何を聞かれているか分からないため (2026-12-10 の品質チェックで「なぜ大森教授は私に、＿＿について失礼な事を云ったのか。」を観測した)
 /// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
@@ -85,7 +86,7 @@ func questionRejectionReason(
     guard question.kind == .fillInTheBlank || !question.text.contains(fillInTheBlankBlankPattern()) else {
         return .questionTextHasBlankOutsideFillInTheBlank
     }
-    guard ![.comprehension, .written].contains(question.kind) || isQuestionSentence(text: question.text) else {
+    guard ![.comprehension, .written].contains(question.kind) || !containsKana(text: question.text) || isQuestionSentence(text: question.text) else {
         return .questionTextNotQuestion
     }
     switch question.kind {
@@ -137,10 +138,18 @@ let verboseQuestionTextSentenceLimit = 2
 let verboseQuestionTextCharacterLimit = 80
 
 /// 問いの文 `text` が回りくどいか (文の数 `questionTextSentenceCount` が `verboseQuestionTextSentenceLimit` より多いか、
-/// 空白と改行を除いた文字の数が `verboseQuestionTextCharacterLimit` より多いか) を返す。
+/// 仮名を含む (`containsKana`) 時に空白と改行を除いた文字の数が `verboseQuestionTextCharacterLimit` より多いか) を返す。
+///
+/// 文字の数は仮名を含む問いの文だけで見る。`verboseQuestionTextCharacterLimit` は日本語の問いの文の実測から決めた数で、
+/// 英語の問いの文は普通の長さの 1 文 (16 語ほど) でも空白を除いて 80 文字を超えるため (`documents/DIRECTION.md` の 2026-12-10 の行)。
 func isVerboseQuestionText(text: String) -> Bool {
     questionTextSentenceCount(text: text) > verboseQuestionTextSentenceLimit
-        || text.filter { !$0.isWhitespace }.count > verboseQuestionTextCharacterLimit
+        || (containsKana(text: text) && text.filter { !$0.isWhitespace }.count > verboseQuestionTextCharacterLimit)
+}
+
+/// `text` が平仮名か片仮名 (Unicode の U+3040〜U+30FF) を 1 字でも含むかを返す。日本語の問いの文で決めた基準 (文字の数・問いの形の文末) を当てるかの見分けに使う。
+func containsKana(text: String) -> Bool {
+    text.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) }
 }
 
 /// 問いの文 `text` の文の数を返す。文末の記号 (「。」「．」「？」「?」「！」「!」) か改行で区切り、区切りの間に字か数字のある部分を 1 文と数える。

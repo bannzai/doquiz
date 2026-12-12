@@ -481,6 +481,32 @@ import Testing
         #expect(isVerboseQuestionText(text: "一。二。三。"))
     }
 
+    /// 英語の本から作った問いの文は、文字の数と問いの形の文末で捨てず、文の数だけで回りくどいかを見る。
+    /// 1 つ目は 16 語で空白を除いて 84 文字の 1 文 (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、日本語の 80 文字の基準で捨てられると指摘された)。
+    @Test(arguments: [
+        (QuestionKind.written, "What does the author say about the relationship between learning and social status in this passage?"),
+        (.written, "Explain why the narrator stopped reading."),
+        (.comprehension, "Which word describes the narrator best?"),
+    ])
+    func 英語の問いの文は文字の数と日本語の文末で捨てない(kind: QuestionKind, text: String) {
+        #expect(!isVerboseQuestionText(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: kind, text: text), selectedQuestionKinds: [kind]) == nil)
+    }
+
+    /// 英語の問いの文でも、文が 3 つ以上あれば回りくどいとして捨て、仮名を含む 81 文字の問いの文は今までどおり捨てる。
+    @Test func 英語の問いの文も文が3つ以上なら捨てられる() {
+        let text = "Why did he stop? What did he see? How did he feel?"
+        #expect(isVerboseQuestionText(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: .written, text: text), selectedQuestionKinds: [.written]) == .questionTextVerbose)
+        #expect(isVerboseQuestionText(text: "Why " + String(repeating: "あ", count: 78)))
+    }
+
+    /// 仮名を含む問いの文だけを日本語の問いの文と見なす (漢字だけ・英字だけの文は含まない)。
+    @Test(arguments: [("何か。", true), ("カタカナ", true), ("漢字", false), ("What is it?", false), ("", false)])
+    func 仮名を含むかを見分ける(text: String, containsKanaText: Bool) {
+        #expect(containsKana(text: text) == containsKanaText)
+    }
+
     /// 疑問文と、答えを求める文末 (「なさい」「ください」「せよ」「えよ」「べ」) の文は問いの形とし、本文を写した平叙文は問いの形としない。
     /// 平叙文の側は、品質チェックで端末内のモデルが四択と記述の問いの文に返した文 (2026-12-10 の run3)。
     @Test(arguments: [
