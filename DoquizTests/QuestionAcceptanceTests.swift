@@ -430,6 +430,7 @@ import Testing
     @Test(arguments: [QuestionKind.written, .comprehension, .summaryTrueFalse])
     func ownerの画像の問いの文は回りくどいとして捨てられる(kind: QuestionKind) {
         #expect(isVerboseQuestionText(text: ownerReportedVerboseQuestionText))
+        #expect(questionTextSentenceCount(text: ownerReportedVerboseQuestionText) == 3)
         #expect(rejectionReason(question: makeQuestion(kind: kind, text: ownerReportedVerboseQuestionText), selectedQuestionKinds: [kind]) == .questionTextVerbose)
     }
 
@@ -521,7 +522,7 @@ import Testing
         #expect(containsKana(text: text) == containsKanaText)
     }
 
-    /// 疑問文と、答えを求める文末 (「なさい」「ください」「せよ」「えよ」「べ」) の文は問いの形とし、本文を写した平叙文は問いの形としない。
+    /// 疑問文と、答えを求める文末 (「なさい」「ください」「下さい」「せよ」「えよ」「げよ」「べ」「でしょう」) の文は問いの形とし、本文を写した平叙文は問いの形としない。
     /// 平叙文の側は、品質チェックで端末内のモデルが四択と記述の問いの文に返した文 (2026-12-10 の run3)。
     @Test(arguments: [
         ("極楽はどの時間帯だったか。", true),
@@ -531,10 +532,17 @@ import Testing
         ("地理学とは何かを述べよ。", true),
         ("学問の大切さを本文に沿って答えよ。", true),
         ("正しいものを選べ。", true),
+        ("場面を説明して下さい。", true),
+        ("理由を挙げよ。", true),
+        ("この場面で起きたことは何でしょう。", true),
         ("罪人は蜘蛛の糸を細く光っている糸で登る。", false),
         ("日本の政風は、外は万国の公法をもって外国に交わり、内は人民に自由独立の趣旨を示した。", false),
         ("海は穏やか。", false),
         ("問いを並べ替えた。", false),
+        // 足した文末に似ているが答えを求めない文 (「下さい」を含むが文末でない・「げ」で終わる・「でしょ」で止まる)
+        ("下さいと言った。", false),
+        ("彼は顔を上げ。", false),
+        ("雨でしょ。", false),
     ])
     func 問いの形は疑問文か答えを求める文末で見分ける(text: String, isQuestion: Bool) {
         #expect(isQuestionSentence(text: text) == isQuestion)

@@ -44,12 +44,12 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
 /// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
 /// - 四択・要約の正誤・記述で、問いの文が回りくどい (`questionTextVerbose`。基準は `isVerboseQuestionText`。穴埋めは本文の 1 文を写す形と決まっているため確かめない)
+/// - 穴埋めでない問いの文に空欄がある (`questionTextHasBlankOutsideFillInTheBlank`)。穴埋めでない問いでは、空欄に何を入れるかを答える形にならず、
+///   読み手が何を聞かれているか分からないため (2026-12-10 の品質チェックで「なぜ大森教授は私に、＿＿について失礼な事を云ったのか。」を観測した)
 /// - 四択・記述で、仮名を含む (`containsKana`) 問いの文が問いの形でない (`questionTextNotQuestion`。基準は `isQuestionSentence`。2026-12-10 の品質チェックで、端末内のモデルが
 ///   「罪人は蜘蛛の糸を細く光っている糸で登る。」のような本文の言い換えの平叙文を四択の問いの文に返し、何を聞かれているか読み手に分からないことを観測した。
 ///   owner の指摘「質問文が回りくどすぎる」(issue https://github.com/bannzai/doquiz/issues/183 の作業中のセッション)。
 ///   問いの形の文末は日本語の文末だけを並べているため、仮名を含まない問いの文 (英語の本から作った「Explain why …」など) には当てない)
-/// - 穴埋めでない問いの文に空欄がある (`questionTextHasBlankOutsideFillInTheBlank`)。穴埋めでない問いでは、空欄に何を入れるかを答える形にならず、
-///   読み手が何を聞かれているか分からないため (2026-12-10 の品質チェックで「なぜ大森教授は私に、＿＿について失礼な事を云ったのか。」を観測した)
 /// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
 ///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
 /// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
@@ -228,7 +228,8 @@ private func sentenceWithoutTrailingPeriods(text: String) -> String {
 
 /// 疑問文でなくても問いの形と見なす、答えを求める文末。「…を説明しなさい」「…を書いてください」「…を選べ」の形の問いを、問いの形でないとして捨てないため。
 /// 「ください」は、偽の問いを返すエンジン (`PageQuotingQuizEngine`) の「…を書いてください」の形も含む。
-private let questionRequestEndings = ["なさい", "ください", "せよ", "えよ", "べよ", "べ"]
+/// 漢字の「下さい」・「…を挙げよ」・「…は何でしょう」は、PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで、問いなのに捨てられると指摘された形。
+private let questionRequestEndings = ["なさい", "ください", "下さい", "せよ", "えよ", "げよ", "べよ", "べ", "でしょう"]
 
 /// `text` が問いの形か (疑問文 `isInterrogativeSentence` か、末尾の空白・句点・閉じ括弧を除いた文が `questionRequestEndings` のどれかで終わるか) を返す。
 func isQuestionSentence(text: String) -> Bool {
