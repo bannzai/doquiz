@@ -290,7 +290,7 @@ import Testing
     }
 
     /// 要約の正誤の問いの文が、答えを書くよう頼む文なら捨てられる。1 つ目は owner が 2026-12-12 に実機で観測した問いの文 (issue https://github.com/bannzai/doquiz/issues/185 )。
-    /// 2 つ目から、頼む文末 (`summaryAnswerRequestEndings`) の 1 つずつと、文の全体を「」『』で囲んだ形・前後に空白のある形。
+    /// 2 つ目から、頼む文末 (`summaryAnswerRequestEndings`) の 1 つずつと、文の全体を「」『』で囲んだ形・前後に空白のある形・感嘆符で終わる形。
     @Test(arguments: [
         "本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。",
         "灯台守が毎朝することを説明しなさい。",
@@ -307,6 +307,8 @@ import Testing
         "「霧笛を鳴らす理由を書いてください。」",
         "『灯台守の仕事を説明しなさい』",
         " 霧笛を鳴らす理由を書いてください。 \n",
+        "霧笛を鳴らす理由を書いてください！",
+        "灯台守の仕事を説明しなさい!",
     ])
     func 答えを書くよう頼む文の要約の正誤は捨てられる(text: String) {
         #expect(isAnswerRequestSentence(text: text))

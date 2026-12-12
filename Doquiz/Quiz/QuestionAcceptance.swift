@@ -244,10 +244,10 @@ private func sentenceWithoutTrailingPeriods(text: String) -> String {
     String(text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed())
 }
 
-/// `text` の先頭の空白・改行と、末尾の空白・改行・句点 (「。」「．」「.」) を除いた文を返す。閉じ括弧は残す
+/// `text` の先頭の空白・改行と、末尾の空白・改行・句点 (「。」「．」「.」)・感嘆符 (「！」「!」) を除いた文を返す。閉じ括弧は残す
 /// (`isAnswerRequestSentence` が、文の全体を囲む括弧と、括弧で引いた言葉で終わる文を見分けるため)。
 private func sentenceWithoutTrailingPeriodsKeepingBrackets(text: String) -> String {
-    String(text.drop(while: \.isWhitespace).reversed().drop { $0.isWhitespace || "。．.".contains($0) }.reversed())
+    String(text.drop(while: \.isWhitespace).reversed().drop { $0.isWhitespace || "。．.！!".contains($0) }.reversed())
 }
 
 /// 疑問文でなくても問いの形と見なす、答えを求める文末。「…を説明しなさい」「…を書いてください」「…を選べ」の形の問いを、問いの形でないとして捨てないため。
@@ -261,7 +261,7 @@ private let questionRequestEndings = ["なさい", "ください", "下さい", 
 /// (基準は `documents/DIRECTION.md` の「決めたこと」の 2026-12-13 の行。issue https://github.com/bannzai/doquiz/issues/185 )。
 private let summaryAnswerRequestEndings = questionRequestEndings.filter { !["でしょう", "べ"].contains($0) }
 
-/// `text` が答えを書くよう頼む文か (両端の空白・改行と末尾の句点を除き、文の全体を囲む「」か『』の 1 組を除いた文が `summaryAnswerRequestEndings` のどれかで終わるか) を返す。
+/// `text` が答えを書くよう頼む文か (両端の空白・改行と末尾の句点・感嘆符を除き、文の全体を囲む「」か『』の 1 組を除いた文が `summaryAnswerRequestEndings` のどれかで終わるか) を返す。
 /// 要約の正誤の問いの文から、「正しい」「誤り」で答えられない文を見分けるのに使う。
 ///
 /// 文の全体を囲む括弧だけを除くのは、端末内のモデルが文の全体を「」で囲んで返すことがあるため (issue https://github.com/bannzai/doquiz/issues/131 )。
