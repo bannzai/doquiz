@@ -261,16 +261,36 @@ private let questionRequestEndings = ["なさい", "ください", "下さい", 
 /// (基準は `documents/DIRECTION.md` の「決めたこと」の 2026-12-13 の行。issue https://github.com/bannzai/doquiz/issues/185 )。
 private let summaryAnswerRequestEndings = questionRequestEndings.filter { !["でしょう", "べ"].contains($0) }
 
-/// `text` が答えを書くよう頼む文か (両端の空白・改行と末尾の句点・感嘆符を除き、文の全体を囲む「」か『』の 1 組を除いた文が `summaryAnswerRequestEndings` のどれかで終わるか) を返す。
+/// `text` が答えを書くよう頼む文か (両端の空白・改行と末尾の句点・感嘆符を除き、文の全体を囲む「」か『』の 1 組 (`sentenceWithoutEnclosingBracketPair`) を除いた文が `summaryAnswerRequestEndings` のどれかで終わるか) を返す。
 /// 要約の正誤の問いの文から、「正しい」「誤り」で答えられない文を見分けるのに使う。
 ///
 /// 文の全体を囲む括弧だけを除くのは、端末内のモデルが文の全体を「」で囲んで返すことがあるため (issue https://github.com/bannzai/doquiz/issues/131 )。
 /// 文の途中で開いた括弧の閉じ括弧は除かない (「先生の口癖は「よく考えなさい」。」のように、頼む言葉を引いて終わる平叙文を捨てないため)。
 func isAnswerRequestSentence(text: String) -> Bool {
-    let textWithoutEnclosingBrackets = sentenceWithoutTrailingPeriodsKeepingBrackets(
-        text: evidenceQuoteWithoutEnclosingBrackets(evidenceQuote: sentenceWithoutTrailingPeriodsKeepingBrackets(text: text))
-    )
-    return summaryAnswerRequestEndings.contains { textWithoutEnclosingBrackets.hasSuffix($0) }
+    summaryAnswerRequestEndings.contains(where: sentenceWithoutTrailingPeriodsKeepingBrackets(
+        text: sentenceWithoutEnclosingBracketPair(text: sentenceWithoutTrailingPeriodsKeepingBrackets(text: text))
+    ).hasSuffix)
+}
+
+/// `text` の先頭の開き括弧 (`evidenceQuoteEnclosingBrackets` のどれか) に対応する閉じ括弧が末尾の字の時は、その 1 組を除いた文を、そうでない時はそのまま返す。
+/// 先頭と末尾の字が括弧かだけで決めないのは、「「蜘蛛の糸」の御釈迦様の口癖は「よく考えなさい」」のように、先頭の括弧が文の途中で閉じ、
+/// 末尾の括弧が別の引用を閉じる文を、全体を囲む括弧と見なさないため (PR https://github.com/bannzai/doquiz/pull/188 の観点レビューで指摘された)。
+private func sentenceWithoutEnclosingBracketPair(text: String) -> String {
+    guard let bracket = evidenceQuoteEnclosingBrackets.first(where: { $0.opening == text.first }) else {
+        return text
+    }
+    var depth = 0
+    for index in text.indices {
+        if text[index] == bracket.opening {
+            depth += 1
+        } else if text[index] == bracket.closing {
+            depth -= 1
+        }
+        if depth == 0 {
+            return text.index(after: index) == text.endIndex ? String(text.dropFirst().dropLast()) : text
+        }
+    }
+    return text
 }
 
 /// `text` が問いの形か (末尾の空白・句点・閉じ括弧を除いた文が、`interrogativeSentenceEndings` のどれかで終わり「かどうか」で終わらないか、
