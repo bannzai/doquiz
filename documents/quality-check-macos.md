@@ -159,6 +159,24 @@ DoquizQualityCheck --models onDevice --skip-recordings --judgement-prompt-candid
 - 報告の「答えの判定の見本」の表は、「期待どおりだった回数 / モデルが判定した回数」。モデルが判定を返せなかった回は、判定した回数に入れず「失敗」の欄に数える。安全の検査に当たって別の候補で判定し直した回 (`Doquiz/Quiz/FoundationModelsQuizEngine.swift` の `judgeFallingBackOnGuardrailViolation`) は、配るビルドと同じく判定し直した結果を判定した回数に数え、判定し直しも当たった時だけ「失敗」に数える。owner が実機で見た問い (`ownerReportedJudgementSampleQuestionID`) の見本だけの回数も別の欄に出す
 - 回りくどいとして捨てた問い (検査で捨てた穴埋めでない問いのうち、捨てた理由によらず `Doquiz/Quiz/QuestionAcceptance.swift` の `isVerboseQuestionText` に当たる問い) の数は、「合格の基準に対する結果」の表の「回りくどいとして捨てた問い」に、問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに出る
 
+## 実機から送られたフィードバックから問いを作り直す
+
+owner が実機の doquiz (開発用か TestFlight のビルド) で、開発者メニューの「フィードバック」をオンにして読み、おかしな問いのクイズの画面か履歴の読書の画面で「フィードバック」を押すと、`doquiz-feedback-<日時>.zip` ができて共有シートが開く。zip の中は 1 つのディレクトリで、`feedback.json` (メモ・アプリの版とビルド番号・OS の版・問いと判定の指示の文の候補・本の出題の設定・取り込みで抽出した本文・全部の問いと答えと判定・押した問いの番号。形は `Doquiz/Feedback/Feedback.swift` の `Feedback`) と、読書中に取り込んだ画面の動画 `reading.mp4` (残っている時だけ) が入る。
+
+- 受け取った zip は、作業する Mac のリポジトリの `tmp/feedback/` に置く (`tmp/` は git 管理外)。本のページが写るため、リポジトリ・issue・Pull Request に置かず、テストの材料にもしない
+- 品質チェックのアプリに `--feedback` で zip (か、展開したディレクトリ) を渡すと、動画から本文を抽出し直し、選んだ問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに問いを作り直して、フィードバックに入っていた本文・問いと並べた報告を `--output` のディレクトリの `feedback-report.json` と `feedback-report.txt` に書く。見本の録画と判定の見本は動かさない。zip は `--output` のディレクトリの `feedback/` に展開する
+- 本文はページごとに、作り直した本文とフィードバックの本文を並べ、同じか違うかを出す (取り込みの間隔や画面の切り替わりで、ページの区切りがずれることがある)
+- 動画が無いフィードバック (動画を消した後の読書から送った時) は、問いを作り直さず、どの組み合わせも理由を書いて飛ばす
+
+```sh
+mkdir -p tmp/feedback
+mv ~/Downloads/doquiz-feedback-*.zip tmp/feedback/
+# 端末内のモデルで、フィードバックを送った時と同じ指示の文の候補で作り直す (候補の名前は feedback.json の questionPromptCandidate)
+DoquizQualityCheck --models onDevice --inputs pageText --question-prompt-candidates original --feedback tmp/feedback/doquiz-feedback-20261213-073500.zip --output tmp/feedback-replay
+```
+
+bannzai-mbp-3 で動かす時は、push 済みのブランチを上の「bannzai-mbp-3 で本物のモデルで動かす」のとおりに渡し、zip は push せずに `scp tmp/feedback/<zip> bannzai-mbp-3:<worktree>/tmp/feedback/` で向こうの worktree (`remote-mac sync bannzai/doquiz <ブランチか commit>` が出す) に置いてから、`remote-mac run` の最後の行を上のコマンドに置き換えて動かす。
+
 ## 偽のモデルで動かす (CI と同じ)
 
 ```sh
