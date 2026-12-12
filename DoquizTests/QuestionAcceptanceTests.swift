@@ -535,6 +535,9 @@ import Testing
         ("場面を説明して下さい。", true),
         ("理由を挙げよ。", true),
         ("この場面で起きたことは何でしょう。", true),
+        ("理由を書け。", true),
+        ("要点を示せ。", true),
+        ("理由を答えろ。", true),
         ("罪人は蜘蛛の糸を細く光っている糸で登る。", false),
         ("日本の政風は、外は万国の公法をもって外国に交わり、内は人民に自由独立の趣旨を示した。", false),
         ("海は穏やか。", false),
@@ -543,6 +546,8 @@ import Testing
         ("下さいと言った。", false),
         ("彼は顔を上げ。", false),
         ("雨でしょ。", false),
+        ("手紙が書けた。", false),
+        ("答えを示せない。", false),
     ])
     func 問いの形は疑問文か答えを求める文末で見分ける(text: String, isQuestion: Bool) {
         #expect(isQuestionSentence(text: text) == isQuestion)
@@ -565,5 +570,10 @@ import Testing
         }
         #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "頭のいい学者は＿＿という理由で仕事をやめることが多い。"), selectedQuestionKinds: [.summaryTrueFalse]) == .questionTextHasBlankOutsideFillInTheBlank)
         #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+    }
+
+    /// 穴埋めでない問いの文の半角の「__」は空欄と見なさない (プログラミングの本の識別子を含む問いを捨てないため。PR https://github.com/bannzai/doquiz/pull/184 のレビューで指摘された)。
+    @Test func 穴埋めでない問いの文の半角の下線は空欄と見なさない() {
+        #expect(rejectionReason(question: makeQuestion(kind: .written, text: "What does the __init__ method do?"), selectedQuestionKinds: [.written]) == nil)
     }
 }

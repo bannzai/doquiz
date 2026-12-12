@@ -10,6 +10,7 @@ struct QualityCheckJudgementTests {
         /// 次から返す結果。true と false は判定、nil は失敗。
         private var outcomes: [Bool?]
 
+        /// `outcomes` を先頭から順に返す判定を作る。actor には memberwise initializer が作られないため手書きする。
         init(outcomes: [Bool?]) {
             self.outcomes = outcomes
         }

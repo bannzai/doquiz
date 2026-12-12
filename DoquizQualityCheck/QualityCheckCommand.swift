@@ -161,8 +161,10 @@
         let judgementModelName: String
         /// 答えを判定するモデルへの指示の文の候補。
         let judgementPromptCandidate: JudgementPromptCandidate
-        /// モデルが使えない時の理由。使える時は nil。
-        let unavailableReason: String?
+        /// モデルが使えるかを確かめ、使えない時の理由を返す。使える時は nil。組み合わせを動かす直前に呼ぶ
+        /// (モデルが使えるかを聞くだけで PCC のモデルを作るため、PCC を聞くのを PCC の番まで遅らせ、それより前の組み合わせの報告を先に書き出す。
+        /// 問いを作る組み合わせの `QualityCheckCombination.checkAvailabilityAndMakeQuizEngineMaker` と同じ理由)。
+        let checkUnavailableReason: () -> String?
         /// 判定に使う生成器。アプリの判定と同じ `QuizEngine.judgeWithModel` を呼ぶため、アプリと同じ生成器を使う。
         let quizEngine: any QuizEngine
     }
@@ -177,7 +179,7 @@
                 QualityCheckJudgementCombination(
                     judgementModelName: qualityCheckFakeModelName,
                     judgementPromptCandidate: releasedJudgementPromptCandidate,
-                    unavailableReason: nil,
+                    checkUnavailableReason: { nil },
                     quizEngine: PageQuotingQuizEngine()
                 )
             ]
@@ -187,12 +189,14 @@
                 QualityCheckJudgementCombination(
                     judgementModelName: quizGenerationModel.rawValue,
                     judgementPromptCandidate: judgementPromptCandidate,
-                    unavailableReason: quizGenerationModelState(
-                        quizGenerationModel: quizGenerationModel,
-                        isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
-                        apiKey: apiKeys[quizGenerationModel]
-                    )
-                    .isModelAvailable ? nil : qualityCheckJudgementModelUnavailableReason,
+                    checkUnavailableReason: {
+                        quizGenerationModelState(
+                            quizGenerationModel: quizGenerationModel,
+                            isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
+                            apiKey: apiKeys[quizGenerationModel]
+                        )
+                        .isModelAvailable ? nil : qualityCheckJudgementModelUnavailableReason
+                    },
                     quizEngine: FoundationModelsQuizEngine(
                         quizGenerationModel: quizGenerationModel,
                         apiKey: apiKeys[quizGenerationModel],
@@ -210,7 +214,7 @@
     ///
     /// 冪等ではない: モデルの判定と所要時間は呼ぶたびに変わる。
     func qualityCheckJudgementRun(judgementCombination: QualityCheckJudgementCombination, options: QualityCheckOptions) async -> QualityCheckJudgementRun {
-        if let unavailableReason = judgementCombination.unavailableReason {
+        if let unavailableReason = judgementCombination.checkUnavailableReason() {
             return QualityCheckJudgementRun(
                 judgementModel: judgementCombination.judgementModelName,
                 judgementPromptCandidate: judgementCombination.judgementPromptCandidate,

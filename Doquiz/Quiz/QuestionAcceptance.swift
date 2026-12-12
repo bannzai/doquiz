@@ -29,7 +29,7 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case questionTextVerbose
     /// 四択・記述で、問いの文が問いの形 (`isQuestionSentence`) でない (本文の文をそのまま写した平叙文など)。
     case questionTextNotQuestion
-    /// 穴埋めでない問いの文に、空欄 (`fillInTheBlankBlankPattern`) がある。
+    /// 穴埋めでない問いの文に、全角の空欄「＿」がある。
     case questionTextHasBlankOutsideFillInTheBlank
 }
 
@@ -44,8 +44,9 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
 /// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
 /// - 四択・要約の正誤・記述で、問いの文が回りくどい (`questionTextVerbose`。基準は `isVerboseQuestionText`。穴埋めは本文の 1 文を写す形と決まっているため確かめない)
-/// - 穴埋めでない問いの文に空欄がある (`questionTextHasBlankOutsideFillInTheBlank`)。穴埋めでない問いでは、空欄に何を入れるかを答える形にならず、
-///   読み手が何を聞かれているか分からないため (2026-12-10 の品質チェックで「なぜ大森教授は私に、＿＿について失礼な事を云ったのか。」を観測した)
+/// - 穴埋めでない問いの文に全角の空欄「＿」がある (`questionTextHasBlankOutsideFillInTheBlank`)。穴埋めでない問いでは、空欄に何を入れるかを答える形にならず、
+///   読み手が何を聞かれているか分からないため (2026-12-10 の品質チェックで「なぜ大森教授は私に、＿＿について失礼な事を云ったのか。」を観測した)。
+///   半角の「__」は見ない (プログラミングの本の「__init__」のような識別子の問いを捨てないため。PR https://github.com/bannzai/doquiz/pull/184 のレビューで指摘された)
 /// - 四択・記述で、仮名を含む (`containsKana`) 問いの文が問いの形でない (`questionTextNotQuestion`。基準は `isQuestionSentence`。2026-12-10 の品質チェックで、端末内のモデルが
 ///   「罪人は蜘蛛の糸を細く光っている糸で登る。」のような本文の言い換えの平叙文を四択の問いの文に返し、何を聞かれているか読み手に分からないことを観測した。
 ///   owner の指摘「質問文が回りくどすぎる」(issue https://github.com/bannzai/doquiz/issues/183 の作業中のセッション)。
@@ -83,7 +84,7 @@ func questionRejectionReason(
     guard question.kind == .fillInTheBlank || !isVerboseQuestionText(text: question.text) else {
         return .questionTextVerbose
     }
-    guard question.kind == .fillInTheBlank || !question.text.contains(fillInTheBlankBlankPattern()) else {
+    guard question.kind == .fillInTheBlank || !question.text.contains("＿") else {
         return .questionTextHasBlankOutsideFillInTheBlank
     }
     guard ![.comprehension, .written].contains(question.kind) || !containsKana(text: question.text) || isQuestionSentence(text: question.text) else {
@@ -229,7 +230,8 @@ private func sentenceWithoutTrailingPeriods(text: String) -> String {
 /// 疑問文でなくても問いの形と見なす、答えを求める文末。「…を説明しなさい」「…を書いてください」「…を選べ」の形の問いを、問いの形でないとして捨てないため。
 /// 「ください」は、偽の問いを返すエンジン (`PageQuotingQuizEngine`) の「…を書いてください」の形も含む。
 /// 漢字の「下さい」・「…を挙げよ」・「…は何でしょう」は、PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで、問いなのに捨てられると指摘された形。
-private let questionRequestEndings = ["なさい", "ください", "下さい", "せよ", "えよ", "げよ", "べよ", "べ", "でしょう"]
+/// 「書け」「示せ」「答えろ」「述べろ」「挙げろ」は命令形の動詞を語ごと並べる (「け」「せ」「ろ」の 1 字では平叙文の文末と見分けられないため)。
+private let questionRequestEndings = ["なさい", "ください", "下さい", "せよ", "えよ", "げよ", "べよ", "べ", "でしょう", "書け", "示せ", "答えろ", "述べろ", "挙げろ"]
 
 /// `text` が問いの形か (疑問文 `isInterrogativeSentence` か、末尾の空白・句点・閉じ括弧を除いた文が `questionRequestEndings` のどれかで終わるか) を返す。
 func isQuestionSentence(text: String) -> Bool {
