@@ -209,7 +209,7 @@
                 sameModelGradedQuestionCount: sameModelGradedQuestionCount,
                 formProblemQuestionCount: formProblemQuestionCount,
                 verboseQuestionCount: combinationRuns.flatMap(\.rejectedQuestions).filter {
-                    $0.question.kind != QuestionKind.fillInTheBlank.rawValue && isVerboseQuestionText(text: $0.question.text)
+                    $0.rejectionReason == .questionTextVerbose
                 }
                 .count,
                 failedCriteria: (recordingWithoutQuestionCount > 0 ? ["問いが 0 問の録画が \(recordingWithoutQuestionCount) 本ある"] : [])

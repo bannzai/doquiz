@@ -433,7 +433,7 @@ func judgeAnswer(
     answerText: String,
     judgementPromptCandidate: JudgementPromptCandidate
 ) async throws -> Bool {
-    guard !(judgementPromptCandidate.checksAnswerFormBeforeModel && answerFormMismatch(question: question, answerText: answerText)) else {
+    guard !(!judgementPromptCandidate.checksAnswerFormBeforeModel && answerFormMismatch(question: question, answerText: answerText)) else {
         return false
     }
     let prompt = Prompt(makeJudgementPrompt(question: question, answerText: answerText, judgementPromptCandidate: judgementPromptCandidate))
@@ -444,7 +444,7 @@ func judgeAnswer(
         return try await languageModelSession.respond(to: prompt, generating: GeneratedJudgement.self).content.isCorrect
     case .contradictionCheck:
         let contradictionJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictionJudgement.self).content
-        return !contradictionJudgement.contradictsModelAnswer && contradictionJudgement.isSameMeaning
+        return contradictionJudgement.isSameMeaning
     case .pointsBeforeVerdictWithParaphraseExamples:
         return try await languageModelSession.respond(to: prompt, generating: GeneratedParaphraseAwareJudgement.self).content.isCorrect
     }

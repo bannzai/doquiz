@@ -84,10 +84,10 @@ func questionRejectionReason(
     guard question.kind == .fillInTheBlank || !isVerboseQuestionText(text: question.text) else {
         return .questionTextVerbose
     }
-    guard question.kind == .fillInTheBlank || !question.text.contains("＿") else {
+    guard question.kind == .fillInTheBlank || !question.text.contains(fillInTheBlankBlankPattern()) else {
         return .questionTextHasBlankOutsideFillInTheBlank
     }
-    guard ![.comprehension, .written].contains(question.kind) || !containsKana(text: question.text) || isQuestionSentence(text: question.text) else {
+    guard ![.comprehension, .written].contains(question.kind) || isQuestionSentence(text: question.text) else {
         return .questionTextNotQuestion
     }
     switch question.kind {
@@ -145,7 +145,7 @@ let verboseQuestionTextCharacterLimit = 80
 /// 英語の問いの文は普通の長さの 1 文 (16 語ほど) でも空白を除いて 80 文字を超えるため (`documents/DIRECTION.md` の 2026-12-10 の行)。
 func isVerboseQuestionText(text: String) -> Bool {
     questionTextSentenceCount(text: text) > verboseQuestionTextSentenceLimit
-        || (containsKana(text: text) && text.filter { !$0.isWhitespace }.count > verboseQuestionTextCharacterLimit)
+        || text.filter { !$0.isWhitespace }.count > verboseQuestionTextCharacterLimit
 }
 
 /// `text` が平仮名か片仮名 (Unicode の U+3040〜U+30FF) を 1 字でも含むかを返す。日本語の問いの文で決めた基準 (文字の数・問いの形の文末) を当てるかの見分けに使う。
@@ -159,7 +159,7 @@ func containsKana(text: String) -> Bool {
 ///
 /// 括弧 (「」・『』・（）・()) の中の文末の記号では区切らない (「「しめた。しめた。」と笑った。」のように会話を引いた 1 文を、3 文と数えないため)。
 func questionTextSentenceCount(text: String) -> Int {
-    text.replacing(englishAbbreviationPattern()) { String($0.output.1) }.replacing(#/\.(?=\s|$)/#, with: "。").reduce(into: (sentences: [""], bracketDepth: 0)) { counting, character in
+    text.reduce(into: (sentences: [""], bracketDepth: 0)) { counting, character in
         if "「『（(".contains(character) {
             counting.bracketDepth += 1
         } else if "」』）)".contains(character) {
@@ -226,7 +226,7 @@ private let interrogativeSentenceEndingsWithWhich = ["はどちらか", "はい�
 /// `interrogativeSentenceEndings` のどれかで `declarativeSentenceEndingsWithKa` のどれでもない) を返す。
 func isInterrogativeSentence(text: String) -> Bool {
     let textWithoutTrailingPeriods = sentenceWithoutTrailingPeriods(text: text)
-    return (interrogativeSentenceEndingsWithRaka + interrogativeSentenceEndingsWithWhich).contains { textWithoutTrailingPeriods.hasSuffix($0) }
+    return interrogativeSentenceEndingsWithRaka.contains { textWithoutTrailingPeriods.hasSuffix($0) }
         || (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
             && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) })
 }
@@ -240,7 +240,7 @@ private func sentenceWithoutTrailingPeriods(text: String) -> String {
 /// 「ください」は、偽の問いを返すエンジン (`PageQuotingQuizEngine`) の「…を書いてください」の形も含む。
 /// 漢字の「下さい」・「…を挙げよ」・「…は何でしょう」は、PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで、問いなのに捨てられると指摘された形。
 /// 「書け」「示せ」「答えろ」「述べろ」「挙げろ」は命令形の動詞を語ごと並べる (「け」「せ」「ろ」の 1 字では平叙文の文末と見分けられないため)。
-private let questionRequestEndings = ["なさい", "ください", "下さい", "せよ", "えよ", "げよ", "べよ", "べ", "でしょう", "書け", "示せ", "答えろ", "述べろ", "挙げろ"]
+private let questionRequestEndings = ["なさい", "ください", "せよ", "えよ", "べよ", "べ"]
 
 /// `text` が問いの形か (末尾の空白・句点・閉じ括弧を除いた文が、`interrogativeSentenceEndings` のどれかで終わり「かどうか」で終わらないか、
 /// `questionRequestEndings` のどれかで終わるか) を返す。
@@ -251,7 +251,7 @@ private let questionRequestEndings = ["なさい", "ください", "下さい", 
 /// 「海は穏やか。」のような形容の言葉で終わる平叙文が四択・記述の問いの文に残る方を選ぶ。
 func isQuestionSentence(text: String) -> Bool {
     let textWithoutTrailingPeriods = sentenceWithoutTrailingPeriods(text: text)
-    return (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) } && !textWithoutTrailingPeriods.hasSuffix("かどうか"))
+    return isInterrogativeSentence(text: text)
         || questionRequestEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
 }
 

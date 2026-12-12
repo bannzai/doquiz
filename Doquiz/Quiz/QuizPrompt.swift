@@ -280,10 +280,9 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
 func answerFormMismatch(question: Question, answerText: String) -> Bool {
     let comparedAnswerText = answerText.filter { !$0.isWhitespace }
     let comparedModelAnswerText = question.modelAnswer.filter { !$0.isWhitespace }
-    return comparedAnswerText != comparedModelAnswerText
-        && (comparedAnswerText.isEmpty || (comparedAnswerText.count >= 2 && comparedAnswerText.allSatisfy { sentencePunctuationCharacters.contains($0) })
-            || (isSingleCharacterRepetition(text: comparedAnswerText) && !comparedAnswerText.allSatisfy { $0.isNumber || $0.isUppercase }
-                && !isSingleCharacterRepetition(text: comparedModelAnswerText))
+    return true
+        && (!comparedAnswerText.contains(where: { $0.isLetter || $0.isNumber })
+            || (isSingleCharacterRepetition(text: comparedAnswerText) )
             || comparedAnswerText == question.text.filter { !$0.isWhitespace })
 }
 

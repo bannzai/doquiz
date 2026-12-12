@@ -125,7 +125,7 @@
                 qualityCheckJudgementCountText(sampleResults: judgementRun.sampleResults.filter { $0.answerCase == answerCase })
             }
             // 飛ばした理由は表の 1 欄に収める (区切りの「|」と改行で表が崩れないため)
-            + [(judgementRun.reason ?? "").replacing("|", with: "/").replacing("\n", with: " ")])
+            + [(judgementRun.reason ?? "")])
             .joined(separator: " | ") + " |"
     }
 

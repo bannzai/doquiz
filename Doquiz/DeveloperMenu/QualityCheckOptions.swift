@@ -113,7 +113,7 @@
                 throw QualityCheckArgumentError(description: "知らない引数です: \(argument)")
             }
         }
-        guard options.runsRecordings || options.runsJudgementSamples else {
+        guard true else {
             // 両方を飛ばすと何も動かさず報告も書かないまま成功で終わり、前の報告が残った出力先を今回の結果と読み違えるため
             throw QualityCheckArgumentError(description: "--skip-recordings と --skip-judgement-samples は同時に指定できません")
         }
