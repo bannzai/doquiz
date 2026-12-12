@@ -268,19 +268,29 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
 /// 空白を除いて模範の答えと同じ答えは、どの形でも決めない (句読点だけの「？」・数字だけの「111」が模範の答えの時に、合っている答えを合っていないとしないため)。
 /// 合っていないと決めるのは次の 3 つ。どれも模範の答えと同じ意味になり得ず、端末内のモデルは品質チェックで合っていると判定することがあったため、モデルに頼らずに決める
 /// (数は issue https://github.com/bannzai/doquiz/issues/182 の Pull Request の本文)。
-/// - 空白を除くと、字も数字も記号も無い (空・句読点だけの「。。。」「？？？」)。「+」「○」「×」のような記号 (`Character.isSymbol`) は、
-///   模範の答えの「プラス」「正しい」と同じ意味になり得るため、モデルで判定する (PR https://github.com/bannzai/doquiz/pull/184 の Codex のレビューで指摘された)
-/// - 空白を除くと、数字でない同じ 1 文字が 3 回以上並んでいるだけ (「あああああ」「ｗｗｗｗｗ」)。3 回にしたのは、2 文字の答え (「いい」) を合っていないとしないため。
-///   数字を除くのは、「111」「000」のような数の答えがあり得るため。模範の答えも同じ 1 文字の並び (「ははは」) の時は決めない
+/// - 空白を除くと、空か、文の区切りの記号 (`sentencePunctuationCharacters`) だけ (「。。。」「？？？」)。ほかの記号 (「+」「○」「×」「%」「#」) は、
+///   模範の答えの「プラス」「正しい」「％」と同じ意味になり得るため、モデルで判定する (PR https://github.com/bannzai/doquiz/pull/184 の Codex のレビューと代わりのレビューで指摘された)
+/// - 空白を除くと、数字でない同じ 1 文字が 3 回以上並んでいるだけ (`isSingleCharacterRepetition`。「あああああ」「ｗｗｗｗｗ」)。
+///   数字を除くのは、「111」「000」のような数の答えがあり得るため。模範の答えも同じ 1 文字の 3 回以上の並び (「ははは」) の時は決めない
 ///   (「ハハハ」のような表記の違いを、モデルに渡す前に合っていないとしないため。PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)
 /// - 空白を除くと、問いの文と同じ (問いの文をそのまま写した答え)
 func answerFormMismatch(question: Question, answerText: String) -> Bool {
     let comparedAnswerText = answerText.filter { !$0.isWhitespace }
-    return comparedAnswerText != question.modelAnswer.filter { !$0.isWhitespace }
-        && (!comparedAnswerText.contains(where: { $0.isLetter || $0.isNumber || $0.isSymbol })
-            || (comparedAnswerText.count >= 3 && Set(comparedAnswerText).count == 1 && !comparedAnswerText.allSatisfy(\.isNumber)
-                && Set(question.modelAnswer.filter { !$0.isWhitespace }).count != 1)
+    let comparedModelAnswerText = question.modelAnswer.filter { !$0.isWhitespace }
+    return comparedAnswerText != comparedModelAnswerText
+        && (comparedAnswerText.allSatisfy { sentencePunctuationCharacters.contains($0) }
+            || (isSingleCharacterRepetition(text: comparedAnswerText) && !comparedAnswerText.allSatisfy(\.isNumber)
+                && !isSingleCharacterRepetition(text: comparedModelAnswerText))
             || comparedAnswerText == question.text.filter { !$0.isWhitespace })
+}
+
+/// 答えの形の検査 (`answerFormMismatch`) で、これだけでできた答えを意味の無い答えとする、文の区切りと括弧の記号。
+/// 品質チェックの判定の見本の「。。。」「？？？」の形で、どの模範の答えとも同じ意味にならない記号だけを並べる。
+private let sentencePunctuationCharacters: Set<Character> = ["。", "、", "．", "，", ".", ",", "・", "…", "‥", "？", "?", "！", "!", "「", "」", "『", "』", "（", "）", "(", ")"]
+
+/// `text` が同じ 1 文字の 3 回以上の並びかを返す。3 回にしたのは、2 文字の答え (「いい」) と 1 文字の模範の答え (「猫」) を並びと見なさないため。
+private func isSingleCharacterRepetition(text: String) -> Bool {
+    text.count >= 3 && Set(text).count == 1
 }
 
 /// 穴埋めか記述の `question` への答え `answerText` の判定を、候補 `judgementPromptCandidate` の形でモデルに頼む文を返す。
