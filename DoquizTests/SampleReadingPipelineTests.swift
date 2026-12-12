@@ -62,13 +62,13 @@ private struct AttemptRecordingQuizEngine: QuizEngine {
             makeQuestion: { questionPlanIndex, questionPlan in
                 switch questionPlanIndex % 3 {
                 case 0:
-                    return assembleQuestion(questionKind: .written, questionText: "問い", modelAnswer: "答え", wrongChoices: [], evidenceQuote: "本文に無い引用")
+                    return assembleQuestion(questionKind: .written, questionText: "問いは何か。", modelAnswer: "答え", wrongChoices: [], evidenceQuote: "本文に無い引用")
                 case 1:
                     throw SecondQuestionError()
                 default:
                     return assembleQuestion(
                         questionKind: .written,
-                        questionText: "問い",
+                        questionText: "問いは何か。",
                         modelAnswer: "答え",
                         wrongChoices: [],
                         // 括弧で囲んだ引用でも、検査と同じ比べ方で正解の本文に含まれると判定されることを確かめるため、「」で囲む

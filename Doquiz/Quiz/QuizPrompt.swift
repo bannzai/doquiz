@@ -7,38 +7,142 @@ let summaryTrueFalseChoices = ["正しい", "誤り"]
 /// 「用語の定義を中心に」のような短い文を書く欄として、数文が入る長さで切る (担当 (agent) が決めた)。
 let questionGuidanceCharacterLimit = 200
 
-/// 種類 `questionKind` の問いの作り方を、端末内のモデルに頼む文を返す。
+/// 開発者メニューで選んだ、問いを作るモデルへの指示の文の候補 (`QuestionPromptCandidate` の生の値) を保存する、UserDefaults のキー。
+let developerMenuQuestionPromptCandidateKey = "developerMenuQuestionPromptCandidate"
+
+/// 開発者メニューで選んだ、答えを判定するモデルへの指示の文の候補 (`JudgementPromptCandidate` の生の値) を保存する、UserDefaults のキー。
+let developerMenuJudgementPromptCandidateKey = "developerMenuJudgementPromptCandidate"
+
+/// 問いを作る時と答えを判定する時に使う、指示の文の候補を返す。
 ///
-/// 文の中の `questionText`・`modelAnswer`・`wrongChoices` は、モデルの出力の型 (`GeneratedQuestion`・`GeneratedChoiceQuestion`) の値の名前。
-func makeQuestionKindRequest(questionKind: QuestionKind) -> String {
-    switch questionKind {
-    case .comprehension:
-        return "本文の内容の理解を確かめる四択の問いを 1 問作る。modelAnswer に正しい選択肢を、wrongChoices に誤りの選択肢を 3 つ書く。"
-            + "選択肢の先頭に「A.」「1)」のような記号を付けない。"
-    case .summaryTrueFalse:
-        return "本文の内容を要約した平叙文を 1 つ questionText に書く。疑問文にしない (「…か。」「…は何ですか？」で終えない)。要約は、本文と合っている文でも、合っていない文でもよい。"
-            + "本文と合っていれば modelAnswer に「\(summaryTrueFalseChoices[0])」、合っていなければ「\(summaryTrueFalseChoices[1])」と書く。"
-    case .fillInTheBlank:
-        return "本文の 1 文を選び、その中の大事な言葉 1 つを「＿＿」に置き換えた文を questionText に書く。置き換えた言葉を modelAnswer に書く。"
-            + "置き換える前の文は本文のまま写し、言い換えない。疑問文にしない。"
-    case .written:
-        return "本文の内容の理解を確かめる、文で答える問いを 1 問作る。答えの例を modelAnswer に書く。"
+/// `storedQuestionPromptCandidate` と `storedJudgementPromptCandidate` は開発者メニューで選んで保存した値 (選んでいない時は nil)。
+/// `hasDeveloperMenu` が false の時 (配るビルド) は、保存した値を見ずに配るビルドの候補を返す
+/// (開発者メニューのあるビルドで候補を選んだ端末に、配るビルドを上書きで入れた時に、コードに書いた 1 通りの文だけを使うため)。
+/// 開発者メニューのあるビルドで選んでいない値も、配るビルドの候補にする (配るビルドと同じ文で確かめるのを既定にするため)。
+func promptCandidateSelection(
+    storedQuestionPromptCandidate: QuestionPromptCandidate?,
+    storedJudgementPromptCandidate: JudgementPromptCandidate?,
+    hasDeveloperMenu: Bool
+) -> (question: QuestionPromptCandidate, judgement: JudgementPromptCandidate) {
+    guard hasDeveloperMenu else {
+        return (question: releasedQuestionPromptCandidate, judgement: releasedJudgementPromptCandidate)
+    }
+    return (
+        question: storedQuestionPromptCandidate ?? releasedQuestionPromptCandidate,
+        judgement: storedJudgementPromptCandidate ?? releasedJudgementPromptCandidate
+    )
+}
+
+/// 問いを作るモデルへの指示の文 (指示と、種類ごとの依頼の文) の候補。
+///
+/// 配るビルドは `releasedQuestionPromptCandidate` だけを使い、開発用のビルドの開発者メニューと品質チェックの macOS アプリだけが候補を選ぶ
+/// (`promptCandidateSelection`)。生の値は、開発者メニューで選んだ候補の保存 (`developerMenuQuestionPromptCandidateKey`) と品質チェックの引数に書くため、変えない。
+/// 出力の形の説明 (`GeneratedQuestion` の `@Guide`) はコンパイル時に決まり、候補で変えられないため、候補が変えるのは文だけにする。
+nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
+    /// 2026-12-10 の main の文 (issue https://github.com/bannzai/doquiz/issues/183 の前)。直した文と比べる基準として、文を変えずに残す
+    case original
+    /// 問いの文を、聞きたいこと 1 つだけを書いた短い 1 文にするよう頼む (issue 183)
+    case singleQuestion
+    /// `singleQuestion` に、読み手が一度読んで分かる問いにするための指定を足す。2026-12-10 の品質チェックで `singleQuestion` の問いを読み、
+    /// 四択と記述の問いの文が問いの形でない (本文の言い換えの平叙文)、本文の古い言い回し (「なり」「べからず」) をそのまま写す、
+    /// 要約の正誤と選択肢と模範の答えが本文の長い文の写しになる、を見つけたため (owner の指摘「質問文が回りくどすぎる」。issue https://github.com/bannzai/doquiz/issues/183 )
+    case readableQuestion
+}
+
+/// 配るビルドが使う、問いを作るモデルへの指示の文の候補。
+///
+/// `readableQuestion` にした理由: 2026-12-10 の品質チェックで、見本の録画 6 本から作った四択と記述の問いの文を読み比べ、
+/// `singleQuestion` に残った問いの形でない文・本文の古い言い回しの写し・問いの文の空欄が、`readableQuestion` では無くなったため
+/// (問いの文の一覧は issue https://github.com/bannzai/doquiz/issues/183 の PR の本文)。
+nonisolated let releasedQuestionPromptCandidate = QuestionPromptCandidate.readableQuestion
+
+/// 候補 `questionPromptCandidate` の、問いを作るモデルへの指示の文を返す。どのモデル・入力でも同じ文を使う (入力とモデルの組み合わせを比べる時に、指示の違いを混ぜないため)。
+func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> String {
+    switch questionPromptCandidate {
+    case .original:
+        """
+        あなたは、読書の後に理解を確かめる問いを作る。
+        問いは、渡された本文に書かれている内容だけから作る。
+        evidenceQuote には、答えの根拠になる部分を、本文から一字も変えずに抜き出す。
+        問いと答えは、本文と同じ言語で書く。
+        """
+    case .singleQuestion:
+        questionInstructions(questionPromptCandidate: .original) + "\n読み手は本文を読み終えたばかりなので、問いの文に本文の説明や前置きを書き写さない。"
+    case .readableQuestion:
+        questionInstructions(questionPromptCandidate: .singleQuestion) + "\n" + """
+            問いの文は、本文を読んだ人が何を聞かれているか一度読んで分かるように、主語や対象を省かずに書く。
+            """
     }
 }
+
+/// 種類 `questionKind` の問いの作り方を、候補 `questionPromptCandidate` の文でモデルに頼む文を返す。
+///
+/// 文の中の `questionText`・`modelAnswer`・`wrongChoices` は、モデルの出力の型 (`GeneratedQuestion`・`GeneratedChoiceQuestion`) の値の名前。
+/// `singleQuestion` は、`original` の文の後ろに問いの文の長さの指定を足す (穴埋めは本文の 1 文を写す形と決まっているため足さない。issue 183 の「手段を選ぶ時の制約」)。
+/// `readableQuestion` は、`singleQuestion` の文の後ろに、四択と記述を疑問文にすることと、要約・選択肢・模範の答えに本文の文を写さないことの指定を足す (穴埋めは同じ理由で足さない)。
+func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate: QuestionPromptCandidate) -> String {
+    switch (questionPromptCandidate, questionKind) {
+    case (.original, .comprehension):
+        "本文の内容の理解を確かめる四択の問いを 1 問作る。modelAnswer に正しい選択肢を、wrongChoices に誤りの選択肢を 3 つ書く。"
+            + "選択肢の先頭に「A.」「1)」のような記号を付けない。"
+    case (.original, .summaryTrueFalse):
+        "本文の内容を要約した平叙文を 1 つ questionText に書く。疑問文にしない (「…か。」「…は何ですか？」で終えない)。要約は、本文と合っている文でも、合っていない文でもよい。"
+            + "本文と合っていれば modelAnswer に「\(summaryTrueFalseChoices[0])」、合っていなければ「\(summaryTrueFalseChoices[1])」と書く。"
+    case (.original, .fillInTheBlank):
+        "本文の 1 文を選び、その中の大事な言葉 1 つを「＿＿」に置き換えた文を questionText に書く。置き換えた言葉を modelAnswer に書く。"
+            + "置き換える前の文は本文のまま写し、言い換えない。疑問文にしない。"
+    case (.original, .written):
+        "本文の内容の理解を確かめる、文で答える問いを 1 問作る。答えの例を modelAnswer に書く。"
+    case (.singleQuestion, .fillInTheBlank):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
+    case (.singleQuestion, .summaryTrueFalse):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
+            + "要約は \(verboseQuestionTextSentenceLimit) 文まで、\(verboseQuestionTextCharacterLimit) 文字までにする。"
+    case (.singleQuestion, .comprehension), (.singleQuestion, .written):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
+            + "questionText は、聞きたいこと 1 つだけを問う 1 文にし、\(verboseQuestionTextCharacterLimit) 文字までにする。"
+            + "問いかけの後ろに、本文の説明や実験の手順を続けない。"
+    case (.readableQuestion, .fillInTheBlank):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+    case (.readableQuestion, .summaryTrueFalse):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+            + "要約は、本文の文をそのまま写さず、自分の言葉でまとめた 1 文にする。"
+            + readableQuestionWordingRequest
+    case (.readableQuestion, .comprehension):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+            + "questionText は「何」「なぜ」「どのように」「どれ」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
+            + "選択肢は、それぞれ短い言葉か短い句にし、本文の文をそのまま写さない。"
+            + readableQuestionWordingRequest
+    case (.readableQuestion, .written):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+            + "questionText は「何」「なぜ」「どのように」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
+            + "modelAnswer は、本文の文をそのまま写さず、問いに答える 1 文か 2 文にする。"
+            + readableQuestionWordingRequest
+    }
+}
+
+/// `readableQuestion` の、穴埋めでない種類の依頼の文の後ろに足す、言葉づかいの指定。
+///
+/// 指示の文 (`questionInstructions`) でなく種類ごとの依頼の文に置くのは、穴埋めは本文を写す形と決まっていて、指示の文に穴埋めの例外を書くと、
+/// 2026-12-10 の品質チェックで、ほかの種類の問いの文にも空欄「＿＿」が入ったため。
+private let readableQuestionWordingRequest =
+    "本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、questionText・選択肢・modelAnswer は今の話し言葉に近い言葉で書く。"
+    + "questionText に空欄「＿＿」を入れない。"
 
 /// 問い 1 問を作る時に端末内のモデルに渡す依頼の文を返す。
 ///
 /// `questionKind` は作る問いの種類、`currentReadingText` と `previousReadingText` は `planQuestions` が選んだ本文、
 /// `questionGuidance` は本の出題への希望。`previousReadingText` が空なら前の読書の節を、`questionGuidance` が nil か空なら希望の行を入れない。
-/// `questionGuidance` は先頭から `questionGuidanceCharacterLimit` 文字までを入れる。
+/// `questionGuidance` は先頭から `questionGuidanceCharacterLimit` 文字までを入れる。`questionPromptCandidate` は種類ごとの依頼の文の候補。
 func makeQuestionPrompt(
     questionKind: QuestionKind,
     currentReadingText: String,
     previousReadingText: String,
-    questionGuidance: String?
+    questionGuidance: String?,
+    questionPromptCandidate: QuestionPromptCandidate
 ) -> String {
     ([
-        makeQuestionKindRequest(questionKind: questionKind),
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate),
         questionGuidanceLine(questionGuidance: questionGuidance),
         previousReadingText.isEmpty ? nil : "前に読んだ本文:\n" + previousReadingText,
         "今回読んだ本文:\n" + currentReadingText,
@@ -58,9 +162,10 @@ private func questionGuidanceLine(questionGuidance: String?) -> String? {
 ///
 /// `questionKind` は作る問いの種類、`questionGuidance` は本の出題への希望 (nil か空なら希望の行を入れない。先頭から `questionGuidanceCharacterLimit` 文字までを入れる)。
 /// 依頼の文は本文の文字列の入力 (`makeQuestionPrompt`) と同じ「本文」の言葉を使い、画像に写っている文を本文として扱うよう頼む。
-func makePageImageQuestionPrompt(questionKind: QuestionKind, questionGuidance: String?) -> String {
+/// `questionPromptCandidate` は種類ごとの依頼の文の候補。
+func makePageImageQuestionPrompt(questionKind: QuestionKind, questionGuidance: String?, questionPromptCandidate: QuestionPromptCandidate) -> String {
     ([
-        makeQuestionKindRequest(questionKind: questionKind),
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate),
         questionGuidanceLine(questionGuidance: questionGuidance),
         "今回読んだページの画像を添える。画像に写っている文を本文として扱う。",
     ] as [String?])
@@ -68,14 +173,139 @@ func makePageImageQuestionPrompt(questionKind: QuestionKind, questionGuidance: S
     .joined(separator: "\n\n")
 }
 
-/// 穴埋めか記述の `question` への答え `answerText` の判定を、端末内のモデルに頼む文を返す。
+/// 穴埋めと記述の答えを判定するモデルへの指示の文と、判定を頼む文・出力の形の候補。
 ///
-/// 問いの文・模範の答え・根拠の引用・利用者の答えを、この順に 1 行ずつ入れる。
-func makeJudgementPrompt(question: Question, answerText: String) -> String {
-    """
-    問い: \(question.text)
-    模範の答え: \(question.modelAnswer)
-    根拠の本文: \(question.evidenceQuote)
-    利用者の答え: \(answerText)
-    """
+/// 配るビルドは `releasedJudgementPromptCandidate` だけを使い、開発用のビルドの開発者メニューと品質チェックの macOS アプリだけが候補を選ぶ
+/// (`promptCandidateSelection`)。生の値は、開発者メニューで選んだ候補の保存 (`developerMenuJudgementPromptCandidateKey`) と品質チェックの引数に書くため、変えない。
+nonisolated enum JudgementPromptCandidate: String, CaseIterable, Codable {
+    /// 2026-12-10 の main の文 (issue https://github.com/bannzai/doquiz/issues/182 の前)。直した文と比べる基準として、文を変えずに残す
+    case original
+    /// 逆の意味・否定・一部だけ・関係の無い答え・意味の無い文字・問いの写しを false にするよう、指示の文に並べる
+    case listedMismatches
+    /// `listedMismatches` の指示の文で、模範の答えの要点と利用者の答えの要点を書かせてから判定させる (`GeneratedJudgement`)
+    case pointsBeforeVerdict
+    /// `pointsBeforeVerdict` から、判定を頼む文に問いの文を入れない形 (長い問いの文が答えと語を共有し、判定を引っ張るかを確かめるため)
+    case pointsBeforeVerdictWithoutQuestionText
+    /// `original` の指示の文のまま、模範の答えと逆・否定のことを述べているかを先に答えさせ、逆か否定なら合っていないとする (`GeneratedContradictionJudgement`)。
+    /// 品質チェックで、指示の文に合っていない場合を並べた候補 (`listedMismatches` 系) は、言い換えを合っていないとする回数が `original` より増え、
+    /// 端末内のモデルの安全の検査 (「May contain unsafe content」) で判定を返せない見本も出たため、`original` の文を変えずに逆か否定かだけを足す
+    case contradictionCheck
+    /// `listedMismatches` の指示の文に、同じ意味として合っているとする言い換えの例 (数字の書き方・「ほど」と「くらい」・丁寧な言い方と普通の言い方・同じ意味の別の語) を足す。
+    /// 例の語は、判定の見本 (`judgementSamples`) の答えに無い語にする (見本の答えを書き写すと、見本での回数が実際より良く出るため)。
+    /// 品質チェックで、`listedMismatches` は逆の意味を合っているとする回数を `original` より減らしたが、
+    /// 「四十冊ほど」に対する「40冊くらい」のような言い換えを合っていないとする回数が増えたため
+    case listedMismatchesWithSameMeaningExamples
+    /// `listedMismatchesWithSameMeaningExamples` の指示の文で、`pointsBeforeVerdict` と同じく要点を書かせてから判定させる (`GeneratedJudgement`)。
+    /// 品質チェックで、owner の画像の問いの逆の答えを毎回合っていないとしたのは `pointsBeforeVerdict` だけで、
+    /// 言い換えを合っていないとする回数と安全の検査の失敗を減らしたのは言い換えの例を足した文だったため、2 つを合わせる
+    case pointsBeforeVerdictWithSameMeaningExamples
+    /// 要点を書かせてから判定する (`GeneratedParaphraseAwareJudgement`)。指示の文は、合っていない場合を「逆・否定」「関係が無い」「空」に絞り、
+    /// 同じ内容とする言い換えの例 (表記・活用・丁寧さ、同じ意味の語や言い回し、数字の書き方) を並べる。例の語は、判定の見本の答えと模範の答えに無い語にする
+    /// (`listedMismatchesWithSameMeaningExamples` と同じ理由)。
+    /// 品質チェックで、`pointsBeforeVerdictWithSameMeaningExamples` は「要点を全部」の指示で、
+    /// 「人の仕事の欠点に気づきやすく、自分が一番賢いと思い込みやすい」のような記述の言い換えを合っていないとし続けることがあったため
+    case pointsBeforeVerdictWithParaphraseExamples
+
+    /// 判定のモデルを呼ぶ前に、答えの形だけで合っていないと決める検査 (`answerFormMismatch`) を使うか。
+    /// `original` は main の判定と比べる基準のため使わない。
+    var checksAnswerFormBeforeModel: Bool {
+        self != .original
+    }
+}
+
+/// 配るビルドが使う、答えを判定するモデルへの指示の文の候補。
+///
+/// 選んだ理由は、品質チェックの判定の見本 (`judgementSamples`) での期待どおりの回数 (数は issue https://github.com/bannzai/doquiz/issues/182 の PR の本文)。
+nonisolated let releasedJudgementPromptCandidate = JudgementPromptCandidate.pointsBeforeVerdictWithParaphraseExamples
+
+/// 候補 `judgementPromptCandidate` の、答えを判定するモデルへの指示の文を返す。どのモデルでも同じ文を使う。
+func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -> String {
+    switch judgementPromptCandidate {
+    case .original, .contradictionCheck:
+        """
+        あなたは、読書の理解を確かめる問いへの答えを判定する。
+        利用者の答えが模範の答えと同じ意味なら true、違う意味なら false を返す。
+        表記や言い回しの違いは、同じ意味として扱う。
+        """
+    case .listedMismatches, .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText:
+        """
+        あなたは、読書の理解を確かめる問いへの利用者の答えを判定する。
+        利用者の答えが、模範の答えの要点を全部、同じ向きで述べている時だけ true を返す。
+        次のどれかに当たる時は false を返す。
+        - 模範の答えと逆のことや、否定したことを述べている (例: 「残りやすい」に対して「残りにくい」「残らない」、「増える」に対して「減る」)
+        - 模範の答えの要点の一部しか述べていない
+        - 問いと関係の無いことを述べている
+        - 空か、意味の無い文字の並び
+        - 問いの文をそのまま写しただけで、答えを述べていない
+        表記や言い回しが違っても、要点と向きが同じなら true を返す。
+        """
+    case .pointsBeforeVerdictWithParaphraseExamples:
+        """
+        あなたは、読書の理解を確かめる問いへの利用者の答えを判定する。
+        利用者の答えが、模範の答えと同じ内容を述べていれば true を返す。言葉や表記が違うだけなら true を返す。
+        次のような違いは、同じ内容として true を返す。
+        - 表記・活用・丁寧さの違い (例: 「きれい」と「綺麗」と「キレイ」、「読みました」と「読んだ」、「話しました」と「はなした」)
+        - 同じ意味の別の語や言い回し (例: 「重さ」と「重量」、「始める」と「開始する」、「誤解する」と「思い違いをする」)
+        - 数字の書き方の違い (例: 「三十人」と「30人」)
+        次のどれかに当たる時は false を返す。
+        - 模範の答えと逆のことや、否定したことを述べている (例: 「増える」に対して「減る」「増えない」、「速い」に対して「遅い」、「AのほうがB」に対して「AではないほうがB」)
+        - 問いと関係の無いことを述べている
+        - 空か、意味の無い文字の並び
+        """
+    case .listedMismatchesWithSameMeaningExamples, .pointsBeforeVerdictWithSameMeaningExamples:
+        judgementInstructions(judgementPromptCandidate: .listedMismatches) + "\n" + """
+            次のような違いは、同じ意味として true を返す。
+            - 数字の書き方の違い (例: 「三十人」と「30人」)
+            - 「ほど」「くらい」「程度」「約」のような、おおよその量を表す語の違い
+            - 丁寧な言い方と普通の言い方、ひらがなと漢字の違い (例: 「話しました」と「はなした」)
+            - 同じ意味の別の語 (例: 「重さ」と「重量」、「書く力」と「文章の力」)
+            """
+    }
+}
+
+/// 答え `answerText` の形だけで、`question` に合っていないと決められるかを返す。決められない時は false (モデルで判定する)。
+///
+/// 空白を除いて模範の答えと同じ答えは、どの形でも決めない (句読点だけの「？」・数字だけの「111」が模範の答えの時に、合っている答えを合っていないとしないため)。
+/// 合っていないと決めるのは次の 3 つ。どれも模範の答えと同じ意味になり得ず、端末内のモデルは品質チェックで合っていると判定することがあったため、モデルに頼らずに決める
+/// (数は issue https://github.com/bannzai/doquiz/issues/182 の Pull Request の本文)。
+/// - 空白を除くと、空か、2 文字以上の文の区切りの記号 (`sentencePunctuationCharacters`) だけ (「。。。」「？？？」)。ほかの記号 (「+」「○」「×」「%」「#」) と
+///   1 文字の区切りの記号 (「.」「。」) は、模範の答えの「プラス」「正しい」「％」「ドット」「句点」と同じ意味になり得るため、モデルで判定する
+///   (PR https://github.com/bannzai/doquiz/pull/184 の Codex のレビュー・代わりのレビュー・Fable のレビューで指摘された)。
+///   2 文字以上でも「...」(模範の答え「スプレッド構文」) のように同じ意味になり得る答えは残り、合っていないとされる
+/// - 空白を除くと、数字でも大文字でもない同じ 1 文字が 3 回以上並んでいるだけ (`isSingleCharacterRepetition`。「あああああ」「ｗｗｗｗｗ」)。
+///   数字を除くのは、「111」「000」のような数の答えがあり得るため。大文字を除くのは、「DDD」「AAA」「III」のような略語の答えがあり得るため
+///   (Fable のレビューで指摘された。小文字の「www」は略語でも合っていないとされる)。模範の答えも同じ 1 文字の 3 回以上の並び (「ははは」) の時は決めない
+///   (「ハハハ」のような表記の違いを、モデルに渡す前に合っていないとしないため。PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)
+/// - 空白を除くと、問いの文と同じ (問いの文をそのまま写した答え)
+func answerFormMismatch(question: Question, answerText: String) -> Bool {
+    let comparedAnswerText = answerText.filter { !$0.isWhitespace }
+    let comparedModelAnswerText = question.modelAnswer.filter { !$0.isWhitespace }
+    return comparedAnswerText != comparedModelAnswerText
+        && (comparedAnswerText.isEmpty || (comparedAnswerText.count >= 2 && comparedAnswerText.allSatisfy { sentencePunctuationCharacters.contains($0) })
+            || (isSingleCharacterRepetition(text: comparedAnswerText) && !comparedAnswerText.allSatisfy { $0.isNumber || $0.isUppercase }
+                && !isSingleCharacterRepetition(text: comparedModelAnswerText))
+            || comparedAnswerText == question.text.filter { !$0.isWhitespace })
+}
+
+/// 答えの形の検査 (`answerFormMismatch`) で、これだけでできた答えを意味の無い答えとする、文の区切りと括弧の記号。
+/// 品質チェックの判定の見本の「。。。」「？？？」の形の、文の区切りと括弧の記号を並べる (1 文字の答えは模範の答えと同じ意味になり得るため、形で決めるのは 2 文字以上の時だけ)。
+private let sentencePunctuationCharacters: Set<Character> = ["。", "、", "．", "，", ".", ",", "・", "…", "‥", "？", "?", "！", "!", "「", "」", "『", "』", "（", "）", "(", ")"]
+
+/// `text` が同じ 1 文字の 3 回以上の並びかを返す。3 回にしたのは、2 文字の答え (「いい」) と 1 文字の模範の答え (「猫」) を並びと見なさないため。
+private func isSingleCharacterRepetition(text: String) -> Bool {
+    text.count >= 3 && Set(text).count == 1
+}
+
+/// 穴埋めか記述の `question` への答え `answerText` の判定を、候補 `judgementPromptCandidate` の形でモデルに頼む文を返す。
+///
+/// 問いの文 (候補が `pointsBeforeVerdictWithoutQuestionText` の時は入れない)・模範の答え・根拠の引用・利用者の答えを、この順に 1 行ずつ入れる。
+func makeJudgementPrompt(question: Question, answerText: String, judgementPromptCandidate: JudgementPromptCandidate) -> String {
+    ([
+        judgementPromptCandidate == .pointsBeforeVerdictWithoutQuestionText ? nil : "問い: \(question.text)",
+        "模範の答え: \(question.modelAnswer)",
+        "根拠の本文: \(question.evidenceQuote)",
+        "利用者の答え: \(answerText)",
+    ] as [String?])
+    .compactMap { $0 }
+    .joined(separator: "\n")
 }

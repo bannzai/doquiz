@@ -40,20 +40,49 @@ nonisolated struct GeneratedQuestion {
     var modelAnswer: String
 }
 
-/// 問いを作るモデルへの指示の文。どのモデル・入力でも同じ文を使う (入力とモデルの組み合わせを比べる時に、指示の違いを混ぜないため)。
-let questionInstructions = """
-    あなたは、読書の後に理解を確かめる問いを作る。
-    問いは、渡された本文に書かれている内容だけから作る。
-    evidenceQuote には、答えの根拠になる部分を、本文から一字も変えずに抜き出す。
-    問いと答えは、本文と同じ言語で書く。
-    """
+/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `contradictionCheck` の時だけ使う)。受け取った後は、2 つの値から合っているかを決める。
+///
+/// 逆か否定かを先に答えさせるため、`contradictsModelAnswer` を先に置く (モデルは値を宣言の順に作る。`GeneratedJudgement` と同じ)。
+@Generable(description: "利用者の答えの判定")
+nonisolated struct GeneratedContradictionJudgement {
+    /// 利用者の答えが、模範の答えと逆のことか、模範の答えを否定したことを述べているか。
+    @Guide(description: "利用者の答えが、模範の答えと逆のこと (多いと少ない、残りやすいと残りにくい等) か、模範の答えを否定したことを述べていれば true")
+    var contradictsModelAnswer: Bool
+    /// 利用者の答えが模範の答えと同じ意味か。
+    @Guide(description: "利用者の答えが模範の答えと同じ意味なら true。表記や言い回しの違いは同じ意味として扱う")
+    var isSameMeaning: Bool
+}
 
-/// 答えを判定するモデルへの指示の文。どのモデルでも同じ文を使う。
-let judgementInstructions = """
-    あなたは、読書の理解を確かめる問いへの答えを判定する。
-    利用者の答えが模範の答えと同じ意味なら true、違う意味なら false を返す。
-    表記や言い回しの違いは、同じ意味として扱う。
-    """
+/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdict` 系の時だけ使う)。モデルの出力を受け取る用途だけに使い、受け取った後は `isCorrect` だけを使う。
+///
+/// モデルは値を宣言の順に作る (`GeneratedChoiceQuestion` と同じ出典)。要点を先に書かせてから判定させるため、`isCorrect` を最後に置く。
+@Generable(description: "利用者の答えの判定")
+nonisolated struct GeneratedJudgement {
+    /// 模範の答えが述べている要点。
+    @Guide(description: "模範の答えが述べている要点を、短く書いた文")
+    var modelAnswerPoint: String
+    /// 利用者の答えが述べている要点。
+    @Guide(description: "利用者の答えが述べている要点を、短く書いた文。答えが空か意味の無い文字の並びなら「なし」")
+    var answerPoint: String
+    /// 利用者の答えが模範の答えの要点を全部、同じ向きで述べているか。
+    @Guide(description: "利用者の答えの要点が、模範の答えの要点と全部同じで、向き (肯定と否定・増減・大小) も同じなら true")
+    var isCorrect: Bool
+}
+
+/// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `pointsBeforeVerdictWithParaphraseExamples` の時だけ使う)。
+/// 受け取った後は `isCorrect` だけを使う。要点を先に書かせてから判定させるため、`isCorrect` を最後に置く (`GeneratedJudgement` と同じ)。
+@Generable(description: "利用者の答えの判定")
+nonisolated struct GeneratedParaphraseAwareJudgement {
+    /// 模範の答えが述べている要点。
+    @Guide(description: "模範の答えが述べている要点を、短く書いた文")
+    var modelAnswerPoint: String
+    /// 利用者の答えが述べている要点。
+    @Guide(description: "利用者の答えが述べている要点を、短く書いた文。答えが空か意味の無い文字の並びなら「なし」")
+    var answerPoint: String
+    /// 利用者の答えの要点が、模範の答えの要点と同じ内容で、向きが反対でないか。
+    @Guide(description: "利用者の答えの要点が模範の答えの要点と同じ内容で、向き (肯定と否定・増減・大小) が反対でなければ true。言葉が違うだけなら true")
+    var isCorrect: Bool
+}
 
 /// Foundation Models のモデルで問いを作り、回答を判定する、実物の `QuizEngine`。
 ///
@@ -71,6 +100,10 @@ struct FoundationModelsQuizEngine: QuizEngine {
     var currentReadingPageImages: [CGImage] = []
     /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドは API キーを使わないため)。
     var apiKey: String?
+    /// 問いを作るモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドは引数を渡さずに作るため)。
+    var questionPromptCandidate = releasedQuestionPromptCandidate
+    /// 答えを判定するモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドは引数を渡さずに作るため)。
+    var judgementPromptCandidate = releasedJudgementPromptCandidate
     /// 問い 1 問ごとの結果 (通った・捨てた・失敗した) を受け取る。品質チェックの報告に出すため。
     /// 既定は何もしない (配るビルドと開発者メニューの画面は、問いごとの結果を出さないため)。
     var recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
@@ -111,12 +144,16 @@ struct FoundationModelsQuizEngine: QuizEngine {
             case .pageText:
                 return try await makePageTextQuestions(
                     makeLanguageModelSession: {
-                        makeLanguageModelSession(languageModel: languageModel, instructions: questionInstructions)
+                        makeLanguageModelSession(
+                            languageModel: languageModel,
+                            instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
+                        )
                     },
                     currentReadingPageTexts: currentReadingPageTexts,
                     previousReadingPageTexts: previousReadingPageTexts,
                     questionKinds: questionKinds,
                     questionGuidance: questionGuidance,
+                    questionPromptCandidate: questionPromptCandidate,
                     characterLimit: try pageTextCharacterLimit(
                         onDeviceContextSize: SystemLanguageModel.default.contextSize,
                         quizGenerationModel: quizGenerationModel
@@ -126,13 +163,17 @@ struct FoundationModelsQuizEngine: QuizEngine {
             case .pageImage:
                 return try await makePageImageQuestions(
                     makeLanguageModelSession: {
-                        makeLanguageModelSession(languageModel: languageModel, instructions: questionInstructions)
+                        makeLanguageModelSession(
+                            languageModel: languageModel,
+                            instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
+                        )
                     },
                     acceptsImages: languageModel.capabilities.contains(.vision),
                     currentReadingPageTexts: currentReadingPageTexts,
                     currentReadingPageImages: currentReadingPageImages,
                     questionKinds: questionKinds,
                     questionGuidance: questionGuidance,
+                    questionPromptCandidate: questionPromptCandidate,
                     recordQuestionAttempt: recordQuestionAttempt
                 )
             }
@@ -142,12 +183,13 @@ struct FoundationModelsQuizEngine: QuizEngine {
             }
             return try await makePageTextQuestions(
                 makeLanguageModelSession: {
-                    LanguageModelSession(instructions: questionInstructions)
+                    LanguageModelSession(instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate))
                 },
                 currentReadingPageTexts: currentReadingPageTexts,
                 previousReadingPageTexts: previousReadingPageTexts,
                 questionKinds: questionKinds,
                 questionGuidance: questionGuidance,
+                questionPromptCandidate: questionPromptCandidate,
                 characterLimit: try pageTextCharacterLimit(
                     onDeviceContextSize: SystemLanguageModel.default.contextSize,
                     quizGenerationModel: quizGenerationModel
@@ -163,23 +205,29 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
     func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
         #if compiler(>=6.4)
-            try await judgeAnswer(
-                languageModelSession: makeLanguageModelSession(
-                    languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey),
-                    instructions: judgementInstructions
-                ),
-                question: question,
-                answerText: answerText
-            )
+            try await judgeFallingBackOnGuardrailViolation(judgementPromptCandidate: judgementPromptCandidate) { judgedPromptCandidate in
+                try await judgeAnswer(
+                    languageModelSession: makeLanguageModelSession(
+                        languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey),
+                        instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)
+                    ),
+                    question: question,
+                    answerText: answerText,
+                    judgementPromptCandidate: judgedPromptCandidate
+                )
+            }
         #else
             guard quizGenerationModel == .onDevice else {
                 throw QuizGenerationUnavailableError(reason: quizGenerationNotInSDKReason)
             }
-            return try await judgeAnswer(
-                languageModelSession: LanguageModelSession(instructions: judgementInstructions),
-                question: question,
-                answerText: answerText
-            )
+            return try await judgeFallingBackOnGuardrailViolation(judgementPromptCandidate: judgementPromptCandidate) { judgedPromptCandidate in
+                try await judgeAnswer(
+                    languageModelSession: LanguageModelSession(instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)),
+                    question: question,
+                    answerText: answerText,
+                    judgementPromptCandidate: judgedPromptCandidate
+                )
+            }
         #endif
     }
 }
@@ -217,6 +265,7 @@ func makePageTextQuestions(
     previousReadingPageTexts: [String],
     questionKinds: [QuestionKind],
     questionGuidance: String?,
+    questionPromptCandidate: QuestionPromptCandidate,
     characterLimit: Int,
     // 既定で何もしない理由は `collectAcceptableQuestions` の同じ引数と同じ
     recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
@@ -238,7 +287,8 @@ func makePageTextQuestions(
                         questionKind: questionPlan.questionKind,
                         currentReadingText: questionPlan.currentReadingText,
                         previousReadingText: questionPlan.previousReadingText,
-                        questionGuidance: questionGuidance
+                        questionGuidance: questionGuidance,
+                        questionPromptCandidate: questionPromptCandidate
                     )
                 )
             )
@@ -265,6 +315,7 @@ func makePageTextQuestions(
         currentReadingPageImages: [CGImage],
         questionKinds: [QuestionKind],
         questionGuidance: String?,
+        questionPromptCandidate: QuestionPromptCandidate,
         // 既定で何もしない理由は `collectAcceptableQuestions` の同じ引数と同じ
         recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
     ) async throws -> [Question] {
@@ -292,7 +343,11 @@ func makePageTextQuestions(
                     languageModelSession: makeLanguageModelSession(),
                     questionKind: questionPlan.questionKind,
                     prompt: Prompt {
-                        makePageImageQuestionPrompt(questionKind: questionPlan.questionKind, questionGuidance: questionGuidance)
+                        makePageImageQuestionPrompt(
+                            questionKind: questionPlan.questionKind,
+                            questionGuidance: questionGuidance,
+                            questionPromptCandidate: questionPromptCandidate
+                        )
                         Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
                     }
                 )
@@ -329,11 +384,68 @@ func makeQuestion(languageModelSession: LanguageModelSession, questionKind: Ques
     }
 }
 
-/// `languageModelSession` でモデルを 1 回呼び、`answerText` が `question` の模範の答えと同じ意味かを判定して返す。
+/// 判定のモデルが安全の検査で判定を返せなかった時に、判定し直す候補。
+///
+/// 品質チェックで、`pointsBeforeVerdictWithParaphraseExamples` が安全の検査に当たった見本 (関係の無い答えと意味の無い文字) を、
+/// この候補は 2 台の Mac (macOS 27.0 と 27.2.1) で安全の検査に当たらずに合っていないとすることが多く、`original` はそれらを合っているとしたため
+/// (数は issue https://github.com/bannzai/doquiz/issues/182 の Pull Request の本文)。
+nonisolated let guardrailFallbackJudgementPromptCandidate = JudgementPromptCandidate.pointsBeforeVerdictWithSameMeaningExamples
+
+/// 候補 `judgementPromptCandidate` で `judge` した結果を返す。モデルの安全の検査で判定を返せなかった時だけ、
+/// `guardrailFallbackJudgementPromptCandidate` で `judge` し直した結果を返す (同じ答えでは安全の検査に何度も当たり、利用者が判定を受け取れないため)。
+///
+/// `original` (main の判定と比べる基準) と `guardrailFallbackJudgementPromptCandidate` そのものは判定し直さず、そのエラーを投げる。
+/// 安全の検査以外のエラーと、判定し直しのエラーもそのまま投げる。
+func judgeFallingBackOnGuardrailViolation(
+    judgementPromptCandidate: JudgementPromptCandidate,
+    judge: (JudgementPromptCandidate) async throws -> Bool
+) async throws -> Bool {
+    do {
+        return try await judge(judgementPromptCandidate)
+    } catch  where isGuardrailViolation(error: error) && ![.original, guardrailFallbackJudgementPromptCandidate].contains(judgementPromptCandidate) {
+        return try await judge(guardrailFallbackJudgementPromptCandidate)
+    }
+}
+
+/// `error` が、モデルの安全の検査で出力を返せなかったエラーかを返す。
+///
+/// macOS 27.0 と 27.2.1 の端末内のモデルは、安全の検査で `LanguageModelError.guardrailViolation` を投げた (品質チェックの見本で確かめた。文言は版で違う)。
+func isGuardrailViolation(error: any Error) -> Bool {
+    #if compiler(>=6.4)
+        if case .guardrailViolation? = error as? LanguageModelError {
+            return true
+        }
+        return false
+    #else
+        if case .guardrailViolation? = error as? LanguageModelSession.GenerationError {
+            return true
+        }
+        return false
+    #endif
+}
+
+/// `languageModelSession` でモデルを 1 回呼び、`answerText` が `question` の模範の答えと同じ意味かを、候補 `judgementPromptCandidate` の形で判定して返す。
 ///
 /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
-func judgeAnswer(languageModelSession: LanguageModelSession, question: Question, answerText: String) async throws -> Bool {
-    try await languageModelSession
-        .respond(to: Prompt(makeJudgementPrompt(question: question, answerText: answerText)), generating: Bool.self)
-        .content
+func judgeAnswer(
+    languageModelSession: LanguageModelSession,
+    question: Question,
+    answerText: String,
+    judgementPromptCandidate: JudgementPromptCandidate
+) async throws -> Bool {
+    guard !(judgementPromptCandidate.checksAnswerFormBeforeModel && answerFormMismatch(question: question, answerText: answerText)) else {
+        return false
+    }
+    let prompt = Prompt(makeJudgementPrompt(question: question, answerText: answerText, judgementPromptCandidate: judgementPromptCandidate))
+    switch judgementPromptCandidate {
+    case .original, .listedMismatches, .listedMismatchesWithSameMeaningExamples:
+        return try await languageModelSession.respond(to: prompt, generating: Bool.self).content
+    case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .pointsBeforeVerdictWithSameMeaningExamples:
+        return try await languageModelSession.respond(to: prompt, generating: GeneratedJudgement.self).content.isCorrect
+    case .contradictionCheck:
+        let contradictionJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictionJudgement.self).content
+        return !contradictionJudgement.contradictsModelAnswer && contradictionJudgement.isSameMeaning
+    case .pointsBeforeVerdictWithParaphraseExamples:
+        return try await languageModelSession.respond(to: prompt, generating: GeneratedParaphraseAwareJudgement.self).content.isCorrect
+    }
 }

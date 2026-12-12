@@ -25,6 +25,12 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case fillInTheBlankFilledTextNotInReadingText
     /// 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) を含むか、問いの文に空欄と記号のほかの字が無い (空欄が言葉 1 つでなく、文の全部か複数の文になっている)。
     case fillInTheBlankAnswerNotOneWord
+    /// 四択・要約の正誤・記述で、問いの文が回りくどい (`isVerboseQuestionText`)。
+    case questionTextVerbose
+    /// 四択・記述で、問いの文が問いの形 (`isQuestionSentence`) でない (本文の文をそのまま写した平叙文など)。
+    case questionTextNotQuestion
+    /// 穴埋めでない問いの文に、全角の空欄「＿」がある。
+    case questionTextHasBlankOutsideFillInTheBlank
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -37,6 +43,14 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///   比べ方は `isEvidenceQuoteInReadingText`。両端の囲み (「」・『』) を除くと空になる引用も空として扱う。
 ///   2 つの本文は別々に比べ、今回の本文の末尾と前の本文の先頭にまたがる引用は含まれないものとする
 /// - 問いの文か模範の答えが空 (`questionTextOrModelAnswerEmpty`)
+/// - 四択・要約の正誤・記述で、問いの文が回りくどい (`questionTextVerbose`。基準は `isVerboseQuestionText`。穴埋めは本文の 1 文を写す形と決まっているため確かめない)
+/// - 穴埋めでない問いの文に全角の空欄「＿」がある (`questionTextHasBlankOutsideFillInTheBlank`)。穴埋めでない問いでは、空欄に何を入れるかを答える形にならず、
+///   読み手が何を聞かれているか分からないため (2026-12-10 の品質チェックで「なぜ大森教授は私に、＿＿について失礼な事を云ったのか。」を観測した)。
+///   半角の「__」は見ない (プログラミングの本の「__init__」のような識別子の問いを捨てないため。PR https://github.com/bannzai/doquiz/pull/184 のレビューで指摘された)
+/// - 四択・記述で、仮名を含む (`containsKana`) 問いの文が問いの形でない (`questionTextNotQuestion`。基準は `isQuestionSentence`。2026-12-10 の品質チェックで、端末内のモデルが
+///   「罪人は蜘蛛の糸を細く光っている糸で登る。」のような本文の言い換えの平叙文を四択の問いの文に返し、何を聞かれているか読み手に分からないことを観測した。
+///   owner の指摘「質問文が回りくどすぎる」(issue https://github.com/bannzai/doquiz/issues/183 の作業中のセッション)。
+///   問いの形の文末は日本語の文末だけを並べているため、仮名を含まない問いの文 (英語の本から作った「Explain why …」など) には当てない)
 /// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
 ///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
 /// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
@@ -66,6 +80,15 @@ func questionRejectionReason(
     }
     guard !question.text.allSatisfy(\.isWhitespace), !question.modelAnswer.allSatisfy(\.isWhitespace) else {
         return .questionTextOrModelAnswerEmpty
+    }
+    guard question.kind == .fillInTheBlank || !isVerboseQuestionText(text: question.text) else {
+        return .questionTextVerbose
+    }
+    guard question.kind == .fillInTheBlank || !question.text.contains("＿") else {
+        return .questionTextHasBlankOutsideFillInTheBlank
+    }
+    guard ![.comprehension, .written].contains(question.kind) || !containsKana(text: question.text) || isQuestionSentence(text: question.text) else {
+        return .questionTextNotQuestion
     }
     switch question.kind {
     case .comprehension:
@@ -105,6 +128,62 @@ func questionRejectionReason(
     }
 }
 
+/// 回りくどいとする問いの文の、文の数の下限。この数より多い文を持つ問いの文を回りくどいとする。
+///
+/// 2 にした理由は `documents/DIRECTION.md` の「決めたこと」の 2026-12-10 の行 (問いの文の基準。issue https://github.com/bannzai/doquiz/issues/183 )。
+let verboseQuestionTextSentenceLimit = 2
+
+/// 回りくどいとする問いの文の、文字の数 (空白と改行を除く) の下限。この数より多い文字を持つ問いの文を回りくどいとする。
+///
+/// 80 にした理由は `documents/DIRECTION.md` の「決めたこと」の 2026-12-10 の行 (問いの文の基準。issue https://github.com/bannzai/doquiz/issues/183 )。
+let verboseQuestionTextCharacterLimit = 80
+
+/// 問いの文 `text` が回りくどいか (文の数 `questionTextSentenceCount` が `verboseQuestionTextSentenceLimit` より多いか、
+/// 仮名を含む (`containsKana`) 時に空白と改行を除いた文字の数が `verboseQuestionTextCharacterLimit` より多いか) を返す。
+///
+/// 文字の数は仮名を含む問いの文だけで見る。`verboseQuestionTextCharacterLimit` は日本語の問いの文の実測から決めた数で、
+/// 英語の問いの文は普通の長さの 1 文 (16 語ほど) でも空白を除いて 80 文字を超えるため (`documents/DIRECTION.md` の 2026-12-10 の行)。
+func isVerboseQuestionText(text: String) -> Bool {
+    questionTextSentenceCount(text: text) > verboseQuestionTextSentenceLimit
+        || (containsKana(text: text) && text.filter { !$0.isWhitespace }.count > verboseQuestionTextCharacterLimit)
+}
+
+/// `text` が平仮名か片仮名 (Unicode の U+3040〜U+30FF) を 1 字でも含むかを返す。日本語の問いの文で決めた基準 (文字の数・問いの形の文末) を当てるかの見分けに使う。
+func containsKana(text: String) -> Bool {
+    text.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) }
+}
+
+/// 問いの文 `text` の文の数を返す。文末の記号 (「。」「．」「？」「?」「！」「!」と、空白か文の終わりが続く半角の「.」) か改行で区切り、
+/// 区切りの間に字か数字のある部分を 1 文と数える。半角の「.」は英語の問いの文の文末で、後ろに空白か文の終わりが続く時だけ区切る (「3.5」の小数点で区切らないため)。
+/// 敬称と略語 (`englishAbbreviationPattern`) の「.」では区切らない (「What did Dr. Jekyll tell Mr. Utterson?」を 3 文と数えないため。PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)。
+///
+/// 括弧 (「」・『』・（）・()) の中の文末の記号では区切らない (「「しめた。しめた。」と笑った。」のように会話を引いた 1 文を、3 文と数えないため)。
+func questionTextSentenceCount(text: String) -> Int {
+    text.replacing(englishAbbreviationPattern()) { String($0.output.1) }.replacing(#/\.(?=\s|$)/#, with: "。").reduce(into: (sentences: [""], bracketDepth: 0)) { counting, character in
+        if "「『（(".contains(character) {
+            counting.bracketDepth += 1
+        } else if "」』）)".contains(character) {
+            counting.bracketDepth = max(0, counting.bracketDepth - 1)
+        }
+        if counting.bracketDepth == 0, "。．？?！!\n".contains(character) {
+            counting.sentences.append("")
+        } else {
+            counting.sentences[counting.sentences.count - 1].append(character)
+        }
+    }
+    .sentences
+    .filter { $0.contains(where: { $0.isLetter || $0.isNumber }) }
+    .count
+}
+
+/// 英語の文の途中に来る敬称と略語 (「Mr.」「Dr.」「e.g.」等) と、大文字を「.」でつないだ略語 (「U.S.」「U.K.」) の 1 つ。1 つ目の取り出しは、末尾の「.」を除いた語。
+/// 大文字の略語は、CodeRabbit のレビュー (PR https://github.com/bannzai/doquiz/pull/184) で「What distinguishes the U.S. from the U.K. in this passage?」を 3 文と数えると指摘された形。
+///
+/// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
+func englishAbbreviationPattern() -> Regex<(Substring, Substring)> {
+    #/\b(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e|(?:[A-Z]\.)+[A-Z])\./#
+}
+
 /// 穴埋めの空欄 1 つ。依頼の文 (`makeQuestionKindRequest`) が空欄を「＿＿」で頼むため、全角の「＿」の続きを 1 つの空欄とする。
 /// 半角の「_」も含めるのは、モデルが半角で返しても空欄の数を数えられるようにするため。半角は 2 字以上の続きだけにするのは、
 /// 本文の「snake_case」のような識別子の「_」1 字を空欄と数えないため (PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
@@ -139,14 +218,41 @@ private let declarativeSentenceEndingsWithKa = [
 /// (PR https://github.com/bannzai/doquiz/pull/154 のレビューで指摘された)。
 private let interrogativeSentenceEndingsWithRaka = ["からか", "いくらか"]
 
-/// `text` が疑問文か (末尾が `interrogativeSentenceEndingsWithRaka` のどれかか、`interrogativeSentenceEndings` のどれかで `declarativeSentenceEndingsWithKa` のどれでもない) を返す。
+/// `declarativeSentenceEndingsWithKa` の「どちらか」「いずれか」に当たっても疑問文と見なす文末。「…はどちらか。」「正しいのはいずれか。」は、
+/// 選ぶものを聞く問いの形のため (「猫か犬のどちらか。」のように「の」が前に付く形は平叙文のまま。PR https://github.com/bannzai/doquiz/pull/184 のレビューで指摘された)。
+private let interrogativeSentenceEndingsWithWhich = ["はどちらか", "はいずれか"]
+
+/// `text` が疑問文か (末尾が `interrogativeSentenceEndingsWithRaka` か `interrogativeSentenceEndingsWithWhich` のどれかか、
+/// `interrogativeSentenceEndings` のどれかで `declarativeSentenceEndingsWithKa` のどれでもない) を返す。
 func isInterrogativeSentence(text: String) -> Bool {
-    let textWithoutTrailingPeriods = String(
-        text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed()
-    )
-    return interrogativeSentenceEndingsWithRaka.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+    let textWithoutTrailingPeriods = sentenceWithoutTrailingPeriods(text: text)
+    return (interrogativeSentenceEndingsWithRaka + interrogativeSentenceEndingsWithWhich).contains { textWithoutTrailingPeriods.hasSuffix($0) }
         || (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
             && !declarativeSentenceEndingsWithKa.contains { textWithoutTrailingPeriods.hasSuffix($0) })
+}
+
+/// `text` の末尾から、空白・改行・句点 (「。」「．」「.」)・閉じ括弧 (「」」「』」「）」「)」) を除いた文を返す (文末の言葉で文の形を見分けるため)。
+private func sentenceWithoutTrailingPeriods(text: String) -> String {
+    String(text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed())
+}
+
+/// 疑問文でなくても問いの形と見なす、答えを求める文末。「…を説明しなさい」「…を書いてください」「…を選べ」の形の問いを、問いの形でないとして捨てないため。
+/// 「ください」は、偽の問いを返すエンジン (`PageQuotingQuizEngine`) の「…を書いてください」の形も含む。
+/// 漢字の「下さい」・「…を挙げよ」・「…は何でしょう」は、PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで、問いなのに捨てられると指摘された形。
+/// 「書け」「示せ」「答えろ」「述べろ」「挙げろ」は命令形の動詞を語ごと並べる (「け」「せ」「ろ」の 1 字では平叙文の文末と見分けられないため)。
+private let questionRequestEndings = ["なさい", "ください", "下さい", "せよ", "えよ", "げよ", "べよ", "べ", "でしょう", "書け", "示せ", "答えろ", "述べろ", "挙げろ"]
+
+/// `text` が問いの形か (末尾の空白・句点・閉じ括弧を除いた文が、`interrogativeSentenceEndings` のどれかで終わり「かどうか」で終わらないか、
+/// `questionRequestEndings` のどれかで終わるか) を返す。
+///
+/// 疑問文の見分け (`isInterrogativeSentence`) の `declarativeSentenceEndingsWithKa` は使わない。あの一覧は要約の正誤から疑問文を捨てるためのもので、
+/// 広すぎても平叙文を残す側に倒れるだけだが、問いの形の判定に使うと「…をどう生かすか。」「この記述は正確か。」「糸と梯子のどちらか。」のような
+/// 本物の問いを捨てる (PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)。問いを捨てると読書の問いが 0 問になり得るため、
+/// 「海は穏やか。」のような形容の言葉で終わる平叙文が四択・記述の問いの文に残る方を選ぶ。
+func isQuestionSentence(text: String) -> Bool {
+    let textWithoutTrailingPeriods = sentenceWithoutTrailingPeriods(text: text)
+    return (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) } && !textWithoutTrailingPeriods.hasSuffix("かどうか"))
+        || questionRequestEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため

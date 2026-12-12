@@ -40,8 +40,10 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				DeveloperMenu/ErrorReportingPageTextExtractor.swift,
+				DeveloperMenu/JudgementSamples.swift,
 				DeveloperMenu/PageQuotingQuizEngine.swift,
 				DeveloperMenu/QualityCheckCriteria.swift,
+				DeveloperMenu/QualityCheckJudgement.swift,
 				DeveloperMenu/QualityCheckOptions.swift,
 				DeveloperMenu/QualityCheckReport.swift,
 				DeveloperMenu/SampleReadingAozoraBooks.swift,

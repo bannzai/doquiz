@@ -208,6 +208,10 @@ jobs:
           recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
           jq -e --argjson n "$recording_count" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
             tmp/quality-check/report.json
+          # 答えの判定の見本を判定する段も、偽のモデルの組み合わせが ok で動き、見本を判定した結果が 1 件以上あることを確かめる (判定の数と合否は偽のモデルの出力で決まるため見ない。
+          # PR https://github.com/bannzai/doquiz/pull/184 のレビューで、判定の段が壊れても CI が通ると指摘された)
+          # 判定が全部失敗しても見本ごとの結果は足されるため、判定できた回 (judgedCount) が 1 回以上あることも見る
+          jq -e '(.judgementRuns | length) >= 1 and all(.judgementRuns[]; .status == "ok" and (.sampleResults | length) > 0) and any(.judgementRuns[].sampleResults[]; .judgedCount > 0)' tmp/quality-check/report.json
       # 使えない組み合わせを skipped で報告に足す分岐を通す。この runner には OPENAI_API_KEY が無いため、
       # OpenAI の 2 つの入力と見本の本の録画 (台本の録画を除く) の全部の組み合わせが、どれも「API キーが保存されていない」で skipped になり、基準の結果に入らない。
       - name: 使えない組み合わせを skipped で書き出す
