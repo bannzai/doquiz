@@ -16,7 +16,8 @@ import Testing
             id: UUID(),
             createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
             kind: kind,
-            text: "問いの文",
+            // 四択と記述は問いの形の検査 (`isQuestionSentence`) を通る疑問文にし、要約の正誤は疑問文にしない検査を通る平叙文にする
+            text: kind == .summaryTrueFalse ? "問いの文" : "問いの文は何か。",
             choices: choices,
             modelAnswer: modelAnswer,
             evidenceQuote: evidenceQuote,
@@ -405,5 +406,186 @@ import Testing
                 previousReadingText: ""
             ) == nil
         )
+    }
+
+    /// issue https://github.com/bannzai/doquiz/issues/182 の画像 (owner が 2026-12-10 に実機で見た記述の問い) の問いの文。issue 183 が「回りくどい」とした形。
+    private let ownerReportedVerboseQuestionText =
+        "ブリューマ・ツァイガルニクによって提唱された「ツァイガルニク効果」とは何か。この効果の実験では、被験者たちがパズルや計算問題、の組み立てや泥人形の作製といった複数の作業を、次の２つのグループに分けて行わせました。① それぞれの作業を最後まで完了してから次の作業へと移行することを繰り返し たグループ ② それぞれの作業を途中で中断してから次の作業へ移行することを繰り返したグループ そして、すべての作業が終わったタイミングで、被験者たちに「いまやった作業にはどのようなものがあったか」と質問しました。"
+
+    /// 問いの文が `text` で、本文 `currentReadingText` に根拠のある、種類 `kind` の問いを返す。
+    private func makeQuestion(kind: QuestionKind, text: String) -> Question {
+        Question(
+            id: UUID(),
+            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+            kind: kind,
+            text: text,
+            choices: kind == .comprehension ? ["猫", "犬", "人", "鳥"] : kind == .summaryTrueFalse ? summaryTrueFalseChoices : [],
+            modelAnswer: kind == .comprehension ? "猫" : kind == .summaryTrueFalse ? "正しい" : kind == .fillInTheBlank ? "猫" : "猫",
+            evidenceQuote: "吾輩は猫である。",
+            readingSession: nil
+        )
+    }
+
+    /// owner の画像の問いの文は、記述・四択・要約の正誤で回りくどいとして捨てられる。
+    @Test(arguments: [QuestionKind.written, .comprehension, .summaryTrueFalse])
+    func ownerの画像の問いの文は回りくどいとして捨てられる(kind: QuestionKind) {
+        #expect(isVerboseQuestionText(text: ownerReportedVerboseQuestionText))
+        #expect(questionTextSentenceCount(text: ownerReportedVerboseQuestionText) == 3)
+        #expect(rejectionReason(question: makeQuestion(kind: kind, text: ownerReportedVerboseQuestionText), selectedQuestionKinds: [kind]) == .questionTextVerbose)
+    }
+
+    /// 問いかけ 1 文の短い問いの文と、2 文までで 80 文字までの要約の文は通る。
+    @Test(arguments: [
+        (QuestionKind.written, "「ツァイガルニク効果」とは何か。"),
+        (.comprehension, "吾輩の名前について、本文は何と書いているか。"),
+        (.summaryTrueFalse, "吾輩は猫である。名前はまだ無い。"),
+        (.written, "犍陀多が「しめた。しめた。」と笑ったのはなぜか。"),
+    ])
+    func 短い問いの文は通る(kind: QuestionKind, text: String) {
+        #expect(!isVerboseQuestionText(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: kind, text: text), selectedQuestionKinds: [kind]) == nil)
+    }
+
+    /// 穴埋めは本文の 1 文を写す形のため、長い文でも回りくどいとしない (空欄が 1 つなら通る)。
+    @Test func 穴埋めは長い文でも通る() {
+        let repeatedText = String(repeating: "名前はまだ無い。", count: 12)
+        #expect(isVerboseQuestionText(text: "吾輩は＿＿である。" + repeatedText))
+        #expect(
+            questionRejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "吾輩は＿＿である。" + repeatedText),
+                selectedQuestionKinds: [.fillInTheBlank],
+                currentReadingText: "吾輩は猫である。" + repeatedText,
+                previousReadingText: previousReadingText
+            ) == nil
+        )
+    }
+
+    /// 文の数は、文末の記号と改行で区切って数え、括弧の中の文末の記号では区切らない。境界は 2 文で通り 3 文で捨てる。
+    @Test(arguments: [
+        ("何か。", 1),
+        ("何か？", 1),
+        ("犍陀多は「しめた。しめた。」と笑った。", 1),
+        ("一。二。", 2),
+        ("一。二。三。", 3),
+        ("一\n二\n三", 3),
+        ("① 一 ② 二", 1),
+        // 英語の問いの文は、空白か文の終わりが続く「.」でも区切り、小数点では区切らない (PR https://github.com/bannzai/doquiz/pull/184 の Codex のレビューで指摘された)
+        ("Why did he leave? He was tired. He needed rest.", 3),
+        ("Why did the price rise 3.5 percent?", 1),
+        ("He left. Why?", 2),
+        // 敬称と略語の「.」では区切らない (PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)
+        ("What did Dr. Jekyll tell Mr. Utterson?", 1),
+        ("What distinguishes the U.S. from the U.K. in this passage?", 1),
+        ("He moved to the U.S. Why? What changed?", 2),
+        ("Name a tool, e.g. a hammer. Why is it useful? How is it used?", 3),
+    ])
+    func 文の数は括弧の中では区切らない(text: String, sentenceCount: Int) {
+        #expect(questionTextSentenceCount(text: text) == sentenceCount)
+    }
+
+    /// 文字の数は、80 文字 (空白を除く) までなら回りくどいとせず、81 文字で回りくどいとする。
+    @Test func 文字の数は80文字までなら通る() {
+        #expect(!isVerboseQuestionText(text: String(repeating: "あ", count: 80)))
+        #expect(!isVerboseQuestionText(text: String(repeating: "あ", count: 80) + " \n"))
+        #expect(isVerboseQuestionText(text: String(repeating: "あ", count: 81)))
+        #expect(isVerboseQuestionText(text: "一。二。三。"))
+    }
+
+    /// 「…はどちらか」「…はいずれか」で終わる文は選ぶものを聞く問いの形で、記述の問いとして残り、要約の正誤からは疑問文として捨てられる
+    /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、「主人公が向かった先はどちらか。」が捨てられると指摘された)。
+    /// 「猫か犬のどちらか。」のように「の」が前に付く形は平叙文のまま (上の `平叙文の要約の正誤は残る`)。
+    @Test(arguments: ["主人公が向かった先はどちらか。", "次のうち正しいのはいずれか"])
+    func 選ぶものを聞く文は問いの形(text: String) {
+        #expect(isInterrogativeSentence(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: .written, text: text), selectedQuestionKinds: [.written]) == nil)
+        #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == .summaryIsInterrogative)
+    }
+
+    /// 英語の本から作った問いの文は、文字の数と問いの形の文末で捨てず、文の数だけで回りくどいかを見る。
+    /// 1 つ目は 16 語で空白を除いて 84 文字の 1 文 (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、日本語の 80 文字の基準で捨てられると指摘された)。
+    @Test(arguments: [
+        (QuestionKind.written, "What does the author say about the relationship between learning and social status in this passage?"),
+        (.written, "Explain why the narrator stopped reading."),
+        (.comprehension, "Which word describes the narrator best?"),
+    ])
+    func 英語の問いの文は文字の数と日本語の文末で捨てない(kind: QuestionKind, text: String) {
+        #expect(!isVerboseQuestionText(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: kind, text: text), selectedQuestionKinds: [kind]) == nil)
+    }
+
+    /// 英語の問いの文でも、文が 3 つ以上あれば回りくどいとして捨て、仮名を含む 81 文字の問いの文は今までどおり捨てる。
+    @Test func 英語の問いの文も文が3つ以上なら捨てられる() {
+        let text = "Why did he stop? What did he see? How did he feel?"
+        #expect(isVerboseQuestionText(text: text))
+        #expect(rejectionReason(question: makeQuestion(kind: .written, text: text), selectedQuestionKinds: [.written]) == .questionTextVerbose)
+        #expect(isVerboseQuestionText(text: "Why " + String(repeating: "あ", count: 78)))
+    }
+
+    /// 仮名を含む問いの文だけを日本語の問いの文と見なす (漢字だけ・英字だけの文は含まない)。
+    @Test(arguments: [("何か。", true), ("カタカナ", true), ("漢字", false), ("What is it?", false), ("", false)])
+    func 仮名を含むかを見分ける(text: String, containsKanaText: Bool) {
+        #expect(containsKana(text: text) == containsKanaText)
+    }
+
+    /// 疑問文と、答えを求める文末 (「なさい」「ください」「下さい」「せよ」「えよ」「げよ」「べ」「でしょう」) の文は問いの形とし、本文を写した平叙文は問いの形としない。
+    /// 平叙文の側は、品質チェックで端末内のモデルが四択と記述の問いの文に返した文 (2026-12-10 の run3)。
+    @Test(arguments: [
+        ("極楽はどの時間帯だったか。", true),
+        ("犍陀多が笑ったのはなぜですか？", true),
+        ("霧笛を鳴らした理由を説明しなさい。", true),
+        ("この場面で起きたことを書いてください", true),
+        ("地理学とは何かを述べよ。", true),
+        ("学問の大切さを本文に沿って答えよ。", true),
+        ("正しいものを選べ。", true),
+        ("場面を説明して下さい。", true),
+        ("理由を挙げよ。", true),
+        ("この場面で起きたことは何でしょう。", true),
+        ("理由を書け。", true),
+        ("要点を示せ。", true),
+        ("理由を答えろ。", true),
+        ("罪人は蜘蛛の糸を細く光っている糸で登る。", false),
+        ("日本の政風は、外は万国の公法をもって外国に交わり、内は人民に自由独立の趣旨を示した。", false),
+        // 「か」で終わる問いは、要約の正誤で平叙文と見なす形容の言葉の文末 (「かすか」「確か」「定か」「らか」「どちらか」) に当たっても問いの形とする
+        // (PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで、本物の問いが捨てられると指摘された)。「かどうか」で終わる文は問いの形としない
+        ("筆者は学んだことを仕事にどう生かすか。", true),
+        ("この記述は正確か。", true),
+        ("これは誰の決定か。", true),
+        ("犯人は彼らか。", true),
+        ("登ったのは糸と梯子のどちらか。", true),
+        ("正しいかどうか。", false),
+        ("問いを並べ替えた。", false),
+        // 足した文末に似ているが答えを求めない文 (「下さい」を含むが文末でない・「げ」で終わる・「でしょ」で止まる)
+        ("下さいと言った。", false),
+        ("彼は顔を上げ。", false),
+        ("雨でしょ。", false),
+        ("手紙が書けた。", false),
+        ("答えを示せない。", false),
+    ])
+    func 問いの形は疑問文か答えを求める文末で見分ける(text: String, isQuestion: Bool) {
+        #expect(isQuestionSentence(text: text) == isQuestion)
+    }
+
+    /// 四択と記述で問いの形でない問いの文は捨て、要約の正誤と穴埋めの平叙文は問いの形の検査で捨てない。
+    @Test func 四択と記述で問いの形でない文は捨てられる() {
+        for kind in [QuestionKind.comprehension, .written] {
+            #expect(rejectionReason(question: makeQuestion(kind: kind, text: "罪人は蜘蛛の糸を細く光っている糸で登る。"), selectedQuestionKinds: [kind]) == .questionTextNotQuestion)
+            #expect(rejectionReason(question: makeQuestion(kind: kind, text: "罪人は何を登ったか。"), selectedQuestionKinds: [kind]) == nil)
+        }
+        #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "罪人は蜘蛛の糸を登った。"), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
+        #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+    }
+
+    /// 穴埋めでない問いの文に空欄「＿＿」があれば捨て、穴埋めの空欄は捨てない (品質チェックで端末内のモデルが返した問いの文で確かめる)。
+    @Test func 穴埋めでない問いの文に空欄があれば捨てられる() {
+        for kind in [QuestionKind.comprehension, .written] {
+            #expect(rejectionReason(question: makeQuestion(kind: kind, text: "なぜ大森教授は私に、＿＿について失礼な事を云ったのか。"), selectedQuestionKinds: [kind]) == .questionTextHasBlankOutsideFillInTheBlank)
+        }
+        #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "頭のいい学者は＿＿という理由で仕事をやめることが多い。"), selectedQuestionKinds: [.summaryTrueFalse]) == .questionTextHasBlankOutsideFillInTheBlank)
+        #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+    }
+
+    /// 穴埋めでない問いの文の半角の「__」は空欄と見なさない (プログラミングの本の識別子を含む問いを捨てないため。PR https://github.com/bannzai/doquiz/pull/184 のレビューで指摘された)。
+    @Test func 穴埋めでない問いの文の半角の下線は空欄と見なさない() {
+        #expect(rejectionReason(question: makeQuestion(kind: .written, text: "What does the __init__ method do?"), selectedQuestionKinds: [.written]) == nil)
     }
 }

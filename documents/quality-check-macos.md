@@ -15,6 +15,8 @@
 - モデルが返した問いの数 (検査を通った問いと捨てた問いの合計)、検査 (`Doquiz/Quiz/QuestionAcceptance.swift` の `questionRejectionReason`) で捨てた問いと捨てた理由、モデルが問いを返せなかった時の失敗の説明。問いが 0 問の時に、モデルが返さなかったのか、検査で落ちたのかを見分けるため
 - 本文の抽出と問いの作成にかかった秒数
 - 使えなかった組み合わせは、飛ばした理由 (`skipped`)。問いを作れなかった組み合わせは、失敗の説明 (`failed`)
+- 問いを作る指示の文の候補 (`QuestionPromptCandidate`。`--question-prompt-candidates`) ごとの結果と、問いの文が回りくどいとして検査で捨てた問いの数 (下の「指示の文の候補を比べる」)
+- 答えの判定の見本 (`Doquiz/DeveloperMenu/JudgementSamples.swift` の `judgementSamples`) を、判定の指示の文の候補 (`JudgementPromptCandidate`) ごとに何回か判定した、期待どおりの回数 (下の「指示の文の候補を比べる」)
 
 報告は `--output` のディレクトリ (既定は `tmp/quality-check`) の `report.json` (前の回と比べる値) と `report.txt` (人が読む表) に、組み合わせが 1 つ終わるたびに書き直す。
 
@@ -139,6 +141,23 @@ remote-mac run bannzai/doquiz <ブランチか commit> -- '
 - 外部の LLM (OpenAI・Gemini) の API キーは、アプリが環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読む (値は報告にも出力にも書かない)。2026-12-02 に owner が bannzai-mbp-3 に用意した。キーが無い時は、外部の LLM で問いを作る組み合わせは `skipped` (「API キーが保存されていない」) になり、既定の採点役 (OpenAI) の採点は全部の問いで失敗して不合格になる
 - 録画 6 本 × 入力 2 通り × モデルの数だけ組み合わせがあり、問いごとの採点も含めて、端末内のモデル 1 つで (所要時間は下の「材料の量」)
 - このアプリのために書いた本 (misaki) の録画は本文が短く、組み合わせごとに問いが 1 問 (選んだ種類の先頭) しか作られない。青空文庫の本の録画は本文が約 3000 文字で、問いが 3〜4 問作られる。1 つの種類だけを確かめる時は `--question-kinds summaryTrueFalse` のように絞って動かす
+
+## 指示の文の候補を比べる
+
+問いを作る指示の文 (`Doquiz/Quiz/QuizPrompt.swift` の `QuestionPromptCandidate`) と、答えを判定する指示の文 (`JudgementPromptCandidate`) は、名前の付いた候補として並べてある。`original` は 2026-12-10 の main の文で、直した候補と比べる基準として文を変えずに残す。配るビルドは `releasedQuestionPromptCandidate`・`releasedJudgementPromptCandidate` だけを使い、開発用のビルドの開発者メニューの「問いを作る指示の文の候補」「答えを判定する指示の文の候補」で選べる (選んだ候補は、選んだモデルで使う。PCC も含む)。
+
+```sh
+# 録画から問いを作るのを、2 つの候補で比べる (端末内のモデルで、本文の文字列の入力だけ)
+DoquizQualityCheck --models onDevice --inputs pageText --question-prompt-candidates original,readableQuestion --skip-judgement-samples
+# 判定の見本だけを、4 つの候補で 5 回ずつ判定する (録画の通しを飛ばす)
+DoquizQualityCheck --models onDevice --skip-recordings --judgement-prompt-candidates original,listedMismatches,pointsBeforeVerdict,pointsBeforeVerdictWithoutQuestionText --judgement-repetitions 5
+```
+
+- 候補を足す時は、`Doquiz/Quiz/QuizPrompt.swift` の `QuestionPromptCandidate` か `JudgementPromptCandidate` に値を足し、指示の文 (`questionInstructions`・`judgementInstructions`) に分岐を足す。判定の候補が出力の形を変える時は、`Doquiz/Quiz/FoundationModelsQuizEngine.swift` の `judgeAnswer` の出力の形の分岐にも足す。開発者メニューと品質チェックの引数は、列挙型の値の一覧から作るため足さない
+- bannzai-mbp-3 で比べる時は、上の 2 つのコマンドを、上の「bannzai-mbp-3 で本物のモデルで動かす」の `remote-mac run` の最後の行の代わりに、`tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck` と `--commit "$(git rev-parse HEAD)"` を付けて置く (`DoquizQualityCheck` の部分を置き換える)。報告は同じ節のとおり `report.txt` と `report.json` で読む
+- 判定の見本は、場合 6 つ (逆の意味・一部だけ・同じ意味の言い換え・関係の無い答え・意味の無い文字・問いの写し) × 問いの種類 2 つ (穴埋め・記述) × 問いの文の長さ 2 つ (短い・長い) のどの組み合わせにも 1 件以上ある (`DoquizTests/JudgementSamplesTests.swift`)。期待する判定は、同じ意味の言い換えだけを合っているとし、ほかを合っていないとする (一部だけ合っている答えの扱いは `documents/DIRECTION.md` の「決めたこと」の 2026-12-10 の行)
+- 報告の「答えの判定の見本」の表は、「期待どおりだった回数 / モデルが判定した回数」。モデルが判定を返せなかった回は、判定した回数に入れず「失敗」の欄に数える。安全の検査に当たって別の候補で判定し直した回 (`Doquiz/Quiz/FoundationModelsQuizEngine.swift` の `judgeFallingBackOnGuardrailViolation`) は、配るビルドと同じく判定し直した結果を判定した回数に数え、判定し直しも当たった時だけ「失敗」に数える。owner が実機で見た問い (`ownerReportedJudgementSampleQuestionID`) の見本だけの回数も別の欄に出す
+- 回りくどいとして捨てた問い (検査で捨てた穴埋めでない問いのうち、捨てた理由によらず `Doquiz/Quiz/QuestionAcceptance.swift` の `isVerboseQuestionText` に当たる問い) の数は、「合格の基準に対する結果」の表の「回りくどいとして捨てた問い」に、問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに出る
 
 ## 偽のモデルで動かす (CI と同じ)
 

@@ -26,16 +26,25 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
     }
 
     /// `element` が押せる位置に来るまで、開発者メニューを送る。先に上へ (メニューの末尾の方へ) 送り、届かなければ下へ戻す。
-    /// 上限の 12 回は、section を 1 回に 1 つずつしか送れなくても、メニューの先頭から問いの作り方の section (メニューの末尾) まで届く回数。
+    /// 上限の 16 回は、section を 1 回に 1 つずつしか送れなくても、メニューの先頭から問いの作り方の section (メニューの末尾) まで届く回数
+    /// (指示の文の候補の section 2 つを足す前の 12 回に、余裕を足した数)。
     @MainActor
     private func scrollUntilHittable(app: XCUIApplication, element: XCUIElement) {
-        for _ in 0..<12 where !(element.exists && element.isHittable) {
+        for _ in 0..<16 where !(element.exists && element.isHittable) {
             app.swipeUp()
         }
-        for _ in 0..<12 where !(element.exists && element.isHittable) {
+        for _ in 0..<16 where !(element.exists && element.isHittable) {
             app.swipeDown()
         }
         XCTAssertTrue(element.waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        // 下へ送って届いた行は、ナビゲーションバーの裏に隠れたまま isHittable が true になり、押すとナビゲーションバーに当たる
+        // (CI の run 48492104583 の失敗の画面で確かめた)。行の上端がバーの下端より下に来るまで、画面を少しずつ下へ送る。
+        // 上限の 4 回は、1 回に 200pt 送るため、バーの高さ (54pt) と行の高さを足しても 1 回で足りるところに余裕を足した数
+        for _ in 0..<4 where element.frame.minY < app.navigationBars.firstMatch.frame.maxY {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 200)))
+        }
+        XCTAssertGreaterThanOrEqual(element.frame.minY, app.navigationBars.firstMatch.frame.maxY, "\(element) がナビゲーションバーの裏に隠れたまま")
     }
 
     /// OpenAI の API キーを保存していない時は、OpenAI を選べず「API キーが保存されていない」が出る。
@@ -92,5 +101,45 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         scrollUntilHittable(app: app, element: openAIRow)
         assertEventually(element: openAIRow, predicateFormat: "isEnabled == false")
         XCTAssertTrue(app.buttons["developer_menu_quiz_generation_model_openAI"].label.contains("API キーが保存されていない"))
+    }
+
+    /// 指示の文の候補は、選んでいない時は配るビルドの候補 (問いは readableQuestion、判定は pointsBeforeVerdictWithParaphraseExamples) が選ばれていて、
+    /// main の文 (original) を押すとそれが選ばれる。押した後は、ほかの UI テストに残さないため配るビルドの候補に戻す。
+    @MainActor
+    func test開発者メニューで指示の文の候補を選べる() {
+        let app = launchAppWithInMemoryStore()
+        // 待ちの上限の理由は上のテストと同じ
+        XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: 30))
+        app.buttons["developer_menu_entrance"].tap()
+        XCTAssertTrue(app.buttons["developer_menu_replace_sample_data"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+
+        let releasedQuestionRow = app.buttons["developer_menu_question_prompt_candidate_readableQuestion"]
+        let originalQuestionRow = app.buttons["developer_menu_question_prompt_candidate_original"]
+        let releasedJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_pointsBeforeVerdictWithParaphraseExamples"]
+        let originalJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_original"]
+        scrollUntilHittable(app: app, element: releasedQuestionRow)
+        XCTAssertTrue(releasedQuestionRow.isSelected)
+        XCTAssertFalse(originalQuestionRow.isSelected)
+        scrollUntilHittable(app: app, element: releasedJudgementRow)
+        XCTAssertTrue(releasedJudgementRow.isSelected)
+        attachScreenshot(app: app, name: "prompt-candidates-released")
+
+        scrollUntilHittable(app: app, element: originalQuestionRow)
+        originalQuestionRow.tap()
+        assertEventually(element: originalQuestionRow, predicateFormat: "isSelected == true")
+        XCTAssertFalse(releasedQuestionRow.isSelected)
+        scrollUntilHittable(app: app, element: originalJudgementRow)
+        originalJudgementRow.tap()
+        assertEventually(element: originalJudgementRow, predicateFormat: "isSelected == true")
+        attachScreenshot(app: app, name: "prompt-candidates-original")
+        scrollUntilHittable(app: app, element: releasedJudgementRow)
+        XCTAssertFalse(releasedJudgementRow.isSelected)
+
+        scrollUntilHittable(app: app, element: releasedQuestionRow)
+        releasedQuestionRow.tap()
+        assertEventually(element: releasedQuestionRow, predicateFormat: "isSelected == true")
+        scrollUntilHittable(app: app, element: releasedJudgementRow)
+        releasedJudgementRow.tap()
+        assertEventually(element: releasedJudgementRow, predicateFormat: "isSelected == true")
     }
 }

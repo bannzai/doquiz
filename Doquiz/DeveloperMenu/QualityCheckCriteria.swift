@@ -40,7 +40,7 @@
         let verdict: GeneratedQuestionGrade
     }
 
-    /// 品質チェックの合格の基準に対する、問いの作り方 (入力 × モデル) 1 つの結果。録画をまたいで合算する
+    /// 品質チェックの合格の基準に対する、問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) 1 つの結果。録画をまたいで合算する
     /// (1 回の読書の問いは本文の量で 4 問前後になり、録画 1 本ごとの割合では 1 問の違いで大きく動くため)。
     ///
     /// 基準の値と根拠は `documents/quality-check-macos.md` の「合格の基準」。
@@ -49,6 +49,9 @@
         let quizGenerationInput: QuizGenerationInput
         /// 問いを作るモデル (`QualityCheckRun.quizGenerationModel`)。
         let quizGenerationModel: String
+        /// 問いを作るモデルへの指示の文の候補 (`QualityCheckRun.questionPromptCandidate`)。
+        /// 既定を配るビルドの候補にしているのは、候補を選べるようにする前の結果を作る処理とテストが、配るビルドの文で作っていたため。
+        var questionPromptCandidate = releasedQuestionPromptCandidate
         /// 動かした録画の数 (飛ばした録画を除く)。
         let recordingCount: Int
         /// 問いが 0 問だった録画の数。
@@ -70,6 +73,12 @@
         let sameModelGradedQuestionCount: Int
         /// 問いの文が答えの形と合わない問いの数 (`qualityCheckQuestionFormProblem`)。
         let formProblemQuestionCount: Int
+        /// 検査で捨てた穴埋めでない問いのうち、問いの文が回りくどい基準 (`isVerboseQuestionText`) に当たる問いの数。合否には使わない
+        /// (捨てた理由が `questionTextVerbose` の問いだけを数えると、回りくどさより先に確かめる理由 (根拠の引用が本文に無い等) で捨てた回りくどい問いを数えず、
+        /// 基準に当たった問いの数より少なく出るため。PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)
+        /// (捨てた問いは利用者に出ないため。問いが減って 0 問の録画になった時は、基準 1 で不合格になる)。
+        /// 既定を 0 にしているのは、この数を数える前の結果を作る処理とテストが、この検査の無い時の結果のため。
+        var verboseQuestionCount = 0
         /// 基準を満たさなかった項目の説明。基準を全部満たした時は空。
         let failedCriteria: [String]
     }
@@ -149,7 +158,12 @@
     /// 同じ実測で、今の問いの作り方は本文の文字列から作った問いの半分ほど (OpenAI で 26 問中 14 問) が合っていないとされた。
     let qualityCheckMaximumGradedProblemRate = 0.2
 
-    /// `runs` を問いの作り方 (入力 × モデル) ごとにまとめ、合格の基準に対する結果を、最初に出てきた順に返す。飛ばした組み合わせは含めない。
+    /// 組み合わせの結果 `run` の、問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) を見分ける文を返す。
+    func qualityCheckCombinationKey(run: QualityCheckRun) -> String {
+        "\(run.quizGenerationInput.rawValue) × \(run.quizGenerationModel) × \(run.questionPromptCandidate.rawValue)"
+    }
+
+    /// `runs` を問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとにまとめ、合格の基準に対する結果を、最初に出てきた順に返す。飛ばした組み合わせは含めない。
     ///
     /// 基準 (どれか 1 つでも満たさない時は不合格。理由は `documents/quality-check-macos.md` の「合格の基準」):
     /// 1. 問いが 0 問の録画が無い (読書を終えたのにクイズが出ない状態を見つけるため)
@@ -162,13 +176,13 @@
     func qualityCheckCriteriaResults(runs: [QualityCheckRun]) -> [QualityCheckCriteriaResult] {
         let checkedRuns = runs.filter { $0.status != .skipped }
         return checkedRuns.reduce(into: [String]()) { keys, run in
-            let key = "\(run.quizGenerationInput.rawValue) × \(run.quizGenerationModel)"
+            let key = qualityCheckCombinationKey(run: run)
             if !keys.contains(key) {
                 keys.append(key)
             }
         }
         .map { combinationKey in
-            let combinationRuns = checkedRuns.filter { "\($0.quizGenerationInput.rawValue) × \($0.quizGenerationModel)" == combinationKey }
+            let combinationRuns = checkedRuns.filter { qualityCheckCombinationKey(run: $0) == combinationKey }
             let questions = combinationRuns.flatMap(\.questions)
             let recordingWithoutQuestionCount = combinationRuns.filter(\.questions.isEmpty).count
             let nonBodyQuestionCount = questions.filter(\.evidenceQuoteIsOnlyInNonBodyText).count
@@ -183,6 +197,7 @@
             return QualityCheckCriteriaResult(
                 quizGenerationInput: combinationRuns[0].quizGenerationInput,
                 quizGenerationModel: combinationRuns[0].quizGenerationModel,
+                questionPromptCandidate: combinationRuns[0].questionPromptCandidate,
                 recordingCount: combinationRuns.count,
                 recordingWithoutQuestionCount: recordingWithoutQuestionCount,
                 questionCount: questions.count,
@@ -193,6 +208,10 @@
                 gradingErrorQuestionCount: gradingErrorQuestionCount,
                 sameModelGradedQuestionCount: sameModelGradedQuestionCount,
                 formProblemQuestionCount: formProblemQuestionCount,
+                verboseQuestionCount: combinationRuns.flatMap(\.rejectedQuestions).filter {
+                    $0.question.kind != QuestionKind.fillInTheBlank.rawValue && isVerboseQuestionText(text: $0.question.text)
+                }
+                .count,
                 failedCriteria: (recordingWithoutQuestionCount > 0 ? ["問いが 0 問の録画が \(recordingWithoutQuestionCount) 本ある"] : [])
                     + (nonBodyQuestionCount > 0 ? ["本文でない画面から作られた問いが \(nonBodyQuestionCount) 問ある"] : [])
                     + (formProblemQuestionCount > 0 ? ["問いの文が答えの形と合わない問いが \(formProblemQuestionCount) 問ある"] : [])

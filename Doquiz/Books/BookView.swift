@@ -34,6 +34,10 @@ struct BookView: View {
         @AppStorage(developerMenuQuizGenerationInputKey) private var storedQuizGenerationInput: QuizGenerationInput?
         /// 開発者メニューで選んだ、問いを作るモデル。値が無い時の扱いは `quizGenerationSelection`。
         @AppStorage(developerMenuQuizGenerationModelKey) private var storedQuizGenerationModel: QuizGenerationModel?
+        /// 開発者メニューで選んだ、問いを作るモデルへの指示の文の候補。値が無い時の扱いは `promptCandidateSelection`。
+        @AppStorage(developerMenuQuestionPromptCandidateKey) private var storedQuestionPromptCandidate: QuestionPromptCandidate?
+        /// 開発者メニューで選んだ、答えを判定するモデルへの指示の文の候補。値が無い時の扱いは `promptCandidateSelection`。
+        @AppStorage(developerMenuJudgementPromptCandidateKey) private var storedJudgementPromptCandidate: JudgementPromptCandidate?
         /// 開発者メニューで保存した、問いを作るモデルの API キーの保存先。OpenAI か Gemini を選んだ時に、問いを作る前にキーを読む。
         @Environment(QuizModelAPIKeyStore.self) private var quizModelAPIKeyStore
     #endif
@@ -274,12 +278,25 @@ struct BookView: View {
                 quizGenerationInput: quizGenerationSelectionForReading.input,
                 quizGenerationModel: quizGenerationSelectionForReading.model,
                 currentReadingPageImages: currentReadingPageImages,
-                apiKey: quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: quizGenerationSelectionForReading.model)
+                apiKey: quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: quizGenerationSelectionForReading.model),
+                questionPromptCandidate: promptCandidateSelectionForReading.question,
+                judgementPromptCandidate: promptCandidateSelectionForReading.judgement
             )
         #else
             return FoundationModelsQuizEngine()
         #endif
     }
+
+    #if DEBUG
+        /// 問いを作る時と答えを判定する時に使う指示の文の候補。開発者メニューのあるビルドでは開発者メニューで選んだ値。
+        private var promptCandidateSelectionForReading: (question: QuestionPromptCandidate, judgement: JudgementPromptCandidate) {
+            promptCandidateSelection(
+                storedQuestionPromptCandidate: storedQuestionPromptCandidate,
+                storedJudgementPromptCandidate: storedJudgementPromptCandidate,
+                hasDeveloperMenu: hasDeveloperMenu
+            )
+        }
+    #endif
 
     /// 問いを作る時に使う入力とモデル。開発者メニューのあるビルドでは開発者メニューで選んだ値、配るビルドでは本文の文字列と端末内のモデル。
     private var quizGenerationSelectionForReading: (input: QuizGenerationInput, model: QuizGenerationModel) {

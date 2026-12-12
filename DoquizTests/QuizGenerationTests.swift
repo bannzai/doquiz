@@ -197,11 +197,12 @@ import Testing
 
             // 問いを作る処理は MainActor の外へ値を返すため、#expect の中で呼ばずに一度受ける (Swift 6 の region isolation の検査が通らない)
             let questions = try await makePageTextQuestions(
-                makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
+                makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                 currentReadingPageTexts: ["一枚目の本文"],
                 previousReadingPageTexts: [],
                 questionKinds: [.written],
                 questionGuidance: nil,
+                questionPromptCandidate: releasedQuestionPromptCandidate,
                 characterLimit: 1000
             )
 
@@ -220,11 +221,12 @@ import Testing
 
             // 理由は上のテストと同じ
             let questions = try await makePageTextQuestions(
-                makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
+                makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                 currentReadingPageTexts: ["一枚目の本文"],
                 previousReadingPageTexts: [],
                 questionKinds: [.written],
                 questionGuidance: nil,
+                questionPromptCandidate: releasedQuestionPromptCandidate,
                 characterLimit: 1000,
                 recordQuestionAttempt: { questionAttempt in
                     questionAttemptLabels.withLock { $0.append(questionAttemptLabel(questionAttempt: questionAttempt)) }
@@ -243,13 +245,14 @@ import Testing
 
             // 理由は上のテストと同じ
             let questions = try await makePageImageQuestions(
-                makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
+                makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                 acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                 // 2 ページを改行でつないで 1600 文字 (問い 2 問) にする。
                 currentReadingPageTexts: ["根拠の文" + String(repeating: "あ", count: 796), String(repeating: "い", count: 799)],
                 currentReadingPageImages: [try makeImage(width: 1), try makeImage(width: 2)],
                 questionKinds: [.written],
                 questionGuidance: nil,
+                questionPromptCandidate: releasedQuestionPromptCandidate,
                 recordQuestionAttempt: { questionAttempt in
                     questionAttemptLabels.withLock { $0.append(questionAttemptLabel(questionAttempt: questionAttempt)) }
                 }
@@ -280,12 +283,13 @@ import Testing
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
                 _ = try await makePageImageQuestions(
-                    makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
+                    makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                     acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                     currentReadingPageTexts: ["本文"],
                     currentReadingPageImages: [try makeImage()],
                     questionKinds: [.written],
-                    questionGuidance: nil
+                    questionGuidance: nil,
+                    questionPromptCandidate: releasedQuestionPromptCandidate
                 )
             } throws: { error in
                 (error as? QuizGenerationUnavailableError)?.reason == "このモデルは画像を受け付けない"
@@ -300,12 +304,13 @@ import Testing
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
                 _ = try await makePageImageQuestions(
-                    makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions) },
+                    makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                     acceptsImages: true,
                     currentReadingPageTexts: ["一枚目の本文", "二枚目の本文"],
                     currentReadingPageImages: [try makeImage()],
                     questionKinds: [.written],
-                    questionGuidance: nil
+                    questionGuidance: nil,
+                    questionPromptCandidate: releasedQuestionPromptCandidate
                 )
             } throws: { error in
                 guard let mismatchError = error as? QuizPageImageCountMismatchError else {
@@ -327,13 +332,14 @@ import Testing
                     makeLanguageModelSession: {
                         makeLanguageModelSession(
                             languageModel: quizLanguageModel(quizGenerationModel: .openAI, apiKey: nil),
-                            instructions: questionInstructions
+                            instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)
                         )
                     },
                     currentReadingPageTexts: ["本文"],
                     previousReadingPageTexts: [],
                     questionKinds: [.written],
                     questionGuidance: nil,
+                    questionPromptCandidate: releasedQuestionPromptCandidate,
                     characterLimit: 1000
                 )
             } throws: { error in
@@ -350,13 +356,14 @@ import Testing
                     makeLanguageModelSession: {
                         makeLanguageModelSession(
                             languageModel: quizLanguageModel(quizGenerationModel: .gemini, apiKey: ""),
-                            instructions: questionInstructions
+                            instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)
                         )
                     },
                     currentReadingPageTexts: ["本文"],
                     previousReadingPageTexts: [],
                     questionKinds: [.written],
                     questionGuidance: nil,
+                    questionPromptCandidate: releasedQuestionPromptCandidate,
                     characterLimit: 1000
                 )
             } throws: { error in
@@ -705,7 +712,7 @@ nonisolated func questionAttemptLabel(questionAttempt: QuestionAttempt) -> Strin
                             String(
                                 decoding: try JSONSerialization.data(withJSONObject: [
                                     "evidenceQuote": model.evidenceQuote,
-                                    "questionText": "偽のモデルの問い",
+                                    "questionText": "偽のモデルの問いは何か。",
                                     "modelAnswer": "偽のモデルの答え",
                                 ]),
                                 as: UTF8.self

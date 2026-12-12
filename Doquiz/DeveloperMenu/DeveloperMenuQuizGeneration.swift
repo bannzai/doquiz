@@ -15,6 +15,10 @@
         @AppStorage(developerMenuQuizGenerationInputKey) private var storedQuizGenerationInput: QuizGenerationInput?
         /// 開発者メニューで選んだ、問いを作るモデル。値が無い時の扱いは `quizGenerationSelection`。
         @AppStorage(developerMenuQuizGenerationModelKey) private var storedQuizGenerationModel: QuizGenerationModel?
+        /// 開発者メニューで選んだ、問いを作るモデルへの指示の文の候補。値が無い時の扱いは `promptCandidateSelection`。
+        @AppStorage(developerMenuQuestionPromptCandidateKey) private var storedQuestionPromptCandidate: QuestionPromptCandidate?
+        /// 開発者メニューで選んだ、答えを判定するモデルへの指示の文の候補。値が無い時の扱いは `promptCandidateSelection`。
+        @AppStorage(developerMenuJudgementPromptCandidateKey) private var storedJudgementPromptCandidate: JudgementPromptCandidate?
         /// 端末内のモデルが使えるかの確かめ方。端末内のモデルを選べるかを、アプリの入口の画面 (`ContentView`) と同じ値で決めるために読む。
         /// 既定を `.real` にしているのは、開発者メニューの同じ値の既定 (`DeveloperMenuView`) と合わせるため。
         @AppStorage(developerMenuQuizAvailabilityKey) private var quizAvailability = DeveloperMenuQuizAvailability.real
@@ -74,6 +78,40 @@
                 Text(verbatim: "端末内のモデルのほかを選ぶと 読んだ本文か画像が そのモデルの提供元のサーバーへ送られる\n答えの判定も 選んだモデルで行う")
             }
             Section {
+                ForEach(QuestionPromptCandidate.allCases, id: \.self) { selectableQuestionPromptCandidate in
+                    selectionRow(
+                        title: selectableQuestionPromptCandidate.rawValue,
+                        isSelected: currentPromptCandidateSelection.question == selectableQuestionPromptCandidate,
+                        unavailableReason: nil,
+                        accessibilityIdentifier: "developer_menu_question_prompt_candidate_\(selectableQuestionPromptCandidate.rawValue)",
+                        select: {
+                            storedQuestionPromptCandidate = selectableQuestionPromptCandidate
+                        }
+                    )
+                }
+            } header: {
+                Text(verbatim: "問いを作る指示の文の候補")
+            } footer: {
+                Text(verbatim: "配るビルドは \(releasedQuestionPromptCandidate.rawValue) だけを使う")
+            }
+            Section {
+                ForEach(JudgementPromptCandidate.allCases, id: \.self) { selectableJudgementPromptCandidate in
+                    selectionRow(
+                        title: selectableJudgementPromptCandidate.rawValue,
+                        isSelected: currentPromptCandidateSelection.judgement == selectableJudgementPromptCandidate,
+                        unavailableReason: nil,
+                        accessibilityIdentifier: "developer_menu_judgement_prompt_candidate_\(selectableJudgementPromptCandidate.rawValue)",
+                        select: {
+                            storedJudgementPromptCandidate = selectableJudgementPromptCandidate
+                        }
+                    )
+                }
+            } header: {
+                Text(verbatim: "答えを判定する指示の文の候補")
+            } footer: {
+                Text(verbatim: "配るビルドは \(releasedJudgementPromptCandidate.rawValue) だけを使う\n選んだモデル (PCC を含む) で使う")
+            }
+            Section {
                 ForEach(QuizGenerationModel.allCases.filter { usesAPIKey(quizGenerationModel: $0) }, id: \.self) { apiKeyQuizGenerationModel in
                     apiKeyRows(quizGenerationModel: apiKeyQuizGenerationModel)
                 }
@@ -95,6 +133,15 @@
             quizGenerationSelection(
                 storedInput: storedQuizGenerationInput,
                 storedModel: storedQuizGenerationModel,
+                hasDeveloperMenu: hasDeveloperMenu
+            )
+        }
+
+        /// 今選んでいる指示の文の候補 (開発者メニューのあるビルドの `promptCandidateSelection`)。
+        private var currentPromptCandidateSelection: (question: QuestionPromptCandidate, judgement: JudgementPromptCandidate) {
+            promptCandidateSelection(
+                storedQuestionPromptCandidate: storedQuestionPromptCandidate,
+                storedJudgementPromptCandidate: storedJudgementPromptCandidate,
                 hasDeveloperMenu: hasDeveloperMenu
             )
         }

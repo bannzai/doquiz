@@ -3,7 +3,8 @@
 
     /// 品質チェックの macOS アプリ (`DoquizQualityCheck`) が 1 回の実行で書き出す報告。JSON (`qualityCheckReportJSON`) とテキスト (`qualityCheckReportText`) に書き出す。
     ///
-    /// 見本の録画ごと・問いの作り方 (入力 × モデル) ごとに、録画から問いまでを通しで動かした結果 (`runSampleReadingPipeline`) を並べる。
+    /// 見本の録画ごと・問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに、録画から問いまでを通しで動かした結果 (`runSampleReadingPipeline`) と、
+    /// 判定のモデル × 判定の指示の文の候補ごとに、答えの判定の見本を判定した結果 (`judgementRuns`) を並べる。
     /// JSON は前の回と値を比べるため、テキストは人が表で読むために書き出す。
     ///
     /// 報告の型 (`QualityCheckRun`・`QualityCheckCapturedPage`・`QualityCheckQuestion`) を通しの結果 (`SampleReadingPipelineResult`) と
@@ -21,6 +22,9 @@
         ///
         /// `runs` から求められる値を JSON に書き出すのは、前の回の JSON と基準の結果を jq で比べるため。値は `appending` が `runs` から求め直す。
         let criteriaResults: [QualityCheckCriteriaResult]
+        /// 答えの判定の見本 (`judgementSamples`) を、モデルと判定の指示の文の候補の組み合わせごとに判定した結果。実行した順。
+        /// 既定を空にしているのは、判定の見本を動かす前から報告を作っていた処理とテストが、判定を含まないため。
+        var judgementRuns: [QualityCheckJudgementRun] = []
     }
 
     /// 品質チェックの、見本の録画 1 本と問いの作り方 1 つの組み合わせの結果。
@@ -33,6 +37,9 @@
         let quizGenerationInput: QuizGenerationInput
         /// 問いを作るモデル (`QuizGenerationModel` の生の値か、偽のモデルの時は `qualityCheckFakeModelName`)。
         let quizGenerationModel: String
+        /// 問いを作るモデルへの指示の文の候補。偽のモデルの時は使わない (偽のモデルは指示の文を見ないため)。
+        /// 既定を配るビルドの候補にしているのは、候補を選べるようにする前の結果を作る処理とテストが、配るビルドの文で作っていたため。
+        var questionPromptCandidate = releasedQuestionPromptCandidate
         /// 結果の種類。
         let status: QualityCheckRunStatus
         /// 飛ばした理由か、問いを作れなかった時の失敗の説明。問いを作れた時は nil。
@@ -122,6 +129,8 @@
         writingDirection: SampleReadingWritingDirection,
         quizGenerationInput: QuizGenerationInput,
         quizGenerationModelName: String,
+        // 既定を配るビルドの候補にしているのは、候補を選べるようにする前の呼び出し (偽のモデルとテスト) が、配るビルドの文で作っていたため
+        questionPromptCandidate: QuestionPromptCandidate = releasedQuestionPromptCandidate,
         result: SampleReadingPipelineResult,
         gradeQuestion: (Question) async -> Result<QualityCheckQuestionGrade, QualityCheckGradingError>?
     ) async -> QualityCheckRun {
@@ -141,6 +150,7 @@
             writingDirection: writingDirection,
             quizGenerationInput: quizGenerationInput,
             quizGenerationModel: quizGenerationModelName,
+            questionPromptCandidate: questionPromptCandidate,
             status: result.questionMakingError == nil ? .ok : .failed,
             reason: result.questionMakingError.map { String(describing: $0) },
             capturedPages: result.capturedPageMatches.map {
@@ -210,6 +220,8 @@
         writingDirection: SampleReadingWritingDirection,
         quizGenerationInput: QuizGenerationInput,
         quizGenerationModelName: String,
+        // 既定を配るビルドの候補にしているのは、候補を選べるようにする前の呼び出し (偽のモデルとテスト) が、配るビルドの文で作っていたため
+        questionPromptCandidate: QuestionPromptCandidate = releasedQuestionPromptCandidate,
         reason: String
     ) -> QualityCheckRun {
         QualityCheckRun(
@@ -217,6 +229,7 @@
             writingDirection: writingDirection,
             quizGenerationInput: quizGenerationInput,
             quizGenerationModel: quizGenerationModelName,
+            questionPromptCandidate: questionPromptCandidate,
             status: .skipped,
             reason: reason,
             capturedPages: [],
@@ -254,18 +267,20 @@
                 "",
                 "基準と根拠は documents/quality-check-macos.md の「合格の基準」。録画をまたいで問いの作り方ごとに合算する。引用が本文にある問いの欄は、合否に使わない参考の値。採点の欄は、問いを作ったモデルと別のモデルの採点だけを数える。",
                 "",
-                "| 入力 | モデル | 判定 | 録画の数 | 問いが 0 問の録画 | 問いの数 | 本文でない画面から作られた問い | 問いの文が答えの形と合わない問い | 引用が本文にある問い | 採点できた問い | 採点で合っていない項目のある問い | 採点に失敗した問い | 満たさなかった基準 |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+                "| 入力 | モデル | 問いの指示の文 | 判定 | 録画の数 | 問いが 0 問の録画 | 問いの数 | 回りくどいとして捨てた問い | 本文でない画面から作られた問い | 問いの文が答えの形と合わない問い | 引用が本文にある問い | 採点できた問い | 採点で合っていない項目のある問い | 採点に失敗した問い | 満たさなかった基準 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ] as [String]
             + report.criteriaResults.map { criteriaResult in
                 "| "
                     + [
                         criteriaResult.quizGenerationInput.rawValue,
                         criteriaResult.quizGenerationModel,
+                        criteriaResult.questionPromptCandidate.rawValue,
                         criteriaResult.failedCriteria.isEmpty ? "合格" : "不合格",
                         "\(criteriaResult.recordingCount)",
                         "\(criteriaResult.recordingWithoutQuestionCount)",
                         "\(criteriaResult.questionCount)",
+                        "\(criteriaResult.verboseQuestionCount)",
                         "\(criteriaResult.nonBodyQuestionCount)",
                         "\(criteriaResult.formProblemQuestionCount)",
                         "\(criteriaResult.evidenceQuoteInCorrectTextCount)",
@@ -280,8 +295,8 @@
                 "",
                 "## 録画と問いの作り方ごとの結果",
                 "",
-                "| 本 | 録画 | 入力 | モデル | 状態 | ページ数 | 除いた画面の理由 | 正解の一致の最低 | モデルが返した問いの数 | 問いの数 | 検査で捨てた問いの理由 | 問いの失敗の数 | 引用が正解に含まれる問い | 本文でない画面から作られたページ | 抽出の秒数 | 問いの秒数 | 理由 |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+                "| 本 | 録画 | 入力 | モデル | 問いの指示の文 | 状態 | ページ数 | 除いた画面の理由 | 正解の一致の最低 | モデルが返した問いの数 | 問いの数 | 検査で捨てた問いの理由 | 問いの失敗の数 | 引用が正解に含まれる問い | 本文でない画面から作られたページ | 抽出の秒数 | 問いの秒数 | 理由 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ]
             + report.runs.map { (run: QualityCheckRun) -> String in
                 // 値が無い欄 (飛ばした組み合わせ・正解のページが無い時) は、表の欄を空にせず「-」と書く (0 と読み違えないため)
@@ -290,6 +305,7 @@
                     run.writingDirection.rawValue,
                     run.quizGenerationInput.rawValue,
                     run.quizGenerationModel,
+                    run.questionPromptCandidate.rawValue,
                     run.status.rawValue,
                     run.status == .skipped ? "-" : "\(run.capturedPages.count)",
                     run.status == .skipped ? "-" : qualityCheckExclusionReasonsText(excludedScreens: run.excludedScreens),
@@ -308,8 +324,9 @@
                 .joined(separator: " | ")
             }
             .map { "| \($0) |" }
+            + qualityCheckJudgementReportLines(judgementRuns: report.judgementRuns)
             + report.runs.filter { $0.status != .skipped }.flatMap { (run: QualityCheckRun) -> [String] in
-                ["", "## \(run.bookID) × \(run.writingDirection.rawValue) × \(run.quizGenerationInput.rawValue) × \(run.quizGenerationModel)", "", "### 抽出した本文", ""]
+                ["", "## \(run.bookID) × \(run.writingDirection.rawValue) × \(run.quizGenerationInput.rawValue) × \(run.quizGenerationModel) × \(run.questionPromptCandidate.rawValue)", "", "### 抽出した本文", ""]
                     + run.capturedPages.enumerated().map { index, capturedPage in
                         "- ページ \(index + 1) ("
                             + (capturedPage.isNonBodyScreen

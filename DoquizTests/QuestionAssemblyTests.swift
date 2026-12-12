@@ -22,7 +22,7 @@ import Testing
     private func makeWrittenQuestion(evidenceQuote: String) -> Question {
         assembleQuestion(
             questionKind: .written,
-            questionText: "問いの文",
+            questionText: "問いの文は何か。",
             modelAnswer: "模範の答え",
             wrongChoices: [],
             evidenceQuote: evidenceQuote
