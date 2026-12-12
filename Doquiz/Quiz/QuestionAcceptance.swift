@@ -176,11 +176,12 @@ func questionTextSentenceCount(text: String) -> Int {
     .count
 }
 
-/// 英語の文の途中に来る敬称と略語 (「Mr.」「Dr.」「e.g.」等) の 1 つ。1 つ目の取り出しは、末尾の「.」を除いた語。
+/// 英語の文の途中に来る敬称と略語 (「Mr.」「Dr.」「e.g.」等) と、大文字を「.」でつないだ略語 (「U.S.」「U.K.」) の 1 つ。1 つ目の取り出しは、末尾の「.」を除いた語。
+/// 大文字の略語は、CodeRabbit のレビュー (PR https://github.com/bannzai/doquiz/pull/184) で「What distinguishes the U.S. from the U.K. in this passage?」を 3 文と数えると指摘された形。
 ///
 /// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
 func englishAbbreviationPattern() -> Regex<(Substring, Substring)> {
-    #/\b(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e)\./#
+    #/\b(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e|(?:[A-Z]\.)+[A-Z])\./#
 }
 
 /// 穴埋めの空欄 1 つ。依頼の文 (`makeQuestionKindRequest`) が空欄を「＿＿」で頼むため、全角の「＿」の続きを 1 つの空欄とする。

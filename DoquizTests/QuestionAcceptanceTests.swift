@@ -475,6 +475,8 @@ import Testing
         ("He left. Why?", 2),
         // 敬称と略語の「.」では区切らない (PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)
         ("What did Dr. Jekyll tell Mr. Utterson?", 1),
+        ("What distinguishes the U.S. from the U.K. in this passage?", 1),
+        ("He moved to the U.S. Why? What changed?", 2),
         ("Name a tool, e.g. a hammer. Why is it useful? How is it used?", 3),
     ])
     func 文の数は括弧の中では区切らない(text: String, sentenceCount: Int) {
