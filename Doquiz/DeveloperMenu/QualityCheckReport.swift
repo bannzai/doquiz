@@ -376,7 +376,7 @@
 
     /// 理由の名前の並び `reasonNames` を、理由ごとの数の表の 1 欄の文 (例: `a 3, b 1`) にして返す。
     /// 理由は多い順、同じ数なら名前の順。空の時は「0」を返す。
-    private func qualityCheckReasonCountsText(reasonNames: [String]) -> String {
+    func qualityCheckReasonCountsText(reasonNames: [String]) -> String {
         guard !reasonNames.isEmpty else {
             return "0"
         }

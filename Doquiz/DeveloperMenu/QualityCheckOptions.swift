@@ -35,6 +35,13 @@
         var runsJudgementSamples = true
         /// 判定の見本 1 件を判定する回数。既定の理由は `qualityCheckDefaultJudgementRepetitions`。
         var judgementRepetitions = qualityCheckDefaultJudgementRepetitions
+        /// 本文から大量に問いを作る時の、本文の一覧 (`sources.json`) と本文 (`texts/`) のディレクトリ。nil の時は録画と判定の見本を動かす。
+        ///
+        /// 指定した時は録画と判定の見本を動かさず、本文の文字列から端末内のモデル (`--fake-model` の時は偽のモデル) だけで問いを作り、採点しない
+        /// (大量の問いで外部の従量課金の API を呼ばないため。issue https://github.com/bannzai/doquiz/issues/186 の「手段を選ぶ時の制約」)。
+        var corpusDirectoryURL: URL?
+        /// 本文から問いを作る読書の数の上限 (`qualityCheckCorpusReadings` の並びの先頭から)。nil の時は全部。所要時間を測る試しの実行で使う。
+        var corpusReadingLimit: Int?
     }
 
     /// `arguments` (コマンドの引数。実行ファイルの名前を除く) を読んで返す。読めない引数がある時は、その説明を投げる。
@@ -52,10 +59,16 @@
     /// - `--judgement-repetitions <回数>`: 判定の見本 1 件を判定する回数 (1 以上)
     /// - `--skip-recordings`: 見本の録画から問いを作らない
     /// - `--skip-judgement-samples`: 答えの判定の見本を判定しない (`--skip-recordings` と同時には指定できない)
+    /// - `--corpus <ディレクトリ>`: 録画と判定の見本の代わりに、本文の一覧と本文のディレクトリ (例: `QualityCheckCorpus`) から問いを作る。
+    ///   外部の LLM を呼ばないため、モデル・採点・入力・録画・判定の見本の引数 (`--models`・`--grader-model`・`--inputs`・`--recordings`・`--skip-recordings`・
+    ///   `--skip-judgement-samples`・`--judgement-prompt-candidates`・`--judgement-repetitions`) とは同時に指定できない
+    /// - `--corpus-reading-limit <数>`: 本文から問いを作る読書の数の上限 (1 以上。`--corpus` と一緒に指定する)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
         var restArguments = arguments[...]
+        var givenArguments: Set<String> = []
         while let argument = restArguments.popFirst() {
+            givenArguments.insert(argument)
             switch argument {
             case "--fake-model":
                 options.usesFakeModel = true
@@ -64,7 +77,7 @@
             case "--skip-judgement-samples":
                 options.runsJudgementSamples = false
             case "--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds", "--inputs", "--question-prompt-candidates",
-                "--judgement-prompt-candidates", "--judgement-repetitions":
+                "--judgement-prompt-candidates", "--judgement-repetitions", "--corpus", "--corpus-reading-limit":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -106,6 +119,13 @@
                         throw QualityCheckArgumentError(description: "\(argument) は 1 以上の数にしてください: \(value)")
                     }
                     options.judgementRepetitions = judgementRepetitions
+                case "--corpus":
+                    options.corpusDirectoryURL = URL(filePath: value)
+                case "--corpus-reading-limit":
+                    guard let corpusReadingLimit = Int(value), corpusReadingLimit > 0 else {
+                        throw QualityCheckArgumentError(description: "\(argument) は 1 以上の数にしてください: \(value)")
+                    }
+                    options.corpusReadingLimit = corpusReadingLimit
                 default:
                     options.commitHash = value
                 }
@@ -113,12 +133,29 @@
                 throw QualityCheckArgumentError(description: "知らない引数です: \(argument)")
             }
         }
+        if options.corpusDirectoryURL == nil, givenArguments.contains("--corpus-reading-limit") {
+            throw QualityCheckArgumentError(description: "--corpus-reading-limit は --corpus と一緒に指定してください")
+        }
+        if options.corpusDirectoryURL != nil {
+            // 本文から作る問いは端末内のモデルか偽のモデルだけで作り、採点しない。外部の LLM を呼ぶ引数を受け付けないことで、指定し忘れても呼ばない形にする
+            let conflictingArguments = givenArguments.intersection(qualityCheckArgumentsConflictingWithCorpus).sorted()
+            guard conflictingArguments.isEmpty else {
+                throw QualityCheckArgumentError(description: "--corpus と同時に指定できない引数です: \(conflictingArguments.joined(separator: ", "))")
+            }
+            return options
+        }
         guard options.runsRecordings || options.runsJudgementSamples else {
             // 両方を飛ばすと何も動かさず報告も書かないまま成功で終わり、前の報告が残った出力先を今回の結果と読み違えるため
             throw QualityCheckArgumentError(description: "--skip-recordings と --skip-judgement-samples は同時に指定できません")
         }
         return options
     }
+
+    /// `--corpus` と同時に指定できない引数 (理由は `QualityCheckOptions.corpusDirectoryURL`)。
+    nonisolated let qualityCheckArgumentsConflictingWithCorpus: Set<String> = [
+        "--models", "--grader-model", "--inputs", "--recordings", "--skip-recordings", "--skip-judgement-samples", "--judgement-prompt-candidates",
+        "--judgement-repetitions",
+    ]
 
     /// 引数 `argument` の値 `value` (生の値を「,」で区切った文) を、書いた順の値にして返す。知らない値があるか、値が 1 つも無い時は、その説明を投げる。
     func qualityCheckRawValues<Value: RawRepresentable<String>>(argument: String, value: String) throws -> [Value] {

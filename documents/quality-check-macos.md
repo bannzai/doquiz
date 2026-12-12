@@ -159,6 +159,28 @@ DoquizQualityCheck --models onDevice --skip-recordings --judgement-prompt-candid
 - 報告の「答えの判定の見本」の表は、「期待どおりだった回数 / モデルが判定した回数」。モデルが判定を返せなかった回は、判定した回数に入れず「失敗」の欄に数える。安全の検査に当たって別の候補で判定し直した回 (`Doquiz/Quiz/FoundationModelsQuizEngine.swift` の `judgeFallingBackOnGuardrailViolation`) は、配るビルドと同じく判定し直した結果を判定した回数に数え、判定し直しも当たった時だけ「失敗」に数える。owner が実機で見た問い (`ownerReportedJudgementSampleQuestionID`) の見本だけの回数も別の欄に出す
 - 回りくどいとして捨てた問い (検査で捨てた穴埋めでない問いのうち、捨てた理由によらず `Doquiz/Quiz/QuestionAcceptance.swift` の `isVerboseQuestionText` に当たる問い) の数は、「合格の基準に対する結果」の表の「回りくどいとして捨てた問い」に、問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに出る
 
+## 本文から大量に問いを作る
+
+録画と文字認識を通さずに、`QualityCheckCorpus/` の本文 (青空文庫の作品と環境白書の節。出典と利用の条件は `QualityCheckCorpus/README.md`) の文字列から、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` で問いを作り、問い 1 問ごとの結果と数の表を出す。採点役のモデルは呼ばない (`--models`・`--grader-model` などの録画と採点の引数とは同時に指定できない)。
+
+```sh
+# 先頭の 20 回の読書だけ、2 つの候補で
+DoquizQualityCheck --corpus QualityCheckCorpus --corpus-reading-limit 20 --question-prompt-candidates original,readableQuestion --commit "$(git rev-parse HEAD)"
+```
+
+- 本文は、本文ごとに 8000・4000・1600 文字までの読書に段落の切れ目で区切り、本文どうしを交互に並べる (`Doquiz/DeveloperMenu/QualityCheckCorpus.swift` の `qualityCheckCorpusReadings`)。前の読書の本文として、同じ本文の 1 つ前の読書を渡す。問いの種類は読書ごとにずらし、どの種類も同じくらい作られるようにする
+- 出力先 (`--output`。既定は `tmp/quality-check`) に、問い 1 問ごとの結果 (`corpus-attempts.jsonl`。モデルが返した問い・検査で捨てた理由・失敗・問いの区間の本文) と、指示の文の候補ごと・問いの種類ごとの数の表 (`corpus-report.txt`) を書く。読書 1 回ごとに追記するため、途中で止まっても同じ引数で動かし直すと続きから作る。最初から作り直す時は出力先を変える
+- bannzai-mbp-3 では、上の「bannzai-mbp-3 で本物のモデルで動かす」の `remote-mac run` の最後の行を、`tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck --corpus QualityCheckCorpus --corpus-reading-limit <回数> --output tmp/quality-check-corpus --commit "$(git rev-parse HEAD)"` に置き換える。`remote-mac run` は 2 時間で止まるため、`--corpus-reading-limit` を増やしながら同じ出力先で何回かに分けて動かす。結果は `scp bannzai-mbp-3:<worktree>/tmp/quality-check-corpus/corpus-attempts.jsonl tmp/` で手元に取り出す
+- CI (`quality-check-macos` の job) は偽のモデルで 6 回の読書だけを動かし、表が出ることと、動かし直しても結果が増えないことを確かめる
+
+### 本文を集め直す
+
+`QualityCheckCorpus/` は `scripts/collect-quality-check-corpus.py` が言語モデルを通さずに決まった規則で書く (規則と数はスクリプトの定数とヘッダーが正。テストは `scripts/test_collect_quality_check_corpus.py`)。青空文庫の作品の一覧の CSV から、著作権の切れた新字新仮名の作品を、評論・実用・講演・随筆・記録を半分以上にして、著者ごとに 2 作品まで選ぶ。1 つの本文は 12000 文字までにする。本文はリポジトリに置き、配るアプリには入れない (同じ本文で前後を比べるため・bannzai-mbp-3 が取得し直さなくて済むため)。
+
+```sh
+python3 scripts/collect-quality-check-corpus.py tmp/corpus-cache QualityCheckCorpus
+```
+
 ## 偽のモデルで動かす (CI と同じ)
 
 ```sh

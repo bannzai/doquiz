@@ -42,6 +42,7 @@
 				DeveloperMenu/ErrorReportingPageTextExtractor.swift,
 				DeveloperMenu/JudgementSamples.swift,
 				DeveloperMenu/PageQuotingQuizEngine.swift,
+				DeveloperMenu/QualityCheckCorpus.swift,
 				DeveloperMenu/QualityCheckCriteria.swift,
 				DeveloperMenu/QualityCheckJudgement.swift,
 				DeveloperMenu/QualityCheckOptions.swift,

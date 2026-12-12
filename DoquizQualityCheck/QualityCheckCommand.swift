@@ -22,6 +22,9 @@
             writeStandardError(text: "\(error)")
             return 2
         }
+        if let corpusDirectoryURL = options.corpusDirectoryURL {
+            return await runQualityCheckCorpusCommand(options: options, corpusDirectoryURL: corpusDirectoryURL)
+        }
         // 環境変数から読むのは、キーの値をリポジトリにも引数にも書かずに渡すため (issue #114 の「やること」)
         let apiKeys = qualityCheckAPIKeys(environment: ProcessInfo.processInfo.environment)
         var report = QualityCheckReport(startedDateTime: .now, commitHash: options.commitHash, runs: [], criteriaResults: [])

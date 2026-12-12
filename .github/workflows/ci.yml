@@ -236,10 +236,29 @@ jobs:
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --fake-model --output tmp/not-a-directory/quality-check
           test $? -eq 1 || { echo "出力先を作れない時に 1 にならなかった"; exit 1; }
+          # 本文から問いを作る時は、外部の LLM を呼ぶ引数を受け付けない
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --corpus QualityCheckCorpus --models openAI --output tmp/quality-check-corpus-openai
+          test $? -eq 2 || { echo "本文とモデルの引数を同時に受け付けた"; exit 1; }
+      - name: 偽のモデルで本文から問いを作り数の表が出ることを確かめる
+        run: |
+          # 読書 6 回は、本文 6 件の 1 回目 (青空文庫と記事の両方を含む) を通すのに足りる数として選んだ
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --corpus QualityCheckCorpus --corpus-reading-limit 6 --fake-model --output tmp/quality-check-corpus --commit "$GITHUB_SHA"
+          test "$(jq -r .readingID tmp/quality-check-corpus/corpus-attempts.jsonl | sort -u | wc -l)" -eq 6
+          jq -e -s 'length > 0 and all(.[]; .status != "failed")' tmp/quality-check-corpus/corpus-attempts.jsonl
+          grep -q "| 全部 |" tmp/quality-check-corpus/corpus-report.txt
+          # 同じ出力先で動かし直すと、結果のある読書を作り直さない (止まった実行を続けるため)
+          lines=$(wc -l < tmp/quality-check-corpus/corpus-attempts.jsonl)
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --corpus QualityCheckCorpus --corpus-reading-limit 6 --fake-model --output tmp/quality-check-corpus
+          test "$(wc -l < tmp/quality-check-corpus/corpus-attempts.jsonl)" -eq "$lines"
       - name: 報告を残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quality-check-report
-          path: tmp/quality-check
+          path: |
+            tmp/quality-check
+            tmp/quality-check-corpus
           if-no-files-found: ignore
