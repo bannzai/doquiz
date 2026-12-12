@@ -473,6 +473,9 @@ import Testing
         ("Why did he leave? He was tired. He needed rest.", 3),
         ("Why did the price rise 3.5 percent?", 1),
         ("He left. Why?", 2),
+        // 敬称と略語の「.」では区切らない (PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)
+        ("What did Dr. Jekyll tell Mr. Utterson?", 1),
+        ("Name a tool, e.g. a hammer. Why is it useful? How is it used?", 3),
     ])
     func 文の数は括弧の中では区切らない(text: String, sentenceCount: Int) {
         #expect(questionTextSentenceCount(text: text) == sentenceCount)
@@ -540,7 +543,14 @@ import Testing
         ("理由を答えろ。", true),
         ("罪人は蜘蛛の糸を細く光っている糸で登る。", false),
         ("日本の政風は、外は万国の公法をもって外国に交わり、内は人民に自由独立の趣旨を示した。", false),
-        ("海は穏やか。", false),
+        // 「か」で終わる問いは、要約の正誤で平叙文と見なす形容の言葉の文末 (「かすか」「確か」「定か」「らか」「どちらか」) に当たっても問いの形とする
+        // (PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで、本物の問いが捨てられると指摘された)。「かどうか」で終わる文は問いの形としない
+        ("筆者は学んだことを仕事にどう生かすか。", true),
+        ("この記述は正確か。", true),
+        ("これは誰の決定か。", true),
+        ("犯人は彼らか。", true),
+        ("登ったのは糸と梯子のどちらか。", true),
+        ("正しいかどうか。", false),
         ("問いを並べ替えた。", false),
         // 足した文末に似ているが答えを求めない文 (「下さい」を含むが文末でない・「げ」で終わる・「でしょ」で止まる)
         ("下さいと言った。", false),

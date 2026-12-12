@@ -73,7 +73,9 @@
         let sameModelGradedQuestionCount: Int
         /// 問いの文が答えの形と合わない問いの数 (`qualityCheckQuestionFormProblem`)。
         let formProblemQuestionCount: Int
-        /// 問いの文が回りくどいとして検査で捨てた問いの数 (`QuestionRejectionReason.questionTextVerbose`)。合否には使わない
+        /// 検査で捨てた穴埋めでない問いのうち、問いの文が回りくどい基準 (`isVerboseQuestionText`) に当たる問いの数。合否には使わない
+        /// (捨てた理由が `questionTextVerbose` の問いだけを数えると、回りくどさより先に確かめる理由 (根拠の引用が本文に無い等) で捨てた回りくどい問いを数えず、
+        /// 基準に当たった問いの数より少なく出るため。PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)
         /// (捨てた問いは利用者に出ないため。問いが減って 0 問の録画になった時は、基準 1 で不合格になる)。
         /// 既定を 0 にしているのは、この数を数える前の結果を作る処理とテストが、この検査の無い時の結果のため。
         var verboseQuestionCount = 0
@@ -206,7 +208,10 @@
                 gradingErrorQuestionCount: gradingErrorQuestionCount,
                 sameModelGradedQuestionCount: sameModelGradedQuestionCount,
                 formProblemQuestionCount: formProblemQuestionCount,
-                verboseQuestionCount: combinationRuns.flatMap(\.rejectedQuestions).filter { $0.rejectionReason == .questionTextVerbose }.count,
+                verboseQuestionCount: combinationRuns.flatMap(\.rejectedQuestions).filter {
+                    $0.question.kind != QuestionKind.fillInTheBlank.rawValue && isVerboseQuestionText(text: $0.question.text)
+                }
+                .count,
                 failedCriteria: (recordingWithoutQuestionCount > 0 ? ["問いが 0 問の録画が \(recordingWithoutQuestionCount) 本ある"] : [])
                     + (nonBodyQuestionCount > 0 ? ["本文でない画面から作られた問いが \(nonBodyQuestionCount) 問ある"] : [])
                     + (formProblemQuestionCount > 0 ? ["問いの文が答えの形と合わない問いが \(formProblemQuestionCount) 問ある"] : [])

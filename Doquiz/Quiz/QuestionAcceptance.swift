@@ -155,10 +155,11 @@ func containsKana(text: String) -> Bool {
 
 /// 問いの文 `text` の文の数を返す。文末の記号 (「。」「．」「？」「?」「！」「!」と、空白か文の終わりが続く半角の「.」) か改行で区切り、
 /// 区切りの間に字か数字のある部分を 1 文と数える。半角の「.」は英語の問いの文の文末で、後ろに空白か文の終わりが続く時だけ区切る (「3.5」の小数点で区切らないため)。
+/// 敬称と略語 (`englishAbbreviationPattern`) の「.」では区切らない (「What did Dr. Jekyll tell Mr. Utterson?」を 3 文と数えないため。PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)。
 ///
 /// 括弧 (「」・『』・（）・()) の中の文末の記号では区切らない (「「しめた。しめた。」と笑った。」のように会話を引いた 1 文を、3 文と数えないため)。
 func questionTextSentenceCount(text: String) -> Int {
-    text.replacing(#/\.(?=\s|$)/#, with: "。").reduce(into: (sentences: [""], bracketDepth: 0)) { counting, character in
+    text.replacing(englishAbbreviationPattern()) { String($0.output.1) }.replacing(#/\.(?=\s|$)/#, with: "。").reduce(into: (sentences: [""], bracketDepth: 0)) { counting, character in
         if "「『（(".contains(character) {
             counting.bracketDepth += 1
         } else if "」』）)".contains(character) {
@@ -173,6 +174,13 @@ func questionTextSentenceCount(text: String) -> Int {
     .sentences
     .filter { $0.contains(where: { $0.isLetter || $0.isNumber }) }
     .count
+}
+
+/// 英語の文の途中に来る敬称と略語 (「Mr.」「Dr.」「e.g.」等) の 1 つ。1 つ目の取り出しは、末尾の「.」を除いた語。
+///
+/// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
+func englishAbbreviationPattern() -> Regex<(Substring, Substring)> {
+    #/\b(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e)\./#
 }
 
 /// 穴埋めの空欄 1 つ。依頼の文 (`makeQuestionKindRequest`) が空欄を「＿＿」で頼むため、全角の「＿」の続きを 1 つの空欄とする。
@@ -233,9 +241,17 @@ private func sentenceWithoutTrailingPeriods(text: String) -> String {
 /// 「書け」「示せ」「答えろ」「述べろ」「挙げろ」は命令形の動詞を語ごと並べる (「け」「せ」「ろ」の 1 字では平叙文の文末と見分けられないため)。
 private let questionRequestEndings = ["なさい", "ください", "下さい", "せよ", "えよ", "げよ", "べよ", "べ", "でしょう", "書け", "示せ", "答えろ", "述べろ", "挙げろ"]
 
-/// `text` が問いの形か (疑問文 `isInterrogativeSentence` か、末尾の空白・句点・閉じ括弧を除いた文が `questionRequestEndings` のどれかで終わるか) を返す。
+/// `text` が問いの形か (末尾の空白・句点・閉じ括弧を除いた文が、`interrogativeSentenceEndings` のどれかで終わり「かどうか」で終わらないか、
+/// `questionRequestEndings` のどれかで終わるか) を返す。
+///
+/// 疑問文の見分け (`isInterrogativeSentence`) の `declarativeSentenceEndingsWithKa` は使わない。あの一覧は要約の正誤から疑問文を捨てるためのもので、
+/// 広すぎても平叙文を残す側に倒れるだけだが、問いの形の判定に使うと「…をどう生かすか。」「この記述は正確か。」「糸と梯子のどちらか。」のような
+/// 本物の問いを捨てる (PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)。問いを捨てると読書の問いが 0 問になり得るため、
+/// 「海は穏やか。」のような形容の言葉で終わる平叙文が四択・記述の問いの文に残る方を選ぶ。
 func isQuestionSentence(text: String) -> Bool {
-    isInterrogativeSentence(text: text) || questionRequestEndings.contains { sentenceWithoutTrailingPeriods(text: text).hasSuffix($0) }
+    let textWithoutTrailingPeriods = sentenceWithoutTrailingPeriods(text: text)
+    return (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) } && !textWithoutTrailingPeriods.hasSuffix("かどうか"))
+        || questionRequestEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため

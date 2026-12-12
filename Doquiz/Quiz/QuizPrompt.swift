@@ -271,13 +271,15 @@ func judgementInstructions(judgementPromptCandidate: JudgementPromptCandidate) -
 /// - 空白を除くと、字も数字も記号も無い (空・句読点だけの「。。。」「？？？」)。「+」「○」「×」のような記号 (`Character.isSymbol`) は、
 ///   模範の答えの「プラス」「正しい」と同じ意味になり得るため、モデルで判定する (PR https://github.com/bannzai/doquiz/pull/184 の Codex のレビューで指摘された)
 /// - 空白を除くと、数字でない同じ 1 文字が 3 回以上並んでいるだけ (「あああああ」「ｗｗｗｗｗ」)。3 回にしたのは、2 文字の答え (「いい」) を合っていないとしないため。
-///   数字を除くのは、「111」「000」のような数の答えがあり得るため
+///   数字を除くのは、「111」「000」のような数の答えがあり得るため。模範の答えも同じ 1 文字の並び (「ははは」) の時は決めない
+///   (「ハハハ」のような表記の違いを、モデルに渡す前に合っていないとしないため。PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで指摘された)
 /// - 空白を除くと、問いの文と同じ (問いの文をそのまま写した答え)
 func answerFormMismatch(question: Question, answerText: String) -> Bool {
     let comparedAnswerText = answerText.filter { !$0.isWhitespace }
     return comparedAnswerText != question.modelAnswer.filter { !$0.isWhitespace }
         && (!comparedAnswerText.contains(where: { $0.isLetter || $0.isNumber || $0.isSymbol })
-            || (comparedAnswerText.count >= 3 && Set(comparedAnswerText).count == 1 && !comparedAnswerText.allSatisfy(\.isNumber))
+            || (comparedAnswerText.count >= 3 && Set(comparedAnswerText).count == 1 && !comparedAnswerText.allSatisfy(\.isNumber)
+                && Set(question.modelAnswer.filter { !$0.isWhitespace }).count != 1)
             || comparedAnswerText == question.text.filter { !$0.isWhitespace })
 }
 

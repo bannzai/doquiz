@@ -286,7 +286,7 @@ import Testing
     /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、模範の答えが記号の時に同じ記号の答えを合っていないとすると指摘された)。
     /// 記号の答え (「+」) は模範の答えと違っても形では決めない (模範の答え「プラス」と同じ意味になり得るため)。
     @Test(arguments: [
-        ("？", "？", false), ("？", "！", true), ("ーーー", "ーーー", false), ("ーーー", "長い", true), ("プラス", "+", false), ("正しい", "○", false),
+        ("？", "？", false), ("？", "！", true), ("ーーー", "ーーー", false), ("ーーー", "長い", true), ("プラス", "+", false), ("正しい", "○", false), ("ははは", "ハハハ", false), ("笑う", "ハハハ", true),
     ])
     func 模範の答えと同じ答えは形で決めない(modelAnswer: String, answerText: String, isMismatch: Bool) {
         #expect(

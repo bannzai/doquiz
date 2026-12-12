@@ -279,10 +279,15 @@ struct QualityCheckCriteriaTests {
         #expect(!sampleReadingIsEvidenceQuoteOnlyInNonBodyText(evidenceQuote: "猫が来た", correctText: correctText, nonBodyTexts: nonBodyTexts, nonBodyCapturedTexts: nonBodyCapturedTexts))
     }
 
-    /// 回りくどいとして捨てた問いの数は、問いを作る指示の文の候補ごとに、捨てた理由が `questionTextVerbose` の問いだけを数える。
+    /// 回りくどいとして捨てた問いの数は、問いを作る指示の文の候補ごとに、捨てた穴埋めでない問いのうち回りくどい基準に当たる問いを数える。
+    /// 回りくどさより先に確かめる理由 (根拠の引用が本文に無い) で捨てた回りくどい問いも数え、回りくどくない問いと穴埋めの問いは数えない。
     @Test func 回りくどいとして捨てた問いを候補ごとに数える() {
-        /// 問いを作る指示の文の候補が `questionPromptCandidate` で、捨てた理由が `rejectionReasons` の問いを捨て、問いが 1 問残った録画 1 本の結果を作る。
-        func makeRejectedRun(questionPromptCandidate: QuestionPromptCandidate, rejectionReasons: [QuestionRejectionReason]) -> QualityCheckRun {
+        let verboseText = "一。二。三。"
+        /// 問いを作る指示の文の候補が `questionPromptCandidate` で、`rejectedQuestions` (捨てた理由・問いの種類・問いの文) の問いを捨て、問いが 1 問残った録画 1 本の結果を作る。
+        func makeRejectedRun(
+            questionPromptCandidate: QuestionPromptCandidate,
+            rejectedQuestions: [(rejectionReason: QuestionRejectionReason, kind: String, text: String)]
+        ) -> QualityCheckRun {
             QualityCheckRun(
                 bookID: "gakumon",
                 writingDirection: .horizontal,
@@ -295,18 +300,26 @@ struct QualityCheckCriteriaTests {
                 correctPageMatchRates: [],
                 excludedScreens: [],
                 questions: [makeQuestion(grade: makeGrade(hasProblem: false))],
-                rejectedQuestions: rejectionReasons.map {
-                    QualityCheckRejectedQuestion(question: makeQuestion(grade: nil), rejectionReason: $0)
+                rejectedQuestions: rejectedQuestions.map {
+                    QualityCheckRejectedQuestion(question: makeQuestion(kind: $0.kind, text: $0.text, grade: nil), rejectionReason: $0.rejectionReason)
                 },
                 questionAttemptErrors: [],
-                returnedQuestionCount: 1 + rejectionReasons.count,
+                returnedQuestionCount: 1 + rejectedQuestions.count,
                 pageSavingSeconds: nil,
                 questionMakingSeconds: nil
             )
         }
         let results = qualityCheckCriteriaResults(runs: [
-            makeRejectedRun(questionPromptCandidate: .original, rejectionReasons: [.questionTextVerbose, .questionTextVerbose, .evidenceQuoteNotInReadingText]),
-            makeRejectedRun(questionPromptCandidate: .singleQuestion, rejectionReasons: [.evidenceQuoteNotInReadingText]),
+            makeRejectedRun(
+                questionPromptCandidate: .original,
+                rejectedQuestions: [
+                    (.questionTextVerbose, "written", verboseText),
+                    (.evidenceQuoteNotInReadingText, "comprehension", verboseText),
+                    (.evidenceQuoteNotInReadingText, "written", "なぜか。"),
+                    (.fillInTheBlankBlankCountNotOne, "fillInTheBlank", verboseText),
+                ]
+            ),
+            makeRejectedRun(questionPromptCandidate: .singleQuestion, rejectedQuestions: [(.evidenceQuoteNotInReadingText, "written", "なぜか。")]),
         ])
         #expect(results.map(\.questionPromptCandidate) == [.original, .singleQuestion])
         #expect(results.map(\.verboseQuestionCount) == [2, 0])
