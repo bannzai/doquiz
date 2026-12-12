@@ -172,9 +172,15 @@ struct QualityCheckCriteriaTests {
         }
     }
 
-    /// 正誤の問いは、答えを書くよう頼む文を形が合わないとする。owner が 2026-12-12 に実機で観測した問いの文 (issue https://github.com/bannzai/doquiz/issues/185 )。
+    /// 正誤の問いは、答えを書くよう頼む文を形が合わないとし、「でしょう」で終わる平叙文と頼む言葉を括弧で引いて終わる平叙文は通すことを確かめる (両側)。
+    /// 1 つ目は owner が 2026-12-12 に実機で観測した問いの文 (issue https://github.com/bannzai/doquiz/issues/185 )。見分け方はアプリの検査と同じ (`isAnswerRequestSentence`)。
     @Test func 正誤の問いは答えを書くよう頼む文を形が合わないとする() {
-        #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: "本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。") != nil)
+        for questionText in ["本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。", "犍陀多が地獄に落ちた理由を説明しなさい。"] {
+            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText) == "正誤の問いの文が答えを書くよう頼む文 (正しい・誤りで答えられない)", "\(questionText)")
+        }
+        for questionText in ["犍陀多は地獄に落ちたのでしょう。", "御釈迦様の言葉は「よく考えなさい」。"] {
+            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText) == nil, "\(questionText)")
+        }
     }
 
     /// 穴埋めの問いは、空欄が 1 つでない文 (0 個・2 個) を形が合わないとし、空欄がちょうど 1 つの文は通すことを確かめる (境界)。
