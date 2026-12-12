@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// アプリを開いた直後に表示する画面。読む本を選ぶ画面を、画面を進める・戻るための `NavigationStack` に入れて出す。
@@ -10,6 +11,14 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// 最後に確かめた時の、端末内のモデルが使えない時の案内の文。使えた時は nil。
     @State private var lastCheckedQuizUnavailableGuide: String?
+    /// このアプリの配り方。起動した直後は見分ける前の値 (`appDistributionBeforeLoading`) で、見分けた後に入れ直す。
+    @State private var appDistribution = appDistributionBeforeLoading
+    /// 開発者メニューで、フィードバックの機能を ON にしているか。既定を false にした理由は `FeedbackButton.isFeedbackEnabled`。
+    @AppStorage(feedbackEnabledKey) private var isFeedbackEnabled = false
+    /// フィードバックの動画を置くディレクトリ。
+    @Environment(\.feedbackRecordingsDirectoryURL) private var feedbackRecordingsDirectoryURL
+    /// 動画を消す時に、残す読書の記録を読む、アプリの保存先の context。
+    @Environment(\.modelContext) private var modelContext
     #if DEBUG
         /// 開発者メニューで選んだ、端末内のモデルが使えるかの確かめ方。
         /// 既定を `.real` にしているのは、切り替えていない開発用のビルドでは実物で確かめるため。
@@ -21,18 +30,28 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            #if DEBUG
-                BookListView()
-                    .toolbar {
+            BookListView()
+                .toolbar {
+                    if showsDeveloperMenu(appDistribution: appDistribution) {
                         ToolbarItem(placement: .topBarTrailing) {
                             DeveloperMenuEntrance()
                         }
                     }
-            #else
-                BookListView()
-            #endif
+                }
         }
         .tint(doquizAccentColor)
+        .environment(\.appDistribution, appDistribution)
+        // 配り方は起動のたびに見分け直す (保存しない理由は `AppDistribution`)。見分けた後に、送る前の動画のうち残さないものを消す
+        // (消した読書の動画と、App Store で配ったビルドに残っている TestFlight のビルドの動画。`documents/DIRECTION.md`「決めたこと」の 2026-12-13 の行)。
+        .task {
+            appDistribution = await loadAppDistribution()
+            deleteFeedbackRecordingsNotKept(
+                isFeedbackEnabled: isFeedbackEnabled,
+                appDistribution: appDistribution,
+                directoryURL: feedbackRecordingsDirectoryURL,
+                readingSessions: (try? modelContext.fetch(FetchDescriptor<ReadingSession>())) ?? []
+            )
+        }
         // 楽しい見た目が決まるまでは、主要画面のモックと同じ白の地だけで作るため、端末が暗い外観でも明るい外観で出す
         // (`documents/DIRECTION.md`「デザインの方向」)。
         .preferredColorScheme(.light)

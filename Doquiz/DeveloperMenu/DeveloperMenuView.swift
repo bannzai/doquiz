@@ -2,24 +2,11 @@
     import SwiftData
     import SwiftUI
 
-    /// 開発者メニューを開くボタン。画面の toolbar に置く。開発用のビルド (DEBUG) だけに入る。
-    struct DeveloperMenuEntrance: View {
-        var body: some View {
-            NavigationLink {
-                DeveloperMenuView()
-            } label: {
-                Image(systemName: "wrench.and.screwdriver")
-            }
-            .accessibilityLabel(Text(verbatim: "開発者メニュー"))
-            .accessibilityIdentifier("developer_menu_entrance")
-        }
-    }
-
     /// 開発者メニュー。実機で本を読まないと作れない状態 (読書の記録や回答がある状態) を作る操作、保存データを全部消す操作、
     /// 読書を偽の取り込みに切り替える操作、読書を終えた後のクイズを偽のクイズに切り替える操作、端末内のモデルが使えるかを偽の値に切り替える操作、
     /// 購入の画面を偽の購入に切り替える操作、無料で始めた読書の回数を切り替える操作、見本の読書の画面を開く操作、問いの作り方 (入力とモデル) を選ぶ操作と API キーを保存する操作を置く。
     ///
-    /// 開発用のビルド (DEBUG) だけに入り、公開用のビルドには入らない。
+    /// 開発用のビルド (DEBUG) だけに入る。TestFlight で配ったビルドの開発者メニューは、フィードバックの切り替え (`DeveloperMenuFeedbackSection`) だけを出す (`DeveloperMenuEntrance`)。
     /// 操作の結果を画面と UI テストから確かめられるよう、5 つの型の保存データの件数を出す。
     struct DeveloperMenuView: View {
         /// 保存データの操作に使う、アプリの保存先の context。
@@ -225,6 +212,8 @@
                 }
                 // 見本の読書の section の下 (メニューの末尾) に置いているのは、上の行の位置を変えず、既存の UI テストの画面の送り方を変えないため。
                 DeveloperMenuQuizGenerationSections(failureDescription: $failureDescription)
+                // 問いの作り方の section の下 (メニューの末尾) に置いているのは、上の行の位置を変えず、既存の UI テストの画面の送り方を変えないため。
+                DeveloperMenuFeedbackSection()
                 if let failureDescription {
                     Section {
                         Text(verbatim: failureDescription)
