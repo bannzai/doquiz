@@ -289,6 +289,18 @@ import Testing
         #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
     }
 
+    /// 要約の正誤の問いの文が、答えを書くよう頼む文なら捨てられる。1 つ目は owner が 2026-12-12 に実機で観測した問いの文 (issue https://github.com/bannzai/doquiz/issues/185 )。
+    @Test(arguments: [
+        "本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。",
+        "灯台守が毎朝することを説明しなさい。",
+        "霧笛を鳴らす間隔を書いて下さい",
+        "灯台守の仕事を三つ挙げよ。",
+        "三枝が霧笛を鳴らした理由を述べろ。",
+    ])
+    func 答えを書くよう頼む文の要約の正誤は捨てられる(text: String) {
+        #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) != nil)
+    }
+
     /// 問いの文か模範の答えが空 (空白と改行だけ) なら、どの種類でも捨てられる。
     @Test(arguments: [
         (QuestionKind.written, "", "猫"),

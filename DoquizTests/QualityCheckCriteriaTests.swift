@@ -172,6 +172,11 @@ struct QualityCheckCriteriaTests {
         }
     }
 
+    /// 正誤の問いは、答えを書くよう頼む文を形が合わないとする。owner が 2026-12-12 に実機で観測した問いの文 (issue https://github.com/bannzai/doquiz/issues/185 )。
+    @Test func 正誤の問いは答えを書くよう頼む文を形が合わないとする() {
+        #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: "本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。") != nil)
+    }
+
     /// 穴埋めの問いは、空欄が 1 つでない文 (0 個・2 個) を形が合わないとし、空欄がちょうど 1 つの文は通すことを確かめる (境界)。
     /// 空欄の見分け方はアプリの検査と同じ (`fillInTheBlankBlankCount`) で、全角の「＿」と半角の下線 2 つ以上を空欄とする。
     @Test func 穴埋めの問いは空欄が1つでない文を形が合わないとする() {
