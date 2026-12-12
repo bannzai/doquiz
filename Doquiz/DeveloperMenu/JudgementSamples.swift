@@ -5,7 +5,8 @@
     nonisolated enum JudgementSampleQuestionLength: String, CaseIterable, Codable {
         /// 問いかけの 1 文だけの問いの文
         case short
-        /// 問いかけの後ろか前に、本文を写した文が数文続く問いの文 (owner が実機で見た問いの形。issue https://github.com/bannzai/doquiz/issues/182 の画像)
+        /// 問いかけの後ろか前に、本文を写した文が数文続く問いの文 (owner が実機で見た問いの形。issue https://github.com/bannzai/doquiz/issues/182 の画像)。
+        /// 穴埋めでは、本文を写した長い 1 文の問いの文も含む (`gakumon-fill-long`。穴埋めは本文の文を写す形のため)
         case long
     }
 

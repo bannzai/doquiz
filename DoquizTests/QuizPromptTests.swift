@@ -245,7 +245,8 @@ import Testing
         #expect(defaultSelection.judgement == releasedJudgementPromptCandidate)
     }
 
-    /// 答えの形だけで合っていないと決めるのは、字も数字も無い答え・同じ 1 文字が 3 回以上並ぶだけの答え・問いの文を写した答えで、短い答えや言い換えは決めない。
+    /// 答えの形だけで合っていないと決めるのは、空か 2 文字以上の文の区切りの記号だけの答え・数字でも大文字でもない同じ 1 文字が 3 回以上並ぶだけの答え・
+    /// 問いの文を写した答えで、短い答え・言い換え・ほかの記号・1 文字の区切りの記号・大文字の略語は決めない。
     @Test(arguments: [
         ("", true),
         ("  ", true),
@@ -265,6 +266,9 @@ import Testing
         ("○", false),
         ("%", false),
         ("＃", false),
+        ("。", false),
+        ("DDD", false),
+        ("ＡＡＡ", false),
     ])
     func 答えの形だけで合っていないと決める(answerText: String, isMismatch: Bool) {
         #expect(
@@ -288,7 +292,7 @@ import Testing
     /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、模範の答えが記号の時に同じ記号の答えを合っていないとすると指摘された)。
     /// 記号の答え (「+」) は模範の答えと違っても形では決めない (模範の答え「プラス」と同じ意味になり得るため)。
     @Test(arguments: [
-        ("？", "？", false), ("？", "！", true), ("ーーー", "ーーー", false), ("長い", "ーーー", true), ("猫", "あああ", true), ("いい", "ーーー", true), ("プラス", "+", false), ("正しい", "○", false), ("ははは", "ハハハ", false), ("笑う", "ハハハ", true),
+        ("？", "？", false), ("？", "！！", true), ("ーーー", "ーーー", false), ("長い", "ーーー", true), ("猫", "あああ", true), ("いい", "ーーー", true), ("プラス", "+", false), ("正しい", "○", false), ("ははは", "ハハハ", false), ("笑う", "ハハハ", true),
     ])
     func 模範の答えと同じ答えは形で決めない(modelAnswer: String, answerText: String, isMismatch: Bool) {
         #expect(
