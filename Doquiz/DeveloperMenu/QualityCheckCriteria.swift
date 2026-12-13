@@ -114,9 +114,10 @@
 
     /// 問いの文が、問いの種類の答えの形と合わない理由を返す。合っている時と、規則で決まらない種類 (四択・記述) は nil。
     ///
-    /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」のうち、文の形だけで決まる 2 つ。
+    /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」のうち、文の形だけで決まるもの。
     /// 見分け方は、アプリが問いを捨てる検査 (`questionRejectionReason`) と同じ関数を使う (品質チェックと検査で、同じ問いの形の判定が食い違わないようにするため):
-    /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が疑問文 (`isInterrogativeSentence`) だと、正しい・誤りで答えられない
+    /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が疑問文 (`isInterrogativeSentence`) か、
+    ///   答えを書くよう頼む文 (`isAnswerRequestSentence`。issue https://github.com/bannzai/doquiz/issues/185 ) だと、正しい・誤りで答えられない
     /// - 穴埋めの問いは、空欄を 1 つ含む文を出す (`QuizPrompt.swift`)。空欄 (`fillInTheBlankBlankCount`) が 1 つでないと、何を答えるかが決まらない
     /// - Parameters:
     ///   - questionKind: 問いの種類 (`QuestionKind` の生の値)
@@ -124,7 +125,9 @@
     func qualityCheckQuestionFormProblem(questionKind: String, questionText: String) -> String? {
         switch QuestionKind(rawValue: questionKind) {
         case .summaryTrueFalse:
-            isInterrogativeSentence(text: questionText) ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)" : nil
+            isInterrogativeSentence(text: questionText)
+                ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)"
+                : isAnswerRequestSentence(text: questionText) ? "正誤の問いの文が答えを書くよう頼む文 (正しい・誤りで答えられない)" : nil
         case .fillInTheBlank:
             fillInTheBlankBlankCount(text: questionText) == 1 ? nil : "穴埋めの問いの文の空欄が 1 つでない"
         default:
