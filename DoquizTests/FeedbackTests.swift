@@ -178,16 +178,43 @@ import Testing
         for readingSession in readingSessions.dropLast() {
             try await writeOneFrameRecording(readingSessionID: readingSession.id)
         }
-        let recorder = startFeedbackVideoRecording(
-            readingSession: try #require(readingSessions.last),
-            readingSessions: readingSessions,
-            directoryURL: directoryURL
+        let recorder = try #require(
+            startFeedbackVideoRecording(
+                isFeedbackEnabled: true,
+                appDistribution: .testFlight,
+                readingSession: try #require(readingSessions.last),
+                readingSessions: readingSessions,
+                directoryURL: directoryURL
+            )
         )
         recorder.append(image: try makeSolidColorImage(width: 64, height: 64, color: (1, 0, 0)), capturedDateTime: Date())
         await recorder.finish(finishedDateTime: Date())
         #expect(
             Set(feedbackRecordingFileURLs(directoryURL: directoryURL).map(\.lastPathComponent))
                 == Set(readingSessions.dropFirst().map { "\($0.id.uuidString).mp4" })
+        )
+    }
+
+    /// 読書の画面と同じ順 (動画を始める → 取り込んだ画面を渡す → 終える) で呼んだ時、機能が OFF の時と App Store の配り方の時は動画のファイルが作られず、
+    /// ON で開発用か TestFlight の時だけ、その読書の動画のファイルができることを確かめる。
+    @Test(arguments: [
+        (false, AppDistribution.development, false), (false, .testFlight, false), (false, .appStore, false),
+        (true, .appStore, false), (true, .testFlight, true), (true, .development, true),
+    ])
+    func 残さない時は読書をしても動画のファイルが作られない(isFeedbackEnabled: Bool, distribution: AppDistribution, createsFile: Bool) async throws {
+        let readingSession = ReadingSession(id: UUID(), startedDateTime: Date(timeIntervalSince1970: 1_000_000), endedDateTime: nil, book: nil)
+        let recorder = startFeedbackVideoRecording(
+            isFeedbackEnabled: isFeedbackEnabled,
+            appDistribution: distribution,
+            readingSession: readingSession,
+            readingSessions: [readingSession],
+            directoryURL: directoryURL
+        )
+        recorder?.append(image: try makeSolidColorImage(width: 64, height: 64, color: (1, 0, 0)), capturedDateTime: Date())
+        await recorder?.finish(finishedDateTime: Date())
+        #expect(
+            feedbackRecordingFileURLs(directoryURL: directoryURL).map(\.lastPathComponent)
+                == (createsFile ? ["\(readingSession.id.uuidString).mp4"] : [])
         )
     }
 

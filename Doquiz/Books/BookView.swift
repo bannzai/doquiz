@@ -424,14 +424,13 @@ struct BookView: View {
                     currentDateTime: { Date() },
                     save: modelContext.save
                 )
-                let feedbackVideoRecorder =
-                    recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution)
-                    ? startFeedbackVideoRecording(
-                        readingSession: startedReading.readingSession,
-                        readingSessions: (try? modelContext.fetch(FetchDescriptor<ReadingSession>())) ?? [startedReading.readingSession],
-                        directoryURL: feedbackRecordingsDirectoryURL
-                    )
-                    : nil
+                let feedbackVideoRecorder = startFeedbackVideoRecording(
+                    isFeedbackEnabled: isFeedbackEnabled,
+                    appDistribution: appDistribution,
+                    readingSession: startedReading.readingSession,
+                    readingSessions: (try? modelContext.fetch(FetchDescriptor<ReadingSession>())) ?? [startedReading.readingSession],
+                    directoryURL: feedbackRecordingsDirectoryURL
+                )
                 let pageSaving = Task {
                     try await saveCapturedPages(
                         capturedImages: capturedImagesShownOutsideDoquiz(capturedImages: startedReading.capturedImages),

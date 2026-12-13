@@ -104,9 +104,19 @@ func deleteFeedbackRecordingsNotKept(isFeedbackEnabled: Bool, appDistribution: A
 }
 
 /// 読書の記録 `readingSession` の動画を作り始める。先に `directoryURL` の古い動画を消し (`deleteOldFeedbackRecordings`)、動画を書く `FeedbackVideoRecorder` を返す。
+/// 動画を残さない時 (`recordsFeedbackVideo` が false) は、何もせずに nil を返す。
 ///
 /// `readingSessions` は、`readingSession` を含めた保存済みの読書の記録全部。
-func startFeedbackVideoRecording(readingSession: ReadingSession, readingSessions: [ReadingSession], directoryURL: URL) -> FeedbackVideoRecorder {
+func startFeedbackVideoRecording(
+    isFeedbackEnabled: Bool,
+    appDistribution: AppDistribution,
+    readingSession: ReadingSession,
+    readingSessions: [ReadingSession],
+    directoryURL: URL
+) -> FeedbackVideoRecorder? {
+    guard recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution) else {
+        return nil
+    }
     deleteOldFeedbackRecordings(directoryURL: directoryURL, readingSessions: readingSessions)
     return FeedbackVideoRecorder(
         directoryURL: directoryURL,
