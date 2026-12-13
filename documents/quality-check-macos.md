@@ -184,11 +184,11 @@ python3 scripts/quality-check-question-review.py sample tmp/corpus-attempts.json
 python3 scripts/quality-check-question-review.py summarize tmp/corpus-attempts.jsonl QualityCheckReviews/<名前>
 ```
 
-- 読む人には、`batch-NN.jsonl` と下の類型の定義だけを渡す。どの指示の文の候補・どの版・どの本文が作った問いかは伏せる (`key.jsonl` は読む人に渡さない)。agent に読ませる時は、問いを作った・検査を直したセッションと別の、新しい agent (会話を引き継がないもの) に batch ごとに渡す
+- 読む人には、`batch-NN.jsonl` と下の類型の定義だけを渡す (agent に渡す依頼の文は `QualityCheckReviews/reviewer-prompt.md` の `{REPOSITORY}`・`{BATCH}`・`{LABELS}` を置き換えたもの)。どの指示の文の候補・どの版・どの本文が作った問いかは伏せる (`key.jsonl` は読む人に渡さない)。agent に読ませる時は、問いを作った・検査を直したセッションと別の、新しい agent (会話を引き継がないもの) に batch ごとに渡す
 - 読む人は、問い 1 問ごとに `labels-NN.jsonl` に `{"id": "q001", "verdict": "good" か "bad", "categories": [類型の ID], "note": "悪い時の理由 1 文"}` を 1 行で書く。悪い問いには類型を 1 つ以上付け、良い問いには付けない
-- 読む時に見るのは、問いの種類・問いの文・選択肢・模範の答え・根拠の引用と、モデルに渡した本文 (今回の読書の本文と、前の読書の本文の今回に近い側 1000 文字)。根拠の引用が渡した本文にあることはアプリの検査が確かめている
+- 読む時に見るのは、問いの種類・問いの文・選択肢・模範の答え・根拠の引用と、モデルに渡した本文の全部 (今回の読書の本文と前の読書の本文)。根拠の引用が渡した本文にあることはアプリの検査が確かめている。問いは前の読書の本文からも作る仕様 (`documents/DIRECTION.md` のクイズの行) のため、前の読書の本文から作った問いも、それだけでは悪い問いにしない
 - 全体の割合は、種類ごとの割合を利用者に出る問いの種類ごとの数で重み付けして求める (種類ごとに同じ数を選ぶため)
-- 読んだ結果 (`batch-NN.jsonl`・`labels-NN.jsonl`・`key.jsonl`) は `QualityCheckReviews/<名前>/` に置き、次に指示の文や検査を変えた時に同じ形の問いを探せるようにする
+- 読んだ結果 (`batch-NN.jsonl`・`labels-NN.jsonl`・`key.jsonl`) は、問いを作った実行の結果 (`corpus-attempts.jsonl`・`corpus-report.txt`) と一緒に `QualityCheckReviews/<名前>/` に置き、次に指示の文や検査を変えた時に同じ形の問いを探せるようにする
 
 悪い問いの類型 (ID と定義)。問いの種類の答え方は、四択 (`comprehension`) は 4 つから 1 つ選ぶ、要約の正誤 (`summaryTrueFalse`) は文が本文に合うかを「正しい」「誤り」で答える、穴埋め (`fillInTheBlank`) は空欄に入る 1 語を書く、記述 (`written`) は文で答える。
 

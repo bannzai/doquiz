@@ -1,0 +1,40 @@
+{"categories": ["multipleCorrectAnswers", "copiedText"], "id": "q241", "note": "「家計による温室効果ガス排出が全体の約6割を占める」も模範の答えと同じ内容で本文に合い、正解が2つある", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q242", "note": "尋ねたのは男の大野さんなので、模範の答えの「大野さん」のほかに「男が尋ねた」も本文に合う", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q243", "note": "模範の答えが本文の40文字を超える文をほぼそのまま写している", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "answerableWithoutReading"], "id": "q244", "note": "「どうして促すか」を聞いているのに正解の選択肢が問いの文を繰り返しているだけで理由を答えておらず、問いの文から正解が分かる", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q245", "note": "本文で逃げ足が早いのは丁で、女は追い付けないと諦めて水に飛び込んだので、「正しい」は誤り", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q246", "note": "「どんな痛み」と聞いて痛みに触れた選択肢が「強い痛みを感じる」だけで、読まずに選べる", "verdict": "bad"}
+{"categories": [], "id": "q247", "note": "", "verdict": "good"}
+{"categories": ["copiedText"], "id": "q248", "note": "模範の答えが本文の長い台詞をそのまま写しており、落ちた理由 (はずみで転んだ) を要約していない", "verdict": "bad"}
+{"categories": ["answerNotInText", "wrongModelAnswer"], "id": "q249", "note": "常吉が廊下で驚いて振り返った理由は本文に書かれておらず、模範の答えの「廊下の状況を知っていたから」も本文から導けない", "verdict": "bad"}
+{"categories": [], "id": "q250", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion"], "id": "q251", "note": "本文は水の青さや桜など多くの景色を描いており、「景色はどんなものだったか」では何を答えればよいかが決まらない", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q252", "note": "正解の選択肢が本文の約40文字の文をそのまま写し、ほかの選択肢も本文の別の文を写しただけで理由の理解を確かめていない", "verdict": "bad"}
+{"categories": [], "id": "q253", "note": "", "verdict": "good"}
+{"categories": ["multipleCorrectAnswers", "unclearQuestion"], "id": "q254", "note": "「その川」の指す先が問いの文に無く、激湍 (流れが速い) を言う「その流れが速いからだ」も本文に合う", "verdict": "bad"}
+{"categories": [], "id": "q255", "note": "", "verdict": "good"}
+{"categories": [], "id": "q256", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "answerNotInText"], "id": "q257", "note": "本文は法律が成立した理由を書いておらず、模範の答えの GACERE の立ち上げは法律の成立と関係が無い", "verdict": "bad"}
+{"categories": ["copiedText", "unclearQuestion"], "id": "q258", "note": "模範の答えが本文の文をそのまま写しただけで、岸が急だからという理由を示しておらず、問いの文も仮定の話を事実のように聞いている", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q259", "note": "要約の文が本文の約 40 文字の文「市太郎の言葉はまことに穏当ですが、しかし万次が下手人でないという保証にはなりません」をほぼそのまま写している", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q260", "note": "本文は「暑さを厭うからでなく、汗を特別に嫌がるため」と書いており、私が暑さを厭うという問いの前提が本文と合わない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerNotInText"], "id": "q261", "note": "財布が藪に落ちていた理由は本文で明かされておらず、模範の答えも「調べるしかない」という問いに答えていない文になっている", "verdict": "bad"}
+{"categories": [], "id": "q262", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q263", "note": "本文では女中が新潟の豆腐が有名だという話を聞いていないと答えており、有名である前提も模範の答えも本文と合わない", "verdict": "bad"}
+{"categories": [], "id": "q264", "note": "", "verdict": "good"}
+{"categories": ["answerableWithoutReading"], "id": "q265", "note": "「強いものと、＿＿もの」の空欄は対義語の「弱い」で読まずに埋まる", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "answerFormMismatch"], "id": "q266", "note": "本文は捕まった罪を「何かの罪」としており、「男が悪いことをしたから」なども合い、選択肢の形も問いの「なぜ」とそろっていない", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q267", "note": "正解の選択肢が問いの文の「人の命と環境を守る」を繰り返しているだけで、読まずに選べる", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerFormMismatch"], "id": "q268", "note": "「どの場所へ」と聞いているのに模範の答えが場所を含まない「三年に一度位しか行かなかった。」で、場所を答えている「堺の大浜へ…」の選択肢の方が正しい", "verdict": "bad"}
+{"categories": [], "id": "q269", "note": "", "verdict": "good"}
+{"categories": [], "id": "q270", "note": "", "verdict": "good"}
+{"categories": ["trivialDetail"], "id": "q271", "note": "在庫の減少率の数値 (約45％) を覚えているかだけを聞き、本文の理解を確かめていない", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q272", "note": "「間違えられずに」が、正しくお玉と見分けられたのか人に気づかれなかったのかで意味が分かれ、本文では顔を隠したが気づかれたので正誤が決まらない", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q273", "note": "模範の答えが本文の70文字ほどの文をほぼそのまま写している", "verdict": "bad"}
+{"categories": ["copiedText", "multipleCorrectAnswers"], "id": "q274", "note": "正解の選択肢が本文の長い文の丸写しで目立ち、「斧を入れるごとに灰をかけ続けた」も本文に合う", "verdict": "bad"}
+{"categories": ["answerNotInText", "wrongModelAnswer"], "id": "q275", "note": "本文は涼しい理由を書いておらず、世話方が涼しいと言った直後に「ひどく蒸暑い」とあり、模範の答えは台詞を写しただけで理由になっていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q276", "note": "本文は春信が「単純なる物象の配合」で空想を誘い「最少の手段によりて最大の効果」を得たと述べており、要約の文は正しいのに模範の答えが「誤り」", "verdict": "bad"}
+{"categories": [], "id": "q277", "note": "", "verdict": "good"}
+{"categories": ["answerFormMismatch", "unclearQuestion"], "id": "q278", "note": "「どんな話か」に対して選択肢が「美しい。」と本文の無関係な文の切れ端で噛み合わず、「この神様」の指す先も問いの文に無い", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q279", "note": "模範の答えが本文の140文字ほどの文をそのまま写している", "verdict": "bad"}
+{"categories": [], "id": "q280", "note": "", "verdict": "good"}

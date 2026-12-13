@@ -1,0 +1,40 @@
+{"categories": ["multipleCorrectAnswers", "answerableWithoutReading"], "id": "q001", "note": "本文は地域の経済社会の活性化も効果として挙げており「地域を活性化させる」も合い、正解だけが具体的で目立つ", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q002", "note": "金を借りたのは京子ではなく「私」で、金額はぼんやりさせ期限だけを明確にしたため「正しい」は誤り", "verdict": "bad"}
+{"categories": ["answerFormMismatch"], "id": "q003", "note": "空欄の答えが「生物多様性・自然資本」の 2 語を並べたもので、1 語では入らず片方だけ書いた答えが合っているか決まらない", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "wrongModelAnswer"], "id": "q004", "note": "理由を聞く問いに本文の文を並べた選択肢で、正解の「私は急に下駄から飛び降りた」は理由になっていない", "verdict": "bad"}
+{"categories": ["copiedText", "answerableWithoutReading"], "id": "q005", "note": "正解の選択肢が本文の 50 文字ほどの台詞をそのまま写したもので、ほかの短い選択肢の中で目立ち、読まずに選べる", "verdict": "bad"}
+{"categories": [], "id": "q006", "note": "", "verdict": "good"}
+{"categories": ["answerableWithoutReading"], "id": "q007", "note": "同じ文の「私は丈夫な方だ」から空欄の「丈夫な」が読まずに分かる", "verdict": "bad"}
+{"categories": ["answerNotInText", "unclearQuestion"], "id": "q008", "note": "本文は計画の特徴が「新たな成長」である理由を述べておらず、問いの前提が本文に無い", "verdict": "bad"}
+{"categories": [], "id": "q009", "note": "", "verdict": "good"}
+{"categories": ["copiedText"], "id": "q010", "note": "模範の答えが本文の 80 文字ほどの文をそのまま写しており要点をつかめたかを確かめていない", "verdict": "bad"}
+{"categories": [], "id": "q011", "note": "", "verdict": "good"}
+{"categories": ["multipleCorrectAnswers"], "id": "q012", "note": "本文は島田の態度と答弁を「要領を得ている」とも評しており、「多くの経験がある」も百戦錬磨と同じ意味で正解が 1 つに決まらない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q013", "note": "福沢が政治を凝視したのは明治四年に政府が安定し開明的変革が起きたからで、模範の答えは動乱の部分を長く写していて理由とずれる", "verdict": "bad"}
+{"categories": ["answerNotInText"], "id": "q014", "note": "折枝は迷路を闇雲に走っただけで「恐ろしい事件に向かって走った」かは本文から決まらない", "verdict": "bad"}
+{"categories": [], "id": "q015", "note": "", "verdict": "good"}
+{"categories": [], "id": "q016", "note": "", "verdict": "good"}
+{"categories": ["answerNotInText", "copiedText"], "id": "q017", "note": "本文は知見を踏まえてガイドブックと対話ツールを公表したとだけ書き、知見の中身は書いておらず、模範の答えも本文の長い文の写しで問いに答えていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q018", "note": "明治音楽会を聴いた理由を問うのに、模範の答えは西洋の書物を読んだことについての本文の一文を写しただけで問いに答えていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q019", "note": "公式を導く下準備とされているのは最初の文章「性格概念の理論的使命」で、書物全体ではないため「正しい」は誤り", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q020", "note": "繊維リサイクルの技術開発の支援も本文で進められているとあり、正解が 1 つに決まらない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "multipleCorrectAnswers", "copiedText"], "id": "q021", "note": "活力消耗の工夫を問うのに模範の答えは活力節約の側の「義務的の労力が切りつめられる」で、画や読書に打ち込む選択肢など本文の長い文を写した選択肢のほうが合う", "verdict": "bad"}
+{"categories": ["copiedText", "wrongModelAnswer"], "id": "q022", "note": "情ない感じの理由はドイツ製に比べ高く壊れやすいことで、模範の答えは造れるようになる条件を述べた 60 文字ほどの文の写し", "verdict": "bad"}
+{"categories": ["answerFormMismatch"], "id": "q023", "note": "模範の答え「生物多様性の保全」は 1 語でなく、「生物多様性」なども同じく入る", "verdict": "bad"}
+{"categories": ["answerFormMismatch"], "id": "q024", "note": "模範の答え「祖先の墳墓」は 1 語でなく、「墳墓」「祖先の墓」なども同じく入る", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q025", "note": "答えは「われわれ（周りに座る人）」で済むのに、模範の答えが本文の 50 文字ほどの文をそのまま写している", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q026", "note": "言葉づかいが難しいとあるのは『イギリス史』1 冊だけで、ほかは内容が分からなかった本のため「いくつか」の正誤が決まらない", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q027", "note": "問いの文に答えの「夜おそくまで」が書いてある", "verdict": "bad"}
+{"categories": [], "id": "q028", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "multipleCorrectAnswers", "copiedText"], "id": "q029", "note": "理由を聞く問いに結論を言い直しただけの選択肢を正解にしており、18%の排出を挙げる選択肢の方が理由として合う", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q030", "note": "本文では警部は男で泣くのはめずらしいから平岡の泣き方を気にしており、模範の答えは手真似についての台詞の写しで問いに答えていない", "verdict": "bad"}
+{"categories": [], "id": "q031", "note": "", "verdict": "good"}
+{"categories": [], "id": "q032", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q033", "note": "強いと答えたのは小篠に侍は強くなければと言われたからで、模範の答えは小一郎の台詞の写しで理由になっていない", "verdict": "bad"}
+{"categories": [], "id": "q034", "note": "", "verdict": "good"}
+{"categories": ["answerNotInText", "wrongModelAnswer"], "id": "q035", "note": "富士が日の光に射られた理由は本文に無く (日の出の描写)、模範の答え「紫に匂うと。」は理由になっていない", "verdict": "bad"}
+{"categories": [], "id": "q036", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "answerNotInText"], "id": "q037", "note": "「程好い道を歩いたに過ぎない」は私自身の振る舞いの説明で、黒川が誠意を持つ理由ではなく本文にも理由は無い", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q038", "note": "「喜三郎に言われると、喜三郎は困惑する」と主語が壊れており、土が黒いと言ったのは平次で、喜三郎がけげんな顔をする場面もあるため正誤が決まらない", "verdict": "bad"}
+{"categories": ["trivialDetail"], "id": "q039", "note": "養育費の金額という数値の細部を聞いており本文の理解を確かめていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q040", "note": "実験をしていたのは「私」で、プロフェッサーが夜通し働いた記述は無く「正しい」は誤り", "verdict": "bad"}

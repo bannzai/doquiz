@@ -1,0 +1,40 @@
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q201", "note": "新潟へ来た理由 (高等学校での演説) を聞いているのに、模範の答えは旅館にいることを書いた本文の文を写しただけで理由になっていない", "verdict": "bad"}
+{"categories": [], "id": "q202", "note": "", "verdict": "good"}
+{"categories": ["copiedText", "unclearQuestion"], "id": "q203", "note": "模範の答えが本文の 150 文字ほどの文をそのまま写しており、問いも指摘の中身を言い換えて「なぜ」と聞くだけで理解を確かめていない", "verdict": "bad"}
+{"categories": [], "id": "q204", "note": "", "verdict": "good"}
+{"categories": [], "id": "q205", "note": "", "verdict": "good"}
+{"categories": [], "id": "q206", "note": "", "verdict": "good"}
+{"categories": ["multipleCorrectAnswers"], "id": "q207", "note": "本文に「木戸を締める仕事を引受けている」ともあり、「役目」のほかに「仕事」も同じく本文に合う", "verdict": "bad"}
+{"categories": [], "id": "q208", "note": "", "verdict": "good"}
+{"categories": [], "id": "q209", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "multipleCorrectAnswers", "answerFormMismatch"], "id": "q210", "note": "「トルの高さから」と途中で切れた文で、選択肢も「景色が見られた」「風景がみられた」のように同じ意味の言い換えばかりで正解が決まらない", "verdict": "bad"}
+{"categories": ["unclearQuestion", "wrongModelAnswer"], "id": "q211", "note": "本文はファラデーほど遺物のある科学者は他に無いから伝記が精密に書けると言っており、「精密に書ける人は多いか」という問いも模範の答え「他に無いと言ってよい」も本文の意味と噛み合わない", "verdict": "bad"}
+{"categories": [], "id": "q212", "note": "", "verdict": "good"}
+{"categories": [], "id": "q213", "note": "", "verdict": "good"}
+{"categories": [], "id": "q214", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q215", "note": "誰がエタの下と見られていたのかが問いに無く、模範の答えも賤者と見られていた例の引用で理由になっていない", "verdict": "bad"}
+{"categories": [], "id": "q216", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer"], "id": "q217", "note": "図書館で読んだのはエド時代の文化・社会を知るためのありふれた本なのに、模範の答えは十年あまり前に読んだ『日本文学全書』などを挙げている", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q218", "note": "本文は蛇を嫌う話を続けており、空欄に「爬虫類」のほか「蛇」を入れても本文に合う", "verdict": "bad"}
+{"categories": [], "id": "q219", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion"], "id": "q220", "note": "本文には複数の画家の絵が出てくるのに「その作者」がどの画家を指すかが問いの文から決まらない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q221", "note": "模範の答えが「その怪物というのは、＿＿」と壊れており、本文にある「兎のような形で眼が鏡のように光っていた」になっていない", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q222", "note": "「非哲学者的な＿＿」という形から空欄が「哲学者」と問いの文だけで分かる", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q223", "note": "問いの文の続きに「或いは逃げ走ったこと」とあり、空欄の答えが問いの文に書いてある", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "answerFormMismatch"], "id": "q224", "note": "本文を写した長い選択肢も ZEH・ZEB 基準の水準を述べていて正解と言え、ほかの選択肢は基準を答える形になっていない", "verdict": "bad"}
+{"categories": [], "id": "q225", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "answerableWithoutReading"], "id": "q226", "note": "「取り組みを促進するための取り組みが促進される」という中身の無い文で、何が本文に合うかを確かめておらず読まずに「正しい」と答えられる", "verdict": "bad"}
+{"categories": [], "id": "q227", "note": "", "verdict": "good"}
+{"categories": [], "id": "q228", "note": "", "verdict": "good"}
+{"categories": ["answerNotInText", "wrongModelAnswer"], "id": "q229", "note": "すっぽんが外へ出たがった理由は本文に書かれておらず、模範の答えも様子を写しただけで理由になっていない", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q230", "note": "問いの文に Scope2 と Scope3 が書かれているため、空欄の Scope1 は本文を読まずに埋められる", "verdict": "bad"}
+{"categories": [], "id": "q231", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "multipleCorrectAnswers", "copiedText"], "id": "q232", "note": "「鉄道の問題で問題が起きた」と何を聞くかが壊れており、選択肢は本文の文を写したもので、反対がおきたとする最初の選択肢も正解と言える", "verdict": "bad"}
+{"categories": ["copiedText", "answerableWithoutReading"], "id": "q233", "note": "正解の選択肢が本文の長い文をそのまま写していて、問いの文の語句を含む一番長い選択肢として読まずに選べる", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "answerableWithoutReading"], "id": "q234", "note": "「なぜ」と理由を聞いているのに選択肢は理由の形でなく、本文の文を写した正解だけが意味の通る選択肢で目立つ", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q235", "note": "循環経済が資源の効率的な利用や環境負荷の低減に寄与するという一般の知識だけで「正しい」と答えられる", "verdict": "bad"}
+{"categories": [], "id": "q236", "note": "", "verdict": "good"}
+{"categories": ["copiedText", "unclearQuestion"], "id": "q237", "note": "本文の一文をほぼそのまま写しただけの崩れた文で、要約として何を確かめるのかが分からない", "verdict": "bad"}
+{"categories": [], "id": "q238", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "answerFormMismatch"], "id": "q239", "note": "理由は胡麻の油で揚げた油っこいものが本場だからなのに、模範の答え「下司の味のよさを。」は理由になっておらず、選択肢も問いと噛み合わない", "verdict": "bad"}
+{"categories": ["answerFormMismatch"], "id": "q240", "note": "空欄の答え「パリ協定に基づく各国の排出量報告」は 1 語で入る長さでない", "verdict": "bad"}

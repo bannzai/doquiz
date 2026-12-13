@@ -50,18 +50,15 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(first, question_review.sampled_attempts(attempts, "seed", per_kind=10))
         self.assertNotEqual(first, question_review.sampled_attempts(attempts, "other", per_kind=10))
 
-    def test_読む人に渡す問いは候補と読書を伏せ前の本文を近い側だけにする(self):
-        blinded = question_review.blinded_question("q001", attempt("a#1", "written", candidate="readableQuestion", previous_text="古" * 1500 + "近" * 1000))
+    def test_読む人に渡す問いは候補と読書を伏せる(self):
+        blinded = question_review.blinded_question("q001", attempt("a#1", "written", candidate="readableQuestion"))
         self.assertNotIn("questionPromptCandidate", blinded)
         self.assertNotIn("readingID", blinded)
         self.assertNotIn("readableQuestion", json.dumps(blinded, ensure_ascii=False))
-        self.assertEqual(blinded["previousReadingTextTail"], "近" * 1000)
-        self.assertEqual(blinded["previousReadingTextOmittedCharacterCount"], 1500)
 
-    def test_前の本文が上限以下の時は全部を見せる(self):
-        blinded = question_review.blinded_question("q001", attempt("a#1", "written", previous_text="前" * 1000))
-        self.assertEqual(blinded["previousReadingTextTail"], "前" * 1000)
-        self.assertEqual(blinded["previousReadingTextOmittedCharacterCount"], 0)
+    def test_前の本文は長くても全部を見せる(self):
+        blinded = question_review.blinded_question("q001", attempt("a#1", "written", previous_text="古" * 1500 + "近" * 1000))
+        self.assertEqual(blinded["previousReadingText"], "古" * 1500 + "近" * 1000)
 
     def test_batchに分けて書き鍵で引ける(self):
         with tempfile.TemporaryDirectory() as directory:

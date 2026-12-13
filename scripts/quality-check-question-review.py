@@ -36,11 +36,6 @@ REVIEW_CATEGORIES = [
     "other",
 ]
 
-# 読む人に見せる前の読書の本文の文字数。前の読書の本文は端末内のモデルの文脈の残りいっぱい (数千文字) まで渡されるが、
-# 問いは今回の読書の本文から作るよう頼んでおり、全部を見せると 300 問を読む量が数倍になるため、今回の読書に近い側の 1000 文字に絞る。
-PREVIOUS_READING_SHOWN_CHARACTERS = 1000
-
-
 def read_jsonl(path: Path):
     """JSON Lines のファイル `path` の各行を読んだ値の一覧を返す。空の行は読み飛ばす。"""
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -69,8 +64,11 @@ def sampled_attempts(attempts, seed: str, per_kind: int):
 
 
 def blinded_question(question_id: str, attempt):
-    """問い `attempt` から、読む人に渡す値 (どの指示の文の候補・どの読書が作ったかを除いたもの) を返す。"""
-    previous_text = attempt["previousReadingText"]
+    """問い `attempt` から、読む人に渡す値 (どの指示の文の候補・どの読書が作ったかを除いたもの) を返す。
+
+    モデルに渡した本文は、前の読書の本文も含めて全部を渡す (問いは前の読書の本文からも作る仕様で、一部だけを見せると、
+    見せなかった部分から作った問いを読む人が「本文に答えが無い」としてしまうため)。
+    """
     return {
         "id": question_id,
         "questionKind": attempt["questionKind"],
@@ -79,8 +77,7 @@ def blinded_question(question_id: str, attempt):
         "modelAnswer": attempt["modelAnswer"],
         "evidenceQuote": attempt["evidenceQuote"],
         "currentReadingText": attempt["currentReadingText"],
-        "previousReadingTextTail": previous_text[-PREVIOUS_READING_SHOWN_CHARACTERS:],
-        "previousReadingTextOmittedCharacterCount": max(0, len(previous_text) - PREVIOUS_READING_SHOWN_CHARACTERS),
+        "previousReadingText": attempt["previousReadingText"],
     }
 
 
@@ -209,7 +206,7 @@ def main() -> None:
     sample_parser.add_argument("--seed", required=True)
     # issue 186 の完了条件の 300 問以上を、4 種類に同じ数ずつ割り当てて超える数
     sample_parser.add_argument("--per-kind", type=int, default=80)
-    # 1 人の読む人 (agent) に渡す量。今回の読書の本文 (1 問 800〜1600 文字) と前の読書の本文 (1000 文字) を 40 問で約 10 万文字にし、1 回の文脈に収まる量にした
+    # 1 人の読む人 (agent) に渡す量。モデルに渡した本文は 1 問で平均約 1000 文字・多くて約 2000 文字 (2026-12-13 の計測) で、40 問で多くて約 8 万文字にし、1 回の文脈に収まる量にした
     sample_parser.add_argument("--batch-size", type=int, default=40)
     summarize_parser = subparsers.add_parser("summarize")
     summarize_parser.add_argument("attempts", type=Path)
