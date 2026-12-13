@@ -91,6 +91,17 @@ import Testing
         #expect(makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: releasedQuestionPromptCandidate).contains("言い換えない"))
     }
 
+    /// 要約の正誤は、配るビルドの候補を含む全部の候補で、答えを書くよう頼む文にしないよう頼む
+    /// (owner が実機で「…をすべて挙げてください。」を「正しい」「誤り」で答える問いを観測したため。issue https://github.com/bannzai/doquiz/issues/185 )。
+    /// 頼まない種類 (四択・記述は頼む文末を問いの形として残す) には入れない。
+    @Test(arguments: QuestionPromptCandidate.allCases)
+    func 要約の正誤は答えを書くよう頼む文にしないよう全部の候補で頼む(questionPromptCandidate: QuestionPromptCandidate) {
+        #expect(makeQuestionKindRequest(questionKind: .summaryTrueFalse, questionPromptCandidate: questionPromptCandidate).contains("答えを書くよう頼む文にしない"))
+        for questionKind in [QuestionKind.comprehension, .fillInTheBlank, .written] {
+            #expect(!makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate).contains("答えを書くよう頼む文にしない"))
+        }
+    }
+
     /// 判定を頼む文には、問いの文・模範の答え・根拠の引用・利用者の答えが、この順に 1 行ずつ入る。
     @Test func 判定を頼む文に問いと答えが入る() {
         #expect(

@@ -19,6 +19,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case questionTextOrModelAnswerEmpty
     /// 要約の正誤で、問いの文が疑問文 (`isInterrogativeSentence`)。
     case summaryIsInterrogative
+    /// 要約の正誤で、問いの文が答えを書くよう頼む文 (`isAnswerRequestSentence`)。
+    case summaryIsAnswerRequest
     /// 穴埋めで、問いの文の空欄 (`fillInTheBlankBlankCount`) が 1 つでない。
     case fillInTheBlankBlankCountNotOne
     /// 穴埋めで、空欄を模範の答えで埋めた文が、モデルに渡した本文のどちらにも含まれない。
@@ -59,6 +61,9 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///   問いの形の文末は日本語の文末だけを並べているため、仮名を含まない問いの文 (英語の本から作った「Explain why …」など) には当てない)
 /// - 要約の正誤で、問いの文が疑問文 (`summaryIsInterrogative`。要約の正誤は「正しい」「誤り」で答えるため、問いの文は正しいか誤りかを判断できる平叙文にする。
 ///   owner が 2026-12-02 に実機で「…について書かれた文は何ですか？」を「正しい」「誤り」で答える問いを観測した。issue https://github.com/bannzai/doquiz/issues/146 )
+/// - 要約の正誤で、問いの文が答えを書くよう頼む文 (`summaryIsAnswerRequest`。基準は `isAnswerRequestSentence`。疑問文と同じく「正しい」「誤り」で答えられないため。
+///   owner が 2026-12-12 に実機で「本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。」を「正しい」「誤り」で答える問いを観測した。
+///   issue https://github.com/bannzai/doquiz/issues/185 )
 /// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
 /// - 穴埋めで、空欄を模範の答えで埋めた文が渡した本文のどちらにも含まれない (`fillInTheBlankFilledTextNotInReadingText`。
 ///   穴埋めは本文の 1 文の言葉を空欄にした問いのため、埋め戻した文は本文にある。比べ方は根拠の引用と同じ `isEvidenceQuoteInReadingText`)
@@ -123,6 +128,9 @@ func questionRejectionReason(
     case .summaryTrueFalse:
         guard !isInterrogativeSentence(text: question.text) else {
             return .summaryIsInterrogative
+        }
+        guard !isAnswerRequestSentence(text: question.text) else {
+            return .summaryIsAnswerRequest
         }
         return question.choices.contains(question.modelAnswer) ? nil : .modelAnswerNotInChoices
     case .fillInTheBlank:
@@ -309,11 +317,61 @@ private func sentenceWithoutTrailingPeriods(text: String) -> String {
     String(text.reversed().drop { $0.isWhitespace || "。．.」』）)".contains($0) }.reversed())
 }
 
+/// `text` の先頭の空白・改行と、末尾の空白・改行・句点 (「。」「．」「.」)・感嘆符 (「！」「!」) を除いた文を返す。閉じ括弧は残す
+/// (`isAnswerRequestSentence` が、文の全体を囲む括弧と、括弧で引いた言葉で終わる文を見分けるため)。
+private func sentenceWithoutTrailingPeriodsKeepingBrackets(text: String) -> String {
+    String(text.drop(while: \.isWhitespace).reversed().drop { $0.isWhitespace || "。．.！!".contains($0) }.reversed())
+}
+
 /// 疑問文でなくても問いの形と見なす、答えを求める文末。「…を説明しなさい」「…を書いてください」「…を選べ」の形の問いを、問いの形でないとして捨てないため。
 /// 「ください」は、偽の問いを返すエンジン (`PageQuotingQuizEngine`) の「…を書いてください」の形も含む。
 /// 漢字の「下さい」・「…を挙げよ」・「…は何でしょう」は、PR https://github.com/bannzai/doquiz/pull/184 の代わりのレビューで、問いなのに捨てられると指摘された形。
 /// 「書け」「示せ」「答えろ」「述べろ」「挙げろ」は命令形の動詞を語ごと並べる (「け」「せ」「ろ」の 1 字では平叙文の文末と見分けられないため)。
 private let questionRequestEndings = ["なさい", "ください", "下さい", "せよ", "えよ", "げよ", "べよ", "べ", "でしょう", "書け", "示せ", "答えろ", "述べろ", "挙げろ"]
+
+/// 要約の正誤の問いの文で、答えを書くよう頼む文と見なす文末。`questionRequestEndings` から、正しいか誤りかを判断できる平叙文の終わりにもなる 2 つを除く。
+/// 「でしょう」は「主人公は町を出たのでしょう。」のような推量の平叙文の終わりになり、1 字の「べ」は「灯台で過ごす静かな夕べ。」「琴の調べ。」のような体言止めの終わりになるため
+/// (基準は `documents/DIRECTION.md` の「決めたこと」の 2026-12-13 の行。issue https://github.com/bannzai/doquiz/issues/185 )。
+private let summaryAnswerRequestEndings = questionRequestEndings.filter { !["でしょう", "べ"].contains($0) }
+
+/// `text` が答えを書くよう頼む文か (両端の空白・改行と末尾の句点・感嘆符を除き、文の全体を囲む「」か『』の 1 組 (`sentenceWithoutEnclosingBracketPair`) を除いた文が `summaryAnswerRequestEndings` のどれかで終わるか) を返す。
+/// 要約の正誤の問いの文から、「正しい」「誤り」で答えられない文を見分けるのに使う。
+///
+/// 文の全体を囲む括弧だけを除くのは、端末内のモデルが文の全体を「」で囲んで返すことがあるため (issue https://github.com/bannzai/doquiz/issues/131 )。
+/// 文の途中で開いた括弧の閉じ括弧は除かない (「先生の口癖は「よく考えなさい」。」のように、頼む言葉を引いて終わる平叙文を捨てないため)。
+/// `summaryGreetingEndings` で終わる文は、頼む文末で終わっても頼む文と見なさない。
+func isAnswerRequestSentence(text: String) -> Bool {
+    let sentence = sentenceWithoutTrailingPeriodsKeepingBrackets(
+        text: sentenceWithoutEnclosingBracketPair(text: sentenceWithoutTrailingPeriodsKeepingBrackets(text: text))
+    )
+    return summaryAnswerRequestEndings.contains(where: sentence.hasSuffix) && !summaryGreetingEndings.contains(where: sentence.hasSuffix)
+}
+
+/// 頼む文末「なさい」で終わるが、答えを書くよう頼む言葉ではない挨拶の言葉。「母が最後にかけた言葉はおやすみなさい。」のように、
+/// これらで終わる文は正しいか誤りかを判断できる平叙文になるため、頼む文と見なさない。ひらがなと、よく使う漢字の書き方 (お休みなさい・御免なさい・お帰りなさい) の両方を持つ
+/// (PR https://github.com/bannzai/doquiz/pull/188 の観点レビューで指摘された。基準は `documents/DIRECTION.md` の「決めたこと」の 2026-12-13 の行)。
+private let summaryGreetingEndings = ["おやすみなさい", "ごめんなさい", "おかえりなさい", "お休みなさい", "御免なさい", "お帰りなさい"]
+
+/// `text` の先頭の開き括弧 (`evidenceQuoteEnclosingBrackets` のどれか) に対応する閉じ括弧が末尾の字の時は、その 1 組を除いた文を、そうでない時はそのまま返す。
+/// 先頭と末尾の字が括弧かだけで決めないのは、「「蜘蛛の糸」の御釈迦様の口癖は「よく考えなさい」」のように、先頭の括弧が文の途中で閉じ、
+/// 末尾の括弧が別の引用を閉じる文を、全体を囲む括弧と見なさないため (PR https://github.com/bannzai/doquiz/pull/188 の観点レビューで指摘された)。
+private func sentenceWithoutEnclosingBracketPair(text: String) -> String {
+    guard let bracket = evidenceQuoteEnclosingBrackets.first(where: { $0.opening == text.first }) else {
+        return text
+    }
+    var depth = 0
+    for index in text.indices {
+        if text[index] == bracket.opening {
+            depth += 1
+        } else if text[index] == bracket.closing {
+            depth -= 1
+        }
+        if depth == 0 {
+            return text.index(after: index) == text.endIndex ? String(text.dropFirst().dropLast()) : text
+        }
+    }
+    return text
+}
 
 /// `text` が問いの形か (末尾の空白・句点・閉じ括弧を除いた文が、`interrogativeSentenceEndings` のどれかで終わり「かどうか」で終わらないか、
 /// `questionRequestEndings` のどれかで終わるか) を返す。

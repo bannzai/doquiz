@@ -117,7 +117,8 @@
     /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」と、品質チェックで本文から作った問いを読んで見つけた悪い問いの類型
     /// (`documents/quality-check-macos.md` の「問いを読んで良し悪しを付ける」。issue https://github.com/bannzai/doquiz/issues/186 ) のうち、問い 1 問だけで決まるもの。
     /// 見分け方は、アプリが問いを捨てる検査 (`questionRejectionReason`) と同じ関数を使う (品質チェックと検査で、同じ問いの形の判定が食い違わないようにするため):
-    /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が疑問文 (`isInterrogativeSentence`) だと、正しい・誤りで答えられない
+    /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が疑問文 (`isInterrogativeSentence`) か、
+    ///   答えを書くよう頼む文 (`isAnswerRequestSentence`。issue https://github.com/bannzai/doquiz/issues/185 ) だと、正しい・誤りで答えられない
     /// - 穴埋めの問いは、空欄を 1 つ含む文を出す (`QuizPrompt.swift`)。空欄 (`fillInTheBlankBlankCount`) が 1 つでないと、何を答えるかが決まらない。
     ///   模範の答えが区切りを含む (`isFillInTheBlankAnswerSeparated`) と、空欄に入るのが 1 語でない
     /// - 四択で正解の選択肢だけが目立って長い (`isCorrectChoiceStandingOut`) と、本文を読まずに答えられる
@@ -133,7 +134,9 @@
     func qualityCheckQuestionFormProblem(questionKind: String, questionText: String, choices: [String], modelAnswer: String) -> String? {
         switch QuestionKind(rawValue: questionKind) {
         case .summaryTrueFalse:
-            isInterrogativeSentence(text: questionText) ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)" : nil
+            isInterrogativeSentence(text: questionText)
+                ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)"
+                : isAnswerRequestSentence(text: questionText) ? "正誤の問いの文が答えを書くよう頼む文 (正しい・誤りで答えられない)" : nil
         case .fillInTheBlank:
             if fillInTheBlankBlankCount(text: questionText) != 1 {
                 "穴埋めの問いの文の空欄が 1 つでない"

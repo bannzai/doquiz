@@ -289,6 +289,71 @@ import Testing
         #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
     }
 
+    /// 要約の正誤の問いの文が、答えを書くよう頼む文なら捨てられる。1 つ目は owner が 2026-12-12 に実機で観測した問いの文 (issue https://github.com/bannzai/doquiz/issues/185 )。
+    /// 2 つ目から、頼む文末 (`summaryAnswerRequestEndings`) の 1 つずつと、文の全体を「」『』で囲んだ形・前後に空白のある形・感嘆符で終わる形。
+    /// 括弧で囲まずに頼む言葉で終わる文 (「…、よく考えなさい。」) は、頼む文と形で見分けられないため捨てる側に置く (`documents/DIRECTION.md` の「決めたこと」の 2026-12-13 の行)。
+    /// 「休みなさい」は、捨てない挨拶の言葉「おやすみなさい」と同じ字で終わるが、挨拶の言葉ではないため捨てられる。
+    @Test(arguments: [
+        "本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。",
+        "灯台守が毎朝することを説明しなさい。",
+        "霧笛を鳴らす間隔を書いて下さい",
+        "霧笛を鳴らす理由を説明せよ。",
+        "灯台守の仕事を答えよ。",
+        "灯台守の仕事を三つ挙げよ。",
+        "三枝が霧笛を鳴らした理由を述べよ。",
+        "霧笛の間隔を書け。",
+        "灯台の位置を示せ。",
+        "霧笛の間隔を答えろ。",
+        "三枝が霧笛を鳴らした理由を述べろ。",
+        "灯台守の仕事を挙げろ。",
+        "灯台守の仕事の要点を、よく考えなさい。",
+        "灯台で今夜はゆっくり休みなさい。",
+        "「霧笛を鳴らす理由を書いてください。」",
+        "『灯台守の仕事を説明しなさい』",
+        " 霧笛を鳴らす理由を書いてください。 \n",
+        "霧笛を鳴らす理由を書いてください！",
+        "灯台守の仕事を説明しなさい!",
+        "「「蜘蛛の糸」の御釈迦様の口癖を書いてください。」",
+    ])
+    func 答えを書くよう頼む文の要約の正誤は捨てられる(text: String) {
+        #expect(isAnswerRequestSentence(text: text))
+        #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == .summaryIsAnswerRequest)
+    }
+
+    /// 要約の正誤の問いの文が、頼む文末に近いが正しいか誤りかを判断できる平叙文なら残る (頼む文の境界)。
+    /// 「でしょう」で終わる推量の文と、1 字の「べ」で終わる体言止め (`summaryAnswerRequestEndings` から除いた 2 つ)、
+    /// 頼む言葉を括弧で引いて終わる文・文の途中に引く文、「なさい」で終わる挨拶の言葉 (おやすみなさい・ごめんなさい・おかえりなさい と、漢字で書いた お休みなさい・御免なさい・お帰りなさい) で終わる文、
+    /// issue 185 の完了条件に書かれた平叙文の要約。
+    @Test(arguments: [
+        "主人公は町を出たのでしょう。",
+        "灯台で過ごす静かな夕べ。",
+        "先生の口癖は「よく考えなさい」。",
+        "「蜘蛛の糸」の御釈迦様の口癖は「よく考えなさい」。",
+        "三枝は「来てください」と頼まれて岬へ向かった。",
+        "母が最後にかけた言葉はおやすみなさい。",
+        "三枝は灯台守に何度もごめんなさい。",
+        "帰った三枝を迎えたのは祖母のおかえりなさい。",
+        "母が最後にかけた言葉はお休みなさい。",
+        "三枝は灯台守に何度も御免なさい。",
+        "帰った三枝を迎えたのは祖母のお帰りなさい。",
+        "科学者は、論理の連鎖の輪を失わないために正確で緻密な頭脳を必要とする。",
+    ])
+    func 頼む文末に近い平叙文の要約の正誤は残る(text: String) {
+        #expect(!isAnswerRequestSentence(text: text))
+        #expect(rejectionReason(question: makeSummaryQuestion(text: text), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
+    }
+
+    /// 四択と記述では、答えを書くよう頼む文は今までどおり問いの形として残る (要約の正誤だけで捨てる)。
+    @Test(arguments: [QuestionKind.comprehension, .written])
+    func 答えを書くよう頼む文は四択と記述では残る(kind: QuestionKind) {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: kind, text: "本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。"),
+                selectedQuestionKinds: [kind]
+            ) == nil
+        )
+    }
+
     /// 問いの文か模範の答えが空 (空白と改行だけ) なら、どの種類でも捨てられる。
     @Test(arguments: [
         (QuestionKind.written, "", "猫"),
