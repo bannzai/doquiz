@@ -59,8 +59,8 @@ import Testing
         )
     }
 
-    /// 四択の正解の選択肢が本文の 40 字の写しなら捨て、要約の正誤の文は 40 字の写しでも本文の写しとしては捨てない (要約の写しは字の続きの長さで見分けられなかったため)。
-    @Test func 四択の正解が本文の写しなら捨て要約の正誤は捨てない() {
+    /// 四択の正解の選択肢が本文の 40 字の写しなら捨てる。
+    @Test func 四択の正解が本文の写しなら捨てる() {
         let copied40 = String(longSentence.prefix(40))
         let evidenceQuote = String(longSentence.prefix(10))
         #expect(
@@ -76,11 +76,30 @@ import Testing
                 currentReadingText: longSentence
             ) == .modelAnswerCopiedFromReadingText
         )
+    }
+
+    /// 要約の正誤の問いの文 10 字のうち、本文と同じ続きが 8 字 (80 パーセント) なら捨て、7 字なら残す (境界)。前の読書の本文の写しも捨てる。
+    @Test func 要約の正誤の文のほとんどが本文の写しなら捨てる() {
+        #expect(copiedSummaryPercent == 80)
+        let readingText = "犍陀多は蜘蛛を助けたので糸を得た。"
         #expect(
             rejectionReason(
-                question: makeQuestion(kind: .summaryTrueFalse, text: copied40 + "。", choices: summaryTrueFalseChoices, modelAnswer: summaryTrueFalseChoices[0], evidenceQuote: evidenceQuote),
-                currentReadingText: longSentence
+                question: makeQuestion(kind: .summaryTrueFalse, text: "犍陀多は蜘蛛 を助る。", choices: summaryTrueFalseChoices, modelAnswer: summaryTrueFalseChoices[0], evidenceQuote: readingText),
+                currentReadingText: readingText
+            ) == .summaryCopiedFromReadingText
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .summaryTrueFalse, text: "犍陀多は蜘蛛を見る。", choices: summaryTrueFalseChoices, modelAnswer: summaryTrueFalseChoices[0], evidenceQuote: readingText),
+                currentReadingText: readingText
             ) == nil
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .summaryTrueFalse, text: "犍陀多は蜘蛛を助る。", choices: summaryTrueFalseChoices, modelAnswer: summaryTrueFalseChoices[0], evidenceQuote: "御釈迦様は見ていた。"),
+                currentReadingText: "御釈迦様は見ていた。",
+                previousReadingText: readingText
+            ) == .summaryCopiedFromReadingText
         )
     }
 

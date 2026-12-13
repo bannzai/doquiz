@@ -124,8 +124,8 @@
     /// - 四択で正解の選択肢だけが目立って長い (`isCorrectChoiceStandingOut`) と、本文を読まずに答えられる
     /// - 四択・穴埋め・記述で模範の答えが問いの文にある (`isModelAnswerInQuestionText`) と、本文を読まずに答えられる
     ///
-    /// 模範の答えが本文の写し (`isCopiedFromReadingText`) かは見ない。報告の問いは問いごとの本文を持たないため。本文から作る品質チェック (`--corpus`) は、
-    /// アプリの検査の理由 (`modelAnswerCopiedFromReadingText`) として数える。
+    /// 模範の答えと要約の正誤の文が本文の写し (`isCopiedFromReadingText`・`isSummaryCopiedFromReadingText`) かは見ない。報告の問いは問いごとの本文を持たないため。
+    /// 本文から作る品質チェック (`--corpus`) は、アプリの検査の理由 (`modelAnswerCopiedFromReadingText`・`summaryCopiedFromReadingText`) として数える。
     /// - Parameters:
     ///   - questionKind: 問いの種類 (`QuestionKind` の生の値)
     ///   - questionText: 問いの文

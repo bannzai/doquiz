@@ -35,6 +35,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case questionTextHasBlankOutsideFillInTheBlank
     /// 四択・記述で、模範の答えが本文の長い続きをそのまま写している (`isCopiedFromReadingText`)。
     case modelAnswerCopiedFromReadingText
+    /// 要約の正誤で、問いの文のほとんどが本文の続きの写し (`isSummaryCopiedFromReadingText`)。
+    case summaryCopiedFromReadingText
     /// 四択で、正解の選択肢だけがほかの選択肢より目立って長い (`isCorrectChoiceStandingOut`)。
     case correctChoiceStandsOut
     /// 四択・穴埋め・記述で、模範の答えが問いの文に書いてある (`isModelAnswerInQuestionText`)。
@@ -74,11 +76,11 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
 /// - 四択で、正解の選択肢だけが目立って長い (`correctChoiceStandsOut`。基準は `isCorrectChoiceStandingOut`。本文を読まずに長い選択肢を選べば当たるため)
 /// - 四択・記述で、模範の答えが本文の長い続きの写し (`modelAnswerCopiedFromReadingText`。基準は `isCopiedFromReadingText`。本文の文を覚えているかだけを確かめ、
-///   要点をつかめたかを確かめないため。要約の正誤は見ない: 2026-12-13 の品質チェックで、読んだ agent が本文の写しとした要約の正誤 7 問は、
-///   本文と同じ字の続きが 13〜30 字で、言い換えを混ぜた写しのため、続きの長さで見分けられなかった)
+///   要点をつかめたかを確かめないため)
+/// - 要約の正誤で、問いの文のほとんどが本文の続きの写し (`summaryCopiedFromReadingText`。基準は `isSummaryCopiedFromReadingText`。要約でなく、本文の文を覚えているかだけを確かめるため)
 /// - 四択・穴埋め・記述で、模範の答えが問いの文に書いてある (`modelAnswerInQuestionText`。基準は `isModelAnswerInQuestionText`。本文を読まずに答えられるため)
 ///
-/// 最後の 3 つは、2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、本文から作った問いを agent が読んで付けた悪い問いの類型
+/// 最後の 4 つは、2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、本文から作った問いを agent が読んで付けた悪い問いの類型
 /// (`documents/quality-check-macos.md` の「問いを読んで良し悪しを付ける」) のうち、規則で見分けられるもの。
 func questionRejectionReason(
     question: Question,
@@ -121,7 +123,7 @@ func questionRejectionReason(
         guard !isCorrectChoiceStandingOut(choices: question.choices, modelAnswer: question.modelAnswer) else {
             return .correctChoiceStandsOut
         }
-        guard !isCopiedFromReadingText(text: question.modelAnswer, readingTexts: [currentReadingText, previousReadingText]) else {
+        guard !isCopiedFromReadingText(text: question.modelAnswer, readingTexts: [currentReadingText, previousReadingText], characterCount: copiedModelAnswerCharacterCount) else {
             return .modelAnswerCopiedFromReadingText
         }
         return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
@@ -131,6 +133,9 @@ func questionRejectionReason(
         }
         guard !isAnswerRequestSentence(text: question.text) else {
             return .summaryIsAnswerRequest
+        }
+        guard !isSummaryCopiedFromReadingText(text: question.text, readingTexts: [currentReadingText, previousReadingText]) else {
+            return .summaryCopiedFromReadingText
         }
         return question.choices.contains(question.modelAnswer) ? nil : .modelAnswerNotInChoices
     case .fillInTheBlank:
@@ -155,7 +160,7 @@ func questionRejectionReason(
         }
         return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
     case .written:
-        guard !isCopiedFromReadingText(text: question.modelAnswer, readingTexts: [currentReadingText, previousReadingText]) else {
+        guard !isCopiedFromReadingText(text: question.modelAnswer, readingTexts: [currentReadingText, previousReadingText], characterCount: copiedModelAnswerCharacterCount) else {
             return .modelAnswerCopiedFromReadingText
         }
         return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
@@ -169,16 +174,32 @@ func questionRejectionReason(
 /// 読んだ agent が悪い問いとしたため。
 let copiedModelAnswerCharacterCount = 40
 
-/// `text` (空白と改行を除く) の中に、`readingTexts` のどれか (空白と改行を除く) と同じ、`copiedModelAnswerCharacterCount` 字の続きがあるかを返す。
+/// 要約の正誤の問いの文を本文の写しとする、本文と同じ字の続きが問いの文に占める割合 (百分率。空白と改行を除いた字の数で比べる)。
+///
+/// 要約は短い文が多く、写しでも続きの長さは 13〜30 字のため、`copiedModelAnswerCharacterCount` のような長さでなく割合で見る。
+/// 80 にした理由: 2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、この割合以上の要約の正誤 17 問のうち 15 問を、読んだ agent が悪い問いとしたため
+/// (割合を 70 に下げると、良い問いとしたものが 2 問から 8 問に増える)。
+let copiedSummaryPercent = 80
+
+/// 要約の正誤の問いの文 `text` の `copiedSummaryPercent` パーセント以上 (端数は切り上げ) が、`readingTexts` のどれか 1 つに、続けてそのまま出てくるかを返す。
+func isSummaryCopiedFromReadingText(text: String, readingTexts: [String]) -> Bool {
+    isCopiedFromReadingText(
+        text: text,
+        readingTexts: readingTexts,
+        characterCount: (text.filter { !$0.isWhitespace }.count * copiedSummaryPercent + 99) / 100
+    )
+}
+
+/// `text` (空白と改行を除く) の中に、`readingTexts` のどれか (空白と改行を除く) と同じ、`characterCount` 字 (1 以上) の続きがあるかを返す。
 /// `text` がその字数より短い時は false。
-func isCopiedFromReadingText(text: String, readingTexts: [String]) -> Bool {
+func isCopiedFromReadingText(text: String, readingTexts: [String], characterCount: Int) -> Bool {
     let characters = Array(text.filter { !$0.isWhitespace })
     let comparedReadingTexts = readingTexts.map { $0.filter { !$0.isWhitespace } }
-    guard characters.count >= copiedModelAnswerCharacterCount else {
+    guard characters.count >= characterCount else {
         return false
     }
-    return (0...(characters.count - copiedModelAnswerCharacterCount)).contains { start in
-        comparedReadingTexts.contains { $0.contains(String(characters[start..<(start + copiedModelAnswerCharacterCount)])) }
+    return (0...(characters.count - characterCount)).contains { start in
+        comparedReadingTexts.contains { $0.contains(String(characters[start..<(start + characterCount)])) }
     }
 }
 

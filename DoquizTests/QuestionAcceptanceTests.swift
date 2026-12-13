@@ -503,7 +503,7 @@ import Testing
     @Test(arguments: [
         (QuestionKind.written, "「ツァイガルニク効果」とは何か。"),
         (.comprehension, "吾輩の名前について、本文は何と書いているか。"),
-        (.summaryTrueFalse, "吾輩は猫である。名前はまだ無い。"),
+        (.summaryTrueFalse, "吾輩は名前を持たない。種類は猫だ。"),
         (.written, "犍陀多が「しめた。しめた。」と笑ったのはなぜか。"),
     ])
     func 短い問いの文は通る(kind: QuestionKind, text: String) {
