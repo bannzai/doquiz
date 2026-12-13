@@ -243,7 +243,7 @@ import Testing
             startFeedbackVideoRecording(
                 isFeedbackEnabled: true,
                 appDistribution: .testFlight,
-                readingSession: try #require(readingSessions.last),
+                readingSession: readingSessions[feedbackRecordingKeptReadingSessionCount],
                 readingSessions: readingSessions,
                 directoryURL: directoryURL
             )
