@@ -1,0 +1,36 @@
+{"id": "q181", "verdict": "good", "categories": [], "note": ""}
+{"id": "q182", "verdict": "good", "categories": [], "note": ""}
+{"id": "q183", "verdict": "good", "categories": [], "note": ""}
+{"id": "q184", "verdict": "good", "categories": [], "note": ""}
+{"id": "q185", "verdict": "bad", "categories": ["trivialDetail", "unclearQuestion"], "note": "本文の比喩「泥沼に陥没しかかった旅人のように」から肝心の部分を落としたため「旅人のように無秩序に」の意味が通らず、場面の理解と関係の無い言い回しを聞いている"}
+{"id": "q186", "verdict": "bad", "categories": ["trivialDetail"], "note": "お祭りに上京した人数という細部だけを聞いていて、手紙の内容の理解を確かめていない"}
+{"id": "q187", "verdict": "good", "categories": [], "note": ""}
+{"id": "q188", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "千草股引が尋ねたのは、晒しの男は土地の百姓ではないと旅の男が言ったかどうかで、「この土地の百姓ではないか」と尋ねてはいないのに「正しい」としている"}
+{"id": "q189", "verdict": "good", "categories": [], "note": ""}
+{"id": "q190", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「人力車を使う工夫ができた場合、人はなるべく早く帰りたいと考えていた」は条件と結果がつながらず、本文の因果 (楽をしたいから人力車ができた) とも違い、何の正誤を答えるのか決まらない"}
+{"id": "q191", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "殺されたのが諸口ちま子であることが文に無く、折枝自身が殺されていたように読める"}
+{"id": "q192", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「お金を、松木は穴の底をつついていた」と文が壊れていて、新聞記事の中の古いお金の話と松木の行動を混ぜている"}
+{"id": "q193", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は「排すべく、厳重に取締るべき」なのに「厳密に管理するべき」と意味の違う言葉に変えていて、正しいとは言えない"}
+{"id": "q194", "verdict": "good", "categories": [], "note": ""}
+{"id": "q195", "verdict": "good", "categories": [], "note": ""}
+{"id": "q196", "verdict": "bad", "categories": ["copiedText"], "note": "「自然共生社会の実現を目指し、2030年までに達成すべき目標・取り組むべき施策を盛り込んでいく」と本文の長い文をほぼそのまま写している"}
+{"id": "q197", "verdict": "bad", "categories": ["wrongModelAnswer", "trivialDetail"], "note": "本文は「私たちだけではなかった」と述べていて私たちもバスガールをつけて廻っていたのに、三人づれだけだったように書いて「正しい」としている"}
+{"id": "q198", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "八五郎が「親分、帰るんですか」と尋ねた相手は平次で喜三郎ではなく、何を尋ねたかも書かれていない"}
+{"id": "q199", "verdict": "bad", "categories": ["copiedText"], "note": "「冷暖房の使用量を抑え、光熱費の軽減や、家庭部門におけるCO2排出の削減に貢献できます」という本文の文をほぼそのまま写している"}
+{"id": "q200", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文にあるのは諭吉が政治に関係しなかったことと両派が『西洋事情』を辞引にしたことで、著作が両派の意見を反映したかどうかは書かれておらず推測が要る"}
+{"id": "q201", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「彼は、彼の借金について」の「彼」が誰か分からず、本文で尋ねられているのは「私」の借金である"}
+{"id": "q202", "verdict": "bad", "categories": ["unclearQuestion"], "note": "失業する映画人の姿が黒い集団となって筆者の胸に迫ったという比喩が、映画人の姿が実際に集団になったように書かれ、誰が感情を抱いたのかも分からない"}
+{"id": "q203", "verdict": "good", "categories": [], "note": ""}
+{"id": "q204", "verdict": "good", "categories": [], "note": ""}
+{"id": "q205", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "赤羽主任が主人に尋ねたのは天井裏へ何処から昇るかで、天井の異常については尋ねていない"}
+{"id": "q206", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "歌の稽古をやめるよう言ったのは姑のかな女で、直輝ではない"}
+{"id": "q207", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その雰囲気で」が何を指すか、誰が感じたのかが書かれておらず、何の正誤を答えるのかがはっきりしない"}
+{"id": "q208", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文が宗教上の習慣や家庭の事情から説明しているのは女子が多くの男子と接することを嫌う貞操の思想の芽生えで、女が男子を敬うことが減ったとは書いていない"}
+{"id": "q209", "verdict": "good", "categories": [], "note": ""}
+{"id": "q210", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "火を消そうとしていた男と女も火に包まれた三人のうちの二人なのに、逃げる人々とは別の二人のように書いて「正しい」としている"}
+{"id": "q211", "verdict": "bad", "categories": ["wrongModelAnswer", "copiedText"], "note": "二十八歳の記者で家へ泊りに来ていたのは夫の相手の女のひとなのに、夫のこととして書いて「正しい」としている"}
+{"id": "q212", "verdict": "good", "categories": [], "note": ""}
+{"id": "q213", "verdict": "good", "categories": [], "note": ""}
+{"id": "q214", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "蔡温は隠者に諭される前から書物を読んでおり、琉球の状況を理解するために読み始めたとは本文に書かれていない"}
+{"id": "q215", "verdict": "good", "categories": [], "note": ""}
+{"id": "q216", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "熊吉は無理に手を引いても小雛が動かないため引き返して道を変えようとしたのに、無理に手を引いて行ったことにしている"}

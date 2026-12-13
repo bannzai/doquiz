@@ -1,0 +1,40 @@
+{"id": "q041", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「なぜ」と理由を聞いているのに、模範の答えは問いの文を言い直しただけで理由を答えていない"}
+{"id": "q042", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「なぜ可愛い山なのか」に対して、選択肢がどれも理由の形でない本文の断片で、問いと噛み合わない"}
+{"id": "q043", "verdict": "good", "categories": [], "note": ""}
+{"id": "q044", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "はい・いいえで答える問いで、問いの文に答えがそのまま書いてある"}
+{"id": "q045", "verdict": "good", "categories": [], "note": ""}
+{"id": "q046", "verdict": "good", "categories": [], "note": ""}
+{"id": "q047", "verdict": "good", "categories": [], "note": ""}
+{"id": "q048", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "どの場面の老人のことかが分からず、「景色を眺めている」も本文 (景色を眺めて散歩している) に合う"}
+{"id": "q049", "verdict": "good", "categories": [], "note": ""}
+{"id": "q050", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は皮を剥ぐ人々がついでに自分たちで肉を食ったと述べていて、「肉を食わせる習慣があった」とは書いていないのに「正しい」としている"}
+{"id": "q051", "verdict": "bad", "categories": ["answerFormMismatch", "answerNotInText"], "note": "誰かを聞いているのに選択肢が人物の様子の文で、見覚えのある者がいるかも本文に書かれていない"}
+{"id": "q052", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「三人で使う儀式」は文字を書く蓋の話とは別の報知の内容で、「その上」の指す先も無く、何の儀式のことか決まらない"}
+{"id": "q053", "verdict": "good", "categories": [], "note": ""}
+{"id": "q054", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の文語の文をほぼそのまま写して途中で切ったもので、文として終わっておらず要点をつかめたかを確かめていない"}
+{"id": "q055", "verdict": "good", "categories": [], "note": ""}
+{"id": "q056", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文では弘道館は旧式な朱子学を教えているのに、教えないことを前提に問い、模範の答えも教えないとしている"}
+{"id": "q057", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "問いの文の意味が通らず、模範の答えの「インチキだ」は本文では別のこと (女房を追い出すのは面倒だが会社へ行くのは面倒でないという言い分) を指している"}
+{"id": "q058", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "公平さと科学的であることの意味を述べて「だからです」で終わる選択肢も、理由として本文に合う"}
+{"id": "q059", "verdict": "good", "categories": [], "note": ""}
+{"id": "q060", "verdict": "good", "categories": [], "note": ""}
+{"id": "q061", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "問いの文に答えの「135万頭」が書いてあり、はいと答えるだけになる"}
+{"id": "q062", "verdict": "bad", "categories": ["trivialDetail"], "note": "記録された種の数の数値だけを書かせていて、本文の理解を確かめない"}
+{"id": "q063", "verdict": "good", "categories": [], "note": ""}
+{"id": "q064", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "音の正体は天井裏の糸車なのに、模範の答えは「ブルンとした音」と音の様子を答えていて、「あの音」の指す先も問いの文に無い"}
+{"id": "q065", "verdict": "bad", "categories": ["answerFormMismatch", "answerNotInText"], "note": "理由を聞いているのに正解の選択肢は吸い込む様子を述べただけで、吸い込む理由は本文に無い"}
+{"id": "q066", "verdict": "good", "categories": [], "note": ""}
+{"id": "q067", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "ほかの 3 つがどれも「終わる」という同じ意味で、正解の選択肢だけが文体も意味も目立ち、読まずに選べる"}
+{"id": "q068", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で俄に食趣をそそるのは早春の蕗の薹が立つ頃なのに、模範の答えは初夏の候としている"}
+{"id": "q069", "verdict": "bad", "categories": ["answerNotInText", "answerFormMismatch"], "note": "孔生が家族に別れを告げる場面は本文に無く、正解の選択肢も理由になっていない"}
+{"id": "q070", "verdict": "good", "categories": [], "note": ""}
+{"id": "q071", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "4 つの選択肢がどれも本文に合い、正解はほかの選択肢を合わせただけになっている"}
+{"id": "q072", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「そうだ」の指す先が無く、模範の答えも「皆そうである」と言い直しただけで理由になっていない"}
+{"id": "q073", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "何を答えればよいか分からない文で、男が誰かの情報としては「鬼頭清吾と自分で申しました」の方が合う"}
+{"id": "q074", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「熱狂」なども同じく本文に合い、言い回しを覚えているかだけを聞いている"}
+{"id": "q075", "verdict": "good", "categories": [], "note": ""}
+{"id": "q076", "verdict": "bad", "categories": ["trivialDetail"], "note": "一つの旅館の事例の導入年だけを聞いていて、取組の理解を確かめない"}
+{"id": "q077", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の約 40 文字の一文をほぼそのまま写していて、要点をつかめたかを確かめていない"}
+{"id": "q078", "verdict": "bad", "categories": ["trivialDetail"], "note": "敬語の使い方の話なのに、例に出てくる飼犬の名前だけを書かせている"}
+{"id": "q079", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「獣皮」という語の一部だけを空けていて「牛」なども本文に合い、文の要点とも関係が無い"}
+{"id": "q080", "verdict": "bad", "categories": ["answerFormMismatch", "answerNotInText"], "note": "理由を聞いているのに選択肢はどれも本文の断片で理由になっておらず、正解は冗談を言ったことの言い直しである"}

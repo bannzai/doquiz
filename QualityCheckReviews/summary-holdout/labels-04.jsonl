@@ -1,0 +1,36 @@
+{"id": "q109", "verdict": "bad", "categories": ["unclearQuestion", "copiedText"], "note": "「頂上は、頂上に腰を下ろすと…声が聞えてくるほど狭い」と本文の 2 文をつなげて壊れた文で、本文に無い因果 (狭さと声) を述べていて正誤が決めにくい"}
+{"id": "q110", "verdict": "good", "categories": [], "note": ""}
+{"id": "q111", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では少年は日浦坂の方へ歩いていき、その後に姿が雑木の陰に隠れたので、順序が逆の文を「正しい」としている"}
+{"id": "q112", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「自然共生サイトは…国土全体における多種多様な場の保全を進めることができる画期的な制度です」を、途中の句を抜いただけでほぼそのまま写している"}
+{"id": "q113", "verdict": "good", "categories": [], "note": ""}
+{"id": "q114", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "哲学 (フィロソフィア) が知を愛することを意味するのは広く知られた語源で、本文を読まなくても「正しい」と答えられる"}
+{"id": "q115", "verdict": "good", "categories": [], "note": ""}
+{"id": "q116", "verdict": "good", "categories": [], "note": ""}
+{"id": "q117", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "地域の計画が地域の特性に応じて作られるのは名前から分かる当たり前のことで、本文を読まなくても答えられる"}
+{"id": "q118", "verdict": "good", "categories": [], "note": ""}
+{"id": "q119", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は袴野の眼を掠めることは出来ないと述べていて、彼女が袴野の眼を避けていることを意識しているとは書かれていない"}
+{"id": "q120", "verdict": "good", "categories": [], "note": ""}
+{"id": "q121", "verdict": "good", "categories": [], "note": ""}
+{"id": "q122", "verdict": "good", "categories": [], "note": ""}
+{"id": "q123", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文で客観化されるのは主観的なものなのに「技術的なものは客観化され」とあり、技術によって技術が媒介するという意味の通らない文を「正しい」としている"}
+{"id": "q124", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "廃れたと聞いたのは間の山節で伊勢音頭ではなく、聞きに来たのも女ではなく客なのに「正しい」としている"}
+{"id": "q125", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は動いているものにピタリと定義を下すことへの注意を述べていて、「動いているものだという定義が必要だ」とは言っていない"}
+{"id": "q126", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の文を「30by30目標をはじめとする」を抜いただけで写していて、確かめているのも目標の個数という細部である"}
+{"id": "q127", "verdict": "good", "categories": [], "note": ""}
+{"id": "q128", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "伊東中尉が手に持っていたのは二羽の伝書鳩で、カメラを向けたのは殿下なのに「正しい」としている"}
+{"id": "q129", "verdict": "good", "categories": [], "note": ""}
+{"id": "q130", "verdict": "good", "categories": [], "note": ""}
+{"id": "q131", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で時流に恵まれて家運があがったのは石川の家で、湯川氏はそれに役立った側なのに、湯川氏の運が良くなったとしている"}
+{"id": "q132", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「黒門町」は伝七への呼び名で、二人が向かうのは殺された娘の家の伊吹屋なのに、黒門町へ行くとしている"}
+{"id": "q133", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「何かを聞くために、おふくろが聞いた」は何を確かめる文か分からず、音のことを尋ねたのもおふくろではなく僕である"}
+{"id": "q134", "verdict": "good", "categories": [], "note": ""}
+{"id": "q135", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で地球環境に限界をもたらしつつあるのは大量生産・大量消費・大量廃棄の経済活動と日常生活で、気候変動の問題ではない"}
+{"id": "q136", "verdict": "good", "categories": [], "note": ""}
+{"id": "q137", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では二郎少年は折枝に足を掴まれて沈んだのであり、「折枝の仕掛けに捕まって」にあたる仕掛けは出てこない"}
+{"id": "q138", "verdict": "good", "categories": [], "note": ""}
+{"id": "q139", "verdict": "good", "categories": [], "note": ""}
+{"id": "q140", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "絶滅の危機にある種が増えていることは一般の知識で、本文を読まなくても「正しい」と答えられる"}
+{"id": "q141", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "きりぎりすが寒さに弱く冬に生きられないことは一般の知識で、本文を読まなくても「正しい」と答えられる"}
+{"id": "q142", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "南部連合政府の命令で指揮されたのはアラバマ号自身で、英国製の軍艦に沈められたとは本文に書かれていない"}
+{"id": "q143", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の「朝鮮戦争はアメリカと南鮮の挑発によるものだと信じこむように、人を脅かすような響きがこもっている」を写した上に「この本を読むことで」をつなげて、何に響きを感じたのかが分からない"}
+{"id": "q144", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "実験をしていたのは私で、実験が途切れず御茶どころではなかったという本文と、人物も因果も逆である"}

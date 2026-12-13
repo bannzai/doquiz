@@ -1,0 +1,36 @@
+{"id": "q037", "verdict": "good", "categories": [], "note": ""}
+{"id": "q038", "verdict": "good", "categories": [], "note": ""}
+{"id": "q039", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その人」が誰を指すかが文の中に無く、「自分を描くことはしない」の意味も決まらない"}
+{"id": "q040", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の児 (ファラデー) は世界を驚かす大科学者になった人で、「なったことがない」を「正しい」とするのは誤り"}
+{"id": "q041", "verdict": "good", "categories": [], "note": ""}
+{"id": "q042", "verdict": "good", "categories": [], "note": ""}
+{"id": "q043", "verdict": "good", "categories": [], "note": ""}
+{"id": "q044", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "有名な俳句の文句を崩しただけの文で、本文を読まなくても「正しい」と答えられ、本文の理解を確かめない"}
+{"id": "q045", "verdict": "good", "categories": [], "note": ""}
+{"id": "q046", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "雌の虎の難産を手当てして助けたのは連れて来られた女 (蘇易) で、虎ではない"}
+{"id": "q047", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰が何を普通語に変えたいのかが文に無く、何を確かめる問いかが分からない"}
+{"id": "q048", "verdict": "good", "categories": [], "note": ""}
+{"id": "q049", "verdict": "good", "categories": [], "note": ""}
+{"id": "q050", "verdict": "good", "categories": [], "note": ""}
+{"id": "q051", "verdict": "good", "categories": [], "note": ""}
+{"id": "q052", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "老爺さんが硫黄の代わりに宿泊をさせられたという話は本文に無く、ひどい宿に閉口したのは別の人である"}
+{"id": "q053", "verdict": "good", "categories": [], "note": ""}
+{"id": "q054", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "豪雨で多くの住家被害が出たことは一般の知識だけで「正しい」と答えられる"}
+{"id": "q055", "verdict": "good", "categories": [], "note": ""}
+{"id": "q056", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文では彼が新聞記事を心の中で繰り返していただけで、誰かと話してはおらず、誰が話していたのかも文に無い"}
+{"id": "q057", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の続いた 2 文の言葉をほぼそのまま並べただけで、登山の経過の要点をつかめたかを確かめていない"}
+{"id": "q058", "verdict": "bad", "categories": ["trivialDetail"], "note": "参加企業の数 (444 社) という数値を覚えているかだけを聞いている"}
+{"id": "q059", "verdict": "good", "categories": [], "note": ""}
+{"id": "q060", "verdict": "good", "categories": [], "note": ""}
+{"id": "q061", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "優秀だというのは会社側の自負で、筆者は改良の余地があると述べており、事実として「正しい」とは言えない"}
+{"id": "q062", "verdict": "good", "categories": [], "note": ""}
+{"id": "q063", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰が何の補助制度を創設したのかが文に無く、何を答えればよいかが分からない"}
+{"id": "q064", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は白花蛇苺という植物の熟した実を採った話で、「白い花が咲いている場所から採った」とは書かれていない"}
+{"id": "q065", "verdict": "good", "categories": [], "note": ""}
+{"id": "q066", "verdict": "good", "categories": [], "note": ""}
+{"id": "q067", "verdict": "good", "categories": [], "note": ""}
+{"id": "q068", "verdict": "good", "categories": [], "note": ""}
+{"id": "q069", "verdict": "bad", "categories": ["unclearQuestion"], "note": "江戸にいたのが旅の男自身か晒されている男かが文から決まらず、本文の主張 (晒されている男が江戸にいた) と違う意味に読める"}
+{"id": "q070", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "主人が主人の話をどうでも良いと思うという壊れた文で、本文の、縁談に主人が無関心に見えたという内容とも合わない"}
+{"id": "q071", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "貼出しをしたのは語り手の「私」ではなく杉浦さんで、「当局が分からない」も当局が理解しないという意味を取り違えている"}
+{"id": "q072", "verdict": "bad", "categories": ["copiedText"], "note": "本文の 40 文字を超える動作の描写をほぼそのまま写していて、要点をつかめたかを確かめていない"}

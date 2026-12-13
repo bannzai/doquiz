@@ -1,0 +1,40 @@
+{"id": "q201", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「青木さんで御座います」は奈世が「わし」に男の名を答えた言葉で、昼間に男から言われたことではない"}
+{"id": "q202", "verdict": "good", "categories": [], "note": ""}
+{"id": "q203", "verdict": "good", "categories": [], "note": ""}
+{"id": "q204", "verdict": "good", "categories": [], "note": ""}
+{"id": "q205", "verdict": "good", "categories": [], "note": ""}
+{"id": "q206", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「国民の気持ちのあるところを、しっかり掴んでいる。」も本文が島田を評価する理由として挙げており、正解が 2 つある"}
+{"id": "q207", "verdict": "good", "categories": [], "note": ""}
+{"id": "q208", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「袴野はどのようにしているか」だけではどの場面の何を答えるのかが決まらない"}
+{"id": "q209", "verdict": "good", "categories": [], "note": ""}
+{"id": "q210", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "理由を聞いているのに、正解の選択肢は自我の責任のもとに書いているという事実の言い直しで理由になっていない"}
+{"id": "q211", "verdict": "good", "categories": [], "note": ""}
+{"id": "q212", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に「一傾を十年」「五十代なれば五傾」とあり、本文を読まなくても三傾が三十代だと決まる"}
+{"id": "q213", "verdict": "good", "categories": [], "note": ""}
+{"id": "q214", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "理由を聞いているのに、正解の選択肢「「おじさま」というのである。」は呼んでいる事実を繰り返すだけで理由になっていない"}
+{"id": "q215", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "声が出なかった理由を聞いているのに、正解が後で袴野が言った「よくもやってくれた。」で、理由になっていない"}
+{"id": "q216", "verdict": "good", "categories": [], "note": ""}
+{"id": "q217", "verdict": "good", "categories": [], "note": ""}
+{"id": "q218", "verdict": "good", "categories": [], "note": ""}
+{"id": "q219", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「面白い」のほかに「良い」「風流だ」なども文として同じく入り、1 つに決まらない"}
+{"id": "q220", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "琉球をどのように経営したかを聞いているのに、模範の答えは読書で頭脳が多角的になったことで、経営の仕方を答えていない"}
+{"id": "q221", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "仮面と言ったのは私が本心を隠し愛していないと感じたためで、模範の答えの妊娠を避ける行動の話は理由として合わない"}
+{"id": "q222", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "合掌した理由を聞いているのに、選択肢はどれも両手の動きで、正解も問いの文の繰り返しになっている"}
+{"id": "q223", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "吸いこまれた理由を聞いているのに、正解は「の熊笹の葉を」と途中から始まる文で、出来事を繰り返すだけで理由 (いわなが蝶を呑む) を答えていない"}
+{"id": "q224", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄には「青」なども同じく入り、空の色の表記を一字一句覚えているかを聞くだけで理解を確かめない"}
+{"id": "q225", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「不仕合わせ」のほかに「不幸」「むごい」なども同じく入り、1 つに決まらない"}
+{"id": "q226", "verdict": "bad", "categories": ["trivialDetail", "copiedText"], "note": "本文の文をほぼそのまま写し、5,370万トンという数値の細部が合うかを聞くだけで理解を確かめない"}
+{"id": "q227", "verdict": "good", "categories": [], "note": ""}
+{"id": "q228", "verdict": "good", "categories": [], "note": ""}
+{"id": "q229", "verdict": "good", "categories": [], "note": ""}
+{"id": "q230", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "岩吉は留五郎の家へ事件を知らせに来た側で、伝七の家に話を聞いたという前提が本文に無く、正解も理由になっていない"}
+{"id": "q231", "verdict": "good", "categories": [], "note": ""}
+{"id": "q232", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "行き詰まりの日が来る理由を聞いているのに、正解は「行き詰まりの日が必ず来る。」で問いの文の繰り返しになっている"}
+{"id": "q233", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "長い引用の中の副詞「ハッキリ」を空欄にしていて、「明確に」「断定的に」なども入り、内容の理解を確かめない"}
+{"id": "q234", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "廊下へ出て常吉を見たのは源兵衛ではなくお春で、文も「振り返ったのは常吉がいたからだ」と壊れているのに「正しい」になっている"}
+{"id": "q235", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "「抑揚の不足」「いつの時代の特徴か」は本文に無い前提で、時代を聞いているのに選択肢はどれも理由を書いている"}
+{"id": "q236", "verdict": "good", "categories": [], "note": ""}
+{"id": "q237", "verdict": "good", "categories": [], "note": ""}
+{"id": "q238", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の「地方公共団体においても、企画部門や…取り組むことが期待されます」の長い文をほぼそのまま写している"}
+{"id": "q239", "verdict": "good", "categories": [], "note": ""}
+{"id": "q240", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "誰でも選べない理由を聞いているのに、正解は自ら免れることもできないという別の事実で理由になっていない"}

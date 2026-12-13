@@ -1,0 +1,36 @@
+{"id": "q145", "verdict": "good", "categories": [], "note": ""}
+{"id": "q146", "verdict": "good", "categories": [], "note": ""}
+{"id": "q147", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文の比喩の一節を「何物が」と壊れた形で抜き出しただけで、何が利平を撃ったと言いたいのかが分からない"}
+{"id": "q148", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「試験を終えると飛んで宿に帰り、急いで荷物を整えてはあたふたと駅へ向った」をほぼそのまま写している"}
+{"id": "q149", "verdict": "good", "categories": [], "note": ""}
+{"id": "q150", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "昨夜の約束は福寿院の境内で落ち合う約束で、伊賀井様に上がる約束ではないため「正しい」は誤り"}
+{"id": "q151", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この児」が誰を指すかが問いの文に無く、「なったことがあった」も文として壊れている"}
+{"id": "q152", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「環境省は2022年10月に「…国民運動」を開始しました」をそのまま写している"}
+{"id": "q153", "verdict": "good", "categories": [], "note": ""}
+{"id": "q154", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文はユタへの共鳴に考えるべき問題があると述べていて、女がユタの活動に関わるのは問題だとは言っておらず、「正しい」と決められない"}
+{"id": "q155", "verdict": "good", "categories": [], "note": ""}
+{"id": "q156", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "柳田国男氏から注意を受けたのは論文を書いた筆者の「私」で、本文が別に述べている「日本の学者」ではない"}
+{"id": "q157", "verdict": "good", "categories": [], "note": ""}
+{"id": "q158", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "手跡を見比べたのは堅吉でＫ市の姉ではなく、「手紙のあて名を手紙と小包の形と比較した」も文として壊れている"}
+{"id": "q159", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「復興・再生に向けた事業を進めると同時に、放射線や地域の環境再生への取組等について分かりやすく情報を提供しています」をほぼそのまま写している"}
+{"id": "q160", "verdict": "good", "categories": [], "note": ""}
+{"id": "q161", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は日本の夏の蒸し暑さをやるせないと述べていて、「私は日本の夏の暑さに強く」は本文に合わない"}
+{"id": "q162", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「誰に呼ばれた」と尋ねる疑問文で、「正しい」「誤り」では答えられない"}
+{"id": "q163", "verdict": "bad", "categories": ["copiedText"], "note": "本文の見出しと「女性が絵の修業をするのには、特別にいろいろな困難が伴います」の文をつないでそのまま写している"}
+{"id": "q164", "verdict": "good", "categories": [], "note": ""}
+{"id": "q165", "verdict": "good", "categories": [], "note": ""}
+{"id": "q166", "verdict": "good", "categories": [], "note": ""}
+{"id": "q167", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰がどこに書いたのかが無く、題名を挙げただけの文で、何の正誤を聞いているか分からない"}
+{"id": "q168", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "小一郎は刀を振り上げたまま聞き澄ました後に刀を納めていて、「刀を納め、刀を振り上げたまま」は順序が逆で文の中でも矛盾している"}
+{"id": "q169", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「一人一人がライフスタイルシフトを意識する事によって環境にどのような好影響を与えるのか、SNS等による情報発信」をほぼそのまま写している"}
+{"id": "q170", "verdict": "good", "categories": [], "note": ""}
+{"id": "q171", "verdict": "bad", "categories": ["copiedText"], "note": "『世界史』を読んだ感想の本文の文を、ほぼそのまま写している"}
+{"id": "q172", "verdict": "good", "categories": [], "note": ""}
+{"id": "q173", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「畳の上に両脚を折曲げ…酔生夢死に満足せんと力むる」の長い 2 文をそのままつないで写している"}
+{"id": "q174", "verdict": "good", "categories": [], "note": ""}
+{"id": "q175", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の「教の政における、その帰、一なり」は教と政の行き着く所が同じという意味で、教の役割が一つだとは言っていない"}
+{"id": "q176", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "どじょうは宿で魚の御馳走として出されたもので、「硫黄の代わりに」も「習慣があった」も本文に無い"}
+{"id": "q177", "verdict": "good", "categories": [], "note": ""}
+{"id": "q178", "verdict": "good", "categories": [], "note": ""}
+{"id": "q179", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "警部の根拠は平岡の袖に付いた本人のものではないらしい血で、「平岡の血」とすると本文の推理と合わない"}
+{"id": "q180", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "常吉が廊下を歩いていたのは前の夜で、問いただされた時は一同の前にすわっていた"}

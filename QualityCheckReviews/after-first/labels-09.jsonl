@@ -1,0 +1,10 @@
+{"id": "q321", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で鬼頭が知っていたとされるのは殺されたのが女であることだけで、どんな女かは本人が尋ねており、「正しい」とは言えない"}
+{"id": "q322", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "模範の答え「結核の病竈」が 1 語でなく、「結核」「病竈」だけを書いても本文に合う"}
+{"id": "q323", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で滝まさみが踊ったのはかっぽれで、日本舞踊は星ひろ子だけなので、「正しい」は本文と合わない"}
+{"id": "q324", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "行き先を聞いているのに選択肢が会話文の切り抜きで、場所を述べているのが正解だけのため読まずに選べる"}
+{"id": "q325", "verdict": "good", "categories": [], "note": ""}
+{"id": "q326", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "根神の家が村の真中にあった理由は本文に書かれておらず、模範の答えも理由を答えずに事実を言い直しているだけ"}
+{"id": "q327", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は生物多様性の損失を気温上昇や死者の原因とは述べておらず、相互に関連する危機として挙げているだけなので、「正しい」とは言えない"}
+{"id": "q328", "verdict": "good", "categories": [], "note": ""}
+{"id": "q329", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄には「反映」「加味」なども同じように入り、質問者の言い回しの 1 語を覚えているかを聞くだけで理解を確かめていない"}
+{"id": "q330", "verdict": "good", "categories": [], "note": ""}
