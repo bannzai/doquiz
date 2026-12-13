@@ -2,8 +2,9 @@
 """品質チェックが本文から作った問い (`corpus-attempts.jsonl`) を、人か agent が読んで良し悪しを付けるために選び、付けた結果を数える。
 
 使い方:
-  python3 scripts/quality-check-question-review.py sample <corpus-attempts.jsonl> <出力のディレクトリ> --seed <文字列> [--per-kind 80] [--batch-size 40]
+  python3 scripts/quality-check-question-review.py sample <corpus-attempts.jsonl> <出力のディレクトリ> --seed <文字列> [--per-kind 80] [--kind-count <種類>=<数>]... [--batch-size 40]
       利用者に出る問い (status が accepted) から、問いの種類ごとに --per-kind 問ずつ (足りない種類は全部) を、--seed で決まる順に選ぶ。
+      前との差が小さい種類だけ多く読む時は、--kind-count でその種類の数を変える。
       出力のディレクトリに、読む人に渡す batch-NN.jsonl (どの指示の文の候補・どの読書が作ったかを伏せたもの) と、
       伏せた値を引く key.jsonl を書く。読む人は batch-NN.jsonl を読み、labels-NN.jsonl に 1 問 1 行で付ける
   python3 scripts/quality-check-question-review.py summarize <corpus-attempts.jsonl> <ディレクトリ>
@@ -46,8 +47,8 @@ def write_jsonl(path: Path, values) -> None:
     path.write_text("".join(json.dumps(value, ensure_ascii=False, sort_keys=True) + "\n" for value in values), encoding="utf-8")
 
 
-def sampled_attempts(attempts, seed: str, per_kind: int):
-    """利用者に出る問い (`status` が accepted) から、種類ごとに `per_kind` 問ずつ選んで、選んだ順に返す。
+def sampled_attempts(attempts, seed: str, per_kind: int, kind_counts):
+    """利用者に出る問い (`status` が accepted) から、種類ごとに `per_kind` 問ずつ選んで、選んだ順に返す。`kind_counts` (種類から数への辞書) にある種類は、その数にする。
 
     順は、読書の ID・指示の文の候補・問いの位置に `seed` を付けた文字列の SHA-256 で決める (同じ入力なら同じ問いを選ぶため)。
     種類の中で足りない時はその種類の全部を選ぶ。返す順は `QUESTION_KINDS` の順に種類ごと。
@@ -59,7 +60,7 @@ def sampled_attempts(attempts, seed: str, per_kind: int):
             key=lambda attempt: hashlib.sha256(
                 "\n".join([seed, attempt["readingID"], attempt["questionPromptCandidate"], str(attempt["questionPlanIndex"])]).encode()
             ).hexdigest(),
-        )[:per_kind]
+        )[: kind_counts.get(question_kind, per_kind)]
     return selected
 
 
@@ -81,11 +82,11 @@ def blinded_question(question_id: str, attempt):
     }
 
 
-def sample(attempts_path: Path, output_directory: Path, seed: str, per_kind: int, batch_size: int) -> None:
+def sample(attempts_path: Path, output_directory: Path, seed: str, per_kind: int, kind_counts, batch_size: int) -> None:
     """`sample` のサブコマンド。モジュールのヘッダーのとおりに選んで書く。問いの ID は `q` と 3 桁の通し番号。"""
     # 種類ごとに選んだ問いを混ぜて並べる (1 つの batch が 1 つの種類だけにならず、読む人ごとの付け方の癖が種類の差に出ないため)
     selected = sorted(
-        sampled_attempts(read_jsonl(attempts_path), seed, per_kind),
+        sampled_attempts(read_jsonl(attempts_path), seed, per_kind, kind_counts),
         key=lambda attempt: hashlib.sha256(
             "\n".join([seed, "order", attempt["readingID"], attempt["questionPromptCandidate"], str(attempt["questionPlanIndex"])]).encode()
         ).hexdigest(),
@@ -196,6 +197,14 @@ def summarize(attempts_path: Path, directory: Path) -> None:
     sys.stdout.write(summary_text(read_jsonl(attempts_path), keys, validated_labels(labels, [key["id"] for key in keys])))
 
 
+def kind_count(argument: str):
+    """`--kind-count` の値 `<種類>=<数>` を、種類と数の組にして返す。種類が `QUESTION_KINDS` に無い時と数が整数でない時は ValueError を投げる (argparse が使い方を出して止まる)。"""
+    question_kind, _, count = argument.partition("=")
+    if question_kind not in QUESTION_KINDS:
+        raise ValueError(argument)
+    return question_kind, int(count)
+
+
 def main() -> None:
     """引数を読み、サブコマンドを実行する。"""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -206,6 +215,7 @@ def main() -> None:
     sample_parser.add_argument("--seed", required=True)
     # issue 186 の完了条件の 300 問以上を、4 種類に同じ数ずつ割り当てて超える数
     sample_parser.add_argument("--per-kind", type=int, default=80)
+    sample_parser.add_argument("--kind-count", type=kind_count, action="append", default=[])
     # 1 人の読む人 (agent) に渡す量。モデルに渡した本文は 1 問で平均約 1000 文字・多くて約 2000 文字 (2026-12-13 の計測) で、40 問で多くて約 8 万文字にし、1 回の文脈に収まる量にした
     sample_parser.add_argument("--batch-size", type=int, default=40)
     summarize_parser = subparsers.add_parser("summarize")
@@ -213,7 +223,7 @@ def main() -> None:
     summarize_parser.add_argument("directory", type=Path)
     arguments = parser.parse_args()
     if arguments.command == "sample":
-        sample(arguments.attempts, arguments.output, arguments.seed, arguments.per_kind, arguments.batch_size)
+        sample(arguments.attempts, arguments.output, arguments.seed, arguments.per_kind, dict(arguments.kind_count), arguments.batch_size)
     else:
         summarize(arguments.attempts, arguments.directory)
 

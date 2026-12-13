@@ -40,15 +40,26 @@ class SampleTests(unittest.TestCase):
             attempt("c#0", "comprehension", status="rejected"),
             attempt("d#0", "comprehension", status="failed"),
         ]
-        selected = question_review.sampled_attempts(attempts, "seed", per_kind=3)
+        selected = question_review.sampled_attempts(attempts, "seed", per_kind=3, kind_counts={})
         self.assertEqual([item["questionKind"] for item in selected], ["comprehension", "written", "written", "written"])
         self.assertEqual(selected[0]["readingID"], "b#0")
 
+    def test_数を指定した種類だけその数まで選ぶ(self):
+        attempts = [attempt("a#%d" % index, kind) for index in range(5) for kind in ("summaryTrueFalse", "written")]
+        selected = question_review.sampled_attempts(attempts, "seed", per_kind=2, kind_counts={"summaryTrueFalse": 4})
+        self.assertEqual([item["questionKind"] for item in selected], ["summaryTrueFalse"] * 4 + ["written"] * 2)
+
+    def test_種類ごとの数は定義にある種類と整数だけを受け取る(self):
+        self.assertEqual(question_review.kind_count("summaryTrueFalse=170"), ("summaryTrueFalse", 170))
+        for argument in ("summary=170", "summaryTrueFalse", "summaryTrueFalse=多め"):
+            with self.subTest(argument), self.assertRaises(ValueError):
+                question_review.kind_count(argument)
+
     def test_同じseedなら同じ問いを選び違うseedなら順が変わる(self):
         attempts = [attempt("a#%d" % index, "written") for index in range(30)]
-        first = question_review.sampled_attempts(attempts, "seed", per_kind=10)
-        self.assertEqual(first, question_review.sampled_attempts(attempts, "seed", per_kind=10))
-        self.assertNotEqual(first, question_review.sampled_attempts(attempts, "other", per_kind=10))
+        first = question_review.sampled_attempts(attempts, "seed", per_kind=10, kind_counts={})
+        self.assertEqual(first, question_review.sampled_attempts(attempts, "seed", per_kind=10, kind_counts={}))
+        self.assertNotEqual(first, question_review.sampled_attempts(attempts, "other", per_kind=10, kind_counts={}))
 
     def test_読む人に渡す問いは候補と読書を伏せる(self):
         blinded = question_review.blinded_question("q001", attempt("a#1", "written", candidate="readableQuestion"))
@@ -64,7 +75,7 @@ class SampleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             attempts_path = Path(directory) / "attempts.jsonl"
             question_review.write_jsonl(attempts_path, [attempt("a#%d" % index, kind) for index in range(3) for kind in question_review.QUESTION_KINDS])
-            question_review.sample(attempts_path, Path(directory) / "review", "seed", per_kind=2, batch_size=3)
+            question_review.sample(attempts_path, Path(directory) / "review", "seed", per_kind=2, kind_counts={}, batch_size=3)
             batches = sorted((Path(directory) / "review").glob("batch-*.jsonl"))
             self.assertEqual([path.name for path in batches], ["batch-01.jsonl", "batch-02.jsonl", "batch-03.jsonl"])
             questions = [question for path in batches for question in question_review.read_jsonl(path)]
