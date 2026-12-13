@@ -281,10 +281,11 @@ import Testing
 
     /// フィードバックの機能が OFF の時と App Store の配り方と分かった時は、アプリを開いた時に動画が全部消え、ON で TestFlight の時と、ON で配り方を見分けられなかった時 (nil) は
     /// 直近の読書の動画が残ることを確かめる。
-    @Test(arguments: [
-        (false, AppDistribution.testFlight, true), (false, nil, true), (true, .appStore, true),
-        (true, .testFlight, false), (true, .development, false), (true, nil, false),
-    ] as [(Bool, AppDistribution?, Bool)])
+    @Test(
+        arguments: [
+            (false, AppDistribution.testFlight, true), (false, nil, true), (true, .appStore, true),
+            (true, .testFlight, false), (true, .development, false), (true, nil, false),
+        ] as [(Bool, AppDistribution?, Bool)])
     func 残さない時はアプリを開くと動画が全部消える(isFeedbackEnabled: Bool, distribution: AppDistribution?, deletesAll: Bool) async throws {
         let readingSession = ReadingSession(id: UUID(), startedDateTime: Date(), endedDateTime: nil, book: nil)
         try await writeOneFrameRecording(readingSessionID: readingSession.id)
@@ -327,7 +328,7 @@ import Testing
     }
 
     /// 開発者メニューで OFF にした時の消し方 (`deleteAllFeedbackFiles`) で、動画と送るために作ったファイルが全部消えることを確かめる。
-    @Test func OFFにすると動画と送ったファイルが全部消える() async throws {
+    @Test func 機能をOFFにすると動画と送ったファイルが全部消える() async throws {
         for _ in 0..<2 {
             try await writeOneFrameRecording(readingSessionID: UUID())
         }
@@ -516,20 +517,25 @@ import Testing
 
     /// 動画が無い時は、zip に JSON だけが入ることを確かめる。
     @Test func 動画が無い時はJSONだけのzipになる() throws {
-        #expect(Set(try zipEntries(zipData: try Data(contentsOf: try writeFeedbackFile(
-            feedback: makeFeedback(
-                readingSession: makeAnsweredReadingSession(),
-                pressedQuestion: nil,
-                memo: "",
-                promptCandidates: (question: .original, judgement: releasedJudgementPromptCandidate),
-                createdDateTime: Date(),
-                bundleInfo: [:],
-                osVersion: "iOS 27.1"
-            ),
-            videoURL: nil,
-            workingDirectoryURL: workingDirectoryURL,
-            directoryName: "doquiz-feedback-no-video"
-        ))).keys) == ["doquiz-feedback-no-video/\(feedbackJSONFileName)"])
+        #expect(
+            Set(
+                try zipEntries(
+                    zipData: try Data(
+                        contentsOf: try writeFeedbackFile(
+                            feedback: makeFeedback(
+                                readingSession: makeAnsweredReadingSession(),
+                                pressedQuestion: nil,
+                                memo: "",
+                                promptCandidates: (question: .original, judgement: releasedJudgementPromptCandidate),
+                                createdDateTime: Date(),
+                                bundleInfo: [:],
+                                osVersion: "iOS 27.1"
+                            ),
+                            videoURL: nil,
+                            workingDirectoryURL: workingDirectoryURL,
+                            directoryName: "doquiz-feedback-no-video"
+                        ))
+                ).keys) == ["doquiz-feedback-no-video/\(feedbackJSONFileName)"])
     }
 
     /// 入れる動画を読めない時は、zip を返さずに error を投げることを確かめる。
@@ -735,16 +741,18 @@ private func inflate(compressed: Data, uncompressedSize: Int) throws -> Data {
         return Data()
     }
     var output = [UInt8](repeating: 0, count: uncompressedSize)
-    guard compressed.withUnsafeBytes({ source in
-        compression_decode_buffer(
-            &output,
-            uncompressedSize,
-            source.bindMemory(to: UInt8.self).baseAddress!,
-            compressed.count,
-            nil,
-            COMPRESSION_ZLIB
-        )
-    }) == uncompressedSize else {
+    guard
+        compressed.withUnsafeBytes({ source in
+            compression_decode_buffer(
+                &output,
+                uncompressedSize,
+                source.bindMemory(to: UInt8.self).baseAddress!,
+                compressed.count,
+                nil,
+                COMPRESSION_ZLIB
+            )
+        }) == uncompressedSize
+    else {
         throw FeedbackVideoRecordingError(description: "zip の中身を展開できません")
     }
     return Data(output)

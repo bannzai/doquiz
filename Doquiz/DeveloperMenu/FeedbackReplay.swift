@@ -134,15 +134,14 @@
     /// - Throws: JSON が無い時と読めない時
     nonisolated func loadFeedbackDirectory(directoryURL: URL) throws -> (feedback: Feedback, videoURL: URL?) {
         guard
-            let feedbackDirectoryURL = (
-                [directoryURL]
-                    // 直下を読めない時は、直下のディレクトリが無いものとして `directoryURL` だけを探す (無ければ下で JSON が無いとして投げる)
-                    + ((try? FileManager.default.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: [.isDirectoryKey])) ?? [])
-                    .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
-                    .sorted { $0.lastPathComponent < $1.lastPathComponent }
-            ).first(where: {
-                FileManager.default.fileExists(atPath: $0.appending(path: feedbackJSONFileName).path(percentEncoded: false))
-            })
+            let feedbackDirectoryURL =
+                ([directoryURL]
+                // 直下を読めない時は、直下のディレクトリが無いものとして `directoryURL` だけを探す (無ければ下で JSON が無いとして投げる)
+                + ((try? FileManager.default.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: [.isDirectoryKey])) ?? [])
+                .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+                .sorted { $0.lastPathComponent < $1.lastPathComponent }).first(where: {
+                    FileManager.default.fileExists(atPath: $0.appending(path: feedbackJSONFileName).path(percentEncoded: false))
+                })
         else {
             throw FeedbackReplayError(description: "\(feedbackJSONFileName) がありません: \(directoryURL.path(percentEncoded: false))")
         }

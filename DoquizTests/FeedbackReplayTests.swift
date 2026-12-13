@@ -223,7 +223,7 @@ private struct InputRecordingQuizEngine: QuizEngine {
     }
 
     /// JSON の無いディレクトリは読めない (直下のディレクトリにも無い時)。
-    @Test func JSONの無いディレクトリは読めない() throws {
+    @Test func ディレクトリにJSONが無い時は読めない() throws {
         let directoryURL = URL.temporaryDirectory.appending(path: "feedback replay tests-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directoryURL.appending(path: "doquiz-feedback-20261213-073500"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directoryURL) }
@@ -234,7 +234,7 @@ private struct InputRecordingQuizEngine: QuizEngine {
     }
 
     /// JSON が壊れているディレクトリは読めない。
-    @Test func JSONが壊れているディレクトリは読めない() throws {
+    @Test func ディレクトリのJSONが壊れている時は読めない() throws {
         let directoryURL = URL.temporaryDirectory.appending(path: "feedback replay tests-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directoryURL) }
