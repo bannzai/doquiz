@@ -263,7 +263,7 @@ struct BookView: View {
                 readingSession: readingSession,
                 isShowingQuiz: $isShowingQuiz,
                 makeQuizEngine: makeQuizEngineForReading,
-                isRecordingFeedbackVideo: feedbackVideoRecorder?.hasFailed == false,
+                isRecordingFeedbackVideo: showsFeedbackRecordingNotice(feedbackVideoRecorder: feedbackVideoRecorder),
                 endReading: {
                     Task {
                         await finishReading()

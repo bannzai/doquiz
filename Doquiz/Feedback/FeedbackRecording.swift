@@ -104,7 +104,7 @@ func deleteOldFeedbackRecordings(directoryURL: URL, readingSessions: [ReadingSes
     }
 }
 
-/// `directoryURL` の動画を全部消す (開発者メニューでフィードバックの機能を OFF にした時)。消せなかったファイルは残し、次に呼んだ時にまた消す。
+/// `directoryURL` の動画を全部消す。消せなかったファイルは残し、次に呼んだ時にまた消す。
 func deleteAllFeedbackRecordings(directoryURL: URL) {
     for fileURL in feedbackRecordingFileURLs(directoryURL: directoryURL) {
         try? FileManager.default.removeItem(at: fileURL)
@@ -122,6 +122,41 @@ func deleteFeedbackRecordingsNotKept(isFeedbackEnabled: Bool, appDistribution: A
     } else {
         deleteOldFeedbackRecordings(directoryURL: directoryURL, readingSessions: readingSessions)
     }
+}
+
+/// 開発者メニューでフィードバックの機能を OFF にした時に、`recordingsDirectoryURL` の動画と、`workingDirectoryURL` に残っている送るために作ったファイルを全部消す。
+func deleteAllFeedbackFiles(recordingsDirectoryURL: URL, workingDirectoryURL: URL) {
+    deleteAllFeedbackRecordings(directoryURL: recordingsDirectoryURL)
+    deleteSharedFeedbackFiles(workingDirectoryURL: workingDirectoryURL)
+}
+
+/// アプリを起動した時に、残さないフィードバックのファイルを消し、画面で使う配り方を返す。
+///
+/// 前に送ったファイル (`workingDirectoryURL`) は、起動した時には共有シートが読んでいないため、配り方を問わず先に消す。動画 (`recordingsDirectoryURL`) は、
+/// `loadAppDistribution` で配り方を見分けた後に `deleteFeedbackRecordingsNotKept` で消す。`readingSessions` は見分けた後に呼び、保存済みの読書の記録全部を返す (読み出せなかった時は nil)。
+/// 配り方を見分けられなかった時に `.appStore` を返すのは、開発者メニューとフィードバックを出さない側に倒すため。
+func prepareFeedbackAtLaunch(
+    isFeedbackEnabled: Bool,
+    recordingsDirectoryURL: URL,
+    workingDirectoryURL: URL,
+    readingSessions: () -> [ReadingSession]?,
+    loadAppDistribution: () async -> AppDistribution?
+) async -> AppDistribution {
+    deleteSharedFeedbackFiles(workingDirectoryURL: workingDirectoryURL)
+    let appDistribution = await loadAppDistribution()
+    deleteFeedbackRecordingsNotKept(
+        isFeedbackEnabled: isFeedbackEnabled,
+        appDistribution: appDistribution,
+        directoryURL: recordingsDirectoryURL,
+        readingSessions: readingSessions()
+    )
+    return appDistribution ?? .appStore
+}
+
+/// 読書中の画面に、動画を端末に残している案内を出すか。`feedbackVideoRecorder` は、動画を残さない読書では nil。
+/// 書くのに失敗した後は動画が残らないため、案内を出さない。
+func showsFeedbackRecordingNotice(feedbackVideoRecorder: FeedbackVideoRecorder?) -> Bool {
+    feedbackVideoRecorder?.hasFailed == false
 }
 
 /// 読書の記録 `readingSession` の動画を作り始める。先に `directoryURL` の古い動画を消し (`deleteOldFeedbackRecordings`)、動画を書く `FeedbackVideoRecorder` を返す。

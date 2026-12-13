@@ -84,12 +84,17 @@ nonisolated struct FeedbackAnswer: Codable, Equatable {
     let isCorrect: Bool
 }
 
-/// `feedback` を、フィードバックのファイルに書く JSON にして返す。同じ中身なら同じ JSON になる (キーを並べて書く)。
-nonisolated func feedbackJSON(feedback: Feedback) throws -> Data {
+/// フィードバックのファイルと、Mac の作り直しの報告の JSON を書く encoder を作る。同じ中身なら同じ JSON になるよう、キーを並べて書く。
+nonisolated func makeFeedbackJSONEncoder() -> JSONEncoder {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
     encoder.dateEncodingStrategy = .iso8601
-    return try encoder.encode(feedback)
+    return encoder
+}
+
+/// `feedback` を、フィードバックのファイルに書く JSON にして返す。同じ中身なら同じ JSON になる (キーを並べて書く)。
+nonisolated func feedbackJSON(feedback: Feedback) throws -> Data {
+    try makeFeedbackJSONEncoder().encode(feedback)
 }
 
 /// フィードバックのファイルの JSON `data` を読んで返す。読めない時は error を投げる。

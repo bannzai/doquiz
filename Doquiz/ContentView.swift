@@ -44,16 +44,12 @@ struct ContentView: View {
         // 配り方は起動のたびに見分け直す (保存しない理由は `AppDistribution`)。見分けた後に、送る前の動画のうち残さないものを消す
         // (消した読書の動画と、App Store で配ったビルドに残っている TestFlight のビルドの動画。`documents/DIRECTION.md`「決めたこと」の 2026-12-13 の行)。
         .task {
-            // 前に送ったファイルは、起動した時には共有シートが読んでいないため、配り方を問わず消す。
-            deleteSharedFeedbackFiles(workingDirectoryURL: URL.temporaryDirectory)
-            let loadedAppDistribution = await loadAppDistribution()
-            // 見分けられなかった時に App Store とするのは、開発者メニューとフィードバックを出さない側に倒すため。
-            appDistribution = loadedAppDistribution ?? .appStore
-            deleteFeedbackRecordingsNotKept(
+            appDistribution = await prepareFeedbackAtLaunch(
                 isFeedbackEnabled: isFeedbackEnabled,
-                appDistribution: loadedAppDistribution,
-                directoryURL: feedbackRecordingsDirectoryURL,
-                readingSessions: try? modelContext.fetch(FetchDescriptor<ReadingSession>())
+                recordingsDirectoryURL: feedbackRecordingsDirectoryURL,
+                workingDirectoryURL: URL.temporaryDirectory,
+                readingSessions: { try? modelContext.fetch(FetchDescriptor<ReadingSession>()) },
+                loadAppDistribution: loadAppDistribution
             )
         }
         // 楽しい見た目が決まるまでは、主要画面のモックと同じ白の地だけで作るため、端末が暗い外観でも明るい外観で出す

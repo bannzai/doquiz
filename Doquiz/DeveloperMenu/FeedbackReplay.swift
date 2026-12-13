@@ -220,10 +220,7 @@
 
     /// `report` を `outputDirectoryURL` の `feedback-report.json` と `feedback-report.txt` に上書きで書き出す。同じ報告なら何度呼んでも同じファイルになる。
     nonisolated func writeFeedbackReplayReport(report: FeedbackReplayReport, outputDirectoryURL: URL) throws {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        encoder.dateEncodingStrategy = .iso8601
-        try encoder.encode(report).write(to: outputDirectoryURL.appending(path: "feedback-report.json"))
+        try makeFeedbackJSONEncoder().encode(report).write(to: outputDirectoryURL.appending(path: "feedback-report.json"))
         try Data(feedbackReplayReportText(report: report).utf8).write(to: outputDirectoryURL.appending(path: "feedback-report.txt"))
     }
 #endif

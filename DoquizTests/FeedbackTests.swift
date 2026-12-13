@@ -114,7 +114,7 @@ import Testing
         #expect(imageCount > 0)
     }
 
-    /// 途中で大きさの違う画像 (端末を回した時) を書いても、最初の大きさの読める動画になることを確かめる。
+    /// 途中で大きさの違う画像 (端末を回した時) を書いても、最初の大きさの読める動画になり、横長の画像が縦横の比のまま中央に入って上下が黒になることを確かめる。
     @Test func 途中で大きさが変わっても最初の大きさの動画になる() async throws {
         let fileURL = feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: UUID())
         let recorder = FeedbackVideoRecorder(directoryURL: directoryURL, fileURL: fileURL)
@@ -122,12 +122,19 @@ import Testing
         recorder.append(image: try makeSolidColorImage(width: 200, height: 400, color: (1, 0, 0)), capturedDateTime: startDateTime)
         recorder.append(image: try makeSolidColorImage(width: 400, height: 200, color: (0, 1, 0)), capturedDateTime: startDateTime.addingTimeInterval(1))
         await recorder.finish(finishedDateTime: startDateTime.addingTimeInterval(2))
-        var imageSizes: [CGSize] = []
+        var images: [CGImage] = []
         for try await image in try await VideoScreenCapture(videoURL: fileURL, frameInterval: .seconds(1)).start() {
-            imageSizes.append(CGSize(width: image.width, height: image.height))
+            images.append(image)
         }
-        #expect(!imageSizes.isEmpty)
-        #expect(imageSizes.allSatisfy { $0 == CGSize(width: 200, height: 400) })
+        #expect(!images.isEmpty)
+        #expect(images.allSatisfy { $0.width == 200 && $0.height == 400 })
+        // 400 × 200 の画像は 200 × 100 に縮み、上から 150 画素目から 250 画素目に入る。H.264 で色が少し変わるため、緑の強さで見分ける。
+        let landscapeImage = try #require(images.last)
+        for (x, y, isGreen) in [(100, 200, true), (10, 200, true), (190, 200, true), (100, 50, false), (100, 350, false)] {
+            let color = try pixelColor(image: landscapeImage, x: x, y: y)
+            #expect((color.green > 0.5) == isGreen, "(\(x), \(y)) \(color)")
+            #expect(color.red < 0.5 && color.blue < 0.5, "(\(x), \(y)) \(color)")
+        }
     }
 
     /// 1 枚も書かずに終えた時は、動画のファイルを残さないことを確かめる。
@@ -145,8 +152,11 @@ import Testing
             fileURL: feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: UUID())
         )
         #expect(!recorder.hasFailed)
+        #expect(showsFeedbackRecordingNotice(feedbackVideoRecorder: recorder))
         recorder.append(image: try makeSolidColorImage(width: 64, height: 64, color: (1, 0, 0)), capturedDateTime: Date())
         #expect(recorder.hasFailed)
+        #expect(!showsFeedbackRecordingNotice(feedbackVideoRecorder: recorder))
+        #expect(!showsFeedbackRecordingNotice(feedbackVideoRecorder: nil))
         await recorder.finish(finishedDateTime: Date())
         #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).isEmpty)
     }
@@ -296,14 +306,35 @@ import Testing
         #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).isEmpty)
     }
 
-    /// 開発者メニューで OFF にした時の消し方 (`deleteAllFeedbackRecordings`) で、動画が全部消えることを確かめる。
-    @Test func OFFにすると動画が全部消える() async throws {
+    /// 起動した時の処理で、送るために作ったファイルが配り方を問わず消え、動画は残さない時だけ全部消え、見分けられなかった配り方 (nil) を App Store として返すことを確かめる。
+    @Test(arguments: [(AppDistribution.testFlight, AppDistribution.testFlight, 1), (.appStore, .appStore, 0), (nil, .appStore, 1)] as [(AppDistribution?, AppDistribution, Int)])
+    func 起動すると送ったファイルと残さない動画が消える(loadedDistribution: AppDistribution?, returnedDistribution: AppDistribution, remainingRecordingCount: Int) async throws {
+        let readingSession = ReadingSession(id: UUID(), startedDateTime: Date(), endedDateTime: nil, book: nil)
+        try await writeOneFrameRecording(readingSessionID: readingSession.id)
+        let sharedFileURL = directoryURL.appending(path: "\(feedbackDirectoryName(createdDateTime: Date())).zip")
+        try Data("file".utf8).write(to: sharedFileURL)
+        #expect(
+            await prepareFeedbackAtLaunch(
+                isFeedbackEnabled: true,
+                recordingsDirectoryURL: directoryURL,
+                workingDirectoryURL: directoryURL,
+                readingSessions: { [readingSession] },
+                loadAppDistribution: { loadedDistribution }
+            ) == returnedDistribution
+        )
+        #expect(!FileManager.default.fileExists(atPath: sharedFileURL.path(percentEncoded: false)))
+        #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).count == remainingRecordingCount)
+    }
+
+    /// 開発者メニューで OFF にした時の消し方 (`deleteAllFeedbackFiles`) で、動画と送るために作ったファイルが全部消えることを確かめる。
+    @Test func OFFにすると動画と送ったファイルが全部消える() async throws {
         for _ in 0..<2 {
             try await writeOneFrameRecording(readingSessionID: UUID())
         }
         #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).count == 2)
-        deleteAllFeedbackRecordings(directoryURL: directoryURL)
-        #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).isEmpty)
+        try Data("file".utf8).write(to: directoryURL.appending(path: "\(feedbackDirectoryName(createdDateTime: Date())).zip"))
+        deleteAllFeedbackFiles(recordingsDirectoryURL: directoryURL, workingDirectoryURL: directoryURL)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directoryURL.path(percentEncoded: false)).isEmpty)
     }
 
     /// 読書の記録 `readingSessionID` の、1 フレームだけの動画を `directoryURL` に書く。
@@ -633,6 +664,11 @@ private func colorDistance(lhs: (red: Double, green: Double, blue: Double), rhs:
 
 /// `image` の中央の 1 画素の色を、0 から 1 の値で返す。
 private func centerColor(image: CGImage) throws -> (red: Double, green: Double, blue: Double) {
+    try pixelColor(image: image, x: image.width / 2, y: image.height / 2)
+}
+
+/// `image` の左下から `x`・`y` 画素目の 1 画素の色を、0 から 1 の値で返す。
+private func pixelColor(image: CGImage, x: Int, y: Int) throws -> (red: Double, green: Double, blue: Double) {
     var pixel = [UInt8](repeating: 0, count: 4)
     guard
         let context = CGContext(
@@ -647,7 +683,7 @@ private func centerColor(image: CGImage) throws -> (red: Double, green: Double, 
     else {
         throw FeedbackVideoRecordingError(description: "色を読めませんでした")
     }
-    context.draw(image, in: CGRect(x: -Double(image.width) / 2, y: -Double(image.height) / 2, width: Double(image.width), height: Double(image.height)))
+    context.draw(image, in: CGRect(x: -Double(x), y: -Double(y), width: Double(image.width), height: Double(image.height)))
     return (red: Double(pixel[0]) / 255, green: Double(pixel[1]) / 255, blue: Double(pixel[2]) / 255)
 }
 
@@ -658,37 +694,37 @@ private func centerColor(image: CGImage) throws -> (red: Double, green: Double, 
 private func zipEntries(zipData: Data) throws -> [String: Data] {
     let bytes = [UInt8](zipData)
     /// `offset` から 2 バイトの little endian の値。
-    func uint16(_ offset: Int) -> Int { Int(bytes[offset]) | Int(bytes[offset + 1]) << 8 }
+    func uint16(offset: Int) -> Int { Int(bytes[offset]) | Int(bytes[offset + 1]) << 8 }
     /// `offset` から 4 バイトの little endian の値。
-    func uint32(_ offset: Int) -> Int { uint16(offset) | uint16(offset + 2) << 16 }
+    func uint32(offset: Int) -> Int { uint16(offset: offset) | uint16(offset: offset + 2) << 16 }
     // 中央ディレクトリの終わりの記録 (0x06054b50) を後ろから探す。
-    guard let endOffset = stride(from: bytes.count - 22, through: 0, by: -1).first(where: { uint32($0) == 0x0605_4b50 }) else {
+    guard let endOffset = stride(from: bytes.count - 22, through: 0, by: -1).first(where: { uint32(offset: $0) == 0x0605_4b50 }) else {
         throw FeedbackVideoRecordingError(description: "zip の終わりの記録がありません")
     }
     var entries: [String: Data] = [:]
-    var centralOffset = uint32(endOffset + 16)
-    for _ in 0..<uint16(endOffset + 10) {
-        guard uint32(centralOffset) == 0x0201_4b50 else {
+    var centralOffset = uint32(offset: endOffset + 16)
+    for _ in 0..<uint16(offset: endOffset + 10) {
+        guard uint32(offset: centralOffset) == 0x0201_4b50 else {
             throw FeedbackVideoRecordingError(description: "zip の中央ディレクトリを読めません")
         }
-        let method = uint16(centralOffset + 10)
-        let nameLength = uint16(centralOffset + 28)
-        let localOffset = uint32(centralOffset + 42)
+        let method = uint16(offset: centralOffset + 10)
+        let nameLength = uint16(offset: centralOffset + 28)
+        let localOffset = uint32(offset: centralOffset + 42)
         let name = String(decoding: bytes[(centralOffset + 46)..<(centralOffset + 46 + nameLength)], as: UTF8.self)
-        let dataOffset = localOffset + 30 + uint16(localOffset + 26) + uint16(localOffset + 28)
+        let dataOffset = localOffset + 30 + uint16(offset: localOffset + 26) + uint16(offset: localOffset + 28)
         // 中央ディレクトリの項目の 20 バイト目から圧縮後の大きさ、24 バイト目から展開後の大きさ、30・32 バイト目から拡張の欄とコメントの長さ (zip の形式の決まり)
-        let compressed = Data(bytes[dataOffset..<(dataOffset + uint32(centralOffset + 20))])
+        let compressed = Data(bytes[dataOffset..<(dataOffset + uint32(offset: centralOffset + 20))])
         if !name.hasSuffix("/") {
             switch method {
             case 0:
                 entries[name] = compressed
             case 8:
-                entries[name] = try inflate(compressed: compressed, uncompressedSize: uint32(centralOffset + 24))
+                entries[name] = try inflate(compressed: compressed, uncompressedSize: uint32(offset: centralOffset + 24))
             default:
                 throw FeedbackVideoRecordingError(description: "zip の圧縮の方法 \(method) を読めません")
             }
         }
-        centralOffset += 46 + nameLength + uint16(centralOffset + 30) + uint16(centralOffset + 32)
+        centralOffset += 46 + nameLength + uint16(offset: centralOffset + 30) + uint16(offset: centralOffset + 32)
     }
     return entries
 }
