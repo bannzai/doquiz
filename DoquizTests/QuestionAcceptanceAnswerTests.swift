@@ -94,6 +94,13 @@ import Testing
                 currentReadingText: readingText
             ) == nil
         )
+        // 11 文字の 80% は 8.8 文字のため、8 文字の写しは残す (端数を切り捨てると捨ててしまう)
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .summaryTrueFalse, text: "犍陀多は蜘蛛を助ると。", choices: summaryTrueFalseChoices, modelAnswer: summaryTrueFalseChoices[0], evidenceQuote: readingText),
+                currentReadingText: readingText
+            ) == nil
+        )
         #expect(
             rejectionReason(
                 question: makeQuestion(kind: .summaryTrueFalse, text: "犍陀多は蜘蛛を助る。", choices: summaryTrueFalseChoices, modelAnswer: summaryTrueFalseChoices[0], evidenceQuote: "御釈迦様は見ていた。"),
