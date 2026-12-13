@@ -3,7 +3,6 @@
   "bookTitle" : "見本の本",
   "buildNumber" : "1",
   "createdDateTime" : "2026-12-13T07:35:00Z",
-  "hasVideo" : true,
   "judgementPromptCandidate" : "original",
   "memo" : "CI で品質チェックのアプリに渡すために書いた見本",
   "osVersion" : "27.0",

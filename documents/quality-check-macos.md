@@ -161,7 +161,7 @@ DoquizQualityCheck --models onDevice --skip-recordings --judgement-prompt-candid
 
 ## 実機から送られたフィードバックから問いを作り直す
 
-owner が実機の doquiz (開発用か TestFlight のビルド) で、開発者メニューの「フィードバック」をオンにして読み、おかしな問いのクイズの画面か履歴の読書の画面で「フィードバック」を押すと、`doquiz-feedback-<日時>.zip` ができて共有シートが開く。zip の中は 1 つのディレクトリで、`feedback.json` (メモ・アプリの版とビルド番号・OS の版・問いと判定の指示の文の候補・本の出題の設定・取り込みで抽出した本文・全部の問いと答えと判定・押した問いの番号。形は `Doquiz/Feedback/Feedback.swift` の `Feedback`) と、読書中に取り込んだ画面の動画 `reading.mp4` (残っている時だけ) が入る。
+owner が実機の doquiz (開発用か TestFlight のビルド) で、開発者メニューの「フィードバック」をオンにして読み、おかしな問いのクイズの画面か履歴の読書の画面で「フィードバック」を押すと、`doquiz-feedback-<日時>.zip` ができて共有シートが開く。zip の中は 1 つのディレクトリで、`feedback.json` (メモ・アプリの版とビルド番号・OS の版・ボタンを押した時のビルドが使う問いと判定の指示の文の候補・本の出題の設定・取り込みで抽出した本文・全部の問いと答えと判定・押した問いの番号。形は `Doquiz/Feedback/Feedback.swift` の `Feedback`) と、読書中に取り込んだ画面の動画 `reading.mp4` (残っている時だけ) が入る。
 
 - 受け取った zip は、作業する Mac のリポジトリの `tmp/feedback/` に置く (`tmp/` は git 管理外)。本のページが写るため、リポジトリ・issue・Pull Request に置かず、テストの材料にもしない
 - 品質チェックのアプリに `--feedback` で zip (か、展開したディレクトリ) を渡すと、動画から本文を抽出し直し、選んだ問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに問いを作り直して、フィードバックに入っていた本文・問いと並べた報告を `--output` のディレクトリの `feedback-report.json` と `feedback-report.txt` に書く。見本の録画と判定の見本は動かさない。zip は `--output` のディレクトリの `feedback/` に展開する

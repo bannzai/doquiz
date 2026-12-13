@@ -46,12 +46,14 @@ struct ContentView: View {
         .task {
             // 前に送ったファイルは、起動した時には共有シートが読んでいないため、配り方を問わず消す。
             deleteSharedFeedbackFiles(workingDirectoryURL: URL.temporaryDirectory)
-            appDistribution = await loadAppDistribution()
+            let loadedAppDistribution = await loadAppDistribution()
+            // 見分けられなかった時に App Store とするのは、開発者メニューとフィードバックを出さない側に倒すため。
+            appDistribution = loadedAppDistribution ?? .appStore
             deleteFeedbackRecordingsNotKept(
                 isFeedbackEnabled: isFeedbackEnabled,
-                appDistribution: appDistribution,
+                appDistribution: loadedAppDistribution,
                 directoryURL: feedbackRecordingsDirectoryURL,
-                readingSessions: (try? modelContext.fetch(FetchDescriptor<ReadingSession>())) ?? []
+                readingSessions: try? modelContext.fetch(FetchDescriptor<ReadingSession>())
             )
         }
         // 楽しい見た目が決まるまでは、主要画面のモックと同じ白の地だけで作るため、端末が暗い外観でも明るい外観で出す

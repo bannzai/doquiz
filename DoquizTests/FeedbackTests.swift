@@ -54,8 +54,8 @@ import Testing
 
 /// フィードバックの動画を書く `FeedbackVideoRecorder` と、動画を消す時を確かめる。
 @MainActor struct FeedbackRecordingTests {
-    /// テストごとの、動画を置くディレクトリ。
-    private let directoryURL = URL.temporaryDirectory.appending(path: "FeedbackRecordingTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    /// テストごとの、動画を置くディレクトリ。名前の空白は、アプリの置き場 (`Application Support`) と同じく空白のあるパスで動くことを確かめるため。
+    private let directoryURL = URL.temporaryDirectory.appending(path: "Feedback Recording Tests-\(UUID().uuidString)", directoryHint: .isDirectory)
 
     /// 動画の画面の大きさが、偶数に切り上げ、64 を下限にした大きさになることを確かめる。
     @Test func 動画の画面の大きさは偶数で64以上() {
@@ -78,7 +78,7 @@ import Testing
             )
         }
         await recorder.finish(finishedDateTime: startDateTime.addingTimeInterval(6))
-        #expect(FileManager.default.fileExists(atPath: fileURL.path()))
+        #expect(FileManager.default.fileExists(atPath: fileURL.path(percentEncoded: false)))
         var readColors: [(red: Double, green: Double, blue: Double)] = []
         for try await image in try await VideoScreenCapture(videoURL: fileURL, frameInterval: .seconds(1)).start() {
             #expect(image.width == 320 && image.height == 640)
@@ -134,7 +134,57 @@ import Testing
     @Test func 画像を書かずに終えるとファイルを残さない() async {
         let fileURL = feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: UUID())
         await FeedbackVideoRecorder(directoryURL: directoryURL, fileURL: fileURL).finish(finishedDateTime: Date())
-        #expect(!FileManager.default.fileExists(atPath: fileURL.path()))
+        #expect(!FileManager.default.fileExists(atPath: fileURL.path(percentEncoded: false)))
+    }
+
+    /// 動画を置くディレクトリを作れない時 (同じ名前のファイルがある時) は、読書を止めずに失敗を覚え、動画を残さないことを確かめる。
+    @Test func 動画を書けない時は失敗を覚えて動画を残さない() async throws {
+        try Data("file".utf8).write(to: directoryURL.deletingLastPathComponent().appending(path: directoryURL.lastPathComponent, directoryHint: .notDirectory))
+        let recorder = FeedbackVideoRecorder(
+            directoryURL: directoryURL,
+            fileURL: feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: UUID())
+        )
+        #expect(!recorder.hasFailed)
+        recorder.append(image: try makeSolidColorImage(width: 64, height: 64, color: (1, 0, 0)), capturedDateTime: Date())
+        #expect(recorder.hasFailed)
+        await recorder.finish(finishedDateTime: Date())
+        #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).isEmpty)
+    }
+
+    /// 前に書いた画面と同じ日時か、前の日時の画面は書かず、動画が読めるままであることを確かめる。
+    @Test func 日時が進まない画面は書かない() async throws {
+        let fileURL = feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: UUID())
+        let recorder = FeedbackVideoRecorder(directoryURL: directoryURL, fileURL: fileURL)
+        let startDateTime = Date(timeIntervalSince1970: 1_000_000)
+        recorder.append(image: try makeSolidColorImage(width: 64, height: 64, color: (1, 0, 0)), capturedDateTime: startDateTime.addingTimeInterval(2))
+        for elapsedSeconds in [2.0, 1.0] {
+            recorder.append(
+                image: try makeSolidColorImage(width: 64, height: 64, color: (0, 0, 1)),
+                capturedDateTime: startDateTime.addingTimeInterval(elapsedSeconds)
+            )
+        }
+        #expect(!recorder.hasFailed)
+        await recorder.finish(finishedDateTime: startDateTime.addingTimeInterval(4))
+        var readColors: [(red: Double, green: Double, blue: Double)] = []
+        for try await image in try await VideoScreenCapture(videoURL: fileURL, frameInterval: .seconds(1)).start() {
+            readColors.append(try centerColor(image: image))
+        }
+        #expect(!readColors.isEmpty)
+        #expect(readColors.allSatisfy { $0.red > $0.blue }, "\(readColors)")
+    }
+
+    /// 読書中にアプリが終了した時のように、書き終えていない動画は、送る動画の置き場に無く、次に動画を消す時に消えることを確かめる。
+    @Test func 書き終えていない動画は送る動画にならず次に消える() throws {
+        let readingSession = ReadingSession(id: UUID(), startedDateTime: Date(), endedDateTime: nil, book: nil)
+        let fileURL = feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: readingSession.id)
+        let recorder = FeedbackVideoRecorder(directoryURL: directoryURL, fileURL: fileURL)
+        recorder.append(image: try makeSolidColorImage(width: 64, height: 64, color: (1, 0, 0)), capturedDateTime: Date())
+        #expect(!recorder.hasFailed)
+        #expect(!FileManager.default.fileExists(atPath: fileURL.path(percentEncoded: false)))
+        // 起動した時に途中のファイルがある形を、書き手に頼らずに作る (書き手がファイルを作る時刻は文書に無いため)。
+        try Data("writing".utf8).write(to: feedbackRecordingWritingFileURL(fileURL: fileURL))
+        deleteFeedbackRecordingsNotKept(isFeedbackEnabled: true, appDistribution: .testFlight, directoryURL: directoryURL, readingSessions: [readingSession])
+        #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).isEmpty)
     }
 
     /// 動画のディレクトリが、iCloud のバックアップから外れていることを確かめる。
@@ -155,6 +205,7 @@ import Testing
         #expect(
             Set(
                 feedbackRecordingFileURLsToDelete(
+                    directoryURL: directoryURL,
                     recordingFileURLs: (readingSessions.map(\.id) + [deletedReadingSessionID]).map {
                         feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: $0)
                     } + [directoryURL.appending(path: "unknown.mp4")],
@@ -218,9 +269,13 @@ import Testing
         )
     }
 
-    /// フィードバックの機能が OFF の時と App Store の配り方の時は、アプリを開いた時に動画が全部消え、ON で TestFlight の時は直近の読書の動画が残ることを確かめる。
-    @Test(arguments: [(false, AppDistribution.testFlight, true), (true, .appStore, true), (true, .testFlight, false), (true, .development, false)])
-    func 残さない時はアプリを開くと動画が全部消える(isFeedbackEnabled: Bool, distribution: AppDistribution, deletesAll: Bool) async throws {
+    /// フィードバックの機能が OFF の時と App Store の配り方と分かった時は、アプリを開いた時に動画が全部消え、ON で TestFlight の時と、ON で配り方を見分けられなかった時 (nil) は
+    /// 直近の読書の動画が残ることを確かめる。
+    @Test(arguments: [
+        (false, AppDistribution.testFlight, true), (false, nil, true), (true, .appStore, true),
+        (true, .testFlight, false), (true, .development, false), (true, nil, false),
+    ] as [(Bool, AppDistribution?, Bool)])
+    func 残さない時はアプリを開くと動画が全部消える(isFeedbackEnabled: Bool, distribution: AppDistribution?, deletesAll: Bool) async throws {
         let readingSession = ReadingSession(id: UUID(), startedDateTime: Date(), endedDateTime: nil, book: nil)
         try await writeOneFrameRecording(readingSessionID: readingSession.id)
         deleteFeedbackRecordingsNotKept(
@@ -230,6 +285,15 @@ import Testing
             readingSessions: [readingSession]
         )
         #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).isEmpty == deletesAll)
+    }
+
+    /// 読書の記録を読み出せなかった時 (nil) は、残す読書が分からないため動画を消さず、読み出せて 1 件も無い時は消すことを確かめる。
+    @Test func 読書の記録を読み出せない時は動画を消さない() async throws {
+        try await writeOneFrameRecording(readingSessionID: UUID())
+        deleteFeedbackRecordingsNotKept(isFeedbackEnabled: true, appDistribution: .testFlight, directoryURL: directoryURL, readingSessions: nil)
+        #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).count == 1)
+        deleteFeedbackRecordingsNotKept(isFeedbackEnabled: true, appDistribution: .testFlight, directoryURL: directoryURL, readingSessions: [])
+        #expect(feedbackRecordingFileURLs(directoryURL: directoryURL).isEmpty)
     }
 
     /// 開発者メニューで OFF にした時の消し方 (`deleteAllFeedbackRecordings`) で、動画が全部消えることを確かめる。
@@ -290,8 +354,8 @@ import Testing
 
 /// フィードバックのファイル (`makeFeedback`・`writeFeedbackFile`) の中身を確かめる。
 @MainActor struct FeedbackFileTests {
-    /// テストごとの、ファイルを置くディレクトリ。
-    private let workingDirectoryURL = URL.temporaryDirectory.appending(path: "FeedbackFileTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    /// テストごとの、ファイルを置くディレクトリ。名前の空白は、空白のあるパスで動くことを確かめるため。
+    private let workingDirectoryURL = URL.temporaryDirectory.appending(path: "Feedback File Tests-\(UUID().uuidString)", directoryHint: .isDirectory)
 
     /// フィードバックの中身に、本文 (取り込んだ順)・問いの全部 (作った順)・答えと判定・押した問いの位置・メモ・版・OS・指示の文の候補が入ることを確かめる。
     @Test func フィードバックに読書と問いの中身が入る() throws {
@@ -303,7 +367,6 @@ import Testing
                 // 見つからない時は nil になり、押した問いの位置の比べで落ちる
                 pressedQuestion: readingSession.questions.first { $0.text == "2 つ目の問い" },
                 memo: "  選択肢が本文に無い\n",
-                hasVideo: true,
                 promptCandidates: (question: .readableQuestion, judgement: judgementPromptCandidate),
                 createdDateTime: Date(timeIntervalSince1970: 2_000_000),
                 bundleInfo: ["CFBundleShortVersionString": "1.2.0", "CFBundleVersion": "45"],
@@ -323,7 +386,6 @@ import Testing
                     readingStartedDateTime: Date(timeIntervalSince1970: 1_000_000),
                     readingEndedDateTime: Date(timeIntervalSince1970: 1_000_600),
                     pressedQuestionIndex: 1,
-                    hasVideo: true,
                     pages: [
                         FeedbackPage(capturedDateTime: Date(timeIntervalSince1970: 1_000_010), text: "1 ページ目の本文"),
                         FeedbackPage(capturedDateTime: Date(timeIntervalSince1970: 1_000_020), text: "2 ページ目の本文"),
@@ -360,7 +422,6 @@ import Testing
                 readingSession: makeAnsweredReadingSession(),
                 pressedQuestion: nil,
                 memo: "",
-                hasVideo: false,
                 promptCandidates: (question: .original, judgement: releasedJudgementPromptCandidate),
                 createdDateTime: Date(),
                 bundleInfo: [:],
@@ -376,7 +437,6 @@ import Testing
             readingSession: makeAnsweredReadingSession(),
             pressedQuestion: nil,
             memo: "メモ",
-            hasVideo: true,
             promptCandidates: (question: .original, judgement: releasedJudgementPromptCandidate),
             createdDateTime: Date(timeIntervalSince1970: 2_000_000),
             bundleInfo: [:],
@@ -389,7 +449,7 @@ import Testing
         let zipURL = try writeFeedbackFile(feedback: feedback, videoURL: videoURL, workingDirectoryURL: workingDirectoryURL, directoryName: "doquiz-feedback-test")
         #expect(zipURL.lastPathComponent == "doquiz-feedback-test.zip")
         #expect(
-            Set(try FileManager.default.contentsOfDirectory(atPath: workingDirectoryURL.path())) == ["source.mp4", "doquiz-feedback-test.zip"]
+            Set(try FileManager.default.contentsOfDirectory(atPath: workingDirectoryURL.path(percentEncoded: false))) == ["source.mp4", "doquiz-feedback-test.zip"]
         )
         let entries = try zipEntries(zipData: try Data(contentsOf: zipURL))
         #expect(Set(entries.keys) == ["doquiz-feedback-test/\(feedbackJSONFileName)", "doquiz-feedback-test/\(feedbackVideoFileName)"])
@@ -404,7 +464,6 @@ import Testing
                 readingSession: makeAnsweredReadingSession(),
                 pressedQuestion: nil,
                 memo: "",
-                hasVideo: false,
                 promptCandidates: (question: .original, judgement: releasedJudgementPromptCandidate),
                 createdDateTime: Date(),
                 bundleInfo: [:],
@@ -414,6 +473,27 @@ import Testing
             workingDirectoryURL: workingDirectoryURL,
             directoryName: "doquiz-feedback-no-video"
         ))).keys) == ["doquiz-feedback-no-video/\(feedbackJSONFileName)"])
+    }
+
+    /// 入れる動画を読めない時は、zip を返さずに error を投げることを確かめる。
+    @Test func 動画を読めない時はファイルを作らない() {
+        #expect(throws: (any Error).self) {
+            try writeFeedbackFile(
+                feedback: makeFeedback(
+                    readingSession: makeAnsweredReadingSession(),
+                    pressedQuestion: nil,
+                    memo: "",
+                    promptCandidates: (question: .original, judgement: releasedJudgementPromptCandidate),
+                    createdDateTime: Date(),
+                    bundleInfo: [:],
+                    osVersion: "iOS 27.1"
+                ),
+                videoURL: workingDirectoryURL.appending(path: "no-such.mp4"),
+                workingDirectoryURL: workingDirectoryURL,
+                directoryName: "doquiz-feedback-no-such-video"
+            )
+        }
+        #expect(!FileManager.default.fileExists(atPath: workingDirectoryURL.appending(path: "doquiz-feedback-no-such-video.zip").path(percentEncoded: false)))
     }
 
     /// 前に作ったフィードバックの zip と、途中で失敗して残ったディレクトリだけが消え、ほかのファイルが残ることを確かめる。何度呼んでも、ディレクトリが無くても失敗しない。
@@ -428,7 +508,7 @@ import Testing
         }
         for _ in 1...2 {
             deleteSharedFeedbackFiles(workingDirectoryURL: workingDirectoryURL)
-            #expect(try FileManager.default.contentsOfDirectory(atPath: workingDirectoryURL.path()) == ["doquiz-other.zip"])
+            #expect(try FileManager.default.contentsOfDirectory(atPath: workingDirectoryURL.path(percentEncoded: false)) == ["doquiz-other.zip"])
         }
     }
 
@@ -520,11 +600,11 @@ private func makeSolidColorImage(width: Int, height: Int, color: (red: Double, g
     return image
 }
 
-
 /// 2 つの色 `lhs`・`rhs` の、赤・緑・青の差の 2 乗の和を返す。
 private func colorDistance(lhs: (red: Double, green: Double, blue: Double), rhs: (red: Double, green: Double, blue: Double)) -> Double {
     pow(lhs.red - rhs.red, 2) + pow(lhs.green - rhs.green, 2) + pow(lhs.blue - rhs.blue, 2)
 }
+
 /// `image` の中央の 1 画素の色を、0 から 1 の値で返す。
 private func centerColor(image: CGImage) throws -> (red: Double, green: Double, blue: Double) {
     var pixel = [UInt8](repeating: 0, count: 4)

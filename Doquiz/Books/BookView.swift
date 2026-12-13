@@ -263,7 +263,7 @@ struct BookView: View {
                 readingSession: readingSession,
                 isShowingQuiz: $isShowingQuiz,
                 makeQuizEngine: makeQuizEngineForReading,
-                isRecordingFeedbackVideo: feedbackVideoRecorder != nil,
+                isRecordingFeedbackVideo: feedbackVideoRecorder?.hasFailed == false,
                 endReading: {
                     Task {
                         await finishReading()
@@ -428,7 +428,7 @@ struct BookView: View {
                     isFeedbackEnabled: isFeedbackEnabled,
                     appDistribution: appDistribution,
                     readingSession: startedReading.readingSession,
-                    readingSessions: (try? modelContext.fetch(FetchDescriptor<ReadingSession>())) ?? [startedReading.readingSession],
+                    readingSessions: try? modelContext.fetch(FetchDescriptor<ReadingSession>()),
                     directoryURL: feedbackRecordingsDirectoryURL
                 )
                 let pageSaving = Task {

@@ -42,13 +42,14 @@ let appDistributionBeforeLoading = appDistribution(isDevelopmentBuild: hasDevelo
 /// このアプリの配り方を、App Store が署名したアプリの情報 (`AppTransaction.shared`) から見分けて返す。
 ///
 /// 署名の情報を取れない時 (App Store にサインインしていない・通信できない等。出典: https://developer.apple.com/documentation/storekit/apptransaction/shared ) と、
-/// 署名を確かめられなかった時は、App Store として扱う (`appDistribution`)。DEBUG のビルドでは署名の情報を取らない。
-func loadAppDistribution() async -> AppDistribution {
+/// 署名を確かめられなかった時は nil (見分けられなかった)。App Store と分かった時と区別するのは、元に戻せない動画の削除を、分かった時だけにするため
+/// (`deleteFeedbackRecordingsNotKept`)。DEBUG のビルドでは署名の情報を取らない。
+func loadAppDistribution() async -> AppDistribution? {
     guard !hasDeveloperMenu else {
         return .development
     }
     guard case .verified(let appTransaction) = try? await AppTransaction.shared else {
-        return appDistribution(isDevelopmentBuild: false, appTransactionEnvironment: nil)
+        return nil
     }
     return appDistribution(isDevelopmentBuild: false, appTransactionEnvironment: appTransaction.environment)
 }

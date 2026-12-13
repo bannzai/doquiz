@@ -76,23 +76,23 @@
     /// - Throws: `feedbackURL` が無い時と、展開に失敗した時
     func unpackedFeedbackDirectoryURL(feedbackURL: URL, outputDirectoryURL: URL) throws -> URL {
         var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: feedbackURL.path(), isDirectory: &isDirectory) else {
-            throw FeedbackReplayError(description: "フィードバックのファイルがありません: \(feedbackURL.path())")
+        guard FileManager.default.fileExists(atPath: feedbackURL.path(percentEncoded: false), isDirectory: &isDirectory) else {
+            throw FeedbackReplayError(description: "フィードバックのファイルがありません: \(feedbackURL.path(percentEncoded: false))")
         }
         guard !isDirectory.boolValue else {
             return feedbackURL
         }
         let unpackedDirectoryURL = outputDirectoryURL.appending(path: "feedback")
-        if FileManager.default.fileExists(atPath: unpackedDirectoryURL.path()) {
+        if FileManager.default.fileExists(atPath: unpackedDirectoryURL.path(percentEncoded: false)) {
             try FileManager.default.removeItem(at: unpackedDirectoryURL)
         }
         let process = Process()
         process.executableURL = URL(filePath: "/usr/bin/ditto")
-        process.arguments = ["-x", "-k", feedbackURL.path(), unpackedDirectoryURL.path()]
+        process.arguments = ["-x", "-k", feedbackURL.path(percentEncoded: false), unpackedDirectoryURL.path(percentEncoded: false)]
         try process.run()
         process.waitUntilExit()
         guard process.terminationStatus == 0 else {
-            throw FeedbackReplayError(description: "フィードバックのファイルを展開できません (ditto の終了コード \(process.terminationStatus)): \(feedbackURL.path())")
+            throw FeedbackReplayError(description: "フィードバックのファイルを展開できません (ditto の終了コード \(process.terminationStatus)): \(feedbackURL.path(percentEncoded: false))")
         }
         return unpackedDirectoryURL
     }

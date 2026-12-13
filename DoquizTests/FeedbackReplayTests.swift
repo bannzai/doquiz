@@ -8,8 +8,7 @@ import Testing
 /// - Parameters:
 ///   - pageTexts: フィードバックに入れる本文。取り込んだ順
 ///   - pressedQuestionIndex: ボタンを押した問いの番号 (0 から)
-///   - hasVideo: フィードバックに動画が入っているか
-private func makeTestFeedback(pageTexts: [String], pressedQuestionIndex: Int?, hasVideo: Bool) -> Feedback {
+private func makeTestFeedback(pageTexts: [String], pressedQuestionIndex: Int?) -> Feedback {
     let createdDateTime = Date(timeIntervalSince1970: 1_000_000)
     return Feedback(
         createdDateTime: createdDateTime,
@@ -26,7 +25,6 @@ private func makeTestFeedback(pageTexts: [String], pressedQuestionIndex: Int?, h
         readingStartedDateTime: createdDateTime.addingTimeInterval(-600),
         readingEndedDateTime: createdDateTime.addingTimeInterval(-60),
         pressedQuestionIndex: pressedQuestionIndex,
-        hasVideo: hasVideo,
         pages: pageTexts.enumerated().map { FeedbackPage(capturedDateTime: createdDateTime.addingTimeInterval(TimeInterval(-500 + $0.offset)), text: $0.element) },
         questions: [
             FeedbackQuestion(
@@ -70,7 +68,7 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
     /// 見本の録画をフィードバックの動画として渡すと、録画から本文を抽出し直し、その本文から問いを作り直すことを確かめる (偽のモデルの `PageQuotingQuizEngine` は、ページごとに本文を模範の答えにした記述の問いを作る)。
     @Test func 動画から本文を抽出し直して問いを作り直す() async throws {
         let run = try await replayFeedback(
-            feedback: makeTestFeedback(pageTexts: ["送られた本文"], pressedQuestionIndex: 0, hasVideo: true),
+            feedback: makeTestFeedback(pageTexts: ["送られた本文"], pressedQuestionIndex: 0),
             videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
             quizGenerationInput: "pageText",
             quizGenerationModelName: "fake",
@@ -97,13 +95,35 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
         #expect(run.rejectedQuestions.isEmpty)
     }
 
+    /// 検査で捨てた問いと、問いを作れなかった時の error が、作り直した結果に入ることを確かめる。
+    /// 偽のモデル (`AttemptRecordingQuizEngine`) は、1 ページごとに本文に無い引用の問いを 1 つ捨てられ、作り終えた後に失敗する。
+    @Test func 捨てた問いと問いを作れなかった理由が結果に入る() async throws {
+        let run = try await replayFeedback(
+            feedback: makeTestFeedback(pageTexts: ["送られた本文"], pressedQuestionIndex: 0),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
+            quizGenerationInput: "pageText",
+            quizGenerationModelName: "fake",
+            questionPromptCandidate: "original",
+            pageTextExtractor: VisionPageTextExtractor(),
+            makeQuizEngine: { _, recordQuestionAttempt in
+                AttemptRecordingQuizEngine(recordQuestionAttempt: recordQuestionAttempt, throwsAfterAttempts: true)
+            },
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(!run.rejectedQuestions.isEmpty)
+        #expect(run.rejectedQuestions.count == run.pages.count)
+        #expect(run.rejectedQuestions.allSatisfy { $0.question.evidenceQuote == "本文に無い引用" && $0.rejectionReason == "evidenceQuoteNotInReadingText" })
+        #expect(run.questionMakingError?.contains("AfterAttemptsError") == true)
+        #expect(run.questions.isEmpty)
+    }
+
     /// 本文と問いを、フィードバックと作り直した結果でページの順に並べ、同じか違うか・フィードバックに無いページ・押した問い・答え・捨てた問い・飛ばした理由を報告の文に出すことを確かめる。
     @Test func 報告の文にフィードバックと作り直した結果を並べる() {
         let reportText = feedbackReplayReportText(
             report: FeedbackReplayReport(
                 replayedDateTime: Date(timeIntervalSince1970: 3_000_000),
                 commitHash: "abc123",
-                feedback: makeTestFeedback(pageTexts: ["1 ページ目", "2 ページ目"], pressedQuestionIndex: 1, hasVideo: true),
+                feedback: makeTestFeedback(pageTexts: ["1 ページ目", "2 ページ目"], pressedQuestionIndex: 1),
                 runs: [
                     makeTestReplayRun(pageTexts: ["1 ページ目", "2 ページ目を読み違えた", "3 ページ目"], skippedReason: nil),
                     makeTestReplayRun(pageTexts: [], skippedReason: "モデルが使えない"),
@@ -129,23 +149,22 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
             report: FeedbackReplayReport(
                 replayedDateTime: Date(timeIntervalSince1970: 3_000_000),
                 commitHash: nil,
-                feedback: makeTestFeedback(pageTexts: ["1 ページ目"], pressedQuestionIndex: nil, hasVideo: false),
+                feedback: makeTestFeedback(pageTexts: ["1 ページ目"], pressedQuestionIndex: nil),
                 runs: []
             )
         )
         #expect(reportText.contains("ボタンを押した問い: 選ばずに押した"))
         #expect(!reportText.contains("← ボタンを押した問い"))
-        #expect(reportText.contains("動画: なし"))
     }
 
     /// zip を展開した形 (直下に 1 つのディレクトリ) と、直下に JSON を置いた形の両方を読み、動画が無い時は動画の場所を nil にすることを確かめる。
     @Test(arguments: [true, false])
     func フィードバックのディレクトリを読む(hasSubdirectory: Bool) throws {
-        let directoryURL = URL.temporaryDirectory.appending(path: "feedback-replay-tests-\(UUID().uuidString)")
+        let directoryURL = URL.temporaryDirectory.appending(path: "feedback replay tests-\(UUID().uuidString)")
         let feedbackDirectoryURL = hasSubdirectory ? directoryURL.appending(path: "doquiz-feedback-20261213-073500") : directoryURL
         try FileManager.default.createDirectory(at: feedbackDirectoryURL, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directoryURL) }
-        let feedback = makeTestFeedback(pageTexts: ["1 ページ目"], pressedQuestionIndex: 0, hasVideo: true)
+        let feedback = makeTestFeedback(pageTexts: ["1 ページ目"], pressedQuestionIndex: 0)
         try feedbackJSON(feedback: feedback).write(to: feedbackDirectoryURL.appending(path: feedbackJSONFileName))
 
         let withoutVideo = try loadFeedbackDirectory(directoryURL: directoryURL)
@@ -158,7 +177,7 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
 
     /// JSON の無いディレクトリは読めない (直下のディレクトリにも無い時)。
     @Test func JSONの無いディレクトリは読めない() throws {
-        let directoryURL = URL.temporaryDirectory.appending(path: "feedback-replay-tests-\(UUID().uuidString)")
+        let directoryURL = URL.temporaryDirectory.appending(path: "feedback replay tests-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directoryURL.appending(path: "doquiz-feedback-20261213-073500"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directoryURL) }
         try Data("動画の代わり".utf8).write(to: directoryURL.appending(path: "doquiz-feedback-20261213-073500").appending(path: feedbackVideoFileName))
@@ -167,15 +186,26 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
         }
     }
 
+    /// JSON が壊れているディレクトリは読めない。
+    @Test func JSONが壊れているディレクトリは読めない() throws {
+        let directoryURL = URL.temporaryDirectory.appending(path: "feedback replay tests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directoryURL) }
+        try Data("{".utf8).write(to: directoryURL.appending(path: feedbackJSONFileName))
+        #expect(throws: DecodingError.self) {
+            try loadFeedbackDirectory(directoryURL: directoryURL)
+        }
+    }
+
     /// 報告を JSON と文の 2 つのファイルに書き、JSON を読み直すと同じ報告になることを確かめる。
     @Test func 報告をJSONと文のファイルに書く() throws {
-        let outputDirectoryURL = URL.temporaryDirectory.appending(path: "feedback-replay-tests-\(UUID().uuidString)")
+        let outputDirectoryURL = URL.temporaryDirectory.appending(path: "feedback replay tests-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: outputDirectoryURL, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: outputDirectoryURL) }
         let report = FeedbackReplayReport(
             replayedDateTime: Date(timeIntervalSince1970: 3_000_000),
             commitHash: "abc123",
-            feedback: makeTestFeedback(pageTexts: ["1 ページ目"], pressedQuestionIndex: 0, hasVideo: true),
+            feedback: makeTestFeedback(pageTexts: ["1 ページ目"], pressedQuestionIndex: 0),
             runs: [makeTestReplayRun(pageTexts: ["1 ページ目"], skippedReason: nil)]
         )
         try writeFeedbackReplayReport(report: report, outputDirectoryURL: outputDirectoryURL)

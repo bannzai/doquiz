@@ -8,8 +8,8 @@ import UIKit
 struct FeedbackButton: View {
     /// フィードバックを送る読書の記録。
     let readingSession: ReadingSession
-    /// ボタンを押した時に出していた問い。問いを選ばずに押す画面と、問いを出していない時は nil。
-    let pressedQuestion: Question?
+    /// 画面に今出している問い。問いを選ばずに押す画面と、問いを出していない時は nil。
+    let displayedQuestion: Question?
     /// 開発者メニューで、フィードバックの機能を ON にしているか。
     /// 既定を false にしているのは、ON にしていない端末で読書中の画面を動画に残さないため (`documents/DIRECTION.md`「決めたこと」の 2026-12-13 の行)。
     @AppStorage(feedbackEnabledKey) private var isFeedbackEnabled = false
@@ -19,6 +19,8 @@ struct FeedbackButton: View {
     @Environment(\.feedbackRecordingsDirectoryURL) private var feedbackRecordingsDirectoryURL
     /// メモを書く確認を出しているか。
     @State private var isWritingMemo = false
+    /// ボタンを押した時に出していた問い。メモを書いている間に画面の問いが変わっても (問いを作り終えた時等)、押した時の問いで送るために持つ。
+    @State private var pressedQuestion: Question?
     /// owner が書いているメモ。
     @State private var memo = ""
     /// 共有シートで送る、作ったフィードバックのファイル。共有シートを出していない時は nil。
@@ -36,6 +38,7 @@ struct FeedbackButton: View {
         if recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution) {
             Button {
                 memo = ""
+                pressedQuestion = displayedQuestion
                 isWritingMemo = true
             } label: {
                 Label {
@@ -62,7 +65,7 @@ struct FeedbackButton: View {
                     Text(verbatim: "やめる")
                 }
             } message: {
-                Text(verbatim: hasVideo ? "読書中の動画と問いの中身を1つのファイルにします" : "この読書の動画は残っていません\n問いの中身だけを1つのファイルにします")
+                Text(verbatim: recordingFileURL != nil ? "読書中の動画と問いの中身を1つのファイルにします" : "この読書の動画は残っていません\n問いの中身だけを1つのファイルにします")
             }
             .alert(Text(verbatim: "ファイルを作れませんでした"), isPresented: Binding(get: { failureGuide != nil }, set: { if !$0 { failureGuide = nil } })) {
                 Button(role: .cancel) {
@@ -82,12 +85,7 @@ struct FeedbackButton: View {
     /// この読書の動画のファイル。残っていない時は nil。
     private var recordingFileURL: URL? {
         let fileURL = feedbackRecordingFileURL(directoryURL: feedbackRecordingsDirectoryURL, readingSessionID: readingSession.id)
-        return FileManager.default.fileExists(atPath: fileURL.path()) ? fileURL : nil
-    }
-
-    /// フィードバックのファイルに読書中の動画を入れるか。
-    private var hasVideo: Bool {
-        recordingFileURL != nil
+        return FileManager.default.fileExists(atPath: fileURL.path(percentEncoded: false)) ? fileURL : nil
     }
 
     /// フィードバックのファイルを作り、共有シートを出す。作れなかった時は案内を出す。
@@ -101,7 +99,6 @@ struct FeedbackButton: View {
                         readingSession: readingSession,
                         pressedQuestion: pressedQuestion,
                         memo: memo,
-                        hasVideo: hasVideo,
                         promptCandidates: currentPromptCandidates,
                         createdDateTime: createdDateTime,
                         bundleInfo: Bundle.main.infoDictionary ?? [:],

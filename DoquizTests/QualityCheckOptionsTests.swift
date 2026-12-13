@@ -53,6 +53,10 @@ struct QualityCheckOptionsTests {
             try qualityCheckOptions(arguments: ["--fake-model", "--feedback", "tmp/feedback/doquiz-feedback.zip"]).feedbackURL
                 == URL(filePath: "tmp/feedback/doquiz-feedback.zip")
         )
+        // 録画と判定の見本を両方飛ばす指定は読めないが、`--feedback` があれば動かすものがあるため読める。
+        #expect(
+            try qualityCheckOptions(arguments: ["--feedback", "tmp/feedback/doquiz-feedback.zip", "--skip-recordings", "--skip-judgement-samples"]).feedbackURL != nil
+        )
         #expect(throws: QualityCheckArgumentError.self) {
             try qualityCheckOptions(arguments: ["--feedback"])
         }

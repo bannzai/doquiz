@@ -107,7 +107,7 @@ struct ReadingSessionHistoryView: View {
         .toolbar {
             if !isDeleted {
                 ToolbarItem(placement: .topBarTrailing) {
-                    FeedbackButton(readingSession: readingSession, pressedQuestion: nil)
+                    FeedbackButton(readingSession: readingSession, displayedQuestion: nil)
                 }
             }
         }

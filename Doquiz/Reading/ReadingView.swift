@@ -8,7 +8,7 @@ struct ReadingView: View {
     let book: Book
     /// 続いている読書の記録。
     let readingSession: ReadingSession
-    /// この読書の画面を、フィードバックのために動画に残しているか (開発者メニューでフィードバックの機能を ON にして始めた読書)。
+    /// この読書の画面を、フィードバックのために動画に残しているか (開発者メニューでフィードバックの機能を ON にして始めた読書)。動画を書くのに失敗した後は false。
     let isRecordingFeedbackVideo: Bool
     /// 「読書を終える」を押した時に呼ぶ操作。
     let endReading: () -> Void

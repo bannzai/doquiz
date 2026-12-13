@@ -117,15 +117,15 @@
                     .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
                     .sorted { $0.lastPathComponent < $1.lastPathComponent }
             ).first(where: {
-                FileManager.default.fileExists(atPath: $0.appending(path: feedbackJSONFileName).path())
+                FileManager.default.fileExists(atPath: $0.appending(path: feedbackJSONFileName).path(percentEncoded: false))
             })
         else {
-            throw FeedbackReplayError(description: "\(feedbackJSONFileName) がありません: \(directoryURL.path())")
+            throw FeedbackReplayError(description: "\(feedbackJSONFileName) がありません: \(directoryURL.path(percentEncoded: false))")
         }
         let videoURL = feedbackDirectoryURL.appending(path: feedbackVideoFileName)
         return (
             feedback: try decodeFeedback(data: try Data(contentsOf: feedbackDirectoryURL.appending(path: feedbackJSONFileName))),
-            videoURL: FileManager.default.fileExists(atPath: videoURL.path()) ? videoURL : nil
+            videoURL: FileManager.default.fileExists(atPath: videoURL.path(percentEncoded: false)) ? videoURL : nil
         )
     }
 
@@ -142,11 +142,10 @@
             "フィードバックから問いを作り直した報告",
             "本: \(feedback.bookTitle)",
             "アプリ: \(feedback.appVersion) (\(feedback.buildNumber)) / \(feedback.osVersion)",
-            "問いを作った指示の文の候補: \(feedback.questionPromptCandidate) / 答えを判定する指示の文の候補: \(feedback.judgementPromptCandidate)",
+            "ボタンを押した時の、問いを作る指示の文の候補: \(feedback.questionPromptCandidate) / 答えを判定する指示の文の候補: \(feedback.judgementPromptCandidate)",
             "出題する問いの種類: \(feedback.questionKinds.joined(separator: ",")) / 問いの作り方の指示: \(feedback.questionGuidance ?? "なし")",
             "メモ: \(feedback.memo.isEmpty ? "なし" : feedback.memo)",
             "ボタンを押した問い: \(feedback.pressedQuestionIndex.map { "\($0 + 1) 問目" } ?? "選ばずに押した")",
-            "動画: \(feedback.hasVideo ? "あり" : "なし")",
             "",
             "## フィードバックの本文 (\(feedback.pages.count) ページ)",
         ]

@@ -263,13 +263,18 @@ jobs:
             tmp/feedback-replay/feedback-report.json
           grep -q "## フィードバックの問い (1 問)" tmp/feedback-replay/feedback-report.txt
           # 展開したディレクトリを渡しても読み、動画が無いフィードバックは問いを作り直さずに理由を書いて飛ばす
-          mkdir -p tmp/sample-feedback/without-video
-          cp scripts/sample-feedback/feedback.json tmp/sample-feedback/without-video/feedback.json
+          # (ディレクトリの名前に空白を入れ、同じ名前のファイルを受け取って末尾に「 2」が付いた時のような、空白のあるパスでも読めることも確かめる)
+          mkdir -p "tmp/sample-feedback/without video"
+          cp scripts/sample-feedback/feedback.json "tmp/sample-feedback/without video/feedback.json"
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
-            --fake-model --feedback tmp/sample-feedback/without-video --output tmp/feedback-replay-without-video
+            --fake-model --feedback "tmp/sample-feedback/without video" --output tmp/feedback-replay-without-video
           jq -e '(.runs | length) == 1 and .runs[0].skippedReason == "フィードバックに読書の動画が入っていない"' tmp/feedback-replay-without-video/feedback-report.json
-          # フィードバックのファイルが無い時は 1 で終わる
+          # フィードバックのファイルが無い時と、zip を展開できない時は 1 で終わる
           set +e
+          echo "zip でない中身" > tmp/sample-feedback/broken.zip
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/broken.zip --output tmp/feedback-replay-broken
+          test $? -eq 1 || { echo "zip を展開できない時に 1 にならなかった"; exit 1; }
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --fake-model --feedback tmp/sample-feedback/no-such.zip --output tmp/feedback-replay-missing
           test $? -eq 1 || { echo "フィードバックのファイルが無い時に 1 にならなかった"; exit 1; }

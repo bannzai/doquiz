@@ -40,9 +40,6 @@ nonisolated struct Feedback: Codable, Equatable {
     let readingEndedDateTime: Date?
     /// どの問いでボタンを押したか。`questions` の中の位置。履歴の読書の画面のように、問いを選ばずに押した時と、問いが無い時は nil。
     let pressedQuestionIndex: Int?
-    /// フィードバックのファイルに読書中の動画 (`feedbackVideoFileName`) を入れたか。
-    /// 入れないのは、フィードバックの機能を OFF にしていた間の読書と、動画を消した後の読書 (`feedbackRecordingFileURLsToDelete`)。
-    let hasVideo: Bool
     /// その読書で抽出した本文。取り込んだ順。
     let pages: [FeedbackPage]
     /// その読書の問いの全部。作った順。

@@ -66,7 +66,7 @@ struct QuizView: View {
                 HStack(alignment: .firstTextBaseline) {
                     FeedbackButton(
                         readingSession: readingSession,
-                        pressedQuestion: questions.flatMap { $0.indices.contains(questionIndex) ? $0[questionIndex] : nil }
+                        displayedQuestion: questions.flatMap { $0.indices.contains(questionIndex) ? $0[questionIndex] : nil }
                     )
                     Spacer(minLength: 8)
                     if let quizGenerationLabelText = quizEngine.quizGenerationLabelText {

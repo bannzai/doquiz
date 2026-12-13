@@ -25,14 +25,19 @@ let feedbackRecordingKeptReadingSessionCount = 3
 
 /// アプリが使う、フィードバックの動画を置くディレクトリ。Application Support の下に置き、iCloud のバックアップから外す。
 ///
-/// Application Support にしたのは、Caches の下と違い、端末の容量が少ない時に iOS が送る前の動画を消さないため。
-/// バックアップから外す印はディレクトリに付け、中のファイルも外れる (`isExcludedFromBackup` を設定するのは `prepareFeedbackRecordingsDirectory`)。
+/// Application Support にしたのは、iOS が定期的に消す Caches と tmp に置くと、送る前の動画が消えうるため。
+/// バックアップから外す印 (`isExcludedFromBackup`) は、中のファイルをまとめて外せるディレクトリに付ける (`prepareFeedbackRecordingsDirectory`)。
+/// どちらも Apple の文書による (「The system periodically purges these directories」「To indicate the system can exclude a group of related files from iCloud Backup,
+/// move those files into a directory and update the directory's isExcludedFromBackup resource value.」
+/// https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup )。
+/// 同じ文書は、この印がシステムへの目安で、バックアップに入らないことの保証ではないとも書いている。
 nonisolated let appFeedbackRecordingsDirectoryURL = URL.applicationSupportDirectory.appending(path: "FeedbackRecordings", directoryHint: .isDirectory)
 
 /// UI テストの起動 (メモリ内の保存先の起動) と単体テストの起動で使う、フィードバックの動画を置くディレクトリ。起動ごとに別のディレクトリにする
 /// (保存データと同じく、UI テストの起動が前の起動の動画を読まず、端末の Application Support に触れないため)。
 func makeTestLaunchFeedbackRecordingsDirectoryURL() -> URL {
-    URL.temporaryDirectory.appending(path: "FeedbackRecordings-\(UUID().uuidString)", directoryHint: .isDirectory)
+    // 名前に空白を入れるのは、アプリの置き場 (`Application Support`) と同じく、空白のあるパスで動画を探せることをテストで確かめるため。
+    URL.temporaryDirectory.appending(path: "Feedback Recordings-\(UUID().uuidString)", directoryHint: .isDirectory)
 }
 
 extension EnvironmentValues {
@@ -41,9 +46,17 @@ extension EnvironmentValues {
     @Entry var feedbackRecordingsDirectoryURL = appFeedbackRecordingsDirectoryURL
 }
 
-/// `directoryURL` に置く、読書の記録 `readingSessionID` の動画のファイルの URL を返す。ファイルがあるかは確かめない。
+/// `directoryURL` に置く、読書の記録 `readingSessionID` の書き終えた動画のファイルの URL を返す。ファイルがあるかは確かめない。
 func feedbackRecordingFileURL(directoryURL: URL, readingSessionID: UUID) -> URL {
     directoryURL.appending(path: "\(readingSessionID.uuidString).mp4")
+}
+
+/// 動画のファイル `fileURL` を書いている途中の置き場の URL を返す。書き終えた時に `fileURL` へ移す。
+///
+/// 分けるのは、読書中にアプリが終了して書き終えられなかった動画 (読めない) を、書き終えた動画として送らないため。
+/// 残った途中のファイルは、名前が読書の記録の ID でないため、次の起動か次の読書で消える (`feedbackRecordingFileURLsToDelete`)。
+func feedbackRecordingWritingFileURL(fileURL: URL) -> URL {
+    fileURL.deletingLastPathComponent().appending(path: "writing-\(fileURL.lastPathComponent)")
 }
 
 /// `directoryURL` を作り、iCloud のバックアップから外す印を付ける。既にある時も印を付け直す (何度呼んでも同じ状態になる)。
@@ -55,29 +68,34 @@ func prepareFeedbackRecordingsDirectory(directoryURL: URL) throws {
     try mutableDirectoryURL.setResourceValues(resourceValues)
 }
 
-/// `directoryURL` にある動画のファイルの URL を返す。ディレクトリが無い時は空を返す。
+/// `directoryURL` にある動画のファイル (書いている途中のものを含む) の URL を返す。ディレクトリが無い時は空を返す。
 func feedbackRecordingFileURLs(directoryURL: URL) -> [URL] {
     ((try? FileManager.default.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: nil)) ?? [])
         .filter { $0.pathExtension == "mp4" }
 }
 
-/// 動画のファイル `recordingFileURLs` のうち、消すものを返す。
+/// `directoryURL` にある動画のファイル `recordingFileURLs` のうち、消すものを返す。
 ///
 /// 残すのは、読書の記録 `readingSessions` のうち始めた日時が新しい順に `keptReadingSessionCount` 件の読書の動画だけ。
-/// 消した読書の記録 (`readingSessions` に無い読書) の動画と、名前が読書の記録の ID でないファイルも消す。
-func feedbackRecordingFileURLsToDelete(recordingFileURLs: [URL], readingSessions: [ReadingSession], keptReadingSessionCount: Int) -> [URL] {
+/// 消した読書の記録 (`readingSessions` に無い読書) の動画と、名前が読書の記録の ID でないファイル (書き終えられなかった動画) も消す。
+func feedbackRecordingFileURLsToDelete(directoryURL: URL, recordingFileURLs: [URL], readingSessions: [ReadingSession], keptReadingSessionCount: Int) -> [URL] {
     let keptFileNames = Set(
         readingSessions
             .sorted { $0.startedDateTime > $1.startedDateTime }
             .prefix(keptReadingSessionCount)
-            .map { "\($0.id.uuidString).mp4" }
+            .map { feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: $0.id).lastPathComponent }
     )
     return recordingFileURLs.filter { !keptFileNames.contains($0.lastPathComponent) }
 }
 
 /// `directoryURL` の動画のうち、`feedbackRecordingFileURLsToDelete` が返すものを消す。消せなかったファイルは残し、次に呼んだ時にまた消す。
-func deleteOldFeedbackRecordings(directoryURL: URL, readingSessions: [ReadingSession]) {
+/// `readingSessions` は保存済みの読書の記録全部で、読み出せなかった時は nil。nil の時は、残す読書が分からないため何も消さない。
+func deleteOldFeedbackRecordings(directoryURL: URL, readingSessions: [ReadingSession]?) {
+    guard let readingSessions else {
+        return
+    }
     for fileURL in feedbackRecordingFileURLsToDelete(
+        directoryURL: directoryURL,
         recordingFileURLs: feedbackRecordingFileURLs(directoryURL: directoryURL),
         readingSessions: readingSessions,
         keptReadingSessionCount: feedbackRecordingKeptReadingSessionCount
@@ -93,25 +111,28 @@ func deleteAllFeedbackRecordings(directoryURL: URL) {
     }
 }
 
-/// `directoryURL` の動画のうち、残さないものを消す。動画を残す時 (`recordsFeedbackVideo`) は `deleteOldFeedbackRecordings` で古い動画を、
-/// 残さない時 (フィードバックの機能が OFF の時と、App Store で配ったビルド) は全部を消す。アプリを開いて配り方を見分けた後に呼ぶ。
-func deleteFeedbackRecordingsNotKept(isFeedbackEnabled: Bool, appDistribution: AppDistribution, directoryURL: URL, readingSessions: [ReadingSession]) {
-    if recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution) {
-        deleteOldFeedbackRecordings(directoryURL: directoryURL, readingSessions: readingSessions)
-    } else {
+/// `directoryURL` の動画のうち、残さないものを消す。フィードバックの機能が OFF の時と、App Store で配ったビルドと分かった時は全部を、
+/// ほかの時は `deleteOldFeedbackRecordings` で古い動画を消す。アプリを開いて配り方を見分けた後に呼ぶ。
+///
+/// `appDistribution` は `loadAppDistribution` の結果。見分けられなかった時 (nil) は全部を消さない (TestFlight のビルドを通信できない所で開いただけで、送る前の動画が消えないため)。
+/// `readingSessions` は `deleteOldFeedbackRecordings` に渡す。
+func deleteFeedbackRecordingsNotKept(isFeedbackEnabled: Bool, appDistribution: AppDistribution?, directoryURL: URL, readingSessions: [ReadingSession]?) {
+    if !isFeedbackEnabled || appDistribution == .appStore {
         deleteAllFeedbackRecordings(directoryURL: directoryURL)
+    } else {
+        deleteOldFeedbackRecordings(directoryURL: directoryURL, readingSessions: readingSessions)
     }
 }
 
 /// 読書の記録 `readingSession` の動画を作り始める。先に `directoryURL` の古い動画を消し (`deleteOldFeedbackRecordings`)、動画を書く `FeedbackVideoRecorder` を返す。
 /// 動画を残さない時 (`recordsFeedbackVideo` が false) は、何もせずに nil を返す。
 ///
-/// `readingSessions` は、`readingSession` を含めた保存済みの読書の記録全部。
+/// `readingSessions` は、`readingSession` を含めた保存済みの読書の記録全部。読み出せなかった時は nil (`deleteOldFeedbackRecordings`)。
 func startFeedbackVideoRecording(
     isFeedbackEnabled: Bool,
     appDistribution: AppDistribution,
     readingSession: ReadingSession,
-    readingSessions: [ReadingSession],
+    readingSessions: [ReadingSession]?,
     directoryURL: URL
 ) -> FeedbackVideoRecorder? {
     guard recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution) else {
@@ -137,12 +158,13 @@ func feedbackVideoCanvasSize(imageWidth: Int, imageHeight: Int) -> (width: Int, 
 ///
 /// 画面の大きさは最初の画像で決め (`feedbackVideoCanvasSize`)、後の画像は縦横の比を保って画面に収め、余りを黒で埋める (端末を回して大きさが変わった時のため)。
 /// 画像は取り込んだ日時の間隔のまま並べる (Mac で `VideoScreenCapture` が同じ間隔で画面を取り出し、端末と近い画面の並びにするため)。
-/// 書けなかった時は、その後の画像を書かず、`finish` でファイルを消す (動画の失敗で読書を止めないため、error を投げない)。
+/// 書いている間は途中の置き場 (`feedbackRecordingWritingFileURL`) に書き、`finish` で書き終えた動画だけを `fileURL` に置く。
+/// 書けなかった時は、途中のファイルを消して、その後の画像を書かない (動画の失敗で読書を止めないため、error を投げない)。読書中の画面は `hasFailed` を読んで案内を変える。
 /// 冪等ではない: 画像を渡すたびに動画にフレームが 1 つ増える。
-final class FeedbackVideoRecorder {
+@Observable final class FeedbackVideoRecorder {
     /// 動画のファイルを置くディレクトリ。最初の画像を書く時に作る。
     private let directoryURL: URL
-    /// 書く動画のファイル。
+    /// 書き終えた動画を置くファイル。
     let fileURL: URL
     /// 動画を書く AVFoundation の書き手。最初の画像を書く時に作る。
     private var assetWriter: AVAssetWriter?
@@ -156,12 +178,12 @@ final class FeedbackVideoRecorder {
     private var firstCapturedDateTime: Date?
     /// 最後に書いたフレームの、動画の始めからの時刻。
     private var lastPresentationTime: CMTime?
-    /// 書くのに失敗したか。失敗した後は画像を書かない。
-    private var hasFailed = false
+    /// 書くのに失敗したか。失敗した後は画像を書かず、動画は残らない。
+    private(set) var hasFailed = false
 
     /// - Parameters:
     ///   - directoryURL: 動画のファイルを置くディレクトリ (`prepareFeedbackRecordingsDirectory` で作る)
-    ///   - fileURL: 書く動画のファイル。既にある時は、最初の画像を書く時に消して書き直す
+    ///   - fileURL: 書き終えた動画を置くファイル。既にある時は、書き終えた時に置き換える
     init(directoryURL: URL, fileURL: URL) {
         self.directoryURL = directoryURL
         self.fileURL = fileURL
@@ -178,6 +200,11 @@ final class FeedbackVideoRecorder {
             try appendThrowing(image: image, capturedDateTime: capturedDateTime)
         } catch {
             hasFailed = true
+            assetWriter?.cancelWriting()
+            assetWriter = nil
+            assetWriterInput = nil
+            pixelBufferAdaptor = nil
+            try? FileManager.default.removeItem(at: feedbackRecordingWritingFileURL(fileURL: fileURL))
         }
     }
 
@@ -191,6 +218,10 @@ final class FeedbackVideoRecorder {
             let pixelBufferPool = pixelBufferAdaptor.pixelBufferPool
         else {
             throw FeedbackVideoRecordingError(description: "動画の書き手を用意できませんでした")
+        }
+        // 書き手が途中で失敗した時 (端末の空きが無い等) は、下の isReadyForMoreMediaData が false のままになり、待っているだけの時と区別できないため、先に確かめる。
+        guard assetWriter.status == .writing else {
+            throw assetWriter.error ?? FeedbackVideoRecordingError(description: "動画を書く途中で失敗しました")
         }
         // 600 は動画で広く使う時刻の単位 (1 秒の 600 分の 1)。取り込みの間隔 (1 秒ほど) より十分に細かい。
         let presentationTime = CMTime(seconds: capturedDateTime.timeIntervalSince(firstCapturedDateTime), preferredTimescale: 600)
@@ -214,12 +245,13 @@ final class FeedbackVideoRecorder {
     /// 最初の画像 `image` の大きさで動画の書き手を作り、書き始める。
     private func startWriting(image: CGImage, capturedDateTime: Date) throws {
         try prepareFeedbackRecordingsDirectory(directoryURL: directoryURL)
-        // AVAssetWriter は既にあるファイルに書けないため、同じ読書の動画が残っていれば消す。
-        if FileManager.default.fileExists(atPath: fileURL.path()) {
-            try FileManager.default.removeItem(at: fileURL)
+        let writingFileURL = feedbackRecordingWritingFileURL(fileURL: fileURL)
+        // AVAssetWriter は既にあるファイルに書けないため、同じ読書の途中のファイルが残っていれば消す。
+        if FileManager.default.fileExists(atPath: writingFileURL.path(percentEncoded: false)) {
+            try FileManager.default.removeItem(at: writingFileURL)
         }
         let canvasSize = feedbackVideoCanvasSize(imageWidth: image.width, imageHeight: image.height)
-        let assetWriter = try AVAssetWriter(outputURL: fileURL, fileType: .mp4)
+        let assetWriter = try AVAssetWriter(outputURL: writingFileURL, fileType: .mp4)
         let assetWriterInput = AVAssetWriterInput(
             mediaType: .video,
             outputSettings: [
@@ -255,7 +287,7 @@ final class FeedbackVideoRecorder {
 
     /// 動画を書き終える。最後のフレームは、読書を終えた日時 `finishedDateTime` まで出ている長さにする。
     ///
-    /// 1 枚も書いていない時と、書くのに失敗した時は、ファイルを消す (Mac で読めない動画を送らないため)。2 回目以降の呼び出しは何もしない。
+    /// 書き終えた動画を `fileURL` に置く。書くのに失敗した時は、動画を残さない (Mac で読めない動画を送らないため)。2 回目以降の呼び出しは何もしない。
     func finish(finishedDateTime: Date) async {
         guard let assetWriter, let assetWriterInput else {
             return
@@ -263,9 +295,10 @@ final class FeedbackVideoRecorder {
         self.assetWriter = nil
         self.assetWriterInput = nil
         pixelBufferAdaptor = nil
-        guard !hasFailed, let lastPresentationTime, let firstCapturedDateTime, assetWriter.status == .writing else {
+        // 途中のファイルは、書き終えて `fileURL` へ移した後には無く、ほかの時は残さない。
+        defer { try? FileManager.default.removeItem(at: feedbackRecordingWritingFileURL(fileURL: fileURL)) }
+        guard let lastPresentationTime, let firstCapturedDateTime, assetWriter.status == .writing else {
             assetWriter.cancelWriting()
-            try? FileManager.default.removeItem(at: fileURL)
             return
         }
         assetWriterInput.markAsFinished()
@@ -280,9 +313,12 @@ final class FeedbackVideoRecorder {
                 continuation.resume()
             }
         }
-        if assetWriter.status != .completed {
-            try? FileManager.default.removeItem(at: fileURL)
+        guard assetWriter.status == .completed else {
+            return
         }
+        // 移せなかった時は動画が残らず、フィードバックのボタンは動画が無い時の案内を出す (動画の失敗で読書を止めないため)。
+        try? FileManager.default.removeItem(at: fileURL)
+        try? FileManager.default.moveItem(at: feedbackRecordingWritingFileURL(fileURL: fileURL), to: fileURL)
     }
 }
 

@@ -7,7 +7,6 @@ import UIKit
 ///   - readingSession: フィードバックを送る読書の記録。ページと問いと回答を読む
 ///   - pressedQuestion: ボタンを押した時に出していた問い。問いを選ばずに押した時は nil。`Feedback.pressedQuestionIndex` に、`Feedback.questions` の中の位置で書く
 ///   - memo: owner が書いたメモ。前後の空白と改行を除いて入れる
-///   - hasVideo: フィードバックのファイルに読書中の動画を入れるか
 ///   - promptCandidates: ボタンを押した時に、このビルドが使う指示の文の候補 (`promptCandidateSelection`)
 ///   - createdDateTime: ファイルを作った日時
 ///   - bundleInfo: アプリの Info.plist の値 (版とビルドの番号を読む)。読めない値は空にする
@@ -16,7 +15,6 @@ func makeFeedback(
     readingSession: ReadingSession,
     pressedQuestion: Question?,
     memo: String,
-    hasVideo: Bool,
     promptCandidates: (question: QuestionPromptCandidate, judgement: JudgementPromptCandidate),
     createdDateTime: Date,
     bundleInfo: [String: Any],
@@ -40,7 +38,6 @@ func makeFeedback(
         pressedQuestionIndex: pressedQuestion.flatMap { pressedQuestion in
             feedbackSortedQuestions(readingSession: readingSession).firstIndex { $0.id == pressedQuestion.id }
         },
-        hasVideo: hasVideo,
         pages: readingSession.capturedPages
             .sorted { $0.capturedDateTime < $1.capturedDateTime }
             .map { FeedbackPage(capturedDateTime: $0.capturedDateTime, text: $0.text) },
@@ -76,7 +73,7 @@ func feedbackSortedQuestions(readingSession: ReadingSession) -> [Question] {
 func writeFeedbackFile(feedback: Feedback, videoURL: URL?, workingDirectoryURL: URL, directoryName: String) throws -> URL {
     let directoryURL = workingDirectoryURL.appending(path: directoryName, directoryHint: .isDirectory)
     let zipURL = workingDirectoryURL.appending(path: "\(directoryName).zip")
-    for existingURL in [directoryURL, zipURL] where FileManager.default.fileExists(atPath: existingURL.path()) {
+    for existingURL in [directoryURL, zipURL] where FileManager.default.fileExists(atPath: existingURL.path(percentEncoded: false)) {
         try FileManager.default.removeItem(at: existingURL)
     }
     try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true)
