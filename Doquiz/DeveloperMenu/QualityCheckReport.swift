@@ -364,7 +364,7 @@
             } ?? "")  // 採点しなかった問い (偽のモデル・捨てた問い) は、採点の欄を書かない
             + (question.gradingError.map { " / 採点の失敗: \($0)" } ?? "")  // 採点に失敗していない問いは、失敗の欄を書かない
             // 形が合っている問いは、形の欄を書かない
-            + (qualityCheckQuestionFormProblem(questionKind: question.kind, questionText: question.text).map { " / 形が合わない: \($0)" } ?? ""))
+            + (qualityCheckQuestionFormProblem(questionKind: question.kind, questionText: question.text, choices: question.choices, modelAnswer: question.modelAnswer).map { " / 形が合わない: \($0)" } ?? ""))
             .replacing("\n", with: " ")
     }
 

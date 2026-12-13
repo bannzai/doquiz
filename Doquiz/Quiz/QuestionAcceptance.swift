@@ -23,7 +23,7 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case fillInTheBlankBlankCountNotOne
     /// 穴埋めで、空欄を模範の答えで埋めた文が、モデルに渡した本文のどちらにも含まれない。
     case fillInTheBlankFilledTextNotInReadingText
-    /// 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) を含むか、問いの文に空欄と記号のほかの字が無い (空欄が言葉 1 つでなく、文の全部か複数の文になっている)。
+    /// 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) か語の区切り (「、」「，」) を含むか、問いの文に空欄と記号のほかの字が無い (空欄が言葉 1 つでなく、句・文の全部・複数の文になっている)。
     case fillInTheBlankAnswerNotOneWord
     /// 四択・要約の正誤・記述で、問いの文が回りくどい (`isVerboseQuestionText`)。
     case questionTextVerbose
@@ -31,6 +31,12 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case questionTextNotQuestion
     /// 穴埋めでない問いの文に、全角の空欄「＿」がある。
     case questionTextHasBlankOutsideFillInTheBlank
+    /// 四択・記述で、模範の答えが本文の長い続きをそのまま写している (`isCopiedFromReadingText`)。
+    case modelAnswerCopiedFromReadingText
+    /// 四択で、正解の選択肢だけがほかの選択肢より目立って長い (`isCorrectChoiceStandingOut`)。
+    case correctChoiceStandsOut
+    /// 四択・穴埋め・記述で、模範の答えが問いの文に書いてある (`isModelAnswerInQuestionText`)。
+    case modelAnswerInQuestionText
 }
 
 /// 端末内のモデルが返した内容から作った `question` を、利用者に出してよい時は nil を、出さない時は捨てた理由を返す。
@@ -56,10 +62,19 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 /// - 穴埋めで、問いの文の空欄が 1 つでない (`fillInTheBlankBlankCountNotOne`)。空欄の無い問いの文は、穴埋めとして答えられないため
 /// - 穴埋めで、空欄を模範の答えで埋めた文が渡した本文のどちらにも含まれない (`fillInTheBlankFilledTextNotInReadingText`。
 ///   穴埋めは本文の 1 文の言葉を空欄にした問いのため、埋め戻した文は本文にある。比べ方は根拠の引用と同じ `isEvidenceQuoteInReadingText`)
-/// - 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) を含むか、問いの文に空欄と記号のほかの字が無い (`fillInTheBlankAnswerNotOneWord`。
-///   空欄が言葉 1 つでなく、文の全部か複数の文になっているため)
+/// - 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) か語の区切り (「、」「，」) を含むか、問いの文に空欄と記号のほかの字が無い (`fillInTheBlankAnswerNotOneWord`。
+///   空欄が言葉 1 つでなく、句・文の全部・複数の文になっているため。語の区切りは、2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で
+///   「妙な、凝った、ひねたもの」のような句を答えにした穴埋めを、読んだ agent が「1 語で入らない」としたため。半角の「,」は「1,000」のような数の答えがあるため見ない)
 /// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
+/// - 四択で、正解の選択肢だけが目立って長い (`correctChoiceStandsOut`。基準は `isCorrectChoiceStandingOut`。本文を読まずに長い選択肢を選べば当たるため)
+/// - 四択・記述で、模範の答えが本文の長い続きの写し (`modelAnswerCopiedFromReadingText`。基準は `isCopiedFromReadingText`。本文の文を覚えているかだけを確かめ、
+///   要点をつかめたかを確かめないため。要約の正誤は見ない: 2026-12-13 の品質チェックで、読んだ agent が本文の写しとした要約の正誤 7 問は、
+///   本文と同じ字の続きが 13〜30 字で、言い換えを混ぜた写しのため、続きの長さで見分けられなかった)
+/// - 四択・穴埋め・記述で、模範の答えが問いの文に書いてある (`modelAnswerInQuestionText`。基準は `isModelAnswerInQuestionText`。本文を読まずに答えられるため)
+///
+/// 最後の 3 つは、2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、本文から作った問いを agent が読んで付けた悪い問いの類型
+/// (`documents/quality-check-macos.md` の「問いを読んで良し悪しを付ける」) のうち、規則で見分けられるもの。
 func questionRejectionReason(
     question: Question,
     selectedQuestionKinds: [QuestionKind],
@@ -95,8 +110,16 @@ func questionRejectionReason(
         guard question.choices.contains(question.modelAnswer) else {
             return .modelAnswerNotInChoices
         }
-        return question.choices.count == comprehensionChoiceCount && Set(question.choices).count == comprehensionChoiceCount
-            ? nil : .choicesNotDistinct
+        guard question.choices.count == comprehensionChoiceCount && Set(question.choices).count == comprehensionChoiceCount else {
+            return .choicesNotDistinct
+        }
+        guard !isCorrectChoiceStandingOut(choices: question.choices, modelAnswer: question.modelAnswer) else {
+            return .correctChoiceStandsOut
+        }
+        guard !isCopiedFromReadingText(text: question.modelAnswer, readingTexts: [currentReadingText, previousReadingText]) else {
+            return .modelAnswerCopiedFromReadingText
+        }
+        return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
     case .summaryTrueFalse:
         guard !isInterrogativeSentence(text: question.text) else {
             return .summaryIsInterrogative
@@ -117,15 +140,65 @@ func questionRejectionReason(
             return .fillInTheBlankFilledTextNotInReadingText
         }
         guard
-            !question.modelAnswer.contains(where: { "。．\n".contains($0) }),
+            !isFillInTheBlankAnswerSeparated(modelAnswer: question.modelAnswer),
             question.text.replacing(fillInTheBlankBlankPattern(), with: "").contains(where: { $0.isLetter || $0.isNumber })
         else {
             return .fillInTheBlankAnswerNotOneWord
         }
-        return nil
+        return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
     case .written:
-        return nil
+        guard !isCopiedFromReadingText(text: question.modelAnswer, readingTexts: [currentReadingText, previousReadingText]) else {
+            return .modelAnswerCopiedFromReadingText
+        }
+        return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
     }
+}
+
+/// 模範の答えを本文の写しとする、本文と同じ字の続きの長さ (空白と改行を除いた字の数)。
+///
+/// 40 にした理由: 悪い問いの類型「本文をほぼ写しただけ」(`documents/quality-check-macos.md`) を、本文の長い文をおおむね 40 文字以上写したものとしていて、
+/// 2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、模範の答えにこの長さの続きが本文と同じ四択と記述の問い 63 問のうち 61 問を、
+/// 読んだ agent が悪い問いとしたため。
+let copiedModelAnswerCharacterCount = 40
+
+/// `text` (空白と改行を除く) の中に、`readingTexts` のどれか (空白と改行を除く) と同じ、`copiedModelAnswerCharacterCount` 字の続きがあるかを返す。
+/// `text` がその字数より短い時は false。
+func isCopiedFromReadingText(text: String, readingTexts: [String]) -> Bool {
+    let characters = Array(text.filter { !$0.isWhitespace })
+    let comparedReadingTexts = readingTexts.map { $0.filter { !$0.isWhitespace } }
+    guard characters.count >= copiedModelAnswerCharacterCount else {
+        return false
+    }
+    return (0...(characters.count - copiedModelAnswerCharacterCount)).contains { start in
+        comparedReadingTexts.contains { $0.contains(String(characters[start..<(start + copiedModelAnswerCharacterCount)])) }
+    }
+}
+
+/// 四択で、正解の選択肢だけが目立つとする長さの比。正解の選択肢がほかのどの選択肢よりこの倍以上長い (空白と改行を除いた字の数) 時に目立つとする。
+///
+/// 2 にした理由: 2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、正解の選択肢がほかの選択肢の 2 倍以上長い四択 10 問を、
+/// 読んだ agent がすべて悪い問い (正解だけが目立つ・本文の写し) としたため。
+let standingOutCorrectChoiceLengthRatio = 2
+
+/// 四択の選択肢 `choices` で、正解の選択肢 `modelAnswer` の字の数 (空白と改行を除く) が、ほかのどの選択肢の `standingOutCorrectChoiceLengthRatio` 倍以上かを返す。
+/// ほかの選択肢が無い時は false。
+func isCorrectChoiceStandingOut(choices: [String], modelAnswer: String) -> Bool {
+    choices.filter { $0 != modelAnswer }.map { $0.filter { !$0.isWhitespace }.count }.max().map {
+        modelAnswer.filter { !$0.isWhitespace }.count >= standingOutCorrectChoiceLengthRatio * $0
+    } ?? false
+}
+
+/// 模範の答え `modelAnswer` (空白と改行を除く) が、問いの文 `questionText` (空欄を除き、空白と改行を除いた文) に含まれるかを返す。
+/// 1 字の模範の答えは false (1 字は、答えと関係なく問いの文に含まれることが多いため)。
+func isModelAnswerInQuestionText(questionText: String, modelAnswer: String) -> Bool {
+    let comparedModelAnswer = modelAnswer.filter { !$0.isWhitespace }
+    return comparedModelAnswer.count >= 2
+        && questionText.replacing(fillInTheBlankBlankPattern(), with: "").filter { !$0.isWhitespace }.contains(comparedModelAnswer)
+}
+
+/// 穴埋めの模範の答え `modelAnswer` が、文の区切り (「。」「．」・改行) か語の区切り (「、」「，」) を含むかを返す (空欄に入るのが 1 語でない印)。
+func isFillInTheBlankAnswerSeparated(modelAnswer: String) -> Bool {
+    modelAnswer.contains(where: { "。．\n、，".contains($0) })
 }
 
 /// 回りくどいとする問いの文の、文の数の下限。この数より多い文を持つ問いの文を回りくどいとする。

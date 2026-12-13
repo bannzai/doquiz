@@ -1,0 +1,174 @@
+import Foundation
+import Testing
+
+@testable import Doquiz
+
+/// 問いの検査 (`questionRejectionReason`) が、本文を読まずに答えられる問いと本文の写しを答えにした問い (issue https://github.com/bannzai/doquiz/issues/186 の品質チェックで、
+/// 読んだ agent が悪い問いとした類型のうち規則で見分けられるもの) を捨て、似ているが悪くない問いを残すことを確かめる。
+@MainActor struct QuestionAcceptanceAnswerTests {
+    /// 本文の写しの検査に使う、40 字より長い本文の 1 文 (芥川龍之介「蜘蛛の糸」)。
+    private let longSentence = "御釈迦様は極楽の蓮池のふちに立って、この一部始終をじっと見ていらっしゃいましたが、やがて犍陀多が血の池の底へ石のように沈んでしまいますと、悲しそうな御顔をなさりながら、またぶらぶら御歩きになり始めました。"
+
+    /// 保存しない問いを作る。
+    private func makeQuestion(kind: QuestionKind, text: String, choices: [String] = [], modelAnswer: String, evidenceQuote: String) -> Question {
+        Question(
+            id: UUID(),
+            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+            kind: kind,
+            text: text,
+            choices: choices,
+            modelAnswer: modelAnswer,
+            evidenceQuote: evidenceQuote,
+            readingSession: nil
+        )
+    }
+
+    /// `question` を、今回の本文 `currentReadingText` と前の本文 `previousReadingText` で、問いの種類を選んで検査し、捨てた理由を返す (残る時は nil)。
+    private func rejectionReason(question: Question, currentReadingText: String, previousReadingText: String = "") -> QuestionRejectionReason? {
+        questionRejectionReason(
+            question: question,
+            selectedQuestionKinds: QuestionKind.allCases,
+            currentReadingText: currentReadingText,
+            previousReadingText: previousReadingText
+        )
+    }
+
+    /// 記述の模範の答えが、本文と同じ 40 字の続き (空白と改行を除く) を含めば捨て、39 字までなら残す (境界)。前の読書の本文の写しも捨てる。
+    @Test func 記述の模範の答えが本文の40字の写しなら捨てる() {
+        let copied40 = String(longSentence.prefix(40))
+        let evidenceQuote = String(longSentence.prefix(10))
+        #expect(copiedModelAnswerCharacterCount == 40)
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .written, text: "御釈迦様は何をしていたか。", modelAnswer: String(copied40.prefix(20)) + "\n " + String(copied40.dropFirst(20)), evidenceQuote: evidenceQuote),
+                currentReadingText: longSentence
+            ) == .modelAnswerCopiedFromReadingText
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .written, text: "御釈迦様は何をしていたか。", modelAnswer: String(longSentence.prefix(39)), evidenceQuote: evidenceQuote),
+                currentReadingText: longSentence
+            ) == nil
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .written, text: "御釈迦様は何をしていたか。", modelAnswer: "見ていた。" + copied40, evidenceQuote: "犍陀多は糸を登った。"),
+                currentReadingText: "犍陀多は糸を登った。",
+                previousReadingText: longSentence
+            ) == .modelAnswerCopiedFromReadingText
+        )
+    }
+
+    /// 四択の正解の選択肢が本文の 40 字の写しなら捨て、要約の正誤の文は 40 字の写しでも本文の写しとしては捨てない (要約の写しは字の続きの長さで見分けられなかったため)。
+    @Test func 四択の正解が本文の写しなら捨て要約の正誤は捨てない() {
+        let copied40 = String(longSentence.prefix(40))
+        let evidenceQuote = String(longSentence.prefix(10))
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .comprehension, text: "御釈迦様は何をしていたか。", choices: [
+                        copied40,
+                        // 誤りの選択肢は正解と同じくらいの長さにし、正解だけが目立つ検査に当てない
+                        "犍陀多は蜘蛛の糸を登り切って極楽へたどり着き、御釈迦様と蓮池のほとりで話をした。",
+                        "御釈迦様は地獄の底を見下ろさずに、極楽の蓮池で咲いている蓮の花の香りをずっとかいでいた。",
+                        "犍陀多は血の池から自力ではい上がり、針の山を越えてから極楽の門の前で御釈迦様を待っていた。",
+                    ],
+                    modelAnswer: copied40, evidenceQuote: evidenceQuote),
+                currentReadingText: longSentence
+            ) == .modelAnswerCopiedFromReadingText
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .summaryTrueFalse, text: copied40 + "。", choices: summaryTrueFalseChoices, modelAnswer: summaryTrueFalseChoices[0], evidenceQuote: evidenceQuote),
+                currentReadingText: longSentence
+            ) == nil
+        )
+    }
+
+    /// 四択の正解の選択肢が、ほかのどの選択肢の 2 倍以上長ければ捨て、2 倍に 1 字足りなければ残す (境界)。
+    @Test func 四択の正解の選択肢だけが目立って長ければ捨てる() {
+        #expect(standingOutCorrectChoiceLengthRatio == 2)
+        let readingText = "犍陀多は悪事を重ねたから地獄に落ちた。"
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .comprehension, text: "犍陀多はなぜ地獄に落ちたのか。", choices: ["悪事を重ねたから", "蜘蛛", "糸", "蓮"], modelAnswer: "悪事を重ねたから", evidenceQuote: readingText),
+                currentReadingText: readingText
+            ) == .correctChoiceStandsOut
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .comprehension, text: "犍陀多はなぜ地獄に落ちたのか。", choices: ["悪事を重ね", "蜘蛛を", "糸を", "蓮を"], modelAnswer: "悪事を重ね", evidenceQuote: readingText),
+                currentReadingText: readingText
+            ) == nil
+        )
+    }
+
+    /// 四択・記述・穴埋めで、2 字以上の模範の答えが問いの文 (穴埋めは空欄の外) にあれば捨て、1 字の模範の答えと、問いの文に無い模範の答えは残す (両側)。
+    @Test func 模範の答えが問いの文にあれば捨てる() {
+        let readingText = "犍陀多は蜘蛛を助けた。蜘蛛を助けた。"
+        let evidenceQuote = "犍陀多は蜘蛛を助けた。"
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .written, text: "犍陀多は蜘蛛を助けたか。", modelAnswer: "蜘蛛を助けた", evidenceQuote: evidenceQuote),
+                currentReadingText: readingText
+            ) == .modelAnswerInQuestionText
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .comprehension, text: "犍陀多が助けたのは蜘蛛か。", choices: ["蜘蛛", "子犬", "子猫", "小鳥"], modelAnswer: "蜘蛛", evidenceQuote: evidenceQuote),
+                currentReadingText: readingText
+            ) == .modelAnswerInQuestionText
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "犍陀多は蜘蛛を＿＿。蜘蛛を助けた。", modelAnswer: "助けた", evidenceQuote: evidenceQuote),
+                currentReadingText: readingText
+            ) == .modelAnswerInQuestionText
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "犍陀多は蜘蛛を＿＿。", modelAnswer: "助けた", evidenceQuote: evidenceQuote),
+                currentReadingText: readingText
+            ) == nil
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .written, text: "犍陀多は何をしたか。", modelAnswer: "蜘蛛を助けた", evidenceQuote: evidenceQuote),
+                currentReadingText: readingText
+            ) == nil
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .comprehension, text: "犍陀多が助けた生き物は何か。", choices: ["蜘", "犬", "猫", "鳥"], modelAnswer: "蜘", evidenceQuote: evidenceQuote),
+                currentReadingText: readingText
+            ) == nil
+        )
+    }
+
+    /// 穴埋めの模範の答えが「、」「，」で区切った句なら捨て、区切りの無い 1 語と、数の桁の半角の「,」は残す (両側)。
+    @Test func 穴埋めの模範の答えが区切った句なら捨てる() {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "＿＿が好きだ。", modelAnswer: "妙な、凝った、ひねたもの", evidenceQuote: "妙な、凝った、ひねたものが好きだ。"),
+                currentReadingText: "妙な、凝った、ひねたものが好きだ。"
+            ) == .fillInTheBlankAnswerNotOneWord
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "＿＿を守る。", modelAnswer: "生物多様性，自然資本", evidenceQuote: "生物多様性，自然資本を守る。"),
+                currentReadingText: "生物多様性，自然資本を守る。"
+            ) == .fillInTheBlankAnswerNotOneWord
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "妙な、凝った、＿＿が好きだ。", modelAnswer: "ひねたもの", evidenceQuote: "妙な、凝った、ひねたものが好きだ。"),
+                currentReadingText: "妙な、凝った、ひねたものが好きだ。"
+            ) == nil
+        )
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "＿＿冊を読んだ。", modelAnswer: "1,000", evidenceQuote: "1,000冊を読んだ。"),
+                currentReadingText: "1,000冊を読んだ。"
+            ) == nil
+        )
+    }
+}
