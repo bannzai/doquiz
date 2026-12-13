@@ -225,11 +225,18 @@ func isCopiedFromReadingText(text: String, readingTexts: [String], characterCoun
 /// 読んだ agent がすべて悪い問い (正解だけが目立つ・本文の写し) としたため。
 let standingOutCorrectChoiceLengthRatio = 2
 
-/// 四択の選択肢 `choices` で、正解の選択肢 `modelAnswer` の字の数 (空白と改行を除く) が、ほかのどの選択肢の `standingOutCorrectChoiceLengthRatio` 倍以上かを返す。
+/// 四択で、正解の選択肢だけが目立つとする字の数の差の下限 (空白と改行を除いた字の数)。長さの比が `standingOutCorrectChoiceLengthRatio` 以上でも、差がこの字数より小さければ目立つとしない。
+///
+/// 差も見るのは、「蜘蛛・犬・猫・鳥」のように 1〜2 字の選択肢では、1 字の違いで比が 2 倍になるため。
+/// 5 にした理由: 2026-12-13 と 2026-12-14 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) の 3 回の実行でモデルが返した四択のうち、比が 2 倍以上だった 103 問で、
+/// 差が 5 字より小さいものは「石灯籠の傍で」と「市場で」のような 2 問だけで、この下限を足しても捨てる問いがほとんど変わらないため。
+let standingOutCorrectChoiceLengthDifference = 5
+
+/// 四択の選択肢 `choices` で、正解の選択肢 `modelAnswer` の字の数 (空白と改行を除く) が、ほかのどの選択肢と比べても `standingOutCorrectChoiceLengthRatio` 倍以上で、`standingOutCorrectChoiceLengthDifference` 字以上長いかを返す。
 /// ほかの選択肢が無い時は false。
 func isCorrectChoiceStandingOut(choices: [String], modelAnswer: String) -> Bool {
     choices.filter { $0 != modelAnswer }.map { $0.filter { !$0.isWhitespace }.count }.max().map {
-        modelAnswer.filter { !$0.isWhitespace }.count >= standingOutCorrectChoiceLengthRatio * $0
+        modelAnswer.filter { !$0.isWhitespace }.count >= max(standingOutCorrectChoiceLengthRatio * $0, $0 + standingOutCorrectChoiceLengthDifference)
     } ?? false
 }
 

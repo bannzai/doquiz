@@ -164,11 +164,11 @@ struct QualityCheckCriteriaTests {
     /// 「か」を文の途中に含むだけの要約の文と、「か」で終わる平叙文 (静か・明らか) は通すことを確かめる (両側)。
     @Test func 正誤の問いは疑問文を形が合わないとする() {
         for questionText in ["犍陀多は大泥坊でございますか。", "犍陀多は大泥坊ですか？", "犍陀多は大泥坊か", "犍陀多は大泥坊ですか? "] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "") == "正誤の問いの文が疑問文 (正しい・誤りで答えられない)", "\(questionText)")
+            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "", readingText: "") == "正誤の問いの文が疑問文 (正しい・誤りで答えられない)", "\(questionText)")
         }
         // 「か」で終わっても平叙文の文末 (アプリの検査と同じ見分け方。`isInterrogativeSentence`) と、文の途中に「か」を含むだけの文
         for questionText in ["犍陀多は、なぜか蜘蛛を助けた。", "御釈迦様は極楽の蓮池のふちを歩いていた。", "極楽の蓮池は静か。", "それは明らか。"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "") == nil, "\(questionText)")
+            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "", readingText: "") == nil, "\(questionText)")
         }
     }
 
@@ -176,10 +176,10 @@ struct QualityCheckCriteriaTests {
     /// 1 つ目は owner が 2026-12-12 に実機で観測した問いの文 (issue https://github.com/bannzai/doquiz/issues/185 )。見分け方はアプリの検査と同じ (`isAnswerRequestSentence`)。
     @Test func 正誤の問いは答えを書くよう頼む文を形が合わないとする() {
         for questionText in ["本文の内容から、オフの状態をつくるための具体的な方法をすべて挙げてください。", "犍陀多が地獄に落ちた理由を説明しなさい。"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "") == "正誤の問いの文が答えを書くよう頼む文 (正しい・誤りで答えられない)", "\(questionText)")
+            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "", readingText: "") == "正誤の問いの文が答えを書くよう頼む文 (正しい・誤りで答えられない)", "\(questionText)")
         }
         for questionText in ["犍陀多は地獄に落ちたのでしょう。", "御釈迦様の言葉は「よく考えなさい」。"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "") == nil, "\(questionText)")
+            #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "", readingText: "") == nil, "\(questionText)")
         }
     }
 
@@ -187,27 +187,27 @@ struct QualityCheckCriteriaTests {
     /// 空欄の見分け方はアプリの検査と同じ (`fillInTheBlankBlankCount`) で、全角の「＿」と半角の下線 2 つ以上を空欄とする。
     @Test func 穴埋めの問いは空欄が1つでない文を形が合わないとする() {
         for questionText in ["人の仕事のあらはわかる。", "＿＿の仕事の＿＿はわかる。", "人の仕事の_はわかる。"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: questionText, choices: [], modelAnswer: "") == "穴埋めの問いの文の空欄が 1 つでない", "\(questionText)")
+            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: questionText, choices: [], modelAnswer: "", readingText: "") == "穴埋めの問いの文の空欄が 1 つでない", "\(questionText)")
         }
         for questionText in ["人の仕事の＿＿はわかる。", "人の仕事の__はわかる。", "＿"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: questionText, choices: [], modelAnswer: "") == nil, "\(questionText)")
+            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: questionText, choices: [], modelAnswer: "", readingText: "") == nil, "\(questionText)")
         }
     }
 
     /// 穴埋めの模範の答えが「、」「，」で区切った句の時は形が合わないとし、区切りの無い 1 語と、数の桁の半角の「,」は通すことを確かめる (両側)。
     @Test func 穴埋めの模範の答えが区切った句なら形が合わないとする() {
         for modelAnswer in ["妙な、凝った、ひねたもの", "生物多様性，自然資本"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。", choices: [], modelAnswer: modelAnswer) == "穴埋めの模範の答えが 1 語でない", "\(modelAnswer)")
+            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。", choices: [], modelAnswer: modelAnswer, readingText: "") == "穴埋めの模範の答えが 1 語でない", "\(modelAnswer)")
         }
         for modelAnswer in ["生物多様性", "1,000"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。", choices: [], modelAnswer: modelAnswer) == nil, "\(modelAnswer)")
+            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。", choices: [], modelAnswer: modelAnswer, readingText: "") == nil, "\(modelAnswer)")
         }
     }
 
     /// 穴埋めの模範の答えが活用する言葉の形の時は形が合わないとすることを確かめる (どの言葉が当たるかの両側は `QuestionAcceptanceAnswerTests`)。
     @Test func 穴埋めの模範の答えが活用する言葉の形なら形が合わないとする() {
         #expect(
-            qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "庭を眺めるのを＿＿とおもった。", choices: [], modelAnswer: "面白い")
+            qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "庭を眺めるのを＿＿とおもった。", choices: [], modelAnswer: "面白い", readingText: "")
                 == "穴埋めの模範の答えが活用する言葉 (ほかの言葉でも文が成り立つ)"
         )
     }
@@ -216,28 +216,50 @@ struct QualityCheckCriteriaTests {
     @Test func 四択の正解の選択肢だけが目立って長ければ形が合わないとする() {
         let question = "犍陀多はなぜ地獄に落ちたのか。"
         #expect(
-            qualityCheckQuestionFormProblem(questionKind: "comprehension", questionText: question, choices: ["悪事を重ねたから", "蜘蛛", "糸", "蓮"], modelAnswer: "悪事を重ねたから")
+            qualityCheckQuestionFormProblem(questionKind: "comprehension", questionText: question, choices: ["悪事を重ねたから", "蜘蛛", "糸", "蓮"], modelAnswer: "悪事を重ねたから", readingText: "")
                 == "四択の正解の選択肢だけが目立って長い"
         )
-        #expect(qualityCheckQuestionFormProblem(questionKind: "comprehension", questionText: question, choices: ["悪事を重ね", "蜘蛛を", "糸を", "蓮を"], modelAnswer: "悪事を重ね") == nil)
+        #expect(qualityCheckQuestionFormProblem(questionKind: "comprehension", questionText: question, choices: ["悪事を重ね", "蜘蛛を", "糸を", "蓮を"], modelAnswer: "悪事を重ね", readingText: "") == nil)
     }
 
     /// 四択・穴埋め・記述で、模範の答え (2 字以上) が問いの文にある時は形が合わないとし、1 字の模範の答えと、問いの文に無い模範の答えは通すことを確かめる (両側)。
     @Test func 模範の答えが問いの文にあれば形が合わないとする() {
-        #expect(qualityCheckQuestionFormProblem(questionKind: "written", questionText: "犍陀多が助けた蜘蛛は何をしたか。", choices: [], modelAnswer: "助けた蜘蛛") == "模範の答えが問いの文に書いてある")
+        #expect(qualityCheckQuestionFormProblem(questionKind: "written", questionText: "犍陀多が助けた蜘蛛は何をしたか。", choices: [], modelAnswer: "助けた蜘蛛", readingText: "") == "模範の答えが問いの文に書いてある")
         #expect(
-            qualityCheckQuestionFormProblem(questionKind: "comprehension", questionText: "犍陀多が助けた蜘蛛は何か。", choices: ["助けた蜘蛛", "犬の子", "猫の子", "鳥の子"], modelAnswer: "助けた蜘蛛")
+            qualityCheckQuestionFormProblem(questionKind: "comprehension", questionText: "犍陀多が助けた蜘蛛は何か。", choices: ["助けた蜘蛛", "犬の子", "猫の子", "鳥の子"], modelAnswer: "助けた蜘蛛", readingText: "")
                 == "模範の答えが問いの文に書いてある"
         )
-        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "犍陀多は蜘蛛を＿＿。蜘蛛を助けた。", choices: [], modelAnswer: "助けた") == "模範の答えが問いの文に書いてある")
-        #expect(qualityCheckQuestionFormProblem(questionKind: "written", questionText: "犍陀多が助けた蜘蛛は何をしたか。", choices: [], modelAnswer: "糸を垂らした") == nil)
-        #expect(qualityCheckQuestionFormProblem(questionKind: "written", questionText: "犍陀多が助けた蜘蛛は何をしたか。", choices: [], modelAnswer: "糸") == nil)
+        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "犍陀多は蜘蛛を＿＿。蜘蛛を助けた。", choices: [], modelAnswer: "助けた", readingText: "") == "模範の答えが問いの文に書いてある")
+        #expect(qualityCheckQuestionFormProblem(questionKind: "written", questionText: "犍陀多が助けた蜘蛛は何をしたか。", choices: [], modelAnswer: "糸を垂らした", readingText: "") == nil)
+        #expect(qualityCheckQuestionFormProblem(questionKind: "written", questionText: "犍陀多が助けた蜘蛛は何をしたか。", choices: [], modelAnswer: "蛛", readingText: "") == nil)
+    }
+
+    /// 四択・記述の模範の答えが本文の 40 字の写しの時と、正誤の問いの文の 80 パーセント以上が本文の写しの時に形が合わないとし、1 字足りない写しと、本文に無い文は形が合わないとしない (境界)。
+    @Test func 本文の写しなら形が合わないとする() {
+        let readingText = "御釈迦様は極楽の蓮池のふちに立って、この一部始終をじっと見ていらっしゃいましたが、やがて悲しそうな御顔をなさりました。"
+        for (questionKind, choices): (String, [String]) in [("written", []), ("comprehension", ["犍陀多が糸を登り切って極楽の蓮池のほとりに着いたのを見て喜んでいた。"])] {
+            for (copiedCharacterCount, problem): (Int, String?) in [(40, "模範の答えが本文の写し"), (39, nil)] {
+                #expect(
+                    qualityCheckQuestionFormProblem(
+                        questionKind: questionKind, questionText: "御釈迦様は何をしていたか。", choices: choices + [String(readingText.prefix(copiedCharacterCount))],
+                        modelAnswer: String(readingText.prefix(copiedCharacterCount)), readingText: readingText
+                    ) == problem,
+                    "\(questionKind) \(copiedCharacterCount)"
+                )
+            }
+        }
+        for (questionText, problem): (String, String?) in [("犍陀多は蜘蛛を助る。", "正誤の問いの文が本文の写し"), ("犍陀多は蜘蛛を見る。", nil)] {
+            #expect(
+                qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: questionText, choices: [], modelAnswer: "", readingText: "犍陀多は蜘蛛を助けたので糸を得た。") == problem,
+                "\(questionText)"
+            )
+        }
     }
 
     /// 四択と記述の問いは、文の形では決めず、疑問文でも空欄が無くても nil を返すことを確かめる。
     @Test func 四択と記述の問いは文の形で決めない() {
         for questionKind in ["comprehension", "written"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: questionKind, questionText: "なぜ犍陀多は地獄に落ちたのか。", choices: [], modelAnswer: "") == nil)
+            #expect(qualityCheckQuestionFormProblem(questionKind: questionKind, questionText: "なぜ犍陀多は地獄に落ちたのか。", choices: [], modelAnswer: "", readingText: "") == nil)
         }
     }
 

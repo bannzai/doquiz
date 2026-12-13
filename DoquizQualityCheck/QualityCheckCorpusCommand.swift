@@ -9,9 +9,10 @@
     /// 端末内のモデル (`options.usesFakeModel` の時は偽のモデル) で、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` を通して作る。採点はしない。
     /// 読書 1 回を終えるたびに、その読書の結果を `corpus-attempts.jsonl` の末尾に足し、`corpus-report.txt` を書き直す
     /// (何時間もかかる実行が途中で止まっても、それまでの結果を残すため)。`corpus-attempts.jsonl` に既に結果のある候補と読書の組は作り直さない
-    /// (止まった実行を同じ引数で続けるため。最初から作り直す時は出力先を変える)。
+    /// (止まった実行を同じ引数で続けるため。最初から作り直す時は出力先を変える)。作った条件 (`QualityCheckCorpusConditions`) を `corpus-conditions.json` に書き、
+    /// 出力先の結果が違う条件で作られている時は、混ぜずに 1 で終わる。
     /// 冪等ではない: モデルの出力と秒数は呼ぶたびに変わる。
-    /// - Returns: 0 は最後まで作れた時 (問いが失敗していても 0)、1 は本文を読めない・端末内のモデルが使えない・結果を書き出せない時
+    /// - Returns: 0 は最後まで作れた時 (問いが失敗していても 0)、1 は本文か出力先の結果を読めない・出力先の結果の条件が違う・端末内のモデルが使えない・結果を書き出せない時
     func runQualityCheckCorpusCommand(options: QualityCheckOptions, corpusDirectoryURL: URL) async -> Int32 {
         guard options.usesFakeModel || SystemLanguageModel.default.isAvailable else {
             writeStandardError(text: "端末内のモデルが使えないため、本文から問いを作れません: \(SystemLanguageModel.default.availability)")
@@ -26,7 +27,20 @@
             .prefix(options.corpusReadingLimit ?? .max)
             try FileManager.default.createDirectory(at: options.outputDirectoryURL, withIntermediateDirectories: true)
             let attemptsURL = options.outputDirectoryURL.appending(path: "corpus-attempts.jsonl")
-            if !FileManager.default.fileExists(atPath: attemptsURL.path()) {
+            let conditionsURL = options.outputDirectoryURL.appending(path: "corpus-conditions.json")
+            let conditions = QualityCheckCorpusConditions(
+                quizGenerationModel: options.usesFakeModel ? qualityCheckFakeModelName : QuizGenerationModel.onDevice.rawValue,
+                commitHash: options.commitHash,
+                questionKinds: options.questionKinds
+            )
+            // path() の既定は空白や日本語を %20 の形にし、ファイルがあっても無いと判定する
+            if FileManager.default.fileExists(atPath: attemptsURL.path(percentEncoded: false)) {
+                let recordedConditions = try? JSONDecoder().decode(QualityCheckCorpusConditions.self, from: Data(contentsOf: conditionsURL))
+                guard recordedConditions == conditions else {
+                    throw QualityCheckCorpusConditionsMismatchError(recorded: recordedConditions, current: conditions)
+                }
+            } else {
+                try JSONEncoder().encode(conditions).write(to: conditionsURL)
                 try Data().write(to: attemptsURL)
             }
             var attempts = try String(contentsOf: attemptsURL, encoding: .utf8)
@@ -39,7 +53,7 @@
             let reportHeader = [
                 "# 本文から作った問いの数",
                 "",
-                "commit: \(options.commitHash ?? "不明") / OS: \(ProcessInfo.processInfo.operatingSystemVersionString) / モデル: \(options.usesFakeModel ? qualityCheckFakeModelName : QuizGenerationModel.onDevice.rawValue)",
+                "commit: \(options.commitHash ?? "不明") / OS: \(ProcessInfo.processInfo.operatingSystemVersionString) / モデル: \(conditions.quizGenerationModel)",
                 "",
             ]
             .joined(separator: "\n")

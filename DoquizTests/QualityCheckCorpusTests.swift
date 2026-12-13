@@ -198,9 +198,9 @@ struct QualityCheckCorpusTests {
             questionText: "問い", choices: [], modelAnswer: "答え", evidenceQuote: "引用", rejectionReason: .summaryIsInterrogative,
             errorDescription: nil, currentReadingText: "本文\n2 行目", previousReadingText: "", seconds: 1.5
         )
-        let data = try JSONEncoder().encode(attempt)
-        #expect(!data.contains(UInt8(ascii: "\n")))
-        #expect(try JSONDecoder().decode(QualityCheckCorpusAttempt.self, from: data) == attempt)
+        let attemptJSONData = try JSONEncoder().encode(attempt)
+        #expect(!attemptJSONData.contains(UInt8(ascii: "\n")))
+        #expect(try JSONDecoder().decode(QualityCheckCorpusAttempt.self, from: attemptJSONData) == attempt)
     }
 
     /// `--corpus` と `--corpus-reading-limit` を読み、`--corpus` の時は録画と判定の見本を飛ばす指定が無くても読めることを確かめる。

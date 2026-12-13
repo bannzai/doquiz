@@ -169,9 +169,9 @@ DoquizQualityCheck --corpus QualityCheckCorpus --corpus-reading-limit 20 --quest
 ```
 
 - 本文は、本文ごとに 8000・4000・1600 文字までの読書に段落の切れ目で区切り、本文どうしを交互に並べる (`Doquiz/DeveloperMenu/QualityCheckCorpus.swift` の `qualityCheckCorpusReadings`)。前の読書の本文として、同じ本文の 1 つ前の読書を渡す。問いの種類は読書ごとにずらし、どの種類も同じくらい作られるようにする
-- 出力先 (`--output`。既定は `tmp/quality-check`) に、問い 1 問ごとの結果 (`corpus-attempts.jsonl`。モデルが返した問い・検査で捨てた理由・失敗・問いの区間の本文) と、指示の文の候補ごと・問いの種類ごとの数の表 (`corpus-report.txt`) を書く。読書 1 回ごとに追記するため、途中で止まっても同じ引数で動かし直すと続きから作る。最初から作り直す時は出力先を変える
+- 出力先 (`--output`。既定は `tmp/quality-check`) に、問い 1 問ごとの結果 (`corpus-attempts.jsonl`。モデルが返した問い・検査で捨てた理由・失敗・問いの区間の本文) と、指示の文の候補ごと・問いの種類ごとの数の表 (`corpus-report.txt`) を書く。読書 1 回ごとに追記するため、途中で止まっても同じ引数で動かし直すと続きから作る。作った条件 (モデル・commit・問いの種類) は `corpus-conditions.json` に書き、違う条件で同じ出力先を使うと、結果を混ぜずに終了コード 1 で終わる。最初から作り直す時は出力先を変える
 - bannzai-mbp-3 では、上の「bannzai-mbp-3 で本物のモデルで動かす」の `remote-mac run` の最後の行を、`tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck --corpus QualityCheckCorpus --corpus-reading-limit <回数> --output tmp/quality-check-corpus --commit "$(git rev-parse HEAD)"` に置き換える。`remote-mac run` は 2 時間で止まるため、`--corpus-reading-limit` を増やしながら同じ出力先で何回かに分けて動かす。結果は `scp bannzai-mbp-3:<worktree>/tmp/quality-check-corpus/corpus-attempts.jsonl tmp/` で手元に取り出す
-- CI (`quality-check-macos` の job) は偽のモデルで 6 回の読書だけを動かし、表が出ることと、動かし直しても結果が増えないことを確かめる
+- CI (`quality-check-macos` の job) は偽のモデルで 6 回の読書だけを動かし、表が出ること、動かし直しても結果が変わらないこと、違う条件・切れた結果・読めない本文の時に終了コード 1 で終わることを確かめる
 
 ### 問いを読んで良し悪しを付ける
 

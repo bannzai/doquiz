@@ -112,9 +112,17 @@ import Testing
         )
     }
 
-    /// 四択の正解の選択肢が、ほかのどの選択肢の 2 倍以上長ければ捨て、2 倍に 1 字足りなければ残す (境界)。
+    /// 四択の正解の選択肢が、ほかのどの選択肢と比べても 2 倍以上かつ 5 字以上長ければ捨て、どちらかに 1 字足りなければ残す (両方の境界)。ほかの選択肢が無い時は目立つとしない。
     @Test func 四択の正解の選択肢だけが目立って長ければ捨てる() {
         #expect(standingOutCorrectChoiceLengthRatio == 2)
+        #expect(standingOutCorrectChoiceLengthDifference == 5)
+        // ほかの選択肢が 5 字: ちょうど 2 倍の 10 字は目立ち、9 字は比が足りない
+        #expect(isCorrectChoiceStandingOut(choices: ["あいうえおかきくけこ", "さしすせそ", "たち", "な"], modelAnswer: "あいうえおかきくけこ"))
+        #expect(!isCorrectChoiceStandingOut(choices: ["あいうえおかきくけ", "さしすせそ", "たち", "な"], modelAnswer: "あいうえおかきくけ"))
+        // ほかの選択肢が 1 字: 差がちょうど 5 字の 6 字は目立ち、5 字は差が足りない
+        #expect(isCorrectChoiceStandingOut(choices: ["あい うえおか", "犬", "猫", "鳥"], modelAnswer: "あい うえおか"))
+        #expect(!isCorrectChoiceStandingOut(choices: ["あい うえお", "犬", "猫", "鳥"], modelAnswer: "あい うえお"))
+        #expect(!isCorrectChoiceStandingOut(choices: ["あいうえおかきくけこ"], modelAnswer: "あいうえおかきくけこ"))
         let readingText = "犍陀多は悪事を重ねたから地獄に落ちた。"
         #expect(
             rejectionReason(
@@ -166,7 +174,7 @@ import Testing
         )
         #expect(
             rejectionReason(
-                question: makeQuestion(kind: .comprehension, text: "犍陀多が助けた生き物は何か。", choices: ["蜘", "犬", "猫", "鳥"], modelAnswer: "蜘", evidenceQuote: evidenceQuote),
+                question: makeQuestion(kind: .comprehension, text: "犍陀多が助けた虫は何か。", choices: ["虫", "犬", "猫", "鳥"], modelAnswer: "虫", evidenceQuote: evidenceQuote),
                 currentReadingText: readingText
             ) == nil
         )

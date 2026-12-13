@@ -38,8 +38,8 @@
             try FileManager.default.createDirectory(at: options.outputDirectoryURL, withIntermediateDirectories: true)
             for recording in options.runsRecordings ? sampleReadingRecordings : [] {
                 let videoURL = qualityCheckRecordingURL(options: options, bookID: recording.book.id, writingDirection: recording.writingDirection)
-                guard FileManager.default.fileExists(atPath: videoURL.path()) else {
-                    writeStandardError(text: "見本の録画がありません: \(videoURL.path())")
+                guard FileManager.default.fileExists(atPath: videoURL.path(percentEncoded: false)) else {
+                    writeStandardError(text: "見本の録画がありません: \(videoURL.path(percentEncoded: false))")
                     return 1
                 }
             }

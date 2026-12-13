@@ -105,6 +105,27 @@
         let seconds: Double
     }
 
+    /// 本文から問いを作った実行の条件。出力先に 1 つ書き、止まった実行の結果を続けて使ってよいかを、次の実行が照らし合わせる
+    /// (条件が違う結果が混ざると、前の指示の文や偽のモデルの問いを、今回の数として数えるため)。
+    ///
+    /// 指示の文の候補と読書の数は含めない。候補は結果 1 問ごとに持ち (`QualityCheckCorpusAttempt.questionPromptCandidate`)、読書の数は増やしながら続けるため。
+    nonisolated struct QualityCheckCorpusConditions: Codable, Equatable {
+        /// 問いを作るモデル (`QuizGenerationModel` の生の値か、偽のモデルの時は `qualityCheckFakeModelName`)。
+        let quizGenerationModel: String
+        /// 実行したリポジトリの commit (指示の文・検査・本文の版)。渡されなかった時は nil。
+        let commitHash: String?
+        /// 作る問いの種類。
+        let questionKinds: [QuestionKind]
+    }
+
+    /// 出力先にある条件 `recorded` の結果を、条件 `current` の実行で続けて使えない時に投げるエラー。
+    nonisolated struct QualityCheckCorpusConditionsMismatchError: Error, Equatable {
+        /// 出力先の結果を作った条件。条件の記録が無い時は nil。
+        let recorded: QualityCheckCorpusConditions?
+        /// 今回の実行の条件。
+        let current: QualityCheckCorpusConditions
+    }
+
     /// 本文から作ろうとした問い 1 問の結果の種類。
     nonisolated enum QualityCheckCorpusAttemptStatus: String, Codable {
         /// 検査を通り、利用者に出る問い。
@@ -128,20 +149,24 @@
         characterLimit: Int,
         makeQuestions: (@escaping (QuestionAttempt) -> Void) async -> Void
     ) async -> [QualityCheckCorpusAttempt] {
-        let questionPlans = planQuestions(
-            currentReadingPageTexts: [reading.text],
-            previousReadingPageTexts: [reading.previousText],
-            questionKinds: reading.questionKinds,
-            characterLimit: characterLimit
-        )
         let clock = ContinuousClock()
-        let recordedAttempts = QualityCheckCorpusRecordedAttempts(lastRecordedInstant: clock.now)
+        var recordedAttempts: [(QuestionAttempt, Double)] = []
+        var lastRecordedInstant = clock.now
         await makeQuestions { questionAttempt in
             let now = clock.now
-            recordedAttempts.attempts.append((questionAttempt, (now - recordedAttempts.lastRecordedInstant) / .seconds(1)))
-            recordedAttempts.lastRecordedInstant = now
+            recordedAttempts.append((questionAttempt, (now - lastRecordedInstant) / .seconds(1)))
+            lastRecordedInstant = now
         }
-        return zip(questionPlans, recordedAttempts.attempts).enumerated().map { questionPlanIndex, element in
+        return zip(
+            planQuestions(
+                currentReadingPageTexts: [reading.text],
+                previousReadingPageTexts: [reading.previousText],
+                questionKinds: reading.questionKinds,
+                characterLimit: characterLimit
+            ),
+            recordedAttempts
+        )
+        .enumerated().map { questionPlanIndex, element in
             let (questionPlan, (questionAttempt, seconds)) = element
             let (status, question, rejectionReason, errorDescription): (QualityCheckCorpusAttemptStatus, Question?, QuestionRejectionReason?, String?) =
                 switch questionAttempt {
@@ -165,21 +190,6 @@
                 previousReadingText: questionPlan.previousReadingText,
                 seconds: seconds
             )
-        }
-    }
-
-    /// `qualityCheckCorpusAttempts` が、`makeQuestions` に渡す処理 (後から呼ばれる) から受け取った結果をためる入れ物。
-    ///
-    /// `FoundationModelsQuizEngine.recordQuestionAttempt` が後から呼ばれる処理 (@escaping) のため、関数の中の変数ではなく参照で持つ。
-    private final class QualityCheckCorpusRecordedAttempts {
-        /// 受け取った結果と、その問いにかかった秒数。受け取った順。
-        var attempts: [(QuestionAttempt, Double)] = []
-        /// 最後に結果を受け取った時刻 (まだ受け取っていない時は作り始めた時刻)。
-        var lastRecordedInstant: ContinuousClock.Instant
-
-        // 作り始めた時刻を呼び出し側の時計で渡すため (memberwise initializer は private の class に作られない)
-        init(lastRecordedInstant: ContinuousClock.Instant) {
-            self.lastRecordedInstant = lastRecordedInstant
         }
     }
 
