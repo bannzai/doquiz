@@ -65,7 +65,9 @@ import Testing
         let evidenceQuote = String(longSentence.prefix(10))
         #expect(
             rejectionReason(
-                question: makeQuestion(kind: .comprehension, text: "御釈迦様は何をしていたか。", choices: [
+                question: makeQuestion(
+                    kind: .comprehension, text: "御釈迦様は何をしていたか。",
+                    choices: [
                         copied40,
                         // 誤りの選択肢は正解と同じくらいの長さにし、正解だけが目立つ検査に当てない
                         "犍陀多は蜘蛛の糸を登り切って極楽へたどり着き、御釈迦様と蓮池のほとりで話をした。",
