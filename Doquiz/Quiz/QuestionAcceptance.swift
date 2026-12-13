@@ -267,9 +267,10 @@ private let summaryAnswerRequestEndings = questionRequestEndings.filter { !["で
 /// 文の全体を囲む括弧だけを除くのは、端末内のモデルが文の全体を「」で囲んで返すことがあるため (issue https://github.com/bannzai/doquiz/issues/131 )。
 /// 文の途中で開いた括弧の閉じ括弧は除かない (「先生の口癖は「よく考えなさい」。」のように、頼む言葉を引いて終わる平叙文を捨てないため)。
 func isAnswerRequestSentence(text: String) -> Bool {
-    summaryAnswerRequestEndings.contains(where: sentenceWithoutTrailingPeriodsKeepingBrackets(
-        text: sentenceWithoutEnclosingBracketPair(text: sentenceWithoutTrailingPeriodsKeepingBrackets(text: text))
-    ).hasSuffix)
+    summaryAnswerRequestEndings.contains(
+        where: sentenceWithoutTrailingPeriodsKeepingBrackets(
+            text: sentenceWithoutEnclosingBracketPair(text: sentenceWithoutTrailingPeriodsKeepingBrackets(text: text))
+        ).hasSuffix)
 }
 
 /// `text` の先頭の開き括弧 (`evidenceQuoteEnclosingBrackets` のどれか) に対応する閉じ括弧が末尾の字の時は、その 1 組を除いた文を、そうでない時はそのまま返す。
