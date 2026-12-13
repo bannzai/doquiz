@@ -49,7 +49,7 @@ nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
     case readableQuestion
     /// `readableQuestion` に、本文から答えが 1 つに決まる問いにするための指定を足す。2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、
     /// 青空文庫と白書の本文から `readableQuestion` で作った問いを agent が読み、記述の模範の答えが本文の長い文の写し、本文に理由の無いことを「なぜ」で聞く問い、
-    /// 正解だけが長く目立つ・正解が 2 つある四択、句や数・固有名を空欄にした穴埋め、主語を取り違えた要約の正誤が多いと分かったため
+    /// 正解だけが長く目立つ・正解が 2 つある四択、句や数・固有名を空欄にした穴埋めが多いと分かったため
     /// (悪い問いの割合と類型ごとの数は issue 186 の PR の本文)
     case answerableQuestion
 }
@@ -87,7 +87,10 @@ func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> S
 /// 文の中の `questionText`・`modelAnswer`・`wrongChoices` は、モデルの出力の型 (`GeneratedQuestion`・`GeneratedChoiceQuestion`) の値の名前。
 /// `singleQuestion` は、`original` の文の後ろに問いの文の長さの指定を足す (穴埋めは本文の 1 文を写す形と決まっているため足さない。issue 183 の「手段を選ぶ時の制約」)。
 /// `readableQuestion` は、`singleQuestion` の文の後ろに、四択と記述を疑問文にすることと、要約・選択肢・模範の答えに本文の文を写さないことの指定を足す (穴埋めは同じ理由で足さない)。
-/// `answerableQuestion` は、`readableQuestion` の文の後ろに、種類ごとに、本文から答えが 1 つに決まる問いにするための指定を足す。
+/// `answerableQuestion` は、`readableQuestion` の文に、種類ごとに、本文から答えが 1 つに決まる問いにするための指定を足す。
+/// 四択は理由を聞かないよう頼み、問いの言葉の例から「なぜ」を外す: 2026-12-13 の品質チェックで、読んだ agent が、理由を聞く四択 86 問のうち 83 問を悪い問いとしたため
+/// (本文に理由が無く、模範の答えが本文の別の文になる。記述では、理由を聞く問いとほかの問いの悪い問いの割合がほぼ同じだったため外さない)。
+/// 要約の正誤は `readableQuestion` の文のまま: 主語を本文のとおりに書くことなどの指定を足した文で作った問いは、悪い問いの割合が上がったため (同じ品質チェック)。
 /// 記述の模範の答えを `copiedModelAnswerCharacterCount` 文字までと頼むのは、本文の長い続きを写した模範の答えを検査 (`modelAnswerCopiedFromReadingText`) が捨て、
 /// 利用者に出る問いが減るのを防ぐため。
 func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate: QuestionPromptCandidate) -> String {
@@ -120,36 +123,36 @@ func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate
             + readableQuestionWordingRequest
     case (.readableQuestion, .comprehension):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
-            + "questionText は「何」「なぜ」「どのように」「どれ」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
-            + "選択肢は、それぞれ短い言葉か短い句にし、本文の文をそのまま写さない。"
-            + readableQuestionWordingRequest
+            + readableComprehensionRequest(questionWords: "「何」「なぜ」「どのように」「どれ」")
     case (.readableQuestion, .written):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
             + "questionText は「何」「なぜ」「どのように」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
             + "modelAnswer は、本文の文をそのまま写さず、問いに答える 1 文か 2 文にする。"
             + readableQuestionWordingRequest
     case (.answerableQuestion, .comprehension):
-        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion)
-            + answerableQuestionReasonRequest
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
+            + readableComprehensionRequest(questionWords: "「何」「誰」「どこ」「どのように」「どれ」")
+            + "理由を聞く問いにしない。questionText に答えを書かない。"
             + "modelAnswer は問いへの答えになっている選択肢にし、本文から正しいと決まる選択肢を modelAnswer の 1 つだけにする。"
             + "wrongChoices は本文の内容と食い違う選択肢にし、modelAnswer と同じ意味の言い換えにしない。4 つの選択肢は同じ形で、同じくらいの長さにする。"
     case (.answerableQuestion, .written):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion)
-            + answerableQuestionReasonRequest
+            + "本文に理由が書かれていないことを「なぜ」で聞かない。questionText に答えを書かない。"
             + "modelAnswer は、問いへの答えだけを、\(copiedModelAnswerCharacterCount) 文字までの自分の言葉で書く。"
     case (.answerableQuestion, .fillInTheBlank):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion)
             + "空欄にする言葉は、その文の要点を表す 1 語にし、句や文にしない。同じ文のほかの所にも出てくる言葉と、数字・人名・地名は空欄にしない。"
     case (.answerableQuestion, .summaryTrueFalse):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion)
-            + "誰が何をしたかは本文のとおりに書き、本文に書かれていない理由や評価を足さない。本文を読まなくても一般の知識で正しいと分かる文にしない。"
     }
 }
 
-/// `answerableQuestion` の四択と記述の依頼の文に足す、問いの文の指定。本文に理由の無いことを「なぜ」で聞くと、本文から答えが決まらず、
-/// モデルは本文の別の文を模範の答えにするため (2026-12-13 の品質チェック。issue https://github.com/bannzai/doquiz/issues/186 )。
-private let answerableQuestionReasonRequest =
-    "本文に理由が書かれていないことを「なぜ」で聞かない。questionText に答えを書かない。"
+/// `readableQuestion` と `answerableQuestion` の四択の依頼の文に足す、問いの文と選択肢の形の指定を返す。`questionWords` は、問いの文に使うよう頼む問いの言葉の例。
+private func readableComprehensionRequest(questionWords: String) -> String {
+    "questionText は\(questionWords)のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。"
+        + "選択肢は、それぞれ短い言葉か短い句にし、本文の文をそのまま写さない。"
+        + readableQuestionWordingRequest
+}
 
 /// `readableQuestion` の、穴埋めでない種類の依頼の文の後ろに足す、言葉づかいの指定。
 ///
