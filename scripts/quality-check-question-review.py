@@ -190,11 +190,37 @@ def summary_text(attempts, keys, labels_by_id) -> str:
     return "\n".join(lines) + "\n"
 
 
+def question_identity(record):
+    """`corpus-attempts.jsonl`・`key.jsonl`・`rejected-by-added-check.jsonl` の 1 行から、問いを 1 つに決める値 (読書・指示の文の候補・計画の順番) を返す。"""
+    return (record["readingID"], record["questionPromptCandidate"], record["questionPlanIndex"])
+
+
+def without_rejected(attempts, keys, rejected):
+    """問いを作った後に足した検査が捨てる問い `rejected` を除いた、`attempts` (捨てた問いの status を rejected にしたもの) と `keys` を返す。
+
+    `rejected` に、利用者に出る問いでないものがある時は ValueError を投げる。
+    """
+    rejected_identities = {question_identity(record) for record in rejected}
+    if not rejected_identities <= {question_identity(attempt) for attempt in attempts if attempt["status"] == "accepted"}:
+        raise ValueError("rejected-by-added-check.jsonl に、利用者に出る問いでないものがある")
+    return (
+        [{**attempt, "status": "rejected"} if question_identity(attempt) in rejected_identities else attempt for attempt in attempts],
+        [key for key in keys if question_identity(key) not in rejected_identities],
+    )
+
+
 def summarize(attempts_path: Path, directory: Path) -> None:
     """`summarize` のサブコマンド。付けた結果を確かめてから表を標準出力に書く。"""
     keys = read_jsonl(directory / "key.jsonl")
     labels = [label for path in sorted(directory.glob("labels-*.jsonl")) for label in read_jsonl(path)]
-    sys.stdout.write(summary_text(read_jsonl(attempts_path), keys, validated_labels(labels, [key["id"] for key in keys])))
+    labels_by_id = validated_labels(labels, [key["id"] for key in keys])
+    attempts = read_jsonl(attempts_path)
+    sys.stdout.write(summary_text(attempts, keys, labels_by_id))
+    rejected_path = directory / "rejected-by-added-check.jsonl"
+    if rejected_path.exists():
+        attempts, keys = without_rejected(attempts, keys, read_jsonl(rejected_path))
+        sys.stdout.write("\n問いを作った後に足した検査が捨てる問い (rejected-by-added-check.jsonl) を除いた表:\n\n")
+        sys.stdout.write(summary_text(attempts, keys, {key["id"]: labels_by_id[key["id"]] for key in keys}))
 
 
 def kind_count(argument: str):

@@ -125,6 +125,15 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("| 全部 (利用者に出る問いの数で重み付け) | 5 | 4 | 2 | 1 | 75.0% |", text)
         self.assertIn("| copiedText | 0 (0.0%) | 0 (-) | 0 (-) | 1 (100.0%) | 75.0% |", text)
 
+    def test_後から足した検査が捨てる問いは利用者に出る問いと読んだ問いから除く(self):
+        attempts = [attempt("w#0", "written"), attempt("w#1", "written"), attempt("w#2", "written", status="rejected")]
+        keys = [{"id": "q%03d" % (index + 1), **{name: attempts[index][name] for name in ("readingID", "questionPromptCandidate", "questionPlanIndex", "questionKind")}} for index in range(2)]
+        remaining_attempts, remaining_keys = question_review.without_rejected(attempts, keys, [keys[0]])
+        self.assertEqual([item["status"] for item in remaining_attempts], ["rejected", "accepted", "rejected"])
+        self.assertEqual([key["id"] for key in remaining_keys], ["q002"])
+        with self.assertRaises(ValueError):
+            question_review.without_rejected(attempts, keys, [attempts[2]])
+
 
 if __name__ == "__main__":
     unittest.main()
