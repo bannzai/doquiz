@@ -84,6 +84,10 @@
                         }
                         return quizGenerationModel
                     }
+                    guard !options.quizGenerationModels.isEmpty else {
+                        // 動かす組み合わせが 0 になり、報告を書かないまま成功で終わるため
+                        throw QualityCheckArgumentError(description: "モデルが 1 つもありません")
+                    }
                 case "--grader-model":
                     guard let graderModel = QuizGenerationModel(rawValue: value) else {
                         throw QualityCheckArgumentError(description: "知らないモデルです: \(value)")

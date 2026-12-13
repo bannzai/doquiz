@@ -102,10 +102,11 @@ struct QualityCheckOptionsTests {
         #expect(options.questionKinds == [.written, .summaryTrueFalse])
     }
 
-    /// 知らないモデルの名前は、似た名前 (大文字小文字の違い) でも読めない error にすることを確かめる。
+    /// 知らないモデルの名前は、似た名前 (大文字小文字の違い) でも読めない error にし、モデルが 1 つも無い値も error にすることを確かめる。
     @Test func 知らないモデルの名前は読めない() {
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", "OnDevice"]) }
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", "onDevice,claude"]) }
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", ""]) }
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--grader-model", "claude"]) }
     }
 

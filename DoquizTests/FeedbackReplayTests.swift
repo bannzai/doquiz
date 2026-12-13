@@ -1,4 +1,5 @@
 import Foundation
+import FoundationModels
 import SwiftData
 import Testing
 
@@ -25,6 +26,7 @@ private func makeTestFeedback(pageTexts: [String], pressedQuestionIndex: Int?) -
         readingStartedDateTime: createdDateTime.addingTimeInterval(-600),
         readingEndedDateTime: createdDateTime.addingTimeInterval(-60),
         pressedQuestionIndex: pressedQuestionIndex,
+        previousReadingPageTexts: ["前の読書の 1 ページ目", "前の読書の 2 ページ目"],
         pages: pageTexts.enumerated().map { FeedbackPage(capturedDateTime: createdDateTime.addingTimeInterval(TimeInterval(-500 + $0.offset)), text: $0.element) },
         questions: [
             FeedbackQuestion(
@@ -58,8 +60,28 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
                 rejectionReason: "evidenceQuoteNotInText"
             )
         ],
+        questionAttemptErrors: ["1 問だけの失敗"],
         questionMakingError: nil
     )
+}
+
+/// 受け取った前の読書の本文と出題の設定を `recordInput` に渡し、問いを返さない偽の `QuizEngine`。作り直す時に、フィードバックの中身が問いを作る入力に届くことを確かめるために使う。
+private struct InputRecordingQuizEngine: QuizEngine {
+    /// 端末内のモデルが使えるか。問いの段まで進めるため、使えることにする。
+    let availability = SystemLanguageModel.Availability.available
+    /// 前の読書の本文・問いの種類・問いの作り方の指示を受け取る。
+    let recordInput: (_ previousReadingPageTexts: [String], _ questionKinds: [QuestionKind], _ questionGuidance: String?) -> Void
+
+    /// 受け取った値を `recordInput` に渡し、問いを返さない。
+    func makeQuestions(currentReadingPageTexts: [String], previousReadingPageTexts: [String], questionKinds: [QuestionKind], questionGuidance: String?) async throws -> [Question] {
+        recordInput(previousReadingPageTexts, questionKinds, questionGuidance)
+        return []
+    }
+
+    /// どの答えにも合っていると返す (判定は、この偽物を使う確かめの対象外のため)。
+    func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
+        true
+    }
 }
 
 /// フィードバックの動画から問いを作り直す処理 (`replayFeedback`)、フィードバックのディレクトリの読み取り (`loadFeedbackDirectory`)、
@@ -95,8 +117,27 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
         #expect(run.rejectedQuestions.isEmpty)
     }
 
-    /// 検査で捨てた問いと、問いを作れなかった時の error が、作り直した結果に入ることを確かめる。
-    /// 偽のモデル (`AttemptRecordingQuizEngine`) は、1 ページごとに本文に無い引用の問いを 1 つ捨てられ、作り終えた後に失敗する。
+    /// フィードバックの前の読書の本文と出題の設定が、問いを作り直す入力に届くことを確かめる。
+    @Test func 前の読書の本文と出題の設定が問いを作り直す入力に届く() async throws {
+        var inputs: [(previousReadingPageTexts: [String], questionKinds: [QuestionKind], questionGuidance: String?)] = []
+        _ = try await replayFeedback(
+            feedback: makeTestFeedback(pageTexts: ["送られた本文"], pressedQuestionIndex: 0),
+            videoURL: try sampleReadingRecordingURL(book: sampleReadingMisakiBook, writingDirection: .horizontal),
+            quizGenerationInput: "pageText",
+            quizGenerationModelName: "fake",
+            questionPromptCandidate: "original",
+            pageTextExtractor: VisionPageTextExtractor(),
+            makeQuizEngine: { _, _ in InputRecordingQuizEngine { inputs.append(($0, $1, $2)) } },
+            modelContext: ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        )
+        #expect(inputs.count == 1)
+        #expect(inputs.first?.previousReadingPageTexts == ["前の読書の 1 ページ目", "前の読書の 2 ページ目"])
+        #expect(inputs.first?.questionKinds == [.written])
+        #expect(inputs.first?.questionGuidance == "場面の順序を問う")
+    }
+
+    /// 検査で捨てた問い・1 問ごとの失敗・問いを作れなかった時の error が、作り直した結果に入ることを確かめる。
+    /// 偽のモデル (`AttemptRecordingQuizEngine`) は、1 ページごとに本文に無い引用の問いを 1 つ捨てられ、1 問は失敗し、作り終えた後に失敗する。
     @Test func 捨てた問いと問いを作れなかった理由が結果に入る() async throws {
         let run = try await replayFeedback(
             feedback: makeTestFeedback(pageTexts: ["送られた本文"], pressedQuestionIndex: 0),
@@ -113,11 +154,13 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
         #expect(!run.rejectedQuestions.isEmpty)
         #expect(run.rejectedQuestions.count == run.pages.count)
         #expect(run.rejectedQuestions.allSatisfy { $0.question.evidenceQuote == "本文に無い引用" && $0.rejectionReason == "evidenceQuoteNotInReadingText" })
+        #expect(run.questionAttemptErrors.count == run.pages.count)
+        #expect(run.questionAttemptErrors.allSatisfy { $0.contains("SecondQuestionError") })
         #expect(run.questionMakingError?.contains("AfterAttemptsError") == true)
         #expect(run.questions.isEmpty)
     }
 
-    /// 本文と問いを、フィードバックと作り直した結果でページの順に並べ、同じか違うか・フィードバックに無いページ・押した問い・答え・捨てた問い・飛ばした理由を報告の文に出すことを確かめる。
+    /// 本文と問いを、フィードバックと作り直した結果でページの順に並べ、同じか違うか・どちらかに無いページ・前の読書の本文のページの数・押した問い・答え・捨てた問い・1 問ごとの失敗・飛ばした理由を報告の文に出すことを確かめる。
     @Test func 報告の文にフィードバックと作り直した結果を並べる() {
         let reportText = feedbackReplayReportText(
             report: FeedbackReplayReport(
@@ -126,6 +169,7 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
                 feedback: makeTestFeedback(pageTexts: ["1 ページ目", "2 ページ目"], pressedQuestionIndex: 1),
                 runs: [
                     makeTestReplayRun(pageTexts: ["1 ページ目", "2 ページ目を読み違えた", "3 ページ目"], skippedReason: nil),
+                    makeTestReplayRun(pageTexts: ["1 ページ目"], skippedReason: nil),
                     makeTestReplayRun(pageTexts: [], skippedReason: "モデルが使えない"),
                 ]
             )
@@ -139,6 +183,9 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
         #expect(reportText.contains("1. 同じ: 1 ページ目\n   フィードバック: 1 ページ目"))
         #expect(reportText.contains("2. 違う: 2 ページ目を読み違えた\n   フィードバック: 2 ページ目"))
         #expect(reportText.contains("3. 違う: 3 ページ目\n   フィードバック: (フィードバックに無い)"))
+        #expect(reportText.contains("2. 違う: (作り直した本文に無い)\n   フィードバック: 2 ページ目"))
+        #expect(reportText.contains("前の読書の本文: 2 ページ"))
+        #expect(reportText.contains("モデルが問いを返せなかった: 1 問だけの失敗"))
         #expect(reportText.contains("捨てた問い (evidenceQuoteNotInText): 捨てた問い"))
         #expect(reportText.contains("動かさなかった: モデルが使えない"))
     }

@@ -5,15 +5,19 @@
     /// 実機から送られたフィードバックのファイル `feedbackURL` (zip か、展開したディレクトリ) の動画から、`options` が選んだ問いの作り方ごとに問いを作り直し、
     /// 組み合わせが 1 つ終わるたびに `options.outputDirectoryURL` の `feedback-report.json` と `feedback-report.txt` を書き直す。プロセスの終了コードを返す。
     ///
-    /// zip は `options.outputDirectoryURL` の `feedback` ディレクトリに展開する (前に展開したものは消してから展開する)。
+    /// zip は一時ディレクトリに展開し、終わる時に消す (本のページの動画を残さないため)。
     /// フィードバックに動画が無い時は、問いを作り直さずに、どの組み合わせも理由を書いて飛ばす (フィードバックの本文と問いは報告に出す)。
     /// 冪等ではない: モデルの出力は呼ぶたびに変わり、報告を上書きする。
     /// - Returns: 0 は報告を書き出せた時 (組み合わせが失敗していても 0)、1 はフィードバックを読めない・報告を書き出せない時
     func runFeedbackReplayCommand(feedbackURL: URL, options: QualityCheckOptions, apiKeys: [QuizGenerationModel: String]) async -> Int32 {
+        // 呼ぶたびに別の名前にするのは、渡された zip や、ほかの実行が展開したものと重ならないため。
+        let unpackedDirectoryURL = URL.temporaryDirectory.appending(path: "doquiz-feedback-replay-\(UUID().uuidString)")
+        // zip を渡されていない時と、展開する前に失敗した時は無い。
+        defer { try? FileManager.default.removeItem(at: unpackedDirectoryURL) }
         do {
             try FileManager.default.createDirectory(at: options.outputDirectoryURL, withIntermediateDirectories: true)
             let feedbackDirectory = try loadFeedbackDirectory(
-                directoryURL: try unpackedFeedbackDirectoryURL(feedbackURL: feedbackURL, outputDirectoryURL: options.outputDirectoryURL)
+                directoryURL: try unpackedFeedbackDirectoryURL(feedbackURL: feedbackURL, unpackedDirectoryURL: unpackedDirectoryURL)
             )
             var report = FeedbackReplayReport(replayedDateTime: .now, commitHash: options.commitHash, feedback: feedbackDirectory.feedback, runs: [])
             for combination in qualityCheckCombinations(options: options, apiKeys: apiKeys) {
@@ -27,6 +31,7 @@
                         pages: [],
                         questions: [],
                         rejectedQuestions: [],
+                        questionAttemptErrors: [],
                         questionMakingError: nil
                     )
                 }
@@ -69,22 +74,18 @@
     /// フィードバックに動画が入っていない時に、報告に書く飛ばした理由。
     let feedbackReplayNoVideoReason = "フィードバックに読書の動画が入っていない"
 
-    /// フィードバックのファイル `feedbackURL` がディレクトリならそのまま、zip なら `outputDirectoryURL` の `feedback` ディレクトリに展開して、その URL を返す。
+    /// フィードバックのファイル `feedbackURL` がディレクトリならそのまま、zip なら `unpackedDirectoryURL` に展開して `unpackedDirectoryURL` を返す。
     ///
-    /// 展開の前に、前に展開した `feedback` ディレクトリを消す (前のフィードバックの JSON を読み違えないため)。
+    /// `unpackedDirectoryURL` には、まだ無いディレクトリを渡す (前に展開した JSON を読み違えないため)。
     /// 展開には macOS の `ditto` を使う (iOS の `NSFileCoordinator` が作る zip を、追加の依存無しで展開できるため)。
     /// - Throws: `feedbackURL` が無い時と、展開に失敗した時
-    func unpackedFeedbackDirectoryURL(feedbackURL: URL, outputDirectoryURL: URL) throws -> URL {
+    func unpackedFeedbackDirectoryURL(feedbackURL: URL, unpackedDirectoryURL: URL) throws -> URL {
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: feedbackURL.path(percentEncoded: false), isDirectory: &isDirectory) else {
             throw FeedbackReplayError(description: "フィードバックのファイルがありません: \(feedbackURL.path(percentEncoded: false))")
         }
         guard !isDirectory.boolValue else {
             return feedbackURL
-        }
-        let unpackedDirectoryURL = outputDirectoryURL.appending(path: "feedback")
-        if FileManager.default.fileExists(atPath: unpackedDirectoryURL.path(percentEncoded: false)) {
-            try FileManager.default.removeItem(at: unpackedDirectoryURL)
         }
         let process = Process()
         process.executableURL = URL(filePath: "/usr/bin/ditto")

@@ -13,6 +13,9 @@
     }
   ],
   "pressedQuestionIndex" : 0,
+  "previousReadingPageTexts" : [
+    "見本のために書いた、前の読書の本文"
+  ],
   "questionGuidance" : null,
   "questionKinds" : [
     "written"

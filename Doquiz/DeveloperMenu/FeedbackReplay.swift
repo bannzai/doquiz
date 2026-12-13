@@ -31,6 +31,8 @@
         let questions: [FeedbackQuestion]
         /// モデルが返したが検査で捨てた問いと、捨てた理由 (`QuestionRejectionReason` の説明)。捨てた順。
         let rejectedQuestions: [FeedbackReplayRejectedQuestion]
+        /// 問い 1 問ごとの、モデルが問いを返せなかった時の error の説明。失敗した順。ほかの問いを作れた時も入る。
+        let questionAttemptErrors: [String]
         /// 問いを作れなかった時の error の説明。作れた時と、動かさなかった時は nil。
         let questionMakingError: String?
     }
@@ -45,7 +47,8 @@
 
     /// フィードバック `feedback` の動画 `videoURL` を、アプリの取り込みの後の処理 (`runRecordedReadingPipeline`) に通して問いを作り直し、結果を返す。
     ///
-    /// 本の名前・出題する問いの種類・問いの作り方の指示は、フィードバックに入っている本の出題の設定を使う (端末で問いを作った時と同じ入力にするため)。
+    /// 本の名前・出題する問いの種類・問いの作り方の指示は、フィードバックに入っている本の出題の設定を使い、前の読書の本文は、同じ本の前の読書の記録にして渡す
+    /// (端末で問いを作った時の入力に近づけるため。設定が違いうる時は `Feedback.questionKinds`)。
     /// 問いの種類の生の値のうち、このビルドが知らないものは除く。保存先には `modelContext` (呼び出し側は、端末に書き込まないメモリ内の保存先を渡す) を使う。
     /// 冪等ではない: モデルの出力は呼ぶたびに変わり、呼ぶたびに本と読書の記録を 1 件ずつ作る。
     /// - Throws: 動画を読めない時と、保存先に書けない時。問いを作れなかった時は投げずに `questionMakingError` に入れて返す
@@ -59,15 +62,30 @@
         makeQuizEngine: (_ capturedPageImages: [CGImage], _ recordQuestionAttempt: @escaping (QuestionAttempt) -> Void) -> any QuizEngine,
         modelContext: ModelContext
     ) async throws -> FeedbackReplayRun {
+        let book = Book(
+            id: UUID(),
+            createdDateTime: .now,
+            title: feedback.bookTitle,
+            questionKinds: feedback.questionKinds.compactMap(QuestionKind.init(rawValue:)),
+            questionGuidance: feedback.questionGuidance
+        )
+        modelContext.insert(book)
+        // 始めた日時は、この後に作る読書の記録より前であればよい (前の読書かは始めた日時で見分ける)。
+        let previousReadingSession = ReadingSession(id: UUID(), startedDateTime: .distantPast, endedDateTime: .distantPast, book: book)
+        modelContext.insert(previousReadingSession)
+        for (index, pageText) in feedback.previousReadingPageTexts.enumerated() {
+            modelContext.insert(
+                CapturedPage(
+                    id: UUID(),
+                    capturedDateTime: previousReadingSession.startedDateTime.addingTimeInterval(TimeInterval(index)),
+                    text: pageText,
+                    readingSession: previousReadingSession
+                )
+            )
+        }
         let recordedReading = try await runRecordedReadingPipeline(
             videoURL: videoURL,
-            book: Book(
-                id: UUID(),
-                createdDateTime: .now,
-                title: feedback.bookTitle,
-                questionKinds: feedback.questionKinds.compactMap(QuestionKind.init(rawValue:)),
-                questionGuidance: feedback.questionGuidance
-            ),
+            book: book,
             pageTextExtractor: pageTextExtractor,
             makeQuizEngine: makeQuizEngine,
             modelContext: modelContext
@@ -86,6 +104,12 @@
                     return nil
                 }
                 return FeedbackReplayRejectedQuestion(question: feedbackReplayQuestion(question: question), rejectionReason: String(describing: rejectionReason))
+            },
+            questionAttemptErrors: recordedReading.questionAttempts.compactMap { questionAttempt in
+                guard case .failed(let error) = questionAttempt else {
+                    return nil
+                }
+                return String(describing: error)
             },
             questionMakingError: recordedReading.questionMakingError.map { String(describing: $0) }
         )
@@ -143,9 +167,10 @@
             "本: \(feedback.bookTitle)",
             "アプリ: \(feedback.appVersion) (\(feedback.buildNumber)) / \(feedback.osVersion)",
             "ボタンを押した時の、問いを作る指示の文の候補: \(feedback.questionPromptCandidate) / 答えを判定する指示の文の候補: \(feedback.judgementPromptCandidate)",
-            "出題する問いの種類: \(feedback.questionKinds.joined(separator: ",")) / 問いの作り方の指示: \(feedback.questionGuidance ?? "なし")",
+            "ボタンを押した時の、出題する問いの種類: \(feedback.questionKinds.joined(separator: ",")) / 問いの作り方の指示: \(feedback.questionGuidance ?? "なし")",
             "メモ: \(feedback.memo.isEmpty ? "なし" : feedback.memo)",
             "ボタンを押した問い: \(feedback.pressedQuestionIndex.map { "\($0 + 1) 問目" } ?? "選ばずに押した")",
+            "前の読書の本文: \(feedback.previousReadingPageTexts.count) ページ (中身は feedback-report.json の previousReadingPageTexts)",
             "",
             "## フィードバックの本文 (\(feedback.pages.count) ページ)",
         ]
@@ -164,15 +189,17 @@
                 continue
             }
             lines.append("本文 \(run.pages.count) ページ (フィードバックは \(feedback.pages.count) ページ)")
-            lines += run.pages.enumerated().map { index, page in
+            lines += (0..<max(run.pages.count, feedback.pages.count)).map { index in
+                let pageText = run.pages.indices.contains(index) ? run.pages[index].text : "(作り直した本文に無い)"
                 let feedbackPageText = feedback.pages.indices.contains(index) ? feedback.pages[index].text : "(フィードバックに無い)"
-                return "\(index + 1). \(page.text == feedbackPageText ? "同じ" : "違う"): \(page.text)\n   フィードバック: \(feedbackPageText)"
+                return "\(index + 1). \(pageText == feedbackPageText ? "同じ" : "違う"): \(pageText)\n   フィードバック: \(feedbackPageText)"
             }
             lines.append("問い \(run.questions.count) 問")
             lines += run.questions.enumerated().flatMap { index, question in
                 feedbackReplayQuestionLines(question: question, number: index + 1, isPressed: false)
             }
             lines += run.rejectedQuestions.map { "捨てた問い (\($0.rejectionReason)): \($0.question.text)" }
+            lines += run.questionAttemptErrors.map { "モデルが問いを返せなかった: \($0)" }
             if let questionMakingError = run.questionMakingError {
                 lines.append("問いを作れなかった: \(questionMakingError)")
             }

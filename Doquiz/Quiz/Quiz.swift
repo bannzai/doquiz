@@ -27,11 +27,7 @@ func makeQuizQuestions(
     }
     let questions = try await quizEngine.makeQuestions(
         currentReadingPageTexts: capturedPageTexts(readingSessions: [readingSession]),
-        previousReadingPageTexts: capturedPageTexts(
-            readingSessions: book.readingSessions
-                .filter { $0.startedDateTime < readingSession.startedDateTime }
-                .sorted { $0.startedDateTime < $1.startedDateTime }
-        ),
+        previousReadingPageTexts: previousReadingPageTexts(book: book, readingSession: readingSession),
         questionKinds: book.questionKinds,
         questionGuidance: book.questionGuidance
     )
@@ -52,6 +48,15 @@ func makeQuizQuestions(
         throw error
     }
     return questions
+}
+
+/// 本 `book` の、`readingSession` より前に始めた読書のページの本文を、読んだ順に返す。問いを作る時の `previousReadingPageTexts` と、フィードバックに入れる本文に使う。
+func previousReadingPageTexts(book: Book, readingSession: ReadingSession) -> [String] {
+    capturedPageTexts(
+        readingSessions: book.readingSessions
+            .filter { $0.startedDateTime < readingSession.startedDateTime }
+            .sorted { $0.startedDateTime < $1.startedDateTime }
+    )
 }
 
 /// `readingSessions` のページの本文を、渡した読書の記録の順に、読書の記録の中では取り込んだ順に並べて返す。

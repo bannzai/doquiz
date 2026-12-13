@@ -28,11 +28,12 @@ nonisolated struct Feedback: Codable, Equatable {
     let judgementPromptCandidate: String
     /// 読んだ本の名前。
     let bookTitle: String
-    /// 本の出題の設定の、出題する問いの種類 (`QuestionKind` の生の値)。Mac で問いを作り直す時に同じ種類を出す。
+    /// 本の出題の設定の、出題する問いの種類 (`QuestionKind` の生の値)。ボタンを押した時の設定で、Mac で問いを作り直す時に使う。
+    /// 読書の記録は問いを作った時の設定を持たないため、設定を変えた後に履歴から送った時は、問いを作った時の設定と違うことがある (作った問いの種類は `FeedbackQuestion.kind` で分かる)。
     /// 生の値で持つのは、`QuestionKind` がアプリの main actor に属し、端末と Mac の両方で main actor の外から JSON に書き読みするこの型に置けないため
     /// (品質チェックの報告の `QualityCheckQuestion.kind` と同じ扱い)。
     let questionKinds: [String]
-    /// 本の出題の設定の、問いの作り方の指示。無い時は nil。Mac で問いを作り直す時に同じ指示を渡す。
+    /// 本の出題の設定の、問いの作り方の指示。無い時は nil。`questionKinds` と同じく、ボタンを押した時の設定。
     let questionGuidance: String?
     /// 読書を始めた日時。
     let readingStartedDateTime: Date
@@ -40,6 +41,9 @@ nonisolated struct Feedback: Codable, Equatable {
     let readingEndedDateTime: Date?
     /// どの問いでボタンを押したか。`questions` の中の位置。履歴の読書の画面のように、問いを選ばずに押した時と、問いが無い時は nil。
     let pressedQuestionIndex: Int?
+    /// 同じ本の、この読書より前の読書のページの本文。読んだ順で、前の読書が無い時は空。
+    /// 問いを作るモデルへの入力に前の読書の本文も入るため、Mac で同じ入力から作り直せるよう入れる (`previousReadingPageTexts`)。
+    let previousReadingPageTexts: [String]
     /// その読書で抽出した本文。取り込んだ順。
     let pages: [FeedbackPage]
     /// その読書の問いの全部。作った順。

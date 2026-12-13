@@ -386,6 +386,7 @@ import Testing
                     readingStartedDateTime: Date(timeIntervalSince1970: 1_000_000),
                     readingEndedDateTime: Date(timeIntervalSince1970: 1_000_600),
                     pressedQuestionIndex: 1,
+                    previousReadingPageTexts: [],
                     pages: [
                         FeedbackPage(capturedDateTime: Date(timeIntervalSince1970: 1_000_010), text: "1 ページ目の本文"),
                         FeedbackPage(capturedDateTime: Date(timeIntervalSince1970: 1_000_020), text: "2 ページ目の本文"),
@@ -428,6 +429,31 @@ import Testing
                 osVersion: "iOS 27.1"
             ).pressedQuestionIndex == nil
         )
+    }
+
+    /// 同じ本の、この読書より前に始めた読書の本文だけが、読んだ順に入ることを確かめる (後の読書と、ほかの本の読書は入らない)。
+    @Test func 前の読書の本文が入る() throws {
+        let modelContext = ModelContext(try makeModelContainer(isStoredInMemoryOnly: true))
+        let books = ["読んだ本", "ほかの本"].map { Book(id: UUID(), createdDateTime: Date(), title: $0, questionKinds: [.written], questionGuidance: nil) }
+        // (本の位置, 始めた日時の秒, ページの本文)。並べ替えを確かめるため、読んだ順と違う順で足す。
+        let readingSessions = [(0, 200.0, "2 回目"), (0, 100.0, "1 回目"), (0, 300.0, "送る読書"), (0, 400.0, "後の読書"), (1, 100.0, "ほかの本の読書")].map { bookIndex, startedSeconds, pageText in
+            let readingSession = ReadingSession(id: UUID(), startedDateTime: Date(timeIntervalSince1970: startedSeconds), endedDateTime: nil, book: books[bookIndex])
+            modelContext.insert(readingSession)
+            modelContext.insert(CapturedPage(id: UUID(), capturedDateTime: readingSession.startedDateTime, text: pageText, readingSession: readingSession))
+            return readingSession
+        }
+        try modelContext.save()
+        let feedback = makeFeedback(
+            readingSession: readingSessions[2],
+            pressedQuestion: nil,
+            memo: "",
+            promptCandidates: (question: .original, judgement: releasedJudgementPromptCandidate),
+            createdDateTime: Date(),
+            bundleInfo: [:],
+            osVersion: "iOS 27.1"
+        )
+        #expect(feedback.previousReadingPageTexts == ["1 回目", "2 回目"])
+        #expect(feedback.pages.map(\.text) == ["送る読書"])
     }
 
     /// 作ったファイルが zip で、展開すると JSON と動画が 1 つのディレクトリに入っていて、JSON を読み戻すと同じ中身になることを確かめる。

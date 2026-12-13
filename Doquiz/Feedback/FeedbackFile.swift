@@ -38,6 +38,8 @@ func makeFeedback(
         pressedQuestionIndex: pressedQuestion.flatMap { pressedQuestion in
             feedbackSortedQuestions(readingSession: readingSession).firstIndex { $0.id == pressedQuestion.id }
         },
+        // 本を消した後の読書の記録は、同じ本の前の読書を辿れないため空にする
+        previousReadingPageTexts: readingSession.book.map { previousReadingPageTexts(book: $0, readingSession: readingSession) } ?? [],
         pages: readingSession.capturedPages
             .sorted { $0.capturedDateTime < $1.capturedDateTime }
             .map { FeedbackPage(capturedDateTime: $0.capturedDateTime, text: $0.text) },

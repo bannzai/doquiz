@@ -259,9 +259,15 @@ jobs:
             --fake-model --feedback tmp/sample-feedback/doquiz-feedback-sample.zip --output tmp/feedback-replay --commit "$GITHUB_SHA"
           # 報告にフィードバックの中身がそのまま入り、偽のモデルの組み合わせ 1 つが飛ばされずに動いたこと
           jq -e --slurpfile feedback scripts/sample-feedback/feedback.json \
-            '.feedback.memo == $feedback[0].memo and (.feedback.questions | length) == 1 and (.runs | length) == 1 and .runs[0].skippedReason == null and .runs[0].quizGenerationModelName == "fake"' \
+            '.feedback.memo == $feedback[0].memo and (.feedback.questions | length) == 1 and (.runs | length) == 1 and .runs[0].skippedReason == null and .runs[0].questionMakingError == null and (.runs[0].questionAttemptErrors | length) == 0 and .runs[0].quizGenerationModelName == "fake"' \
             tmp/feedback-replay/feedback-report.json
           grep -q "## フィードバックの問い (1 問)" tmp/feedback-replay/feedback-report.txt
+          # zip を報告の書き出し先の中に置いても (文書の置き場 tmp/feedback と --output tmp のような組み合わせ)、渡した zip が消えない
+          mkdir -p tmp/sample-feedback/same-output/feedback
+          cp tmp/sample-feedback/doquiz-feedback-sample.zip tmp/sample-feedback/same-output/feedback/
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/same-output/feedback/doquiz-feedback-sample.zip --output tmp/sample-feedback/same-output
+          test -f tmp/sample-feedback/same-output/feedback/doquiz-feedback-sample.zip
           # 展開したディレクトリを渡しても読み、動画が無いフィードバックは問いを作り直さずに理由を書いて飛ばす
           # (ディレクトリの名前に空白を入れ、同じ名前のファイルを受け取って末尾に「 2」が付いた時のような、空白のあるパスでも読めることも確かめる)
           mkdir -p "tmp/sample-feedback/without video"
