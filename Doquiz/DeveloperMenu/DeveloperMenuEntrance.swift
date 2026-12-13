@@ -28,7 +28,7 @@ struct DeveloperMenuEntrance: View {
 /// 開発者メニューの、フィードバックの機能を ON/OFF する section。開発用のビルドと TestFlight で配ったビルドの両方の開発者メニューに出す。
 ///
 /// ON の間は、読書中に取り込んだ画面を動画に残し、クイズの画面と履歴の読書の画面にフィードバックのボタン (`FeedbackButton`) を出す。
-/// OFF にした時は、残っている動画を全部消す (`deleteAllFeedbackRecordings`)。
+/// OFF にした時は、残っている動画 (`deleteAllFeedbackRecordings`) と、送るために作ったファイル (`deleteSharedFeedbackFiles`) を全部消す。
 struct DeveloperMenuFeedbackSection: View {
     /// フィードバックの機能を ON にしているか。既定を false にした理由は `FeedbackButton.isFeedbackEnabled`。
     @AppStorage(feedbackEnabledKey) private var isFeedbackEnabled = false
@@ -41,6 +41,7 @@ struct DeveloperMenuFeedbackSection: View {
                 isFeedbackEnabled.toggle()
                 if !isFeedbackEnabled {
                     deleteAllFeedbackRecordings(directoryURL: feedbackRecordingsDirectoryURL)
+                    deleteSharedFeedbackFiles(workingDirectoryURL: URL.temporaryDirectory)
                 }
             } label: {
                 HStack {

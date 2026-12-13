@@ -101,13 +101,27 @@ func writeFeedbackFile(feedback: Feedback, videoURL: URL?, workingDirectoryURL: 
     return zipURL
 }
 
+/// フィードバックのファイルのディレクトリと zip の名前の先頭。一時ディレクトリの中で、消すもの (`deleteSharedFeedbackFiles`) を見分けるのにも使う。
+private let feedbackDirectoryNamePrefix = "doquiz-feedback-"
+
+/// `workingDirectoryURL` の直下に残っている、前に作ったフィードバックのファイル (`writeFeedbackFile` の zip と、途中で失敗して残ったディレクトリ) を全部消す。
+/// 動画の写しが入っているため、次のファイルを作る前・アプリを開いた時・フィードバックの機能を OFF にした時に呼ぶ。
+/// 共有シートを閉じた時に呼ばないのは、閉じた後も送り先がファイルを読んでいることがあるかを確かめていないため。
+/// 消せなかったファイルは残し、次に呼んだ時にまた消す。
+func deleteSharedFeedbackFiles(workingDirectoryURL: URL) {
+    for fileURL in (try? FileManager.default.contentsOfDirectory(at: workingDirectoryURL, includingPropertiesForKeys: nil)) ?? []
+    where fileURL.lastPathComponent.hasPrefix(feedbackDirectoryNamePrefix) {
+        try? FileManager.default.removeItem(at: fileURL)
+    }
+}
+
 /// フィードバックのファイルのディレクトリの名前。作った日時 `createdDateTime` を入れ、Mac で受け取ったファイルが重ならないようにする。
 func feedbackDirectoryName(createdDateTime: Date) -> String {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.timeZone = .current
     formatter.dateFormat = "yyyyMMdd-HHmmss"
-    return "doquiz-feedback-\(formatter.string(from: createdDateTime))"
+    return "\(feedbackDirectoryNamePrefix)\(formatter.string(from: createdDateTime))"
 }
 
 /// 端末の OS の版 (例: `iOS 27.1`)。

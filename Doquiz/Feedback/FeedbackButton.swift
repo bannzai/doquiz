@@ -93,6 +93,7 @@ struct FeedbackButton: View {
     /// フィードバックのファイルを作り、共有シートを出す。作れなかった時は案内を出す。
     private func shareFeedbackFile() {
         let createdDateTime = Date()
+        deleteSharedFeedbackFiles(workingDirectoryURL: URL.temporaryDirectory)
         do {
             sharedFeedbackFile = SharedFeedbackFile(
                 fileURL: try writeFeedbackFile(
@@ -107,7 +108,7 @@ struct FeedbackButton: View {
                         osVersion: deviceOSVersion
                     ),
                     videoURL: recordingFileURL,
-                    // 送った後のファイルを残さないよう、一時ディレクトリに置く (iOS が空きの少ない時に消す)。
+                    // 送った後のファイルを保存データと分けるため、一時ディレクトリに置く (消す時は `deleteSharedFeedbackFiles`)。
                     workingDirectoryURL: URL.temporaryDirectory,
                     directoryName: feedbackDirectoryName(createdDateTime: createdDateTime)
                 )

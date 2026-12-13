@@ -44,6 +44,8 @@ struct ContentView: View {
         // 配り方は起動のたびに見分け直す (保存しない理由は `AppDistribution`)。見分けた後に、送る前の動画のうち残さないものを消す
         // (消した読書の動画と、App Store で配ったビルドに残っている TestFlight のビルドの動画。`documents/DIRECTION.md`「決めたこと」の 2026-12-13 の行)。
         .task {
+            // 前に送ったファイルは、起動した時には共有シートが読んでいないため、配り方を問わず消す。
+            deleteSharedFeedbackFiles(workingDirectoryURL: URL.temporaryDirectory)
             appDistribution = await loadAppDistribution()
             deleteFeedbackRecordingsNotKept(
                 isFeedbackEnabled: isFeedbackEnabled,

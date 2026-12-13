@@ -416,6 +416,22 @@ import Testing
         ))).keys) == ["doquiz-feedback-no-video/\(feedbackJSONFileName)"])
     }
 
+    /// 前に作ったフィードバックの zip と、途中で失敗して残ったディレクトリだけが消え、ほかのファイルが残ることを確かめる。何度呼んでも、ディレクトリが無くても失敗しない。
+    @Test func 前に送ったフィードバックのファイルだけが消える() throws {
+        deleteSharedFeedbackFiles(workingDirectoryURL: workingDirectoryURL)
+        try FileManager.default.createDirectory(
+            at: workingDirectoryURL.appending(path: feedbackDirectoryName(createdDateTime: Date(timeIntervalSince1970: 1_000_000))),
+            withIntermediateDirectories: true
+        )
+        for fileName in ["\(feedbackDirectoryName(createdDateTime: Date(timeIntervalSince1970: 2_000_000))).zip", "doquiz-other.zip"] {
+            try Data("file".utf8).write(to: workingDirectoryURL.appending(path: fileName))
+        }
+        for _ in 1...2 {
+            deleteSharedFeedbackFiles(workingDirectoryURL: workingDirectoryURL)
+            #expect(try FileManager.default.contentsOfDirectory(atPath: workingDirectoryURL.path()) == ["doquiz-other.zip"])
+        }
+    }
+
     /// フィードバックのディレクトリの名前に、作った日時が秒まで入ることを確かめる。
     @Test func ディレクトリの名前に作った日時が入る() throws {
         var calendar = Calendar(identifier: .gregorian)
