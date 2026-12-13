@@ -120,7 +120,8 @@
     /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が疑問文 (`isInterrogativeSentence`) か、
     ///   答えを書くよう頼む文 (`isAnswerRequestSentence`。issue https://github.com/bannzai/doquiz/issues/185 ) だと、正しい・誤りで答えられない
     /// - 穴埋めの問いは、空欄を 1 つ含む文を出す (`QuizPrompt.swift`)。空欄 (`fillInTheBlankBlankCount`) が 1 つでないと、何を答えるかが決まらない。
-    ///   模範の答えが区切りを含む (`isFillInTheBlankAnswerSeparated`) と、空欄に入るのが 1 語でない
+    ///   模範の答えが区切りを含む (`isFillInTheBlankAnswerSeparated`) と、空欄に入るのが 1 語でない。
+    ///   模範の答えが活用する言葉の形 (`isInflectedWord`) だと、ほかの言葉でも文が成り立つ
     /// - 四択で正解の選択肢だけが目立って長い (`isCorrectChoiceStandingOut`) と、本文を読まずに答えられる
     /// - 四択・穴埋め・記述で模範の答えが問いの文にある (`isModelAnswerInQuestionText`) と、本文を読まずに答えられる
     ///
@@ -142,6 +143,8 @@
                 "穴埋めの問いの文の空欄が 1 つでない"
             } else if isFillInTheBlankAnswerSeparated(modelAnswer: modelAnswer) {
                 "穴埋めの模範の答えが 1 語でない"
+            } else if isInflectedWord(text: modelAnswer) {
+                "穴埋めの模範の答えが活用する言葉 (ほかの言葉でも文が成り立つ)"
             } else {
                 modelAnswerInQuestionTextProblem(questionText: questionText, modelAnswer: modelAnswer)
             }

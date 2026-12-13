@@ -204,6 +204,14 @@ struct QualityCheckCriteriaTests {
         }
     }
 
+    /// 穴埋めの模範の答えが活用する言葉の形の時は形が合わないとすることを確かめる (どの言葉が当たるかの両側は `QuestionAcceptanceAnswerTests`)。
+    @Test func 穴埋めの模範の答えが活用する言葉の形なら形が合わないとする() {
+        #expect(
+            qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "庭を眺めるのを＿＿とおもった。", choices: [], modelAnswer: "面白い")
+                == "穴埋めの模範の答えが活用する言葉 (ほかの言葉でも文が成り立つ)"
+        )
+    }
+
     /// 四択の正解の選択肢がほかのどの選択肢の 2 倍以上長い時は形が合わないとし、2 倍に 1 字足りない時は通すことを確かめる (境界)。
     @Test func 四択の正解の選択肢だけが目立って長ければ形が合わないとする() {
         let question = "犍陀多はなぜ地獄に落ちたのか。"

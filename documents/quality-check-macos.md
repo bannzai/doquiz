@@ -188,6 +188,11 @@ python3 scripts/quality-check-question-review.py summarize tmp/corpus-attempts.j
 - 読む人は、問い 1 問ごとに `labels-NN.jsonl` に `{"id": "q001", "verdict": "good" か "bad", "categories": [類型の ID], "note": "悪い時の理由 1 文"}` を 1 行で書く。悪い問いには類型を 1 つ以上付け、良い問いには付けない
 - 読む時に見るのは、問いの種類・問いの文・選択肢・模範の答え・根拠の引用と、モデルに渡した本文の全部 (今回の読書の本文と前の読書の本文)。根拠の引用が渡した本文にあることはアプリの検査が確かめている。問いは前の読書の本文からも作る仕様 (`documents/DIRECTION.md` のクイズの行) のため、前の読書の本文から作った問いも、それだけでは悪い問いにしない
 - 全体の割合は、種類ごとの割合を利用者に出る問いの種類ごとの数で重み付けして求める (種類ごとに同じ数を選ぶため)
+- 指示の文か検査を直した前と後を比べる時は、次の順に進める
+  1. 直す前と直した後の問いを、同じ `--corpus-reading-limit` で作る (指示の文の候補は `--question-prompt-candidates` で選ぶ)。利用者に出る問いの数も比べる (検査で捨てすぎていないかを見るため)
+  2. 読む前に、合格とする割合と数をファイルに書く。読んだ後に合格の条件を変えない
+  3. 直した後の問いから、新しい `--seed` で選ぶ。前との差が小さい種類は、`--kind-count summaryTrueFalse=170` のように読む数を増やす (85 問を 2 回読んだ直す前の要約の正誤が 44.7% と 50.6% で、この幅より小さい差は 85 問では分からない。2026-12-13 の実測)
+  4. `summarize` の表を前と並べる。読んだ後に検査を足した時は、足した検査が捨てる問いを `rejected-by-added-check.jsonl` (`readingID`・`questionPromptCandidate`・`questionPlanIndex` を持つ行) に書くと、その問いを除いた表も出る。検査の規則は、その回の 1 問ごとの良し悪しを見る前に決める (見てから決めると、その回の問いにだけ合う規則になる)
 - 読んだ結果 (`batch-NN.jsonl`・`labels-NN.jsonl`・`key.jsonl`) は、問いを作った実行の結果 (`corpus-attempts.jsonl`・`corpus-report.txt`) と一緒に `QualityCheckReviews/<名前>/` に置き、次に指示の文や検査を変えた時に同じ形の問いを探せるようにする
 
 悪い問いの類型 (ID と定義)。問いの種類の答え方は、四択 (`comprehension`) は 4 つから 1 つ選ぶ、要約の正誤 (`summaryTrueFalse`) は文が本文に合うかを「正しい」「誤り」で答える、穴埋め (`fillInTheBlank`) は空欄に入る 1 語を書く、記述 (`written`) は文で答える。
