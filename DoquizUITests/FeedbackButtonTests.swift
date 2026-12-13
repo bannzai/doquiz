@@ -16,7 +16,7 @@ final class FeedbackButtonTests: XCTestCase {
 
     /// `element` が `predicateFormat` の条件を満たすまで待つ。待ちの上限を過ぎても満たさない時はテストを失敗にする。
     @MainActor
-    private func assertEventually(element: XCUIElement, predicateFormat: String, argument: String) {
+    private func assertEventually(element: XCUIElement, predicateFormat: String, argument: CVarArg) {
         XCTAssertEqual(
             XCTWaiter().wait(
                 for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: predicateFormat, argument), object: element)],
@@ -104,6 +104,14 @@ final class FeedbackButtonTests: XCTestCase {
             "共有シートが出なかった"
         )
         XCTAssertFalse(app.alerts["ファイルを作れませんでした"].exists)
+        // 共有シートの要素は中身が描かれる前から見つかり、その時に撮ると暗くなった背景だけが写る (CI で観測した)。
+        // 共有するファイルの名前か、どのファイルにも出る「Copy」(Simulator の言語は英語) が押せる状態になるまで待ってから撮る。
+        assertEventually(
+            element: app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS %@ OR label == %@", "doquiz-feedback-", "Copy")).firstMatch,
+            predicateFormat: "isHittable == %@",
+            argument: NSNumber(value: true)
+        )
         attachScreenshot(app: app, name: "\(screenshotNamePrefix)-share-sheet")
     }
 

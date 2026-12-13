@@ -53,13 +53,14 @@ struct ReadingView: View {
                 Text(verbatim: "読書アプリに切り替えて読んでください")
                     .font(.subheadline.bold())
                     .foregroundStyle(doquizTextColor)
-                Text(verbatim: "ページが変わるたびに本文だけを残します")
                 if isRecordingFeedbackVideo {
+                    Text(verbatim: "ページが変わるたびに本文を残します")
                     // 開発者メニューでフィードバックの機能を ON にした間だけ、取り込んだ画像を保存しない決まりの例外になるため、事実のとおりに出す
                     // (`documents/DIRECTION.md`「決めたこと」の 2026-12-13 の行)。
                     Text(verbatim: "フィードバックのために画面を動画で端末に残しています")
                         .accessibilityIdentifier("reading_feedback_recording_notice")
                 } else {
+                    Text(verbatim: "ページが変わるたびに本文だけを残します")
                     Text(verbatim: "画面の画像は保存しません")
                 }
                 Text(verbatim: "本文をサーバーに送りません")
