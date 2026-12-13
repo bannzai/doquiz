@@ -27,6 +27,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case fillInTheBlankFilledTextNotInReadingText
     /// 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) か語の区切り (「、」「，」) を含むか、問いの文に空欄と記号のほかの字が無い (空欄が言葉 1 つでなく、句・文の全部・複数の文になっている)。
     case fillInTheBlankAnswerNotOneWord
+    /// 穴埋めで、模範の答えが形容詞・動詞などの活用する言葉の形 (`isInflectedWord`)。
+    case fillInTheBlankAnswerInflected
     /// 四択・要約の正誤・記述で、問いの文が回りくどい (`isVerboseQuestionText`)。
     case questionTextVerbose
     /// 四択・記述で、問いの文が問いの形 (`isQuestionSentence`) でない (本文の文をそのまま写した平叙文など)。
@@ -72,6 +74,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 /// - 穴埋めで、模範の答えが文の区切り (「。」「．」・改行) か語の区切り (「、」「，」) を含むか、問いの文に空欄と記号のほかの字が無い (`fillInTheBlankAnswerNotOneWord`。
 ///   空欄が言葉 1 つでなく、句・文の全部・複数の文になっているため。語の区切りは、2026-12-13 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で
 ///   「妙な、凝った、ひねたもの」のような句を答えにした穴埋めを、読んだ agent が「1 語で入らない」としたため。半角の「,」は「1,000」のような数の答えがあるため見ない)
+/// - 穴埋めで、模範の答えが形容詞・動詞などの活用する言葉の形 (`fillInTheBlankAnswerInflected`。基準は `isInflectedWord`。「庭を眺めるのを＿＿とおもった」のように、
+///   ほかの言葉を入れても文が成り立ち、答えが 1 つに決まらないため)
 /// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
 /// - 四択で、正解の選択肢だけが目立って長い (`correctChoiceStandsOut`。基準は `isCorrectChoiceStandingOut`。本文を読まずに長い選択肢を選べば当たるため)
@@ -158,6 +162,9 @@ func questionRejectionReason(
         else {
             return .fillInTheBlankAnswerNotOneWord
         }
+        guard !isInflectedWord(text: question.modelAnswer) else {
+            return .fillInTheBlankAnswerInflected
+        }
         return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
     case .written:
         guard !isCopiedFromReadingText(text: question.modelAnswer, readingTexts: [currentReadingText, previousReadingText], characterCount: copiedModelAnswerCharacterCount) else {
@@ -165,6 +172,15 @@ func questionRejectionReason(
         }
         return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
     }
+}
+
+/// `text` (前後の空白と改行を除く) が、漢字を含み、「い」「な」か、う段の仮名 (「ます」を含む) で終わるかを返す (「重要な」「面白い」「読む」など、形容詞・動詞などの活用する言葉の形)。
+///
+/// 末尾の仮名をこの一覧にした理由: 2026-12-13 と 2026-12-14 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、この形の言葉を答えにした穴埋めは、
+/// 読んだ agent が 34 問のうち 31 問を悪い問いとしたため (穴埋め全体では 241 問のうち 135 問)。
+/// 「匂い」「戦い」のような名詞も当たって捨てる。漢字を含まない言葉 (「てまえどり」など) は、名詞との区別が付かないため当てない。
+func isInflectedWord(text: String) -> Bool {
+    text.wholeMatch(of: /\s*.*\p{Script=Han}.*[いなうくぐすつぬぶむる]\s*/) != nil
 }
 
 /// 模範の答えを本文の写しとする、本文と同じ字の続きの長さ (空白と改行を除いた字の数)。

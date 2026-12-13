@@ -197,4 +197,26 @@ import Testing
             ) == nil
         )
     }
+
+    /// 穴埋めの模範の答えが形容詞・動詞などの形なら捨てる。言葉は品質チェックで端末内のモデルが答えにしたもの (末尾の仮名の種類ごとに 1 つ以上)。
+    @Test(arguments: ["面白い", "綺麗な", "髪の長い", "書いていられます", "救う", "書く", "泳ぐ", "存す", "打つ", "役に立たぬ", "遊ぶ", "読む", "現われる", " 明るい　"])
+    func 穴埋めの模範の答えが活用する言葉の形なら捨てる(modelAnswer: String) {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "それを＿＿と思う。", modelAnswer: modelAnswer, evidenceQuote: "それを\(modelAnswer)と思う。"),
+                currentReadingText: "それを\(modelAnswer)と思う。"
+            ) == .fillInTheBlankAnswerInflected
+        )
+    }
+
+    /// 穴埋めの模範の答えが、ほかの仮名で終わる言葉・漢字で終わる名詞・漢字を含まない言葉・数・英字なら残す (上の検査の反対側)。
+    @Test(arguments: ["不仕合わせ", "助けた", "踊り", "爬虫類", "てまえどり", "ひっくり", "きれいな", "カメラ", "1.5℃", "Daniel"])
+    func 穴埋めの模範の答えが活用する言葉の形でなければ残す(modelAnswer: String) {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "それを＿＿と思う。", modelAnswer: modelAnswer, evidenceQuote: "それを\(modelAnswer)と思う。"),
+                currentReadingText: "それを\(modelAnswer)と思う。"
+            ) == nil
+        )
+    }
 }
