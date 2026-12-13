@@ -160,9 +160,10 @@ func showsFeedbackRecordingNotice(feedbackVideoRecorder: FeedbackVideoRecorder?)
 }
 
 /// 読書の記録 `readingSession` の動画を作り始める。先に `directoryURL` の古い動画を消し (`deleteOldFeedbackRecordings`)、動画を書く `FeedbackVideoRecorder` を返す。
-/// 動画を残さない時 (`recordsFeedbackVideo` が false) は、何もせずに nil を返す。
+/// 動画を残さない時 (`recordsFeedbackVideo` が false) と、`readingSessions` が nil の時は、何もせずに nil を返す。
+/// `readingSession` が動画を残す直近の読書に入らない時 (端末の時計が前に戻り、前の読書より古い日時で始まった時) は、古い動画を消した後に nil を返す。
 ///
-/// `readingSessions` は、`readingSession` を含めた保存済みの読書の記録全部。読み出せなかった時は nil (`deleteOldFeedbackRecordings`)。
+/// `readingSessions` は、`readingSession` を含めた保存済みの読書の記録全部。読み出せなかった時は nil で、古い動画を消せないまま動画を足すと残す数を超えるため、動画を作らない。
 func startFeedbackVideoRecording(
     isFeedbackEnabled: Bool,
     appDistribution: AppDistribution,
@@ -170,14 +171,22 @@ func startFeedbackVideoRecording(
     readingSessions: [ReadingSession]?,
     directoryURL: URL
 ) -> FeedbackVideoRecorder? {
-    guard recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution) else {
+    guard recordsFeedbackVideo(isFeedbackEnabled: isFeedbackEnabled, appDistribution: appDistribution), let readingSessions else {
         return nil
     }
     deleteOldFeedbackRecordings(directoryURL: directoryURL, readingSessions: readingSessions)
-    return FeedbackVideoRecorder(
-        directoryURL: directoryURL,
-        fileURL: feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: readingSession.id)
-    )
+    let fileURL = feedbackRecordingFileURL(directoryURL: directoryURL, readingSessionID: readingSession.id)
+    guard
+        feedbackRecordingFileURLsToDelete(
+            directoryURL: directoryURL,
+            recordingFileURLs: [fileURL],
+            readingSessions: readingSessions,
+            keptReadingSessionCount: feedbackRecordingKeptReadingSessionCount
+        ).isEmpty
+    else {
+        return nil
+    }
+    return FeedbackVideoRecorder(directoryURL: directoryURL, fileURL: fileURL)
 }
 
 /// 画像の大きさ `imageWidth` × `imageHeight` から、動画の画面の大きさを返す。縦横それぞれを偶数に切り上げ、64 より小さければ 64 にする。

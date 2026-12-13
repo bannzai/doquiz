@@ -256,6 +256,32 @@ import Testing
         )
     }
 
+    /// 残す数の動画がある時に、読書の記録を読み出せない (nil) か、新しい読書が端末の時計のずれで前の読書より古い日時になると、新しい動画を作らず、前の動画がそのまま残ることを確かめる。
+    @Test(arguments: [false, true])
+    func 残す読書に入ると分からない時は動画を作らない(loadsReadingSessions: Bool) async throws {
+        let baseDateTime = Date(timeIntervalSince1970: 1_000_000)
+        let keptReadingSessions = (1...feedbackRecordingKeptReadingSessionCount).map { index in
+            ReadingSession(id: UUID(), startedDateTime: baseDateTime.addingTimeInterval(Double(index) * 60), endedDateTime: nil, book: nil)
+        }
+        for readingSession in keptReadingSessions {
+            try await writeOneFrameRecording(readingSessionID: readingSession.id)
+        }
+        let newReadingSession = ReadingSession(id: UUID(), startedDateTime: baseDateTime, endedDateTime: nil, book: nil)
+        #expect(
+            startFeedbackVideoRecording(
+                isFeedbackEnabled: true,
+                appDistribution: .testFlight,
+                readingSession: newReadingSession,
+                readingSessions: loadsReadingSessions ? keptReadingSessions + [newReadingSession] : nil,
+                directoryURL: directoryURL
+            ) == nil
+        )
+        #expect(
+            Set(feedbackRecordingFileURLs(directoryURL: directoryURL).map(\.lastPathComponent))
+                == Set(keptReadingSessions.map { "\($0.id.uuidString).mp4" })
+        )
+    }
+
     /// 読書の画面と同じ順 (動画を始める → 取り込んだ画面を渡す → 終える) で呼んだ時、機能が OFF の時と App Store の配り方の時は動画のファイルが作られず、
     /// ON で開発用か TestFlight の時だけ、その読書の動画のファイルができることを確かめる。
     @Test(arguments: [
