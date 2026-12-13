@@ -266,12 +266,18 @@ private let summaryAnswerRequestEndings = questionRequestEndings.filter { !["で
 ///
 /// 文の全体を囲む括弧だけを除くのは、端末内のモデルが文の全体を「」で囲んで返すことがあるため (issue https://github.com/bannzai/doquiz/issues/131 )。
 /// 文の途中で開いた括弧の閉じ括弧は除かない (「先生の口癖は「よく考えなさい」。」のように、頼む言葉を引いて終わる平叙文を捨てないため)。
+/// `summaryGreetingEndings` で終わる文は、頼む文末で終わっても頼む文と見なさない。
 func isAnswerRequestSentence(text: String) -> Bool {
-    summaryAnswerRequestEndings.contains(
-        where: sentenceWithoutTrailingPeriodsKeepingBrackets(
-            text: sentenceWithoutEnclosingBracketPair(text: sentenceWithoutTrailingPeriodsKeepingBrackets(text: text))
-        ).hasSuffix)
+    let sentence = sentenceWithoutTrailingPeriodsKeepingBrackets(
+        text: sentenceWithoutEnclosingBracketPair(text: sentenceWithoutTrailingPeriodsKeepingBrackets(text: text))
+    )
+    return summaryAnswerRequestEndings.contains(where: sentence.hasSuffix) && !summaryGreetingEndings.contains(where: sentence.hasSuffix)
 }
+
+/// 頼む文末「なさい」で終わるが、答えを書くよう頼む言葉ではない挨拶の言葉。「母が最後にかけた言葉はおやすみなさい。」のように、
+/// これらで終わる文は正しいか誤りかを判断できる平叙文になるため、頼む文と見なさない
+/// (PR https://github.com/bannzai/doquiz/pull/188 の観点レビューで指摘された。基準は `documents/DIRECTION.md` の「決めたこと」の 2026-12-13 の行)。
+private let summaryGreetingEndings = ["おやすみなさい", "ごめんなさい", "おかえりなさい"]
 
 /// `text` の先頭の開き括弧 (`evidenceQuoteEnclosingBrackets` のどれか) に対応する閉じ括弧が末尾の字の時は、その 1 組を除いた文を、そうでない時はそのまま返す。
 /// 先頭と末尾の字が括弧かだけで決めないのは、「「蜘蛛の糸」の御釈迦様の口癖は「よく考えなさい」」のように、先頭の括弧が文の途中で閉じ、
