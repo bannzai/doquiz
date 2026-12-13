@@ -1,0 +1,39 @@
+{"id": "q118", "verdict": "good", "categories": [], "note": ""}
+{"id": "q119", "verdict": "bad", "categories": ["answerFormMismatch", "answerNotInText"], "note": "弟子になりたい理由を聞いているのに、選択肢はどれも理由になっておらず、正解も少年の申し出の言葉そのもので、本文にも理由は書かれていない"}
+{"id": "q120", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄には「明らか」「明確」なども同じく入り、言い回しの語を当てさせるだけで内容の理解を確かめていない"}
+{"id": "q121", "verdict": "good", "categories": [], "note": ""}
+{"id": "q122", "verdict": "good", "categories": [], "note": ""}
+{"id": "q123", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文に「化け物が父に変じていることを兄弟は覚らなかった」とあり文は正しいのに、模範の答えが「誤り」になっている"}
+{"id": "q124", "verdict": "good", "categories": [], "note": ""}
+{"id": "q125", "verdict": "good", "categories": [], "note": ""}
+{"id": "q126", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "シュノーケリングでの観察は「えちぜん里山体験ツアー」の事例の活動で、田主丸町の活動ではないため、模範の答えの「正しい」が誤っている"}
+{"id": "q127", "verdict": "good", "categories": [], "note": ""}
+{"id": "q128", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「2030年度46％削減」も本文が掲げる目標として書かれており、正解が 2 つある"}
+{"id": "q129", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「140名が意見交換を行った」「市町村長が参加した」も本文に合い、正解が 1 つに決まらない"}
+{"id": "q130", "verdict": "bad", "categories": ["trivialDetail"], "note": "低気圧の固有の名前を書かせるだけで、異常気象についての本文の理解を確かめていない"}
+{"id": "q131", "verdict": "good", "categories": [], "note": ""}
+{"id": "q132", "verdict": "good", "categories": [], "note": ""}
+{"id": "q133", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "有名かどうかだけを聞き、ほかの 3 つの選択肢がどれも「有名でない」のため、本文を読まずに正解を選べる"}
+{"id": "q134", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "どの場面のことかが書かれておらず、お種が伝蔵と夜おそくまで話すのが常だったともあるため、「伝蔵と話をしていた」も選べてしまう"}
+{"id": "q135", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "何月かを聞いているのに月が入った選択肢が正解の 1 つだけで、本文を読まずに選べる"}
+{"id": "q136", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "4 つの選択肢がどれも「ウェルビーイング／高い生活の質」と「新たな成長」の語順や前置きを変えただけで、内容で正解を選び分けられない"}
+{"id": "q137", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "経文をもじった駄洒落の語句を魚が書かれた書物のように扱っていて問いの意味が通らず、模範の答えも魚の名を答えていない"}
+{"id": "q138", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "ほかの選択肢が「以外の側面から」「だけである」「不要である」と明らかに不自然で、本文を読まずに正解を選べる"}
+{"id": "q139", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "本文は東京でもたい茶漬けをよく見かけるとしていて問いの前提が合わず、「東京には美味なたいがない」という選択肢も理由として正解になりうる"}
+{"id": "q140", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に答えがほぼそのまま書いてあり、「課すべきである」と返すだけで済むため、刑より徳を先にするという本文の論旨の理解を確かめていない"}
+{"id": "q141", "verdict": "good", "categories": [], "note": ""}
+{"id": "q142", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は措置を「講ずることとされています」という予定で、法律案を国会に提出した段階なのに、「講じられた」と済んだこととして書いた文を「正しい」としている"}
+{"id": "q143", "verdict": "good", "categories": [], "note": ""}
+{"id": "q144", "verdict": "good", "categories": [], "note": ""}
+{"id": "q145", "verdict": "good", "categories": [], "note": ""}
+{"id": "q146", "verdict": "good", "categories": [], "note": ""}
+{"id": "q147", "verdict": "good", "categories": [], "note": ""}
+{"id": "q148", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文の「あなたがあつかっていられる諸問題」を「論文を書く際に抱く問題」と言い換えて意味が変わっており、「あなた」「私」が誰かも示されず、正しいかどうかを決められない"}
+{"id": "q149", "verdict": "bad", "categories": ["answerFormMismatch", "trivialDetail"], "note": "空欄の答え「髪の長い」が 1 語でなく、若者の外見の細部を当てさせるだけになっている"}
+{"id": "q150", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "どの基準に基づくかの答えは国際基準 (ISSB基準) なのに、模範の答えは公開草案の公表と最終化の時期で、選択肢に正しい答えも無い"}
+{"id": "q151", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の冒頭の文をほぼそのまま写しただけで、ぶよの声という細部を聞いており要点の理解を確かめていない"}
+{"id": "q152", "verdict": "good", "categories": [], "note": ""}
+{"id": "q153", "verdict": "good", "categories": [], "note": ""}
+{"id": "q154", "verdict": "good", "categories": [], "note": ""}
+{"id": "q155", "verdict": "good", "categories": [], "note": ""}
+{"id": "q156", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "物忘れをした理由は本文に書かれておらず、模範の答えの「その発端は既にこの時にあらわれている」も理由の答えになっていない"}

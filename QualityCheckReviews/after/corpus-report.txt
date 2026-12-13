@@ -1,0 +1,16 @@
+# 本文から作った問いの数
+
+commit: 9e2a02efdcc4714632502a49cebda354b0a207fb / OS: Version 27.2.1 (Build 26B131) / モデル: onDevice
+## 指示の文の候補: answerableQuestion
+
+読書: 234 回 / 問い 1 問の平均: 7.514 秒
+
+| 問いの種類 | 予定した問い | モデルが返した問い | 検査で捨てた問い | 利用者に出る問い | 失敗 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| comprehension | 348 | 329 | 164 | 165 | 19 |
+| summaryTrueFalse | 346 | 321 | 86 | 235 | 25 |
+| fillInTheBlank | 342 | 308 | 224 | 84 | 34 |
+| written | 348 | 269 | 95 | 174 | 79 |
+| 全部 | 1384 | 1227 | 569 | 658 | 157 |
+
+検査で捨てた理由: fillInTheBlankFilledTextNotInReadingText 146, evidenceQuoteNotInReadingText 134, questionTextNotQuestion 63, modelAnswerCopiedFromReadingText 62, fillInTheBlankBlankCountNotOne 49, choicesNotDistinct 45, correctChoiceStandsOut 20, summaryCopiedFromReadingText 18, questionTextHasBlankOutsideFillInTheBlank 11, modelAnswerInQuestionText 8, questionTextVerbose 7, summaryIsInterrogative 6

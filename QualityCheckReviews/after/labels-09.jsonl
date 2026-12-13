@@ -1,0 +1,39 @@
+{"id": "q313", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "「性格が性格を刻印できない」と問いの文の主語が壊れており、模範の答えも「許されない」と言い直すだけで理由 (性格は事物それ自身にぞくするから) を答えていない"}
+{"id": "q314", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "お菓子を配った理由 (隣によいお菓子屋があり、お茶人が同席の人に振る舞った) ではなく、その後に世間話をした様子を答えにしている"}
+{"id": "q315", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「Ｔさんに話した所、それは何を言ったか」は文が壊れていて、「それ」が誰・何を指すかが決まらない"}
+{"id": "q316", "verdict": "good", "categories": [], "note": ""}
+{"id": "q317", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "「習慣となったのは何か」と聞いているのに、選択肢は誰の影響によるかを答える文で、本文に照らした答え (シェリングの同一) が選択肢に無い"}
+{"id": "q318", "verdict": "good", "categories": [], "note": ""}
+{"id": "q319", "verdict": "good", "categories": [], "note": ""}
+{"id": "q320", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「こんなに＿＿言っていられる」の空欄には「ハッキリ」のほか「キッパリ」「自信をもって」なども同じく入り、答えが 1 つに決まらない"}
+{"id": "q321", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "絵のユーモアにほほえんだ理由が「おもしろいと思ったから」で、問いの文の言い換えにしかならず、本文を読まずに答えられる"}
+{"id": "q322", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "心状態の違いが貞操観の完成を妨げる理由を聞いているのに、模範の答えは心状態が違う原因 (体質や境遇) を答えている"}
+{"id": "q323", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では安倍能成を通じて弁論部から依頼を受けて出てきたのに、「依頼されていないのに」という文を「正しい」としている"}
+{"id": "q324", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文に新枠組の採択の年は書かれておらず、模範の答えの 2023 年は新国家戦略を閣議決定した年である"}
+{"id": "q325", "verdict": "good", "categories": [], "note": ""}
+{"id": "q326", "verdict": "good", "categories": [], "note": ""}
+{"id": "q327", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で老人が儲けを使うのはお土産で、「趣味の道具に使うことが好き」とは書かれていないのに「正しい」としている"}
+{"id": "q328", "verdict": "bad", "categories": ["copiedText"], "note": "模範の答えが本文の「自然への影響が低減されるとともに…近づくことが期待されています」の約 60 文字をほぼそのまま写している"}
+{"id": "q329", "verdict": "good", "categories": [], "note": ""}
+{"id": "q330", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の女は音を聞いて生命の問題だと直感し、落ち着いた風をして逃げ出したのに、模範の答えは「音を無視した」としている"}
+{"id": "q331", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「夫は冗談めかして言った」だけで、いつ・何を言った場面のことかが書かれておらず、正誤を判断する対象が決まらない"}
+{"id": "q332", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerableWithoutReading"], "note": "「意識することが＿＿です」の空欄には「重要」のほか「大切」「必要」も入り、本文を読まなくても埋められる"}
+{"id": "q333", "verdict": "good", "categories": [], "note": ""}
+{"id": "q334", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "GX の推進がエネルギー安定供給につながる理由は本文に書かれておらず、模範の答えも問いの文を言い直しているだけである"}
+{"id": "q335", "verdict": "good", "categories": [], "note": ""}
+{"id": "q336", "verdict": "good", "categories": [], "note": ""}
+{"id": "q337", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が、本文の「種田は初て女給すみ子の部屋借をしているアパートに行き、事情を打明けて一晩泊めてもらった」から一部を抜いただけで、ほぼそのまま写している"}
+{"id": "q338", "verdict": "good", "categories": [], "note": ""}
+{"id": "q339", "verdict": "good", "categories": [], "note": ""}
+{"id": "q340", "verdict": "good", "categories": [], "note": ""}
+{"id": "q341", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文にあるのは好きな人の指を風呂敷に加えるという一地方の仕方で、「三人が座り」「問いかけの際に限られる」とは書かれていないのに「正しい」としている"}
+{"id": "q342", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の主張は「下駄で差支ない」で、「下駄の方が宜いという訳はない」とも書かれているのに、「下駄の方が宜いという主張があった」を「正しい」としている"}
+{"id": "q343", "verdict": "good", "categories": [], "note": ""}
+{"id": "q344", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「＿＿に旅しよう」の空欄には「千里」のほか「諸国」「天下」なども入り、せりふの言い回しを覚えているかを聞いているだけである"}
+{"id": "q345", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文はフランス哲学の特色を「繊細の精神」にあるとし、独得な内感的哲学の基礎はパスカルが置いたと述べていて、「デカルトの考え方にある」を「正しい」とは言えない"}
+{"id": "q346", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "2050 年のカーボンニュートラルは広く知られた目標で、ほかの選択肢も過去の 1950 年など明らかに外れており、本文を読まずに答えられる"}
+{"id": "q347", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "一万円の融通を頼んだのは語り手の「私」で、京子ではないのに「正しい」としている"}
+{"id": "q348", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文にあるのは酒とビールを充分に用意したことと大入袋の贈り物で、「特別な飲み物」は書かれていないのに「正しい」としている"}
+{"id": "q349", "verdict": "bad", "categories": ["trivialDetail"], "note": "風呂を借りに行った家までの距離「半丁」という、話の理解と関係の無い数値を聞いている"}
+{"id": "q350", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「無事、＿＿を果しました」だけでは手がかりが無く、「大任」のほか「任務」「役目」「務め」なども入る"}
+{"id": "q351", "verdict": "good", "categories": [], "note": ""}

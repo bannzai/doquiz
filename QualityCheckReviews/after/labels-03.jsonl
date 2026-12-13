@@ -1,0 +1,39 @@
+{"id": "q079", "verdict": "good", "categories": [], "note": ""}
+{"id": "q080", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「強い痛みを伴う」「強い苦痛を感じる」なども正解の「強い痛みが生じ」と同じ意味で、1 つに決まらない"}
+{"id": "q081", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文は明日を待たずに語るべきだという教訓なのに人々がそうしている理由を聞き、模範の答えも問いの文の繰り返しで理由になっていない"}
+{"id": "q082", "verdict": "bad", "categories": ["trivialDetail"], "note": "敬語の話の例に一度出るだけの飼犬の名前を書かせていて、本文の理解を確かめない"}
+{"id": "q083", "verdict": "bad", "categories": ["trivialDetail"], "note": "報知が手元に届いた年月だけを聞いていて、夢についての筆者の考えの理解を確かめない"}
+{"id": "q084", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は赤色と黒色の分類を問屋が強いる愚な分類と退けており、石見の焼物の特徴を色の違いとする文は本文に合わないのに「正しい」としている"}
+{"id": "q085", "verdict": "good", "categories": [], "note": ""}
+{"id": "q086", "verdict": "good", "categories": [], "note": ""}
+{"id": "q087", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "出入り口が木戸一つなのは右が崖で左が旗本屋敷の塀だからなのに、木戸を締める役目の人を理由として答えている"}
+{"id": "q088", "verdict": "good", "categories": [], "note": ""}
+{"id": "q089", "verdict": "good", "categories": [], "note": ""}
+{"id": "q090", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "直輝は妻をはげまし、和歌を続けられるよう母に話すと言ったのであり、妻を喜ばせるために妻に話したという文は本文の目的と合わず「正しい」と決められない"}
+{"id": "q091", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「眉につばをつける」(疑ってかかる) を取り違えた壊れた問いの文で、何を聞いているか分からない"}
+{"id": "q092", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「自分は貞操を意識せずに生きてきた。」も本文に書かれており、正解が 2 つある"}
+{"id": "q093", "verdict": "good", "categories": [], "note": ""}
+{"id": "q094", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「生活改善のために科学の応用を教うる」は正解と同じ内容で、「有用の器械の発明並びに改良を奨め」も本文にある協会の目的である"}
+{"id": "q095", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "気温上昇と気象災害が生物多様性と人命に深刻な影響を与えるという一般の知識だけで「正しい」と答えられる"}
+{"id": "q096", "verdict": "good", "categories": [], "note": ""}
+{"id": "q097", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "手際が良いと言われる理由を聞いているのに、模範の答えは絵の悪い所 (頭がなく手だけで描いている) を述べていて理由になっていない"}
+{"id": "q098", "verdict": "good", "categories": [], "note": ""}
+{"id": "q099", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "腸が床に見つからず探したのは語り手の「私」で、男ではないのに「正しい」としている"}
+{"id": "q100", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は特定の品が美しい理由として稚拙な味を挙げているだけで、多くの工芸品の技巧が進んでいないとは述べていない"}
+{"id": "q101", "verdict": "good", "categories": [], "note": ""}
+{"id": "q102", "verdict": "good", "categories": [], "note": ""}
+{"id": "q103", "verdict": "good", "categories": [], "note": ""}
+{"id": "q104", "verdict": "good", "categories": [], "note": ""}
+{"id": "q105", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に答えがそのまま書いてあり、「しない方がいい」と返すだけで答えられる"}
+{"id": "q106", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "歓声が上がったのはマヤじゅん子さんの踊りに対してで、滝まさみさんと星ひろ子さんの芸の華やかさに対してではない"}
+{"id": "q107", "verdict": "good", "categories": [], "note": ""}
+{"id": "q108", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "どの仕組みかを聞いているのに選択肢に仕組みの名前が無く、正解の選択肢は問いの文の繰り返しになっている"}
+{"id": "q109", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の文をそのまま出していて本文に合うのに、模範の答えが「誤り」になっている"}
+{"id": "q110", "verdict": "good", "categories": [], "note": ""}
+{"id": "q111", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "「特別に見えるかどうかを考える。」は主張になっておらず、何が正しければ「正しい」なのかが決まらない"}
+{"id": "q112", "verdict": "bad", "categories": ["unclearQuestion"], "note": "どこからどこへの路かが書かれておらず、何を聞いているかが決まらない"}
+{"id": "q113", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "「もとの形のものが残っているということではない」も本文に合い、科学的に行われる点の有無を聞く問いに「行なわれぬ点がある」では答えが噛み合わない"}
+{"id": "q114", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰がいつ行った場所かが書かれておらず、何を答えればよいかが決まらない"}
+{"id": "q115", "verdict": "bad", "categories": ["trivialDetail", "unclearQuestion"], "note": "昼飯を食べる場所という細部を聞いていて、「日陰」が「昼陰」という壊れた語になっているため正誤にも迷う"}
+{"id": "q116", "verdict": "good", "categories": [], "note": ""}
+{"id": "q117", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "借金が無になって困るのは抱え主の楼で、彼女の家族の生活が困難になることや彼女がそれを理解していることは本文に無い"}

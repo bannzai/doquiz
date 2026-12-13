@@ -1,0 +1,39 @@
+{"id": "q352", "verdict": "good", "categories": [], "note": ""}
+{"id": "q353", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は伊勢音頭を「花やか」「陽気」と言うだけで、「花柄の表現が多い」「優雅」とは書いておらず、「正しい」と決められない"}
+{"id": "q354", "verdict": "good", "categories": [], "note": ""}
+{"id": "q355", "verdict": "good", "categories": [], "note": ""}
+{"id": "q356", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文は客観的なものが主観化され主観的なものが客観化されると述べており、「共に形作られる」が何を指すか分からず正しいとも言えない"}
+{"id": "q357", "verdict": "good", "categories": [], "note": ""}
+{"id": "q358", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "「何が走って来たか」に対し、ほかの 3 つの選択肢は文の切れ端で答えの形になっておらず、読まずに「自動車」と分かる"}
+{"id": "q359", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "涙を流した理由を聞いているのに、正解が「涙を流した」という問いの繰り返しで、理由 (呉郎の一門が斃れた知らせ) の選択肢が無い"}
+{"id": "q360", "verdict": "good", "categories": [], "note": ""}
+{"id": "q361", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "牛が驚いたのは町火消の一組がわっと言って来かかったためで、模範の答えは理由になっておらず、正しい選択肢も無い"}
+{"id": "q362", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄は「好い」のほかに「十分だ」「足りる」なども同じく入り、1 つに決まらない"}
+{"id": "q363", "verdict": "good", "categories": [], "note": ""}
+{"id": "q364", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は根神の家が一字に一カ所あることと昔の村の成り立ちを述べるだけで、一つだけある理由は書いておらず、模範の答えも理由になっていない"}
+{"id": "q365", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答えが問いの文の繰り返しに「と進んだ」を付けた壊れた文で、理由を答えていない"}
+{"id": "q366", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "有名な俳句の言い回しを崩しただけの文で、本文を読まなくても正しいと分かり、理解を確かめていない"}
+{"id": "q367", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "答えが「石狩川の上流」という句で、空欄に 1 語で入らない"}
+{"id": "q368", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「程好い道を歩いたに過ぎない」は部隊解放の時の私自身についての文で、黒川が金儲けの方法を教えた理由ではない"}
+{"id": "q369", "verdict": "good", "categories": [], "note": ""}
+{"id": "q370", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に Scope2 と Scope3 が出ているため、読まなくても空欄が Scope1 と分かる"}
+{"id": "q371", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "問いの文が「ら46％削減」と途中から始まる壊れた文で、何の削減目標かが分からないまま数値だけを聞いている"}
+{"id": "q372", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では大量の水は「消費」されているのに、問いの文は水が「排出」されているとしており、「正しい」と言えない"}
+{"id": "q373", "verdict": "good", "categories": [], "note": ""}
+{"id": "q374", "verdict": "good", "categories": [], "note": ""}
+{"id": "q375", "verdict": "good", "categories": [], "note": ""}
+{"id": "q376", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "心元ない印象は四年前の訪問の時のもので、本文は今度は明るい気持ちで町を見られたと述べており、今の印象として「正しい」とするのは要点に反する"}
+{"id": "q377", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "「何について述べているか」に答える形の選択肢が正解の「…の事を述べたのである」だけで、読まずに選べる"}
+{"id": "q378", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "古金銀貨の新聞記事に空想を誘われたのは二階にいた彼 (片山) で、松木ではない"}
+{"id": "q379", "verdict": "good", "categories": [], "note": ""}
+{"id": "q380", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "模範の答えは本文の切れ端で、単調に聞こえる理由になっておらず、本文にも理由は書かれていない"}
+{"id": "q381", "verdict": "good", "categories": [], "note": ""}
+{"id": "q382", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に答えがそのまま書いてあり、「荒らした」と繰り返すだけで答えられる"}
+{"id": "q383", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "夢の話をしたのは老人ではなく彼で、相手も子供ではなく房子と老人のため、「正しい」は誤り"}
+{"id": "q384", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "おじいさんが長生きのために食べたのは亀の卵で、硫黄を食べるという前提が本文に無い"}
+{"id": "q385", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「人物画とは何か」に対して選択肢が会話の地の文や「失敗だった。」で噛み合わず、正解の「又兵衛ばり」も何かの答えになっていない"}
+{"id": "q386", "verdict": "bad", "categories": ["answerNotInText", "multipleCorrectAnswers"], "note": "正解が「早い方がよい」と言い直すだけで理由になっておらず、「早い方がよい」という同じ内容の選択肢がもう 1 つある"}
+{"id": "q387", "verdict": "good", "categories": [], "note": ""}
+{"id": "q388", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "問いの文が箇条書きの［3］［4］だけを切り取った文の切れ端で、何の情報の一覧かが分からない"}
+{"id": "q389", "verdict": "good", "categories": [], "note": ""}
+{"id": "q390", "verdict": "good", "categories": [], "note": ""}

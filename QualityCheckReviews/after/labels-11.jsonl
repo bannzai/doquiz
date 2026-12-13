@@ -1,0 +1,34 @@
+{"id": "q391", "verdict": "bad", "categories": ["trivialDetail"], "note": "島の周囲の長さという数値を 1 文の写しから抜いて聞いており、本文の理解を確かめない"}
+{"id": "q392", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「俺」は小一郎のことなので、「小一郎が探している」と「俺が探している」の両方が本文に合う"}
+{"id": "q393", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "本文で男が自称していたのは熊狩やスケートの名人で、新聞記者は語り手が述べた職業であり、自称ではない"}
+{"id": "q394", "verdict": "bad", "categories": ["trivialDetail", "unclearQuestion"], "note": "何の金額かが問いの文に無いまま、給料の平均額という数値だけを聞いている"}
+{"id": "q395", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "誰が誰を裸にするのかが問いの文に無く、模範の答えも人物の形容で理由になっていない"}
+{"id": "q396", "verdict": "good", "categories": [], "note": ""}
+{"id": "q397", "verdict": "good", "categories": [], "note": ""}
+{"id": "q398", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "階段を駆け降りた理由を聞いているのに選択肢は本文の場面の抜き書きで、模範の答えは駆け降りた後の出来事である"}
+{"id": "q399", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "同行を願ったのは女の趣を写すためなのに、模範の答えは後の場面で一樹が狂言に誘う台詞になっている"}
+{"id": "q400", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "何が人に存するのか (弊の原因) が問いの文に無く、空欄は文末の動詞で「あり」「よる」なども入る"}
+{"id": "q401", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「誰かと話したとき」がどの場面か決まらず、「人殺しーい」は走りながら叫んだ言葉で、話した相手への発言ではない"}
+{"id": "q402", "verdict": "good", "categories": [], "note": ""}
+{"id": "q403", "verdict": "good", "categories": [], "note": ""}
+{"id": "q404", "verdict": "good", "categories": [], "note": ""}
+{"id": "q405", "verdict": "good", "categories": [], "note": ""}
+{"id": "q406", "verdict": "good", "categories": [], "note": ""}
+{"id": "q407", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文には向象賢や蔡温など複数の政治家が出るのに、「琉球の政治家」が誰を指すか決まらない"}
+{"id": "q408", "verdict": "good", "categories": [], "note": ""}
+{"id": "q409", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "同僚から金を借りるのは黒川ではなく「私」なので、「正しい」は誤り"}
+{"id": "q410", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄が文末の動詞で、「起こる」「生じる」なども同じく本文に合い、理解も確かめない"}
+{"id": "q411", "verdict": "good", "categories": [], "note": ""}
+{"id": "q412", "verdict": "bad", "categories": ["wrongModelAnswer", "trivialDetail"], "note": "本文は「水の中までつかっている」なのに「ついている」と誤り、閉じ括弧も残り、内容も風景の細部である"}
+{"id": "q413", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この特性」が何を指すか (道具を作ること) が問いの文に無い"}
+{"id": "q414", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "空欄が 1 語でなく句で、本文で同じものを指す「上等の品」なども当てはまる"}
+{"id": "q415", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「グン＿＿化して行く」は途中で切れた壊れた文で、何が低級化するのかも書かれていない"}
+{"id": "q416", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「経営」「支配」「管理」と動詞だけが違う選択肢が並び、どれも本文の内容に合う"}
+{"id": "q417", "verdict": "good", "categories": [], "note": ""}
+{"id": "q418", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "筆者は説明できないという道理はないと述べているのに、模範の答えは世間の疑いを答えにしている"}
+{"id": "q419", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「どこで」と場所を聞いているのに、選択肢が動作ばかりで場所が無い"}
+{"id": "q420", "verdict": "good", "categories": [], "note": ""}
+{"id": "q421", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "理由は貿易品の注文に応えるため仏臭を脱して写生的にやりたいと思ったことで、西洋の摺り物は変えると決めた後の研究の資料である"}
+{"id": "q422", "verdict": "good", "categories": [], "note": ""}
+{"id": "q423", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "首は夜明けに戻って来て、戻れないのは衾をきせた時だけなので、戻らないことが繰り返されるという文は本文と合わない"}
+{"id": "q424", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "「これに似寄りの定義」が何を指すか問いの文に無く、空欄も 1 語でなく句である"}
