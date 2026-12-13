@@ -89,7 +89,8 @@ final class FeedbackButtonTests: XCTestCase {
         )
         XCTAssertTrue(memoAlert.textFields.firstMatch.exists)
         attachScreenshot(app: app, name: "\(screenshotNamePrefix)-memo")
-        memoAlert.buttons["ファイルを作って送る"].tap()
+        // iOS 27 の alert は同じボタンを 2 つの要素として見せる (CI で「Multiple matching elements found」になった) ため、最初の要素を押す。
+        memoAlert.buttons["ファイルを作って送る"].firstMatch.tap()
 
         // 共有シートは iOS の画面で、XCUITest からは iOS の版によって ActivityListView か UIActivityContentView の識別子で見える。
         let activityListView = app.otherElements["ActivityListView"]

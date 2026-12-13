@@ -82,14 +82,16 @@ private func makeTestReplayRun(pageTexts: [String], skippedReason: String?) -> F
         #expect(run.skippedReason == nil)
         #expect(run.questionMakingError == nil)
         #expect(!run.pages.isEmpty)
-        // 抽出し直した本文は、見本の本の正解の本文のどれかと一致する (送られた本文ではなく、動画から読んだ本文を使っている)。
+        // 見本の本の正解の本文のページは、どれも抽出し直した本文のどれかと一致する (送られた本文ではなく、動画から読んだ本文を使っている)。
+        // ページをめくる途中の画面も取り込まれるため、抽出し直した本文の側からは比べない。
         // 0.9 は、同じ録画を通しで動かすテスト (`SampleReadingPipelineTests`) の一致の度合いの下限と同じ値 (根拠は同テストの `sampleReadingMatchRateLowerBound`)
         #expect(
-            run.pages.allSatisfy { page in
-                sampleReadingCorrectBodyPageTexts(book: sampleReadingMisakiBook).contains { sampleReadingMatchRate(text: page.text, correctText: $0) >= 0.9 }
+            sampleReadingCorrectBodyPageTexts(book: sampleReadingMisakiBook).allSatisfy { correctText in
+                run.pages.contains { sampleReadingMatchRate(text: $0.text, correctText: correctText) >= 0.9 }
             },
             "\(run.pages.map(\.text))"
         )
+        #expect(!run.pages.contains { $0.text == "送られた本文" })
         #expect(run.questions.map(\.modelAnswer) == run.pages.map(\.text))
         #expect(run.questions.allSatisfy { $0.kind == "written" && $0.answers.isEmpty })
         #expect(run.rejectedQuestions.isEmpty)

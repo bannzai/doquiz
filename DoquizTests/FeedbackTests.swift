@@ -87,13 +87,15 @@ import Testing
         // 2 秒ごとに書いた 3 枚を、6 秒まで 1 秒ごとに読むと、各色が 2 回ずつ並ぶ (最後の時点は動画の最後のフレーム)。
         let expectedColorIndexes = [0, 0, 1, 1, 2, 2, 2]
         #expect(readColors.count == expectedColorIndexes.count)
-        for (readColor, expectedColorIndex) in zip(readColors, expectedColorIndexes) {
-            let expectedColor = colors[expectedColorIndex]
-            // H.264 は色を少し変えるため、0.2 の差まで同じ色とみなす。
-            #expect(abs(readColor.red - expectedColor.red) < 0.2)
-            #expect(abs(readColor.green - expectedColor.green) < 0.2)
-            #expect(abs(readColor.blue - expectedColor.blue) < 0.2)
-        }
+        // H.264 は色を変える (読み戻した 7 枚のうち 3 枚で、緑の成分が元の色から 0.2 以上ずれることを CI で観測した) ため、読んだ色に最も近い色で比べる。
+        #expect(
+            readColors.map { readColor in
+                colors.indices.min { lhs, rhs in
+                    colorDistance(lhs: readColor, rhs: colors[lhs]) < colorDistance(lhs: readColor, rhs: colors[rhs])
+                }
+            } == expectedColorIndexes,
+            "\(readColors)"
+        )
     }
 
     /// 開発者メニューの偽の取り込みの画像 (1 × 1) を書いても、読める動画になることを確かめる。
@@ -242,7 +244,10 @@ import Testing
                 continuation.finish()
             },
             readingSession: readingSession,
-            pageTextExtractor: WidthPageTextExtractor(pageTextsByImageWidth: [8: "1 ページ目の本文", 9: "2 ページ目の本文", 10: "2 ページ目の本文"]),
+            pageTextExtractor: WidthPageTextExtractor(
+                // 本文のページとみなされる (句読点のある文の) 本文にする (`ReadingTests` の本文と同じ形)
+                pageTextsByImageWidth: [8: "一枚目の本文です。続きを、読む。", 9: "二枚目の本文です。続きを、読む。", 10: "二枚目の本文です。続きを、読む。"]
+            ),
             modelContext: modelContext,
             currentDateTime: { Date() },
             recordExcludedScreen: { _ in },
@@ -472,6 +477,11 @@ private func makeSolidColorImage(width: Int, height: Int, color: (red: Double, g
     return image
 }
 
+
+/// 2 つの色 `lhs`・`rhs` の、赤・緑・青の差の 2 乗の和を返す。
+private func colorDistance(lhs: (red: Double, green: Double, blue: Double), rhs: (red: Double, green: Double, blue: Double)) -> Double {
+    pow(lhs.red - rhs.red, 2) + pow(lhs.green - rhs.green, 2) + pow(lhs.blue - rhs.blue, 2)
+}
 /// `image` の中央の 1 画素の色を、0 から 1 の値で返す。
 private func centerColor(image: CGImage) throws -> (red: Double, green: Double, blue: Double) {
     var pixel = [UInt8](repeating: 0, count: 4)
