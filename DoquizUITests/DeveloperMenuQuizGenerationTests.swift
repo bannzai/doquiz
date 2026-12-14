@@ -103,6 +103,38 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         XCTAssertTrue(app.buttons["developer_menu_quiz_generation_model_openAI"].label.contains("API キーが保存されていない"))
     }
 
+    /// Claude は API キーを持たず App Attest で呼ぶため、client ID が無い今のビルドでは、値段の安いモデルと質の高いモデルのどちらも理由が出て選べず、
+    /// API キーの欄も出ない。PCC は、使う許可 (entitlement) がビルドに付いていない間は、理由が出て選べない。
+    @MainActor
+    func test開発者メニューのClaudeはclientIDが無い間は選べない() {
+        let app = launchAppWithInMemoryStore()
+        // 待ちの上限の理由は上のテストと同じ
+        XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: 30))
+        app.buttons["developer_menu_entrance"].tap()
+        XCTAssertTrue(app.buttons["developer_menu_replace_sample_data"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+
+        let claudeHaikuRow = app.buttons["developer_menu_quiz_generation_model_claudeHaiku"]
+        let claudeOpusRow = app.buttons["developer_menu_quiz_generation_model_claudeOpus"]
+        let privateCloudComputeRow = app.buttons["developer_menu_quiz_generation_model_privateCloudCompute"]
+        scrollUntilHittable(app: app, element: privateCloudComputeRow)
+        XCTAssertFalse(privateCloudComputeRow.isEnabled)
+        XCTAssertTrue(privateCloudComputeRow.label.contains("PCC を使う許可 (entitlement) がこのビルドに付いていない"))
+        scrollUntilHittable(app: app, element: claudeHaikuRow)
+        XCTAssertFalse(claudeHaikuRow.isEnabled)
+        XCTAssertTrue(claudeHaikuRow.label.contains("Claude を呼ぶ client ID (App Attest) がまだ無い"))
+        scrollUntilHittable(app: app, element: claudeOpusRow)
+        XCTAssertFalse(claudeOpusRow.isEnabled)
+        XCTAssertTrue(claudeOpusRow.label.contains("Claude を呼ぶ client ID (App Attest) がまだ無い"))
+        attachScreenshot(app: app, name: "quiz-generation-claude-without-client-id")
+
+        // OpenAI の欄が出ていることを確かめてから、Claude の欄が無いことを確かめる (欄の section が出る前に無いと判定しないため)
+        scrollUntilHittable(app: app, element: app.secureTextFields["developer_menu_api_key_field_openAI"])
+        XCTAssertFalse(app.secureTextFields["developer_menu_api_key_field_claudeHaiku"].exists)
+        XCTAssertFalse(app.secureTextFields["developer_menu_api_key_field_claudeOpus"].exists)
+        XCTAssertFalse(app.secureTextFields["developer_menu_api_key_field_anthropic"].exists)
+        attachScreenshot(app: app, name: "quiz-generation-api-key-fields-without-claude")
+    }
+
     /// 指示の文の候補は、選んでいない時は配るビルドの候補 (問いは answerableQuestion、判定は pointsBeforeVerdictWithParaphraseExamples) が選ばれていて、
     /// main の文 (original) を押すとそれが選ばれる。押した後は、ほかの UI テストに残さないため配るビルドの候補に戻す。
     @MainActor
