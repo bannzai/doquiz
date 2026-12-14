@@ -57,7 +57,7 @@ import Testing
                 quizGenerationModel: .privateCloudCompute,
                 isModelAvailable: false,
                 acceptsImages: true
-            ) == privateCloudComputeUnavailableReason(hasEntitlement: hasPrivateCloudComputeEntitlement())
+            ) == (hasPrivateCloudComputeEntitlement() ? "PCC が使えない" : "PCC を使う許可 (entitlement) がこのビルドに付いていない")
         )
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .openAI, isModelAvailable: false, acceptsImages: false)
@@ -81,6 +81,14 @@ import Testing
     @Test func pccが使えない理由はentitlementの有無で分ける() {
         #expect(privateCloudComputeUnavailableReason(hasEntitlement: false) == "PCC を使う許可 (entitlement) がこのビルドに付いていない")
         #expect(privateCloudComputeUnavailableReason(hasEntitlement: true) == "PCC が使えない")
+    }
+
+    /// PCC を使う entitlement がビルドに無い時は、端末で PCC が使えるかにかかわらず、PCC は使えないと返す。
+    @Test func pccはentitlementが無い時は使えない() {
+        // iOS では entitlement の有無を外から変えられないため、無い間 (今のビルド) だけを確かめる。付けた時は下のテストがファイルとの食い違いで落ちる
+        guard !hasPrivateCloudComputeEntitlement() else { return }
+        #expect(!quizGenerationModelState(quizGenerationModel: .privateCloudCompute, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
+        #expect(!quizGenerationModelState(quizGenerationModel: .privateCloudCompute, isOnDeviceModelAvailable: false, apiKey: nil).isModelAvailable)
     }
 
     /// アプリが PCC の entitlement を持つとする固定値は、アプリの署名に入れる `Doquiz/Doquiz.entitlements` の中身と同じ。
