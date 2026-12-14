@@ -29,6 +29,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
     case fillInTheBlankAnswerNotOneWord
     /// 穴埋めで、模範の答えが形容詞・動詞などの活用する言葉の形 (`isInflectedWord`)。
     case fillInTheBlankAnswerInflected
+    /// 穴埋めで、模範の答えが文の要点を表さない小さな言葉 (`isMinorWord`)。
+    case fillInTheBlankAnswerMinor
     /// 四択・要約の正誤・記述で、問いの文が回りくどい (`isVerboseQuestionText`)。
     case questionTextVerbose
     /// 四択・記述で、問いの文が問いの形 (`isQuestionSentence`) でない (本文の文をそのまま写した平叙文など)。
@@ -76,6 +78,8 @@ nonisolated enum QuestionRejectionReason: String, Codable, Equatable {
 ///   「妙な、凝った、ひねたもの」のような句を答えにした穴埋めを、読んだ agent が「1 語で入らない」としたため。半角の「,」は「1,000」のような数の答えがあるため見ない)
 /// - 穴埋めで、模範の答えが形容詞・動詞などの活用する言葉の形 (`fillInTheBlankAnswerInflected`。基準は `isInflectedWord`。「庭を眺めるのを＿＿とおもった」のように、
 ///   ほかの言葉を入れても文が成り立ち、答えが 1 つに決まらないため)
+/// - 穴埋めで、模範の答えが 1 文字・ひらがなだけ・数 (`fillInTheBlankAnswerMinor`。基準は `isMinorWord`。「他」「なかった」「三里」のように、
+///   文の要点でない言葉で、読んで分かったかを確かめられないため)
 /// - 四択・要約の正誤で、選択肢の中に模範の答えが無い (`modelAnswerNotInChoices`)
 /// - 四択で、選択肢が互いに違う `comprehensionChoiceCount` 個になっていない (`choicesNotDistinct`。同じ選択肢が 2 つあると、四択として成り立たないため)
 /// - 四択で、正解の選択肢だけが目立って長い (`correctChoiceStandsOut`。基準は `isCorrectChoiceStandingOut`。本文を読まずに長い選択肢を選べば当たるため)
@@ -165,6 +169,9 @@ func questionRejectionReason(
         guard !isInflectedWord(text: question.modelAnswer) else {
             return .fillInTheBlankAnswerInflected
         }
+        guard !isMinorWord(text: question.modelAnswer) else {
+            return .fillInTheBlankAnswerMinor
+        }
         return isModelAnswerInQuestionText(questionText: question.text, modelAnswer: question.modelAnswer) ? .modelAnswerInQuestionText : nil
     case .written:
         guard !isCopiedFromReadingText(text: question.modelAnswer, readingTexts: [currentReadingText, previousReadingText], characterCount: copiedModelAnswerCharacterCount) else {
@@ -181,6 +188,17 @@ func questionRejectionReason(
 /// 「匂い」「戦い」のような名詞も当たって捨てる。漢字を含まない言葉 (「てまえどり」など) は、名詞との区別が付かないため当てない。
 func isInflectedWord(text: String) -> Bool {
     text.wholeMatch(of: /\s*.*\p{Script=Han}.*[いなうくぐすつぬぶむる]\s*/) != nil
+}
+
+/// `text` (前後の空白と改行を除く) が、1 文字・ひらがなだけの言葉・算用数字を含む言葉・漢数字 (後ろに単位の字が 1 つ付くものを含む) のどれかかを返す
+/// (「他」「ひっくり」「3,500」「三里」など、文の要点を表さない小さな言葉)。
+///
+/// この形にした理由: 2026-12-13 と 2026-12-14 の品質チェック (issue https://github.com/bannzai/doquiz/issues/186 ) で、活用する言葉を除いた穴埋め 282 問のうち、
+/// この形の言葉を答えにした 48 問では 37 問を、ほかの 234 問では 110 問を、読んだ agent が悪い問いとしたため。数は、モデルに空欄にしないよう頼んでも空欄にすることがある (`makeQuestionKindRequest` の穴埋め)。
+/// 単位の字は、長さ・時間・金額・個数に使うものを並べた。「貝」「夏」のような 1 文字の名詞と「3R」のような名前も当たって捨てる。
+/// 算用数字を `\d` でなく `\p{Nd}` で見るのは、Swift の `\d` が漢数字にも当たり、「十字架」「三人称」まで捨てるため (2026-12-14 に実測)。
+func isMinorWord(text: String) -> Bool {
+    text.wholeMatch(of: /\s*(?:.|[\p{Script=Hiragana}ー]+|.*\p{Nd}.*|[一二三四五六七八九十百千万億〇零拾壱弐参]+[年月日時分秒人円本件個回度割倍歳里]?)\s*/) != nil
 }
 
 /// 模範の答えを本文の写しとする、本文と同じ字の続きの長さ (空白と改行を除いた字の数)。

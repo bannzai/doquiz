@@ -1,0 +1,40 @@
+{"id": "q241", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "空欄が岩燕の羽音の擬音語で、本文の理解と関係が無く、ほかの擬音語でも文が成り立つ"}
+{"id": "q242", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "走り狂う理由を聞いているのに、正解の選択肢は問いの文の様子を繰り返すだけで理由になっておらず、ほかの選択肢も理由でない"}
+{"id": "q243", "verdict": "good", "categories": [], "note": ""}
+{"id": "q244", "verdict": "good", "categories": [], "note": ""}
+{"id": "q245", "verdict": "good", "categories": [], "note": ""}
+{"id": "q246", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が、本文の文から「30by30目標をはじめとする」を抜いただけで、ほぼそのまま写している"}
+{"id": "q247", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "空欄が雨の落ちる擬音語で、本文の理解と関係が無く、「ポタリポタリ」「ポツポツ」などでも文が成り立つ"}
+{"id": "q248", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は女子の問題が等閑にされているのを遺憾と述べるだけで、ユタの問題が「深刻」かどうかは本文から決められない"}
+{"id": "q249", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "夫が笑ったのは妻の「でえじにしてくんな」という冗談のためで、正解とされた選択肢は笑った後の別の場面の文であり、選択肢に正しい理由が無い"}
+{"id": "q250", "verdict": "good", "categories": [], "note": ""}
+{"id": "q251", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "涼しい場所を選んだ理由を聞いて「涼しいから」と答えさせており、問いの文に答えが書いてある"}
+{"id": "q252", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の理由は、買う時にはいつもそばの派手な花に引きつけられて他の花を買っていたことで、模範の答えは球根を見た後の想像の話になっている"}
+{"id": "q253", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "合致している理由を聞いているのに、模範の答えは合致しているという結論を繰り返すだけで、本文にも理由が書かれていない"}
+{"id": "q254", "verdict": "good", "categories": [], "note": ""}
+{"id": "q255", "verdict": "good", "categories": [], "note": ""}
+{"id": "q256", "verdict": "bad", "categories": ["trivialDetail"], "note": "モデル地域の採択件数という数値だけを聞いていて、本文の理解を確かめない"}
+{"id": "q257", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "弟子になりたい理由を聞いているのに、正解の選択肢は「弟子になりましょう」という発言そのもので、理由になる選択肢が無い"}
+{"id": "q258", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は同じ人物を「男」「旅の男」とも書いており、「旅客」のほかに「男」「旅人」でも同じく本文に合う"}
+{"id": "q259", "verdict": "good", "categories": [], "note": ""}
+{"id": "q260", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "急務である理由は渡した本文に無く、模範の答えも「急務の課題であるからだ」と問いの文を繰り返すだけになっている"}
+{"id": "q261", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文に北の山は「何だか自分より高いような気がする」とあり、「高く見える山が立ちはだかっている。」も本文に合う"}
+{"id": "q262", "verdict": "good", "categories": [], "note": ""}
+{"id": "q263", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「両種」が何を指すかが問いの文に無く、「何を重視する？」も国民の理解か終生飼養かのどれを答えればよいかが決まらない"}
+{"id": "q264", "verdict": "good", "categories": [], "note": ""}
+{"id": "q265", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "誰が山女魚を釣ったのかを聞いて「釣り人」と答えさせており、本文を読まなくても答えが決まる"}
+{"id": "q266", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "谷川がどこから来ているかを聞いているのに、選択肢はどれも流れの様子で、本文の答え (日浦坂の上のほど落ちという池) が無い"}
+{"id": "q267", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "4 つの選択肢がどれも「増加している」という同じ意味で、どれも本文に合う"}
+{"id": "q268", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "なぜ話さないのかを聞いているのに、正解の選択肢は問いの文の前提の繰り返しで、ほかの選択肢は疑問文になっており、本文にも理由が無い"}
+{"id": "q269", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "空欄が「なかった」という述語で、文の前後だけから埋められ、本文の理解を確かめない"}
+{"id": "q270", "verdict": "good", "categories": [], "note": ""}
+{"id": "q271", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「立派」のほかに「健全」「良好」などの語も同じく本文の趣旨に合い、答えが 1 つに決まらない"}
+{"id": "q272", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "並べられた語の 1 つを抜いただけで、本文の後ろに出る「風土」や「山水」でも文が成り立ち、答えが 1 つに決まらない"}
+{"id": "q273", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は知性を「技術的」「媒介的」「自由なもの」とも述べており、「知性は＿＿である。」だけでは答えが「自律的」に決まらない"}
+{"id": "q274", "verdict": "good", "categories": [], "note": ""}
+{"id": "q275", "verdict": "good", "categories": [], "note": ""}
+{"id": "q276", "verdict": "good", "categories": [], "note": ""}
+{"id": "q277", "verdict": "good", "categories": [], "note": ""}
+{"id": "q278", "verdict": "bad", "categories": ["trivialDetail"], "note": "養育費の金額の数値だけを聞いていて、本文の理解を確かめない"}
+{"id": "q279", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は騎士を「彼」と書いており、「一人の男が馬から落ちて散らし髪になった。」も本文に合う"}
+{"id": "q280", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "「理科は発展するものではない。」と「理科は決して発達するものでない。」が同じ意味でどちらも本文に合い、「この精神」が何を指すかも問いの文に無い"}

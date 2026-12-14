@@ -1,0 +1,40 @@
+{"id": "q001", "verdict": "good", "categories": [], "note": ""}
+{"id": "q002", "verdict": "good", "categories": [], "note": ""}
+{"id": "q003", "verdict": "good", "categories": [], "note": ""}
+{"id": "q004", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "日本の話が出るのは御茶の席で、プロフェッサーが実験を続けながら話す場面は本文に無いのに「正しい」としている"}
+{"id": "q005", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "目標と2023年度時点の削減実績の2つを聞いているのに、正解の選択肢は目標だけで、実績 (27.1％削減) に答える選択肢が無い"}
+{"id": "q006", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文では誰を好むかをたずねた後にその人の指を風呂敷に加えるのに、尋ねる前に加えるとした文を「正しい」としている"}
+{"id": "q007", "verdict": "good", "categories": [], "note": ""}
+{"id": "q008", "verdict": "good", "categories": [], "note": ""}
+{"id": "q009", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では楊姓の者は妖物の子孫で、母が死ぬのは帰された後に子を育てない時なのに、本文と違う文を「正しい」としている"}
+{"id": "q010", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に答えがそのまま書いてあり、「はい」と言い直すだけで答えられる"}
+{"id": "q011", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答え「交通の便がよくだからだ」は文が壊れていて、釣り人が大勢押しかけるという直接の理由が抜けている"}
+{"id": "q012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q013", "verdict": "good", "categories": [], "note": ""}
+{"id": "q014", "verdict": "good", "categories": [], "note": ""}
+{"id": "q015", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "女房は見た女について事情を説明しているだけで、嘘をついたとは本文に書かれていないのに「正しい」としている"}
+{"id": "q016", "verdict": "good", "categories": [], "note": ""}
+{"id": "q017", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "短いせりふの1語を抜いただけで、誰の何についての言葉かが分からず、空欄に入る語を決める手がかりが無い"}
+{"id": "q018", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "どの場面の老人かを示しておらず、景色を眺めて歩くことも石灯籠の傍に腰掛けることも本文に合う"}
+{"id": "q019", "verdict": "good", "categories": [], "note": ""}
+{"id": "q020", "verdict": "bad", "categories": ["trivialDetail", "answerableWithoutReading"], "note": "「何所」という語の1字を抜いただけで、本文の理解を確かめず、文の続きからも答えられる"}
+{"id": "q021", "verdict": "good", "categories": [], "note": ""}
+{"id": "q022", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「一人も」に続く語は「いない」と文法だけで決まり、本文を読まずに答えられる"}
+{"id": "q023", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "老人が子供に夢を心配させないようにしたとは本文に無く、文の意味も取りにくいのに「正しい」としている"}
+{"id": "q024", "verdict": "good", "categories": [], "note": ""}
+{"id": "q025", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "「誰が」と聞いているのに選択肢はどれも同じ「彼」の説明で、不平家も翻訳者も有名な人物も本文に合う"}
+{"id": "q026", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "山田に呼びかけて命じたのは殿下なのに、模範の答えが山田になっている"}
+{"id": "q027", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の50文字を超える文をほぼそのまま写している"}
+{"id": "q028", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その人」が指す先が問いの文に無く、誰のことかが分からない"}
+{"id": "q029", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文で良書が確実に売れるようになる理由は図書選定と業界の運動の統一で、「図書館法案の支援」がきっかけになるとは書かれていない"}
+{"id": "q030", "verdict": "good", "categories": [], "note": ""}
+{"id": "q031", "verdict": "good", "categories": [], "note": ""}
+{"id": "q032", "verdict": "good", "categories": [], "note": ""}
+{"id": "q033", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "「誰が」と聞いているのに選択肢が人物でなく本文の文の切れ端で、「殺されやした」を含む正解だけが問いに合うため読まずに選べる"}
+{"id": "q034", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "「好みはどこで決まるか」という問いに選択肢が噛み合わず、正解の選択肢も主語の「たいは」が欠けて意味が通らない"}
+{"id": "q035", "verdict": "good", "categories": [], "note": ""}
+{"id": "q036", "verdict": "good", "categories": [], "note": ""}
+{"id": "q037", "verdict": "good", "categories": [], "note": ""}
+{"id": "q038", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「どこで」と場所を聞いているのに、選択肢は「…からである」という理由の文で噛み合わない"}
+{"id": "q039", "verdict": "good", "categories": [], "note": ""}
+{"id": "q040", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "「男泣きに、泣いているのだ」を含む選択肢が2つあってどちらも本文に合い、「何が」という問いとも噛み合わない"}

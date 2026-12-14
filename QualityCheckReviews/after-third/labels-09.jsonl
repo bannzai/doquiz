@@ -1,0 +1,40 @@
+{"id": "q321", "verdict": "bad", "categories": ["copiedText"], "note": "本文冒頭の文の語句をほぼそのまま並べ替えただけで、「ための重要である」と文も壊れている"}
+{"id": "q322", "verdict": "good", "categories": [], "note": ""}
+{"id": "q323", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "理由を聞いているのに、模範の答えは本文の比喩の文を写しただけで、仲間を敵にまわすという理由になっていない"}
+{"id": "q324", "verdict": "good", "categories": [], "note": ""}
+{"id": "q325", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "いつのことを聞いているかが無く、「疲れを感じていた」も本文の加代の様子に合う"}
+{"id": "q326", "verdict": "good", "categories": [], "note": ""}
+{"id": "q327", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は世紀の数が欠けた「紀の初葉」で始まり、模範の答えの「紀の初葉」では時代が決まらない"}
+{"id": "q328", "verdict": "bad", "categories": ["trivialDetail"], "note": "学校が終わる時刻だけを聞いていて、本文の理解を確かめない"}
+{"id": "q329", "verdict": "bad", "categories": ["unclearQuestion"], "note": "女は手紙と金を届けるように頼んだのに、問いが「もらうように頼んだ」と取り違えている"}
+{"id": "q330", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "問いの文が分かりにくく、模範の答えは「孤立すること能わず」(単独では立っていられない) を「孤立することなく」と取り違えている"}
+{"id": "q331", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "「常吉に限って」は言いかけの発言で、限って話すという事実が本文に無く、模範の答えも理由になっていない"}
+{"id": "q332", "verdict": "good", "categories": [], "note": ""}
+{"id": "q333", "verdict": "good", "categories": [], "note": ""}
+{"id": "q334", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "薬の分量の「一服」を聞くだけで理解を確かめず、空欄にはほかの語も入る"}
+{"id": "q335", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "商売の成功は数算の力と時流によるもので、障りがなかったことは江戸へ出る時の心強さとして書かれているだけなので「正しい」は誤り"}
+{"id": "q336", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文の弘道館は旧式な朱子学を教えており、教えないという問いの前提と模範の答えが本文に反する"}
+{"id": "q337", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "正解の選択肢が問いの文の言い直しで理由になっておらず、ほかの選択肢も文がつながっていない"}
+{"id": "q338", "verdict": "good", "categories": [], "note": ""}
+{"id": "q339", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には直前の文にある「火事」も同じく入り、前後の「火の見当」「火の粉」からも推測できる"}
+{"id": "q340", "verdict": "good", "categories": [], "note": ""}
+{"id": "q341", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は主体の概念が主観の概念と区別されると述べていて、主体が行動を通じて形作られるとは述べていない"}
+{"id": "q342", "verdict": "good", "categories": [], "note": ""}
+{"id": "q343", "verdict": "good", "categories": [], "note": ""}
+{"id": "q344", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "借金は会社の人々から借りたもので、会社から知らされていたという記述は本文に無く「正しい」は誤り"}
+{"id": "q345", "verdict": "good", "categories": [], "note": ""}
+{"id": "q346", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "「誰が」と聞いているのに選択肢が人でなく文で、死骸を見付けたと書いてある選択肢が 1 つだけなので読まずに選べる"}
+{"id": "q347", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "女の里として名高い理由は本文にはっきり書かれておらず、模範の答えは問いの言い直しになっている"}
+{"id": "q348", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は自然と共生する暮らしをかつてのこととし、今は失われたと述べているので、現在形の文を「正しい」とするのは合わない"}
+{"id": "q349", "verdict": "good", "categories": [], "note": ""}
+{"id": "q350", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「限り」「際限」なども同じく入り、飾りの言い回しの 1 語を思い出させるだけで理解を確かめない"}
+{"id": "q351", "verdict": "bad", "categories": ["wrongModelAnswer", "multipleCorrectAnswers"], "note": "一夜を過ごす場所は今日の労働者の例でエタのことではなく、広告塔の中や停車場の待合も同じく並んで書かれている"}
+{"id": "q352", "verdict": "good", "categories": [], "note": ""}
+{"id": "q353", "verdict": "good", "categories": [], "note": ""}
+{"id": "q354", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "豪雨で記録的な大雨が降り被害が出たという文で、読まなくても「正しい」と分かる"}
+{"id": "q355", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "「期待されています」という決まった言い回しで読まずに埋められ、何が役割を担うのかも問いに無い"}
+{"id": "q356", "verdict": "bad", "categories": ["unclearQuestion", "copiedText"], "note": "誰が議論したのかが無く、本文の語句をほぼそのまま抜き出しただけで要点を確かめていない"}
+{"id": "q357", "verdict": "good", "categories": [], "note": ""}
+{"id": "q358", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "正解だけが否定の文で、ほかの 3 つは同じ意味の肯定なので読まずに選べる"}
+{"id": "q359", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の文の一部を「などという」まで写しただけで、誰の目標かも期限も無く台数の細部を聞いている"}
+{"id": "q360", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "一般論の文で、本文を読まなくても「正しい」と分かる"}

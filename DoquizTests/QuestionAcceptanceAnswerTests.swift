@@ -196,15 +196,15 @@ import Testing
         )
         #expect(
             rejectionReason(
-                question: makeQuestion(kind: .fillInTheBlank, text: "妙な、凝った、＿＿が好きだ。", modelAnswer: "ひねたもの", evidenceQuote: "妙な、凝った、ひねたものが好きだ。"),
-                currentReadingText: "妙な、凝った、ひねたものが好きだ。"
+                question: makeQuestion(kind: .fillInTheBlank, text: "妙な、凝った、＿＿が好きだ。", modelAnswer: "骨董品", evidenceQuote: "妙な、凝った、骨董品が好きだ。"),
+                currentReadingText: "妙な、凝った、骨董品が好きだ。"
             ) == nil
         )
         #expect(
             rejectionReason(
                 question: makeQuestion(kind: .fillInTheBlank, text: "＿＿冊を読んだ。", modelAnswer: "1,000", evidenceQuote: "1,000冊を読んだ。"),
                 currentReadingText: "1,000冊を読んだ。"
-            ) == nil
+            ) == .fillInTheBlankAnswerMinor
         )
     }
 
@@ -219,9 +219,20 @@ import Testing
         )
     }
 
-    /// 穴埋めの模範の答えが、ほかの仮名で終わる言葉・漢字で終わる名詞・漢字を含まない言葉・数・英字なら残す (上の検査の反対側)。
-    @Test(arguments: ["不仕合わせ", "助けた", "踊り", "爬虫類", "てまえどり", "ひっくり", "きれいな", "カメラ", "1.5℃", "Daniel"])
-    func 穴埋めの模範の答えが活用する言葉の形でなければ残す(modelAnswer: String) {
+    /// 穴埋めの模範の答えが 1 文字・ひらがなだけ・算用数字を含む言葉・漢数字 (単位の字が 1 つ付くものを含む) なら捨てる。言葉は品質チェックで端末内のモデルが答えにしたものと、全角の数字。
+    @Test(arguments: ["他", "鬼", "ひっくり", "てまえどり", "なかった", "3,500", "1.5℃", "Scope1", "５０", "二十五", "五拾", "三里", " 所　"])
+    func 穴埋めの模範の答えが小さな言葉なら捨てる(modelAnswer: String) {
+        #expect(
+            rejectionReason(
+                question: makeQuestion(kind: .fillInTheBlank, text: "それを＿＿と思う。", modelAnswer: modelAnswer, evidenceQuote: "それを\(modelAnswer)と思う。"),
+                currentReadingText: "それを\(modelAnswer)と思う。"
+            ) == .fillInTheBlankAnswerMinor
+        )
+    }
+
+    /// 穴埋めの模範の答えが、ほかの仮名で終わる言葉・漢字で終わる名詞・カタカナ・英字なら残す (上の検査と下の検査の反対側)。
+    @Test(arguments: ["不仕合わせ", "助けた", "踊り", "爬虫類", "十字架", "三人称", "間の山節", "カメラ", "Daniel"])
+    func 穴埋めの模範の答えが活用する言葉でも小さな言葉でもなければ残す(modelAnswer: String) {
         #expect(
             rejectionReason(
                 question: makeQuestion(kind: .fillInTheBlank, text: "それを＿＿と思う。", modelAnswer: modelAnswer, evidenceQuote: "それを\(modelAnswer)と思う。"),

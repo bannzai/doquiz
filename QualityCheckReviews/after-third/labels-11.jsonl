@@ -1,0 +1,15 @@
+{"id": "q401", "verdict": "good", "categories": [], "note": ""}
+{"id": "q402", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が、本文の「愛する者の別離は胎盤が子宮から離れるように…与えるものである。」の約 40 文字の文をそのまま写している"}
+{"id": "q403", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が、本文の「試験を終えると飛んで宿に帰り、急いで荷物を整えてはあたふたと駅へ向った」をほぼそのまま写していて、要点をつかめたかを確かめていない"}
+{"id": "q404", "verdict": "good", "categories": [], "note": ""}
+{"id": "q405", "verdict": "good", "categories": [], "note": ""}
+{"id": "q406", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は取組を全国で実施していく予定と、交付金で重点対策の加速化を支援していることを述べるだけで、取組が支援につながっているとは書いておらず、「意工夫」という欠けた語も残っていて文の意味が取れない"}
+{"id": "q407", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文は日本の学者が古神道や家族制度を説くことと、琉球人の信仰生活を見れば思い当たることが多いことを述べているのに、学者が琉球人について説くと変えた上に同じ語を繰り返していて、何の正誤を聞いているか分からない"}
+{"id": "q408", "verdict": "good", "categories": [], "note": ""}
+{"id": "q409", "verdict": "good", "categories": [], "note": ""}
+{"id": "q410", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "「どこに」と聞いているのに、正解のほかの選択肢は場所を答えていない本文の文の写しで、本文を読まなくても正解が選べる"}
+{"id": "q411", "verdict": "good", "categories": [], "note": ""}
+{"id": "q412", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText", "unclearQuestion"], "note": "理由を聞いているのに模範の答えは問いの文の言い直しで理由になっておらず、本文にも理由が書かれていない上に、「こうした考え方」の指す先も問いの文から分からない"}
+{"id": "q413", "verdict": "good", "categories": [], "note": ""}
+{"id": "q414", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "「その男」が誰を指すかが問いの文に無く、聞いているのも上衣と靴下の色という理解と関係の薄い細部である"}
+{"id": "q415", "verdict": "good", "categories": [], "note": ""}

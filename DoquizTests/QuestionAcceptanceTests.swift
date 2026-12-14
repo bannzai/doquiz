@@ -61,7 +61,7 @@ import Testing
         )
         #expect(
             rejectionReason(
-                question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"),
+                question: makeFillInTheBlankQuestion(text: "＿＿は猫である", modelAnswer: "吾輩"),
                 selectedQuestionKinds: [.fillInTheBlank]
             ) == nil
         )
@@ -420,10 +420,10 @@ import Testing
 
     /// 空欄が 1 つで、埋め戻した文が本文にあれば残る。空欄の長さ・半角の「_」・両端の「」・空白・改行・前の本文の文でも残る (空欄の数と埋め戻しの境界)。
     @Test(arguments: [
-        ("吾輩は＿＿である", "猫"),
-        ("吾輩は＿＿＿＿である。", "猫"),
-        ("吾輩は___である", "猫"),
-        ("「吾輩は＿＿である。」", "猫"),
+        ("＿＿は猫である", "吾輩"),
+        ("＿＿＿＿は猫である。", "吾輩"),
+        ("___は猫である", "吾輩"),
+        ("「＿＿は猫である。」", "吾輩"),
         ("＿＿は まだ無い。", "名前"),
         ("どこで生れたか頓と＿＿がつかぬ。", "見当"),
     ])
@@ -465,9 +465,9 @@ import Testing
     @Test func 本文の半角の下線1字は空欄と数えない() {
         #expect(
             questionRejectionReason(
-                question: makeFillInTheBlankQuestion(text: "変数名は snake_case の＿＿で書く", modelAnswer: "形"),
+                question: makeFillInTheBlankQuestion(text: "変数名は snake_case の＿＿で書く", modelAnswer: "形式"),
                 selectedQuestionKinds: [.fillInTheBlank],
-                currentReadingText: "吾輩は猫である。変数名は snake_case の形で書く",
+                currentReadingText: "吾輩は猫である。変数名は snake_case の形式で書く",
                 previousReadingText: ""
             ) == nil
         )
@@ -485,7 +485,7 @@ import Testing
             kind: kind,
             text: text,
             choices: kind == .comprehension ? ["猫", "犬", "人", "鳥"] : kind == .summaryTrueFalse ? summaryTrueFalseChoices : [],
-            modelAnswer: kind == .comprehension ? "猫" : kind == .summaryTrueFalse ? "正しい" : kind == .fillInTheBlank ? "猫" : "猫",
+            modelAnswer: kind == .comprehension ? "猫" : kind == .summaryTrueFalse ? "正しい" : kind == .fillInTheBlank ? "吾輩" : "猫",
             evidenceQuote: "吾輩は猫である。",
             readingSession: nil
         )
@@ -514,10 +514,10 @@ import Testing
     /// 穴埋めは本文の 1 文を写す形のため、長い文でも回りくどいとしない (空欄が 1 つなら通る)。
     @Test func 穴埋めは長い文でも通る() {
         let repeatedText = String(repeating: "名前はまだ無い。", count: 12)
-        #expect(isVerboseQuestionText(text: "吾輩は＿＿である。" + repeatedText))
+        #expect(isVerboseQuestionText(text: "＿＿は猫である。" + repeatedText))
         #expect(
             questionRejectionReason(
-                question: makeQuestion(kind: .fillInTheBlank, text: "吾輩は＿＿である。" + repeatedText),
+                question: makeQuestion(kind: .fillInTheBlank, text: "＿＿は猫である。" + repeatedText),
                 selectedQuestionKinds: [.fillInTheBlank],
                 currentReadingText: "吾輩は猫である。" + repeatedText,
                 previousReadingText: previousReadingText
@@ -637,7 +637,7 @@ import Testing
             #expect(rejectionReason(question: makeQuestion(kind: kind, text: "罪人は何を登ったか。"), selectedQuestionKinds: [kind]) == nil)
         }
         #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "罪人は蜘蛛の糸を登った。"), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
-        #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+        #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "＿＿は猫である", modelAnswer: "吾輩"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
     }
 
     /// 穴埋めでない問いの文に空欄「＿＿」があれば捨て、穴埋めの空欄は捨てない (品質チェックで端末内のモデルが返した問いの文で確かめる)。
@@ -646,7 +646,7 @@ import Testing
             #expect(rejectionReason(question: makeQuestion(kind: kind, text: "なぜ大森教授は私に、＿＿について失礼な事を云ったのか。"), selectedQuestionKinds: [kind]) == .questionTextHasBlankOutsideFillInTheBlank)
         }
         #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "頭のいい学者は＿＿という理由で仕事をやめることが多い。"), selectedQuestionKinds: [.summaryTrueFalse]) == .questionTextHasBlankOutsideFillInTheBlank)
-        #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "吾輩は＿＿である", modelAnswer: "猫"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+        #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "＿＿は猫である", modelAnswer: "吾輩"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
     }
 
     /// 穴埋めでない問いの文の半角の「__」は空欄と見なさない (プログラミングの本の識別子を含む問いを捨てないため。PR https://github.com/bannzai/doquiz/pull/184 のレビューで指摘された)。

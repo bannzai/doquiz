@@ -1,0 +1,40 @@
+{"id": "q161", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「主人のリボーに献ずる由を書き加えた」の選択肢も本文に合い、模範の答えとほぼ同じ内容で正解が 1 つに決まらない"}
+{"id": "q162", "verdict": "good", "categories": [], "note": ""}
+{"id": "q163", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「佐の市を除いて全員」と「佐の市以外の全員」が同じ意味で、正解が 2 つある"}
+{"id": "q164", "verdict": "good", "categories": [], "note": ""}
+{"id": "q165", "verdict": "bad", "categories": ["trivialDetail"], "note": "侵略的外来種の記録数という数値そのものを書かせていて、本文の理解を確かめていない"}
+{"id": "q166", "verdict": "good", "categories": [], "note": ""}
+{"id": "q167", "verdict": "good", "categories": [], "note": ""}
+{"id": "q168", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に答えがそのまま書いてあり、「荒らした」と返すだけで本文を読まずに答えられる"}
+{"id": "q169", "verdict": "bad", "categories": ["trivialDetail"], "note": "奈世が膝に置いていた物の名前だけを書かせていて、場面の理解と関係の無い細部を聞いている"}
+{"id": "q170", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は書が政治的無関心を装い、佐幕派・倒幕派が辞引として使ったと述べていて、両派の意見を反映しているとは書いていないのに「正しい」としている"}
+{"id": "q171", "verdict": "good", "categories": [], "note": ""}
+{"id": "q172", "verdict": "good", "categories": [], "note": ""}
+{"id": "q173", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は 8 つの国立公園が 2024 年に指定 90 周年を迎えたと述べていて、2024 年に指定されたのではないのに「正しい」としている"}
+{"id": "q174", "verdict": "bad", "categories": ["copiedText"], "note": "『世界史』を読んだ感想の 2 文をほぼそのまま写していて、しかも「却って」が「かつては」に変わり意味がずれている"}
+{"id": "q175", "verdict": "bad", "categories": ["trivialDetail"], "note": "会話の 1 行だけを出して飼犬の名前を書かせていて、敬語についての本文の理解を確かめていない"}
+{"id": "q176", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "模範の答えは定義を下すことの弊害を述べた文で、「定義はどうあるべきか」の答えになっていない"}
+{"id": "q177", "verdict": "good", "categories": [], "note": ""}
+{"id": "q178", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "同じ文の後ろに「脱炭素アドバイザー」とあって答えが見え、「助言」「支援」なども同じく入る"}
+{"id": "q179", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "「永遠なるべし」と「永劫なるべし」が同じ意味で正解が 2 つあり、「何と結びついているか」の問いに選択肢の形も合わない"}
+{"id": "q180", "verdict": "good", "categories": [], "note": ""}
+{"id": "q181", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文には学芸の才と幸福な家庭のことはあるが、友情を大切にしたとは書かれておらず、正誤を決められない"}
+{"id": "q182", "verdict": "bad", "categories": ["copiedText"], "note": "RE100 に参加する利点を述べた本文の長い 1 文を、数語を削っただけでほぼそのまま写している"}
+{"id": "q183", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "理由を聞いているのに模範の答えは悪智恵をつけて責めたという事実の引用で、理由は本文に書かれていない"}
+{"id": "q184", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「導入拡大は重要である」という一般論だけで、本文を読まなくても「正しい」と答えられ、重要な理由の理解も確かめていない"}
+{"id": "q185", "verdict": "good", "categories": [], "note": ""}
+{"id": "q186", "verdict": "good", "categories": [], "note": ""}
+{"id": "q187", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は仲の好い姉妹で、姉はお人好し、妹は気性者 (勝ち気) と述べていて、妹が気難しいという関係の説明は本文に合わないのに「正しい」としている"}
+{"id": "q188", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では公子が侍女に「湘妃を弾け」と言いつけていて、孔生が弾かせたことも公子から曲を聞いたことも無いのに「正しい」としている"}
+{"id": "q189", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では殿下が山田写真師に号令を懸けるよう命じ、山田の合図で一斉にシャッターが動いたので、号令を懸けた人が逆なのに「正しい」としている"}
+{"id": "q190", "verdict": "good", "categories": [], "note": ""}
+{"id": "q191", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「語源の語をもとを探る」と文が壊れていて、意義が飛躍して変わった語についてという条件も抜けているため何を聞いているか分からない"}
+{"id": "q192", "verdict": "good", "categories": [], "note": ""}
+{"id": "q193", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "男の着衣の在りかは本文に書かれておらず、模範の答えは足裏の爛れを着衣が見つからない理由にしていて筋が通らない"}
+{"id": "q194", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "二者択一の問いなのに模範の答えがどちらでもない本文の断片で、問いの文をそのまま繰り返した選択肢もあり噛み合わない"}
+{"id": "q195", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "ほかの選択肢は会話の別の台詞の断片で行き先の答えになっておらず、正解だけが目立って読まずに選べる"}
+{"id": "q196", "verdict": "bad", "categories": ["unclearQuestion", "answerableWithoutReading"], "note": "「道幅がカーブのところでは、どこが広がったか」と問いの文に答えが入っていて、何を答えればよいか分からない"}
+{"id": "q197", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "直前の台詞に「わたくしの思い出ばなし」とあり、空欄に「思い出」を入れても本文に合う"}
+{"id": "q198", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "有名な俳句の言い回しを崩して写しただけの文で、本文を読まずに答えられ、「のたりとしてある」と文も壊れている"}
+{"id": "q199", "verdict": "good", "categories": [], "note": ""}
+{"id": "q200", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「なぜその名物なのかを知らないのか」と文が壊れていて本文に無い前提を置き、模範の答えも間の山節と伊勢音頭を取り違えている"}

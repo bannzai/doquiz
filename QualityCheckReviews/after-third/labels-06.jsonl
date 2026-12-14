@@ -1,0 +1,40 @@
+{"id": "q201", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は「印度洋を何回か往復する」なので正解はインド洋の選択肢だが、模範の答えがヨーロッパの海になっている"}
+{"id": "q202", "verdict": "bad", "categories": ["unclearQuestion"], "note": "喜三郎がいつ・何に対してどう感じたかが問いの文に無く、どの場面を答えればよいか決まらない"}
+{"id": "q203", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "女は話すのが苦しいが少しなら話してもよいと言っただけで、話したいとは言っていないのに「正しい」になっている"}
+{"id": "q204", "verdict": "good", "categories": [], "note": ""}
+{"id": "q205", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "直輝が妻に何かを教えている記述は本文に無く、稽古ごとを勧めたのは姑のかな女なのに「正しい」になっている"}
+{"id": "q206", "verdict": "good", "categories": [], "note": ""}
+{"id": "q207", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "三本のうち他の一本と書いてあるので引き算で二と分かり、聞いているのも竹の本数という細部である"}
+{"id": "q208", "verdict": "good", "categories": [], "note": ""}
+{"id": "q209", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「道草を食う」という慣用句の知識だけで空欄が埋まる"}
+{"id": "q210", "verdict": "good", "categories": [], "note": ""}
+{"id": "q211", "verdict": "good", "categories": [], "note": ""}
+{"id": "q212", "verdict": "good", "categories": [], "note": ""}
+{"id": "q213", "verdict": "good", "categories": [], "note": ""}
+{"id": "q214", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その」の指す先が問いの文に無く、誰の何についての文か分からないまま空欄の語を求めている"}
+{"id": "q215", "verdict": "good", "categories": [], "note": ""}
+{"id": "q216", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「論文が教室から出る仕事の数」の特徴という問いの文が壊れており、模範の答えも数が多いことではなく論文の送り先を答えている"}
+{"id": "q217", "verdict": "good", "categories": [], "note": ""}
+{"id": "q218", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "西へ行くと言い出したのは孔生自身で、公子の提案に従って帰ったのは故郷なのに「正しい」になっている"}
+{"id": "q219", "verdict": "good", "categories": [], "note": ""}
+{"id": "q220", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "契機が何かを聞いているのに正解の選択肢は「契機はただこれに在った」で、「これ」の中身が無く問いの答えになっていない"}
+{"id": "q221", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "理由を聞いているのに模範の答えは保証が無いことを言い直すだけで、理由は本文にも明記されていない"}
+{"id": "q222", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は楽しいことは大冒険をともないおっかないものだと述べており、「難しいものではない」とは書かれていないのに「正しい」になっている"}
+{"id": "q223", "verdict": "good", "categories": [], "note": ""}
+{"id": "q224", "verdict": "good", "categories": [], "note": ""}
+{"id": "q225", "verdict": "good", "categories": [], "note": ""}
+{"id": "q226", "verdict": "bad", "categories": ["unclearQuestion"], "note": "観察によって生活状態が「どうなるか」と変化を聞く文になっていて、「了解できる」と答えればよいことが分からない"}
+{"id": "q227", "verdict": "good", "categories": [], "note": ""}
+{"id": "q228", "verdict": "good", "categories": [], "note": ""}
+{"id": "q229", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「関係をどこから考えるのか」が何を聞いているか決まらず、模範の答えの「声の主から関係を考える」も意味が通らない"}
+{"id": "q230", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "気候変動が地球環境に影響することは一般の知識だけで正しいと答えられる"}
+{"id": "q231", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に答えがそのまま書いてあり、模範の答えは問いを言い切りにしただけである"}
+{"id": "q232", "verdict": "good", "categories": [], "note": ""}
+{"id": "q233", "verdict": "good", "categories": [], "note": ""}
+{"id": "q234", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "警部は「男で泣くのはめずらしいね」とも述べて気にしており、模範の答えのほかにこの選択肢も理由として本文に合う"}
+{"id": "q235", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "効果を述べている選択肢が正解の 1 つだけで、ほかは団体の活動の記述なので読まなくても選べる"}
+{"id": "q236", "verdict": "good", "categories": [], "note": ""}
+{"id": "q237", "verdict": "good", "categories": [], "note": ""}
+{"id": "q238", "verdict": "good", "categories": [], "note": ""}
+{"id": "q239", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "老人は紙で登山のさまなどを生きているように形作っただけで、実際のように使う工夫をしたとは書かれていないのに「正しい」になっている"}
+{"id": "q240", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「鬼が棲むか蛇が棲むか」という決まった対の言い回しで、直後の「蛇が棲むか」から本文を読まずに空欄が埋まる"}

@@ -1,0 +1,40 @@
+{"id": "q081", "verdict": "good", "categories": [], "note": ""}
+{"id": "q082", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "事情を聞かないうちは退院させられないという話を「退院を許可する理由」と書いていて、文の意味が通らず本文とも合わない"}
+{"id": "q083", "verdict": "bad", "categories": ["trivialDetail"], "note": "生まれた子の名前だけを聞いていて、本文の理解を確かめない"}
+{"id": "q084", "verdict": "good", "categories": [], "note": ""}
+{"id": "q085", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "模範の答え「結核の病竈」が 1 語でなく、「結核」「病竈」「患部」なども同じく入る"}
+{"id": "q086", "verdict": "good", "categories": [], "note": ""}
+{"id": "q087", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "せりふの中の「千里」という言い回しを覚えているかだけを聞いていて、「諸国」なども入る"}
+{"id": "q088", "verdict": "bad", "categories": ["unclearQuestion", "answerableWithoutReading"], "note": "問いの文の「活力を消耗して」が正解の選択肢とほぼ同じ言葉で、本来の答えの「道楽」が選択肢に無い"}
+{"id": "q089", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文に「人間は社会から作られ」ともあり、「社会」も同じく入る"}
+{"id": "q090", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "五年間集めたのは妖怪の事実で狐狗狸の事例ではなく、狐狗狸を妖怪の一種とするのも著者でなく中等以上の人々の見方なので、「正しい」は誤り"}
+{"id": "q091", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "「なぜ歴史があるのか」に「歴史があって新しい訓を加えなかった」と答えていて、理由になっていない"}
+{"id": "q092", "verdict": "good", "categories": [], "note": ""}
+{"id": "q093", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "国連の条約や SDGs に沿った行動ができるようにする枠組みは SBTs for Nature で、TNFD の説明ではないので、「正しい」は誤り"}
+{"id": "q094", "verdict": "good", "categories": [], "note": ""}
+{"id": "q095", "verdict": "good", "categories": [], "note": ""}
+{"id": "q096", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文は男が離さないことと女が帰らないことを並べているだけで、女が帰らないことを男が離さない理由とは書いていない"}
+{"id": "q097", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "物忘れの理由は本文に無く、模範の答えも理由でなく物忘れの後の対処を書いている"}
+{"id": "q098", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は宴会の今夜だけは裸にならずくつろぐよう勧める挨拶で、舞台で裸になるのを避ける方が良いとは書いていない"}
+{"id": "q099", "verdict": "good", "categories": [], "note": ""}
+{"id": "q100", "verdict": "bad", "categories": ["trivialDetail"], "note": "死顔の表情の場面で、ともした物が線香だったかという細部だけを聞いていて、問いの文の「それ」の指す先も無い"}
+{"id": "q101", "verdict": "bad", "categories": ["trivialDetail"], "note": "夢の話の前置きにある勤め始めの年だけを聞いていて、本文の理解を確かめない"}
+{"id": "q102", "verdict": "good", "categories": [], "note": ""}
+{"id": "q103", "verdict": "bad", "categories": ["trivialDetail"], "note": "割合の数値が 18％・22％・25％・30％のどれかだけを聞いていて、本文の理解を確かめない"}
+{"id": "q104", "verdict": "good", "categories": [], "note": ""}
+{"id": "q105", "verdict": "good", "categories": [], "note": ""}
+{"id": "q106", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では、あらかじめ決めた問いに足があがるか盆が回るかで答えを知るのに、模範の答えは足の動きの「方向を判断する」としている"}
+{"id": "q107", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「なぜ固有である必要があるのか」に、固有でありながら離れ得るという別の条件を答えていて、理由になっていない"}
+{"id": "q108", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「時期はいつか」と聞いているのに、選択肢はどれも場所や機関の名前で噛み合わない"}
+{"id": "q109", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "環境への配慮と地域との対話が重要という一般論で、本文を読まなくても「正しい」と分かる"}
+{"id": "q110", "verdict": "bad", "categories": ["answerFormMismatch", "trivialDetail"], "note": "「ひっくりかえして」という 1 つの語の途中を空欄にしていて、言葉の続きを当てるだけになっている"}
+{"id": "q111", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の理由は、家に帰るのが苦痛でなくなるまで外にいるためなのに、模範の答えは夜の世界に襲われたという別の文を写していて、理由の問いに答えていない"}
+{"id": "q112", "verdict": "bad", "categories": ["trivialDetail"], "note": "情景の比喩の 1 文の言い回しを聞いているだけで、本文の理解を確かめない"}
+{"id": "q113", "verdict": "good", "categories": [], "note": ""}
+{"id": "q114", "verdict": "bad", "categories": ["other", "copiedText"], "note": "誤りの選択肢の 2 つが同じ文で、正解の選択肢は本文の文をそのまま写している"}
+{"id": "q115", "verdict": "good", "categories": [], "note": ""}
+{"id": "q116", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "どの場面の行動かが書かれておらず、「廊下を歩いていた」も本文に合う"}
+{"id": "q117", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "模範の答え「時代の優者」が 1 語でなく、「優者」「家長」なども入る"}
+{"id": "q118", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「役目」「任務」なども入り、冒頭の文の言い回しを覚えているかだけを聞いている"}
+{"id": "q119", "verdict": "good", "categories": [], "note": ""}
+{"id": "q120", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "殿下の言葉は本文にいくつもあり、どの場面の言葉を答えればよいかが決まらない"}

@@ -7,6 +7,6 @@
 | `before` | 直す前 (`readableQuestion`)。234 回の読書 |
 | `after-first` | 1 回目に直した後。183 回の読書。要約の正誤の割合が直す前より上がったため、この版の指示の文は配らない |
 | `summary-holdout` | 要約の正誤だけ。`before` と `after-first` で読まなかった問いを混ぜ、どちらの問いかを伏せて読んだ (`key.jsonl` の `questionPromptCandidate` が `readableQuestion` なら `before`、`answerableQuestion` なら `after-first`) |
-| `after` | 配る版 (`answerableQuestion`)。234 回の読書 |
-
-`after/rejected-by-added-check.jsonl` は、問いを作った後に足した検査 (`fillInTheBlankAnswerInflected`) が捨てる問い。
+| `after-second` | 2 回目に直した後 (`answerableQuestion`)。234 回の読書。穴埋めの割合が直す前より上がったため、活用する言葉を答えにした穴埋めを捨てる検査 (`fillInTheBlankAnswerInflected`) を足した。`rejected-by-added-check.jsonl` は、読んだ問いのうちこの検査が捨てる問い |
+| `after-third` | その検査を足した版。234 回の読書。穴埋めが 43 / 75 (57.33%) で直す前の 47 / 82 (57.32%) をわずかに上回ったため、1 文字・ひらがなだけ・数を答えにした穴埋めを捨てる検査 (`fillInTheBlankAnswerMinor`) を足した |
+| `after` | 配る版。その検査も足した版で 234 回の読書から作り直した |

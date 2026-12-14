@@ -1,0 +1,40 @@
+{"id": "q041", "verdict": "good", "categories": [], "note": ""}
+{"id": "q042", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "「どうやって育てたか」に答える形の選択肢が「土にうずめて水をかける」だけで、ほかは場所や理由の文のため、本文を読まずに選べる"}
+{"id": "q043", "verdict": "good", "categories": [], "note": ""}
+{"id": "q044", "verdict": "good", "categories": [], "note": ""}
+{"id": "q045", "verdict": "good", "categories": [], "note": ""}
+{"id": "q046", "verdict": "good", "categories": [], "note": ""}
+{"id": "q047", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "「習慣となったものは何か」に対して、正解の選択肢が「習慣となったと考えられるのは面白い。」で答えになっておらず、本文の答え (シェリングの同一) がどの選択肢にも無い"}
+{"id": "q048", "verdict": "good", "categories": [], "note": ""}
+{"id": "q049", "verdict": "good", "categories": [], "note": ""}
+{"id": "q050", "verdict": "good", "categories": [], "note": ""}
+{"id": "q051", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "お光は外へ出て小舟で麻生へ向かっており、前の本文でも母に呼ばれて客を舟で送っているので、「どこにも行かず家の中で過ごしていた」は誤りなのに模範の答えが「正しい」になっている"}
+{"id": "q052", "verdict": "good", "categories": [], "note": ""}
+{"id": "q053", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "鑿が頭に落ちて来た理由を聞いているのに、正解の選択肢が「鑿に打たれたという。」で理由になっておらず、ほかの選択肢にも理由が無い"}
+{"id": "q054", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "空欄に入る答えが「多分琉球を如何にして経営すべき乎という問題」という長い句で、1 語で書けない"}
+{"id": "q055", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "正解の 5.1％ だけが小数で、ほかは切りのよい数のため目立ち、細かい数値を覚えているかだけを聞いている"}
+{"id": "q056", "verdict": "good", "categories": [], "note": ""}
+{"id": "q057", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は政治が宜しきを得なければ衰微するという仮定の話で、食料の確保が重要になり決定的な状況を迎えたとは書いていないのに「正しい」としている"}
+{"id": "q058", "verdict": "good", "categories": [], "note": ""}
+{"id": "q059", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "絵馬に触れている選択肢が「猫の絵馬が沢山かかっていた。」だけで、ほかは問いと関係の無い文のため、本文を読まずに選べる"}
+{"id": "q060", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「誰が」と人を聞いているのに、選択肢がすべて小一郎のせりふを写した文で、人を答える選択肢が無い"}
+{"id": "q061", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「他の手跡」が何を指すか決まらず、本文では小包の手跡と似た字も違う字もあって断定できないとしているため「正しい」と決められない"}
+{"id": "q062", "verdict": "good", "categories": [], "note": ""}
+{"id": "q063", "verdict": "good", "categories": [], "note": ""}
+{"id": "q064", "verdict": "good", "categories": [], "note": ""}
+{"id": "q065", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "問いの文が本文の文と同じ内容なのに、模範の答えが「誤り」になっている"}
+{"id": "q066", "verdict": "good", "categories": [], "note": ""}
+{"id": "q067", "verdict": "good", "categories": [], "note": ""}
+{"id": "q068", "verdict": "good", "categories": [], "note": ""}
+{"id": "q069", "verdict": "good", "categories": [], "note": ""}
+{"id": "q070", "verdict": "good", "categories": [], "note": ""}
+{"id": "q071", "verdict": "good", "categories": [], "note": ""}
+{"id": "q072", "verdict": "good", "categories": [], "note": ""}
+{"id": "q073", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "何の収支の話で何を上回るのかが問いの文に無く「支出」などの語も入り、答えも「域外への支出」という句で 1 語に決まらない"}
+{"id": "q074", "verdict": "good", "categories": [], "note": ""}
+{"id": "q075", "verdict": "good", "categories": [], "note": ""}
+{"id": "q076", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では亀の子の卵を「あんまりたべ」たと答えているのに、模範の答えは「あまり食べなかったから」と逆で、尋ねた人も取り違えている"}
+{"id": "q077", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「誰が何をしているのか」と聞いているのに、模範の答えに「誰が」(治める側に立つ者) が無い"}
+{"id": "q078", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「市太郎は、父親が…考えていた」と主語と述語が噛み合わない壊れた文で、別の内容の文も並べていて、何の正誤を答えるのかが決まらない"}
+{"id": "q079", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "「全国でどのように実施するのか」に「全国津々浦々で実施していく」と問いを言い直しただけで、国の包括的な支援や取組の横展開という本文の答えが無い"}
+{"id": "q080", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「あの音」が何を指すか問いの文から分からず、模範の答えも「ブルンと音をたてた音」の言い直しで、音の正体 (鼠が上がって回る糸車) を答えていない"}

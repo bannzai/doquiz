@@ -194,13 +194,13 @@ struct QualityCheckCriteriaTests {
         }
     }
 
-    /// 穴埋めの模範の答えが「、」「，」で区切った句の時は形が合わないとし、区切りの無い 1 語と、数の桁の半角の「,」は通すことを確かめる (両側)。
+    /// 穴埋めの模範の答えが「、」「，」で区切った句の時は形が合わないとし、区切りの無い 1 語は通し、数の桁の半角の「,」は区切りとしないことを確かめる (両側)。
     @Test func 穴埋めの模範の答えが区切った句なら形が合わないとする() {
         for modelAnswer in ["妙な、凝った、ひねたもの", "生物多様性，自然資本"] {
             #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。", choices: [], modelAnswer: modelAnswer, readingText: "") == "穴埋めの模範の答えが 1 語でない", "\(modelAnswer)")
         }
-        for modelAnswer in ["生物多様性", "1,000"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。", choices: [], modelAnswer: modelAnswer, readingText: "") == nil, "\(modelAnswer)")
+        for (modelAnswer, problem): (String, String?) in [("生物多様性", nil), ("1,000", "穴埋めの模範の答えが 1 文字・ひらがなだけ・数 (文の要点でない)")] {
+            #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "人の仕事の＿＿はわかる。", choices: [], modelAnswer: modelAnswer, readingText: "") == problem, "\(modelAnswer)")
         }
     }
 

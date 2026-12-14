@@ -1,0 +1,40 @@
+{"id": "q361", "verdict": "good", "categories": [], "note": ""}
+{"id": "q362", "verdict": "good", "categories": [], "note": ""}
+{"id": "q363", "verdict": "good", "categories": [], "note": ""}
+{"id": "q364", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は国民が議会を傍聴するのを国民のつとめと述べているのに、主語を議員にしており「正しい」とは言えない"}
+{"id": "q365", "verdict": "good", "categories": [], "note": ""}
+{"id": "q366", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で否定されるのは矛盾に陥った知識や常識・科学であり、矛盾が否定されるとは書かれていない"}
+{"id": "q367", "verdict": "good", "categories": [], "note": ""}
+{"id": "q368", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "小石がつめてあると言ったのは松木自身で、言われたから掘り進めたという答えは本文と合わない"}
+{"id": "q369", "verdict": "good", "categories": [], "note": ""}
+{"id": "q370", "verdict": "good", "categories": [], "note": ""}
+{"id": "q371", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "内容が大まかすぎて、一般の知識だけで「正しい」と答えられる"}
+{"id": "q372", "verdict": "bad", "categories": ["trivialDetail"], "note": "低気圧の固有名を書かせるだけで、異常気象についての本文の理解を確かめていない"}
+{"id": "q373", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は頂上から谷をへだてて穂高が見えると述べており、谷を越えると見えるという文は合わない"}
+{"id": "q374", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "演説の前置きの言い回しの理由を聞いていて何を答えるか決まらず、模倣の二つの原因という答えも無関係である"}
+{"id": "q375", "verdict": "good", "categories": [], "note": ""}
+{"id": "q376", "verdict": "good", "categories": [], "note": ""}
+{"id": "q377", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "選択肢が問いの形の文で問いと噛み合わず、美しい景色や寂しい景色も本文に合う"}
+{"id": "q378", "verdict": "good", "categories": [], "note": ""}
+{"id": "q379", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "どの法律かを聞いているのに選択肢は成立の時期だけで、問いの文の年月から正解が分かる"}
+{"id": "q380", "verdict": "bad", "categories": ["unclearQuestion"], "note": "風俗が「興味深く感じる理由になる」という文が壊れていて、何の正誤を聞いているか分からない"}
+{"id": "q381", "verdict": "good", "categories": [], "note": ""}
+{"id": "q382", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は村落内の職業では過剰者を収容し切れず外に生活の途を求めたと述べており、職業で処理されるという文は合わない"}
+{"id": "q383", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「程好い道を歩いたに過ぎない」は部隊解放の時の私の行いの説明で、彼が金儲けの方法を教えた理由ではない"}
+{"id": "q384", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「重要なのかが説明されているのか」と問いの文が壊れており、重要さの理由は本文に無く、答えも理由になっていない"}
+{"id": "q385", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「必要」「重要」なども同じく入り、答えが 1 つに決まらない"}
+{"id": "q386", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は達ちゃんと隆ちゃんも同じ気持ちだろうと述べており、兵隊さんたちのほかの選択肢も当てはまる"}
+{"id": "q387", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "空欄の答え「甚しく乱れた」が 1 語でなく、問いの文も途中で切れている"}
+{"id": "q388", "verdict": "bad", "categories": ["trivialDetail"], "note": "会話文の逃げる先の地名を埋めさせるだけで、話の理解を確かめていない"}
+{"id": "q389", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "どこでと場所を聞いているのに、正解の選択肢は時刻で、ほかの選択肢も場所になっていない"}
+{"id": "q390", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "眼を放さない理由を聞いているのに答えが理由でなく、密林に姿を消したのは袴野ではなく男たちである"}
+{"id": "q391", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "伊那に出たのは白峰登山のためで、伐木事業が終わったことは着いた時の様子にすぎない"}
+{"id": "q392", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「グングン」の途中で切れた「グン」から始まり主語も無い文で、何が何化するのかが分からない"}
+{"id": "q393", "verdict": "bad", "categories": ["answerNotInText"], "note": "模範の答えが「本文にはその理由が書かれていない」で、本文から答えられない問いである"}
+{"id": "q394", "verdict": "good", "categories": [], "note": ""}
+{"id": "q395", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "「激湍が岩を咬む」を「激湍岩」という物と読み違えた問いで、正解の選択肢も見え方の答えとして噛み合わない"}
+{"id": "q396", "verdict": "good", "categories": [], "note": ""}
+{"id": "q397", "verdict": "good", "categories": [], "note": ""}
+{"id": "q398", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は解剖が叮嚀だったため鑑定に成功したと述べており、快感の要素が多すぎたためという因果は合わない"}
+{"id": "q399", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "ボートは買い込んだだけで別荘へ向かう途中で押えられており、ボートで出発したとは書かれていない"}
+{"id": "q400", "verdict": "bad", "categories": ["trivialDetail"], "note": "会話の中で誰を見たかという細部を聞くだけで、話の理解を確かめていない"}
