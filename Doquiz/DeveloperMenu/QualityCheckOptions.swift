@@ -12,7 +12,7 @@
         /// true の時は本物のモデルを使わず、偽のモデル (`PageQuotingQuizEngine`) で本文の文字列の入力だけを動かす (CI で使う)。
         var usesFakeModel = false
         /// 動かすモデル。既定は全部。PCC を最後にするのは、PCC が使えない環境で失敗しても、ほかのモデルの結果を先に報告に残すため。
-        var quizGenerationModels: [QuizGenerationModel] = [.onDevice, .openAI, .gemini, .privateCloudCompute]
+        var quizGenerationModels: [QuizGenerationModel] = [.onDevice, .openAI, .gemini, .claudeHaiku, .claudeOpus, .privateCloudCompute]
         /// 作った問いを採点するモデル (`gradeQuestion`)。偽のモデルの時は採点しない。
         ///
         /// 既定を OpenAI にしたのは、2026-12-02 の実測で、agent が読んで付けた良し悪しとの一致が最も多かったため

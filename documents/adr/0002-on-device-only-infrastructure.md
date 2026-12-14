@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [0003](0003-allow-private-cloud-compute.md)
 
 ## Context
 

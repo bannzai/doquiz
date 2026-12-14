@@ -12,7 +12,7 @@ struct QualityCheckOptionsTests {
         #expect(options.recordingsDirectoryURL == URL(filePath: "DoquizTests/SampleReadingRecordings"))
         #expect(options.outputDirectoryURL == URL(filePath: "tmp/quality-check"))
         #expect(!options.usesFakeModel)
-        #expect(options.quizGenerationModels == [.onDevice, .openAI, .gemini, .privateCloudCompute])
+        #expect(options.quizGenerationModels == [.onDevice, .openAI, .gemini, .claudeHaiku, .claudeOpus, .privateCloudCompute])
         #expect(options.graderModel == .openAI)
         #expect(options.commitHash == nil)
         #expect(options.questionKinds == [.comprehension, .summaryTrueFalse, .fillInTheBlank, .written])
@@ -166,6 +166,25 @@ struct QualityCheckOptionsTests {
             return
         }
         #expect(unavailableError.reason == "API キーが保存されていない")
+    }
+
+    /// Claude の 2 つのモデルは、OpenAI・Gemini の API キーがあっても、client ID の無い今のビルドでは client ID が無い理由で使えないことを確かめる
+    /// (品質チェックのアプリも Claude を App Attest だけで呼び、API キーを使わないため)。
+    @Test(arguments: [QuizGenerationModel.claudeHaiku, .claudeOpus])
+    func claudeはclientIDが無い間は使えない(quizGenerationModel: QuizGenerationModel) throws {
+        // client ID を足した時は、この端末で App Attest を使えるかで結果が変わるため、無い間だけを確かめる
+        guard claudeAppAttestClientID == nil else { return }
+        guard
+            case .failure(let unavailableError) = qualityCheckCombinations(
+                options: try qualityCheckOptions(arguments: ["--models", quizGenerationModel.rawValue]),
+                apiKeys: [.openAI: "openai-test", .gemini: "gemini-test"]
+            )[0]
+            .checkAvailabilityAndMakeQuizEngineMaker()
+        else {
+            Issue.record("client ID が無いのに使えることになった")
+            return
+        }
+        #expect(unavailableError.reason == "Claude を呼ぶ client ID (App Attest) がまだ無い")
     }
 
     /// 外部の LLM の API キーがある時は、本文の文字列の入力の組み合わせが使えることを確かめる (上のテストの反対側)。

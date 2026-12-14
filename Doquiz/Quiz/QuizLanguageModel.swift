@@ -1,11 +1,12 @@
+import DoquizClaude
 import Foundation
 import FoundationModels
 
 /// `quizGenerationModel` のモデルが今使えるかと、画像を受け付けると宣言しているかを返す。
 ///
 /// `isOnDeviceModelAvailable` は端末内のモデルが使えるか (呼び出し側が、開発者メニューの「端末内のモデルが使えるか」の偽の値を含めて決める)。
-/// `apiKey` は、OpenAI と Gemini を選んだ時に使う、保存してある API キー (保存していない時は nil)。
-/// OpenAI と Gemini は、キーを保存している時だけ使えることにする。
+/// `apiKey` は、OpenAI・Gemini を選んだ時に使う、保存してある API キー (保存していない時は nil)。
+/// OpenAI・Gemini は、キーを保存している時だけ使えることにする。Claude は API キーを持たず、App Attest で呼べる時だけ使えることにする (`claudeUnavailableReason`)。
 func quizGenerationModelState(
     quizGenerationModel: QuizGenerationModel,
     isOnDeviceModelAvailable: Bool,
@@ -20,19 +21,24 @@ func quizGenerationModelState(
         case .privateCloudCompute:
             return (
                 // PCC の型でない値は返らないが、返った時は使えないことにする (使えるか分からないモデルで生成を試さないため)
-                isModelAvailable: (languageModel as? PrivateCloudComputeLanguageModel)?.isAvailable ?? false,
+                isModelAvailable: isPrivateCloudComputeAvailable(
+                    hasEntitlement: hasEntitlement(entitlementName: privateCloudComputeEntitlementName),
+                    isLanguageModelAvailable: (languageModel as? PrivateCloudComputeLanguageModel)?.isAvailable ?? false
+                ),
                 acceptsImages: languageModel.capabilities.contains(.vision)
             )
         case .openAI, .gemini:
-            // キーが無い時 (nil) は空のキーと同じく使えないとする (要求の Authorization に入れるキーが無いため)
+            // キーが無い時 (nil) は空のキーと同じく使えないとする (要求のヘッダーに入れるキーが無いため)
             return (isModelAvailable: !(apiKey?.isEmpty ?? true), acceptsImages: languageModel.capabilities.contains(.vision))
+        case .claudeHaiku, .claudeOpus:
+            return (isModelAvailable: currentClaudeUnavailableReason() == nil, acceptsImages: languageModel.capabilities.contains(.vision))
         }
     #else
         // この SDK (iOS 26) には LanguageModel プロトコルと画像の入力が無いため、端末内のモデルに文字列を渡すほかは使えないと答える
         switch quizGenerationModel {
         case .onDevice:
             return (isModelAvailable: isOnDeviceModelAvailable, acceptsImages: false)
-        case .privateCloudCompute, .openAI, .gemini:
+        case .privateCloudCompute, .openAI, .gemini, .claudeHaiku, .claudeOpus:
             return (isModelAvailable: false, acceptsImages: false)
         }
     #endif
@@ -60,7 +66,9 @@ func quizGenerationModelState(
 
     /// `quizGenerationModel` が指す Foundation Models のモデルを返す。モデルの種類と Foundation Models の型の対応は、この関数だけに置く。
     ///
-    /// `apiKey` は、API キーが要るモデル (OpenAI と Gemini) に使う、保存してある API キー (保存していない時は nil。要求を送る時に失敗する)。
+    /// `apiKey` は、API キーが要るモデル (OpenAI・Gemini) に使う、保存してある API キー (保存していない時は nil。要求を送る時に失敗する)。
+    /// Claude は API キーを使わず、App Attest で呼ぶ (bannzai/poppo の `Poppo/ChatReading/ReplyGeneration.swift` と同じ形)。
+    /// client ID が無い間は空の client ID で作る (`quizGenerationModelState` が使えないと答え、要求を送らないため)。
     func quizLanguageModel(quizGenerationModel: QuizGenerationModel, apiKey: String?) -> any LanguageModel {
         switch quizGenerationModel {
         case .onDevice:
@@ -79,6 +87,13 @@ func quizGenerationModelState(
                 modelName: geminiModelName,
                 apiKey: apiKey
             )
+        case .claudeHaiku:
+            // Claude の値段の表で最も安い現行のモデル (入力 $0.10・出力 $0.50。100 万トークンあたり、依頼が 10 万トークンまでの値段。
+            // https://platform.claude.com/docs/en/about-claude/pricing を 2026-12-14 に読んだ値)。値段の安い方として比べる
+            ClaudeLanguageModel(name: .haiku5_5, auth: .appAttest(clientID: claudeAppAttestClientID ?? ""))
+        case .claudeOpus:
+            // Claude の Opus の現行のモデル (入力 $4・出力 $20。出典は上の Haiku と同じ)。値段の高いモデルで質がどれだけ上がるかを比べるため
+            ClaudeLanguageModel(name: .opus5_5, auth: .appAttest(clientID: claudeAppAttestClientID ?? ""))
         }
     }
 

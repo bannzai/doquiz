@@ -4,7 +4,7 @@ import FoundationModels
 ///
 /// 呼び出し側はこの protocol だけを使い、Foundation Models を使う実物 (`FoundationModelsQuizEngine`) と、
 /// 決めた値を返す偽物 (`FixedQuizEngine`) を差し替える。配るビルドでは本文を端末の外に送らない
-/// (開発者メニューで PCC・OpenAI・Gemini を選んだ開発用のビルドだけが送る。`quizGenerationSelection`)。
+/// (開発者メニューで PCC・OpenAI・Gemini・Claude を選んだ開発用のビルドだけが送る。`quizGenerationSelection`)。
 protocol QuizEngine {
     /// 端末内のモデルが使えるか。使えない時は `.unavailable` が理由を持つ。
     ///
