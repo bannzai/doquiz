@@ -1,6 +1,10 @@
 import CoreGraphics
 import Foundation
 
+#if os(macOS)
+    import Security
+#endif
+
 /// 開発者メニューで選んだ、問いを作る時の入力 (`QuizGenerationInput` の生の値) を保存する、UserDefaults のキー。
 let developerMenuQuizGenerationInputKey = "developerMenuQuizGenerationInput"
 
@@ -19,7 +23,7 @@ nonisolated enum QuizGenerationInput: String, CaseIterable, Codable {
 
 /// 問いを作り、穴埋めと記述の答えを判定するモデル。選べるモデルの一覧は、この enum の case だけに置く。
 ///
-/// 生の値は、開発者メニューで選んだモデルの保存 (`developerMenuQuizGenerationModelKey`) と、API キーの Keychain の account に書くため、変えない。
+/// 生の値は、開発者メニューで選んだモデルの保存 (`developerMenuQuizGenerationModelKey`) に書くため、変えない。
 nonisolated enum QuizGenerationModel: String, CaseIterable {
     /// 端末内のモデル (Foundation Models の `SystemLanguageModel.default`)。配るビルドはこれだけを使う
     case onDevice
@@ -30,6 +34,22 @@ nonisolated enum QuizGenerationModel: String, CaseIterable {
     case openAI
     /// Gemini のモデル (開発者メニューで保存した API キーで使う)。選ぶと、本文が Google のサーバーへ送られる
     case gemini
+    /// Claude の Haiku (開発者メニューで保存した API キーで使う)。値段の安い方として比べる。選ぶと、本文が Anthropic のサーバーへ送られる
+    case claudeHaiku
+    /// Claude の Opus (開発者メニューで保存した API キーで使う)。質の高い方として比べる。選ぶと、本文が Anthropic のサーバーへ送られる
+    case claudeOpus
+}
+
+/// API キーを使うモデルの提供元。API キーは、モデルごとではなく提供元ごとに 1 つ持つ (Claude の 2 つのモデルは同じキーで使うため)。
+///
+/// 生の値は、API キーの Keychain の account に書くため、変えない。
+nonisolated enum QuizModelAPIKeyProvider: String, CaseIterable {
+    /// OpenAI
+    case openAI
+    /// Google の Gemini API
+    case gemini
+    /// Anthropic の Claude API
+    case anthropic
 }
 
 /// 開発者メニューとクイズの画面に出す、入力 `quizGenerationInput` の名前を返す。
@@ -53,6 +73,22 @@ func quizGenerationModelLabel(quizGenerationModel: QuizGenerationModel) -> Strin
         "OpenAI"
     case .gemini:
         "Gemini"
+    case .claudeHaiku:
+        "Claude Haiku"
+    case .claudeOpus:
+        "Claude Opus"
+    }
+}
+
+/// 開発者メニューに出す、API キーの提供元 `quizModelAPIKeyProvider` の名前を返す。
+func quizModelAPIKeyProviderLabel(quizModelAPIKeyProvider: QuizModelAPIKeyProvider) -> String {
+    switch quizModelAPIKeyProvider {
+    case .openAI:
+        "OpenAI"
+    case .gemini:
+        "Gemini"
+    case .anthropic:
+        "Claude"
     }
 }
 
@@ -62,13 +98,17 @@ func quizGenerationLabel(quizGenerationInput: QuizGenerationInput, quizGeneratio
         + quizGenerationModelLabel(quizGenerationModel: quizGenerationModel)
 }
 
-/// `quizGenerationModel` のモデルを使うのに、開発者メニューで保存する API キーが要るかを返す。
-func usesAPIKey(quizGenerationModel: QuizGenerationModel) -> Bool {
+/// `quizGenerationModel` のモデルを使うのに要る API キーの提供元を返す。API キーが要らないモデルでは nil。
+nonisolated func quizModelAPIKeyProvider(quizGenerationModel: QuizGenerationModel) -> QuizModelAPIKeyProvider? {
     switch quizGenerationModel {
     case .onDevice, .privateCloudCompute:
-        false
-    case .openAI, .gemini:
-        true
+        nil
+    case .openAI:
+        .openAI
+    case .gemini:
+        .gemini
+    case .claudeHaiku, .claudeOpus:
+        .anthropic
     }
 }
 
@@ -86,7 +126,7 @@ var hasDeveloperMenu: Bool {
 /// `storedInput` と `storedModel` は開発者メニューで選んで保存した値 (選んでいない時は nil)。
 /// `hasDeveloperMenu` が false の時 (配るビルド) は、保存した値を見ずに、本文の文字列と端末内のモデルを返す
 /// (開発者メニューのあるビルドで外部のモデルを選んだ端末に、配るビルドを上書きで入れた時に、本文を端末の外に出さないため。
-/// `documents/adr/0002-on-device-only-infrastructure.md`)。
+/// `documents/adr/0003-allow-private-cloud-compute.md`)。
 /// 開発者メニューのあるビルドで選んでいない値も、本文の文字列と端末内のモデルにする (選べるようにする前の作り方を変えないため)。
 func quizGenerationSelection(
     storedInput: QuizGenerationInput?,
@@ -101,7 +141,7 @@ func quizGenerationSelection(
 
 /// 入力 `quizGenerationInput` とモデル `quizGenerationModel` の組み合わせで問いを作れない理由を返す。作れる時は nil。
 ///
-/// `isModelAvailable` はモデルが今使えるか (端末内のモデルと PCC はモデルが返す使えるか、OpenAI と Gemini は API キーを保存しているか)。
+/// `isModelAvailable` はモデルが今使えるか (端末内のモデルと PCC はモデルが返す使えるか、OpenAI・Gemini・Claude は API キーを保存しているか)。
 /// `acceptsImages` はモデルが画像を受け付けると宣言しているか (Foundation Models の `LanguageModelCapabilities` の `vision`)。
 /// 開発者メニュー (選べるか) と問いを作る処理 (作る前の確かめ) が同じこの関数で決める。
 func quizGenerationUnavailableReason(
@@ -115,8 +155,8 @@ func quizGenerationUnavailableReason(
         case .onDevice:
             return "端末内のモデルが使えない"
         case .privateCloudCompute:
-            return "PCC が使えない"
-        case .openAI, .gemini:
+            return privateCloudComputeUnavailableReason(hasEntitlement: hasPrivateCloudComputeEntitlement())
+        case .openAI, .gemini, .claudeHaiku, .claudeOpus:
             return "API キーが保存されていない"
         }
     }
@@ -124,6 +164,29 @@ func quizGenerationUnavailableReason(
         return imagesNotAcceptedReason
     }
     return nil
+}
+
+/// PCC を使うために Apple が付ける entitlement の名前 ( https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.private-cloud-compute )
+nonisolated let privateCloudComputeEntitlementName = "com.apple.developer.private-cloud-compute"
+
+/// このビルドに、PCC を使う entitlement が付いているかを返す。
+///
+/// `PrivateCloudComputeLanguageModel` の `isAvailable` は entitlement が無くても true を返し、問いを作る時に失敗するため
+/// (品質チェックのアプリで実測。`documents/quality-check-macos.md`)、別に確かめる。
+/// macOS は動いているアプリの署名から読む。iOS は自分の署名の entitlement を読む公開の API が無いため、`Doquiz/Doquiz.entitlements` に書いたかを固定値で持つ
+/// (ファイルと合っていることは `QuizGenerationTests` が確かめる)。
+nonisolated func hasPrivateCloudComputeEntitlement() -> Bool {
+    #if os(macOS)
+        return SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, privateCloudComputeEntitlementName as CFString, nil) } as? Bool == true
+    #else
+        // Doquiz/Doquiz.entitlements に entitlement をまだ書いていないため (App ID の capability を先に有効にする。 https://github.com/bannzai/doquiz/issues/195 )
+        return false
+    #endif
+}
+
+/// PCC が使えない理由を返す。`hasEntitlement` はこのビルドに PCC を使う entitlement が付いているか。
+nonisolated func privateCloudComputeUnavailableReason(hasEntitlement: Bool) -> String {
+    hasEntitlement ? "PCC が使えない" : "PCC を使う許可 (entitlement) がこのビルドに付いていない"
 }
 
 /// 開発者メニューでモデルを選んだ後の入力を返す。`currentInput` は選ぶ前の入力、`acceptsImages` は選んだモデルが画像を受け付けると宣言しているか。

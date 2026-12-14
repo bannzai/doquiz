@@ -103,6 +103,46 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         XCTAssertTrue(app.buttons["developer_menu_quiz_generation_model_openAI"].label.contains("API キーが保存されていない"))
     }
 
+    /// Claude は、Anthropic の API キーを 1 回保存すると、値段の安いモデルと質の高いモデルのどちらも選べるようになる。
+    /// PCC は、使う許可 (entitlement) がビルドに付いていない間は、理由が出て選べない。
+    @MainActor
+    func test開発者メニューでClaudeのモデルを選べる() {
+        let app = launchAppWithInMemoryStore()
+        // 待ちの上限の理由は上のテストと同じ
+        XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: 30))
+        app.buttons["developer_menu_entrance"].tap()
+        XCTAssertTrue(app.buttons["developer_menu_replace_sample_data"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+
+        let claudeHaikuRow = app.buttons["developer_menu_quiz_generation_model_claudeHaiku"]
+        let claudeOpusRow = app.buttons["developer_menu_quiz_generation_model_claudeOpus"]
+        let privateCloudComputeRow = app.buttons["developer_menu_quiz_generation_model_privateCloudCompute"]
+        scrollUntilHittable(app: app, element: privateCloudComputeRow)
+        XCTAssertFalse(privateCloudComputeRow.isEnabled)
+        XCTAssertTrue(privateCloudComputeRow.label.contains("PCC を使う許可 (entitlement) がこのビルドに付いていない"))
+        scrollUntilHittable(app: app, element: claudeHaikuRow)
+        XCTAssertFalse(claudeHaikuRow.isEnabled)
+        XCTAssertTrue(claudeHaikuRow.label.contains("API キーが保存されていない"))
+        attachScreenshot(app: app, name: "quiz-generation-claude-without-key")
+
+        let anthropicKeyField = app.secureTextFields["developer_menu_api_key_field_anthropic"]
+        scrollUntilHittable(app: app, element: anthropicKeyField)
+        typeTextAfterKeyboardFocus(element: anthropicKeyField, text: "ui-test-key")
+        // キーボードを閉じる理由は上のテストと同じ
+        anthropicKeyField.typeText("\n")
+        app.buttons["developer_menu_save_api_key_anthropic"].tap()
+        assertEventually(element: app.staticTexts["developer_menu_api_key_state_anthropic"], predicateFormat: "label == '保存済み'")
+
+        scrollUntilHittable(app: app, element: claudeHaikuRow)
+        assertEventually(element: claudeHaikuRow, predicateFormat: "isEnabled == true")
+        claudeHaikuRow.tap()
+        assertEventually(element: claudeHaikuRow, predicateFormat: "isSelected == true")
+        scrollUntilHittable(app: app, element: claudeOpusRow)
+        claudeOpusRow.tap()
+        assertEventually(element: claudeOpusRow, predicateFormat: "isSelected == true")
+        XCTAssertFalse(claudeHaikuRow.isSelected)
+        attachScreenshot(app: app, name: "quiz-generation-claude-selected")
+    }
+
     /// 指示の文の候補は、選んでいない時は配るビルドの候補 (問いは readableQuestion、判定は pointsBeforeVerdictWithParaphraseExamples) が選ばれていて、
     /// main の文 (original) を押すとそれが選ばれる。押した後は、ほかの UI テストに残さないため配るビルドの候補に戻す。
     @MainActor

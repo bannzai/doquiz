@@ -27,7 +27,7 @@
     /// 問いごとに新しいセッションを作る (前の問いの採点が次の採点に混ざらないようにするため)。
     /// 冪等ではない: モデルの出力は呼ぶたびに変わる。モデルが使えない時と、出力を返せなかった時は失敗を返す。
     /// - Parameters:
-    ///   - apiKey: OpenAI と Gemini で採点する時の API キー (環境変数から読んだもの。`qualityCheckAPIKeys`)
+    ///   - apiKey: OpenAI・Gemini・Claude で採点する時の API キー (環境変数から読んだもの。`qualityCheckAPIKeys`)
     ///   - isGraderModelAvailable: 採点役のモデルが使えるか (`quizGenerationModelState` の答え)
     func gradeQuestion(
         question: Question,

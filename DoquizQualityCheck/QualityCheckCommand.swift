@@ -10,7 +10,7 @@
     /// 作った問いを採点役のモデル (`options.graderModel`。偽のモデルの時は採点しない) で採点して、組み合わせが 1 つ終わるたびに
     /// `report.json` と `report.txt` を書き直す (途中でプロセスが落ちても、それまでの結果を残すため)。
     /// 録画を動かすのは `options.runsRecordings` の時だけで、`options.runsJudgementSamples` の時は録画の後に、判定の組み合わせごとに答えの判定の見本を判定して同じく書き直す。
-    /// 使えない組み合わせは動かさずに理由を書く。OpenAI と Gemini の API キーは環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読み
+    /// 使えない組み合わせは動かさずに理由を書く。OpenAI・Gemini・Claude の API キーは環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY`・`ANTHROPIC_API_KEY` から読み
     /// (無い時は「API キーが保存されていない」で飛ばす)、値を報告にも出力にも書かない。
     /// 冪等ではない: モデルの出力と所要時間は呼ぶたびに変わり、報告を上書きする。
     /// - Returns: 0 は報告を書き出せた時 (組み合わせが失敗していても 0)、1 は録画を読めない・報告を書き出せない時、2 は引数を読めない時
@@ -28,7 +28,7 @@
         let isGraderModelAvailable = quizGenerationModelState(
             quizGenerationModel: options.graderModel,
             isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
-            apiKey: apiKeys[options.graderModel]
+            apiKey: quizModelAPIKeyProvider(quizGenerationModel: options.graderModel).flatMap { apiKeys[$0] }
         )
         .isModelAvailable
         do {
@@ -90,7 +90,7 @@
                                             evidenceQuote: question.evidenceQuote
                                         ),
                                         graderModel: options.graderModel,
-                                        apiKey: apiKeys[options.graderModel],
+                                        apiKey: quizModelAPIKeyProvider(quizGenerationModel: options.graderModel).flatMap { apiKeys[$0] },
                                         isGraderModelAvailable: isGraderModelAvailable
                                     )
                                 }
@@ -172,8 +172,8 @@
     /// `options` が選んだ、判定の見本を動かす組み合わせを、動かす順 (モデルごと・候補ごと) に返す。
     ///
     /// 偽のモデルの時は、偽のモデル (`PageQuotingQuizEngine`) 1 つを返す (偽のモデルは指示の文を見ないため、候補は配るビルドの候補だけにする)。
-    /// 本物のモデルが使えるかは、問いを作る組み合わせと同じ `quizGenerationModelState` で決める (OpenAI と Gemini には `apiKeys` のキーを渡す)。
-    func qualityCheckJudgementCombinations(options: QualityCheckOptions, apiKeys: [QuizGenerationModel: String]) -> [QualityCheckJudgementCombination] {
+    /// 本物のモデルが使えるかは、問いを作る組み合わせと同じ `quizGenerationModelState` で決める (OpenAI・Gemini・Claude には `apiKeys` のキーを渡す)。
+    func qualityCheckJudgementCombinations(options: QualityCheckOptions, apiKeys: [QuizModelAPIKeyProvider: String]) -> [QualityCheckJudgementCombination] {
         guard !options.usesFakeModel else {
             return [
                 QualityCheckJudgementCombination(
@@ -193,13 +193,13 @@
                         quizGenerationModelState(
                             quizGenerationModel: quizGenerationModel,
                             isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
-                            apiKey: apiKeys[quizGenerationModel]
+                            apiKey: quizModelAPIKeyProvider(quizGenerationModel: quizGenerationModel).flatMap { apiKeys[$0] }
                         )
                         .isModelAvailable ? nil : qualityCheckJudgementModelUnavailableReason
                     },
                     quizEngine: FoundationModelsQuizEngine(
                         quizGenerationModel: quizGenerationModel,
-                        apiKey: apiKeys[quizGenerationModel],
+                        apiKey: quizModelAPIKeyProvider(quizGenerationModel: quizGenerationModel).flatMap { apiKeys[$0] },
                         judgementPromptCandidate: judgementPromptCandidate
                     )
                 )

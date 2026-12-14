@@ -4,8 +4,8 @@ import FoundationModels
 /// `quizGenerationModel` のモデルが今使えるかと、画像を受け付けると宣言しているかを返す。
 ///
 /// `isOnDeviceModelAvailable` は端末内のモデルが使えるか (呼び出し側が、開発者メニューの「端末内のモデルが使えるか」の偽の値を含めて決める)。
-/// `apiKey` は、OpenAI と Gemini を選んだ時に使う、保存してある API キー (保存していない時は nil)。
-/// OpenAI と Gemini は、キーを保存している時だけ使えることにする。
+/// `apiKey` は、OpenAI・Gemini・Claude を選んだ時に使う、保存してある API キー (保存していない時は nil)。
+/// OpenAI・Gemini・Claude は、キーを保存している時だけ使えることにする。
 func quizGenerationModelState(
     quizGenerationModel: QuizGenerationModel,
     isOnDeviceModelAvailable: Bool,
@@ -20,11 +20,11 @@ func quizGenerationModelState(
         case .privateCloudCompute:
             return (
                 // PCC の型でない値は返らないが、返った時は使えないことにする (使えるか分からないモデルで生成を試さないため)
-                isModelAvailable: (languageModel as? PrivateCloudComputeLanguageModel)?.isAvailable ?? false,
+                isModelAvailable: hasPrivateCloudComputeEntitlement() && (languageModel as? PrivateCloudComputeLanguageModel)?.isAvailable ?? false,
                 acceptsImages: languageModel.capabilities.contains(.vision)
             )
-        case .openAI, .gemini:
-            // キーが無い時 (nil) は空のキーと同じく使えないとする (要求の Authorization に入れるキーが無いため)
+        case .openAI, .gemini, .claudeHaiku, .claudeOpus:
+            // キーが無い時 (nil) は空のキーと同じく使えないとする (要求のヘッダーに入れるキーが無いため)
             return (isModelAvailable: !(apiKey?.isEmpty ?? true), acceptsImages: languageModel.capabilities.contains(.vision))
         }
     #else
@@ -32,7 +32,7 @@ func quizGenerationModelState(
         switch quizGenerationModel {
         case .onDevice:
             return (isModelAvailable: isOnDeviceModelAvailable, acceptsImages: false)
-        case .privateCloudCompute, .openAI, .gemini:
+        case .privateCloudCompute, .openAI, .gemini, .claudeHaiku, .claudeOpus:
             return (isModelAvailable: false, acceptsImages: false)
         }
     #endif
@@ -58,9 +58,18 @@ func quizGenerationModelState(
     /// (bannzai/poppo の返信案と同じ値。入力 $0.30・出力 $2.50。100 万トークンあたり。https://ai.google.dev/gemini-api/docs/pricing を 2026-11-20 に poppo のセッションが読んだ値)
     private let geminiModelName = "gemini-3.5-flash-lite"
 
+    /// 問いを作る Claude の、値段の安い方のモデルの名前。Claude の値段の表で最も安い現行のモデル
+    /// (入力 $0.10・出力 $0.50。100 万トークンあたり、依頼が 10 万トークンまでの値段。https://platform.claude.com/docs/en/about-claude/pricing を 2026-12-14 に読んだ値。
+    /// 名前の出典は https://platform.claude.com/docs/en/about-claude/models/overview )
+    private let claudeHaikuModelName = "claude-haiku-5-5"
+
+    /// 問いを作る Claude の、質の高い方のモデルの名前。Claude の Opus の現行のモデル
+    /// (入力 $4・出力 $20。100 万トークンあたり。出典は `claudeHaikuModelName` と同じ)。値段の高いモデルで質がどれだけ上がるかを比べるために選べるようにしている
+    private let claudeOpusModelName = "claude-opus-5-5"
+
     /// `quizGenerationModel` が指す Foundation Models のモデルを返す。モデルの種類と Foundation Models の型の対応は、この関数だけに置く。
     ///
-    /// `apiKey` は、API キーが要るモデル (OpenAI と Gemini) に使う、保存してある API キー (保存していない時は nil。要求を送る時に失敗する)。
+    /// `apiKey` は、API キーが要るモデル (OpenAI・Gemini・Claude) に使う、保存してある API キー (保存していない時は nil。要求を送る時に失敗する)。
     func quizLanguageModel(quizGenerationModel: QuizGenerationModel, apiKey: String?) -> any LanguageModel {
         switch quizGenerationModel {
         case .onDevice:
@@ -79,6 +88,10 @@ func quizGenerationModelState(
                 modelName: geminiModelName,
                 apiKey: apiKey
             )
+        case .claudeHaiku:
+            ClaudeMessagesLanguageModel(modelName: claudeHaikuModelName, apiKey: apiKey)
+        case .claudeOpus:
+            ClaudeMessagesLanguageModel(modelName: claudeOpusModelName, apiKey: apiKey)
         }
     }
 

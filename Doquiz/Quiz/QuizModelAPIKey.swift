@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Security
 
-/// 問いを作るモデルの API キーを置く、Keychain の service。キーはこの service の下に、モデルごと (account が `QuizGenerationModel` の生の値) に 1 つずつ置く。
+/// 問いを作るモデルの API キーを置く、Keychain の service。キーはこの service の下に、提供元ごと (account が `QuizModelAPIKeyProvider` の生の値) に 1 つずつ置く。
 ///
 /// キーは開発者メニューで入れて端末の Keychain にだけ置き、リポジトリ・ビルド設定・CI には置かない (https://github.com/bannzai/doquiz/issues/113 )。
 let quizModelAPIKeyKeychainService = "app.bannzai.doquiz.quizModelAPIKey"
@@ -13,29 +13,29 @@ let quizModelAPIKeyKeychainService = "app.bannzai.doquiz.quizModelAPIKey"
 /// SwiftUI の environment で画面に渡すため class にしている (`Environment(_:)` は Observable の class を求める)。
 @Observable
 final class QuizModelAPIKeyStore {
-    /// モデルの API キーを読んで返す。保存していない時は nil を返し、読めなかった時は投げる。
-    let load: (_ quizGenerationModel: QuizGenerationModel) throws -> String?
-    /// モデルの API キーを保存する。前に保存したキーは上書きされる。同じ値を何度保存しても結果は同じ。保存できなかった時は投げる。
-    let save: (_ apiKey: String, _ quizGenerationModel: QuizGenerationModel) throws -> Void
-    /// モデルの API キーを消す。保存していない時に呼んでも何も起きない。消せなかった時は投げる。
-    let delete: (_ quizGenerationModel: QuizGenerationModel) throws -> Void
+    /// 提供元の API キーを読んで返す。保存していない時は nil を返し、読めなかった時は投げる。
+    let load: (_ quizModelAPIKeyProvider: QuizModelAPIKeyProvider) throws -> String?
+    /// 提供元の API キーを保存する。前に保存したキーは上書きされる。同じ値を何度保存しても結果は同じ。保存できなかった時は投げる。
+    let save: (_ apiKey: String, _ quizModelAPIKeyProvider: QuizModelAPIKeyProvider) throws -> Void
+    /// 提供元の API キーを消す。保存していない時に呼んでも何も起きない。消せなかった時は投げる。
+    let delete: (_ quizModelAPIKeyProvider: QuizModelAPIKeyProvider) throws -> Void
 
     /// 読み・保存・削除の 3 つの操作で保存先を作る。
     ///
     /// class には memberwise initializer が無いため書く。
     init(
-        load: @escaping (_ quizGenerationModel: QuizGenerationModel) throws -> String?,
-        save: @escaping (_ apiKey: String, _ quizGenerationModel: QuizGenerationModel) throws -> Void,
-        delete: @escaping (_ quizGenerationModel: QuizGenerationModel) throws -> Void
+        load: @escaping (_ quizModelAPIKeyProvider: QuizModelAPIKeyProvider) throws -> String?,
+        save: @escaping (_ apiKey: String, _ quizModelAPIKeyProvider: QuizModelAPIKeyProvider) throws -> Void,
+        delete: @escaping (_ quizModelAPIKeyProvider: QuizModelAPIKeyProvider) throws -> Void
     ) {
         self.load = load
         self.save = save
         self.delete = delete
     }
 
-    /// モデルの API キーを読んで返す。保存していない時と読めなかった時は nil を返す (読めないキーでは要求を送れないため、保存していない時と同じに扱う)。
+    /// モデルが使う提供元の API キーを読んで返す。API キーが要らないモデルでは nil。保存していない時と読めなかった時は nil を返す (読めないキーでは要求を送れないため、保存していない時と同じに扱う)。
     func loadedAPIKey(quizGenerationModel: QuizGenerationModel) -> String? {
-        (try? load(quizGenerationModel)) ?? nil
+        quizModelAPIKeyProvider(quizGenerationModel: quizGenerationModel).flatMap { (try? load($0)) ?? nil }
     }
 }
 
@@ -57,7 +57,7 @@ func quizModelAPIKey(enteredText: String) -> String {
     enteredText.trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
-/// API キーを、Keychain の generic password の項目 (サービス `keychainService`・アカウントがモデルの生の値) に置く保存先を返す。
+/// API キーを、Keychain の generic password の項目 (サービス `keychainService`・アカウントが提供元の生の値) に置く保存先を返す。
 ///
 /// - `keychain` は読み・更新・追加の操作。既定は Security framework の関数 (アプリはこれを使う。CI の Simulator では Keychain を使えないため、テストだけが偽の操作を渡す)
 /// - `deleteItem` は `SecItemDelete` と同じ契約の削除の操作。既定と偽の操作を渡す理由は `keychain` と同じ
@@ -73,19 +73,19 @@ func makeKeychainQuizModelAPIKeyStore(
     ),
     deleteItem: @escaping (_ query: CFDictionary) -> OSStatus = { SecItemDelete($0) }
 ) -> QuizModelAPIKeyStore {
-    /// `quizGenerationModel` の API キーの項目を指す、Keychain の検索の条件を返す。
-    func itemQuery(quizGenerationModel: QuizGenerationModel) -> [String: Any] {
+    /// `quizModelAPIKeyProvider` の API キーの項目を指す、Keychain の検索の条件を返す。
+    func itemQuery(quizModelAPIKeyProvider: QuizModelAPIKeyProvider) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: quizGenerationModel.rawValue,
+            kSecAttrAccount as String: quizModelAPIKeyProvider.rawValue,
         ]
     }
     return QuizModelAPIKeyStore(
-        load: { quizGenerationModel in
+        load: { quizModelAPIKeyProvider in
             var result: CFTypeRef?
             let status = keychain.copyMatching(
-                itemQuery(quizGenerationModel: quizGenerationModel).merging([
+                itemQuery(quizModelAPIKeyProvider: quizModelAPIKeyProvider).merging([
                     kSecReturnData as String: true,
                     kSecMatchLimit as String: kSecMatchLimitOne,
                 ]) { $1 } as CFDictionary,
@@ -99,9 +99,9 @@ func makeKeychainQuizModelAPIKeyStore(
             }
             return String(decoding: data, as: UTF8.self)
         },
-        save: { apiKey, quizGenerationModel in
+        save: { apiKey, quizModelAPIKeyProvider in
             switch keychain.add(
-                itemQuery(quizGenerationModel: quizGenerationModel).merging([
+                itemQuery(quizModelAPIKeyProvider: quizModelAPIKeyProvider).merging([
                     kSecValueData as String: Data(apiKey.utf8),
                     kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
                 ]) { $1 } as CFDictionary
@@ -110,7 +110,7 @@ func makeKeychainQuizModelAPIKeyStore(
                 return
             case errSecDuplicateItem:
                 let updateStatus = keychain.update(
-                    itemQuery(quizGenerationModel: quizGenerationModel) as CFDictionary,
+                    itemQuery(quizModelAPIKeyProvider: quizModelAPIKeyProvider) as CFDictionary,
                     [kSecValueData as String: Data(apiKey.utf8)] as CFDictionary
                 )
                 guard updateStatus == errSecSuccess else {
@@ -120,8 +120,8 @@ func makeKeychainQuizModelAPIKeyStore(
                 throw QuizModelAPIKeyKeychainError(status: addStatus)
             }
         },
-        delete: { quizGenerationModel in
-            let status = deleteItem(itemQuery(quizGenerationModel: quizGenerationModel) as CFDictionary)
+        delete: { quizModelAPIKeyProvider in
+            let status = deleteItem(itemQuery(quizModelAPIKeyProvider: quizModelAPIKeyProvider) as CFDictionary)
             guard status == errSecSuccess || status == errSecItemNotFound else {
                 throw QuizModelAPIKeyKeychainError(status: status)
             }
@@ -129,7 +129,7 @@ func makeKeychainQuizModelAPIKeyStore(
     )
 }
 
-/// 端末の Keychain に触れず、メモリの中だけに API キーを置く保存先を返す。UI テストの起動とテストで使う。初めはどのモデルのキーも無い。
+/// 端末の Keychain に触れず、メモリの中だけに API キーを置く保存先を返す。UI テストの起動とテストで使う。初めはどの提供元のキーも無い。
 func makeInMemoryQuizModelAPIKeyStore() -> QuizModelAPIKeyStore {
     let storedAPIKeys = InMemoryQuizModelAPIKeys()
     return QuizModelAPIKeyStore(
@@ -141,6 +141,6 @@ func makeInMemoryQuizModelAPIKeyStore() -> QuizModelAPIKeyStore {
 
 /// メモリの中だけに置いた API キー。`makeInMemoryQuizModelAPIKeyStore` の読み・保存・削除で同じ値を共有するための入れ物。
 private final class InMemoryQuizModelAPIKeys {
-    /// モデルごとの保存した API キー。最初は空 (まだどのキーも保存していないため)。
-    var apiKeys: [QuizGenerationModel: String] = [:]
+    /// 提供元ごとの保存した API キー。最初は空 (まだどのキーも保存していないため)。
+    var apiKeys: [QuizModelAPIKeyProvider: String] = [:]
 }

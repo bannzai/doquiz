@@ -56,6 +56,7 @@
 				Models/Question.swift,
 				Models/QuestionKind.swift,
 				Models/ReadingSession.swift,
+				Quiz/ClaudeMessagesLanguageModel.swift,
 				Quiz/FoundationModelsQuizEngine.swift,
 				Quiz/QuestionAcceptance.swift,
 				Quiz/QuestionAssembly.swift,

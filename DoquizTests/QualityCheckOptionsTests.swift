@@ -12,7 +12,7 @@ struct QualityCheckOptionsTests {
         #expect(options.recordingsDirectoryURL == URL(filePath: "DoquizTests/SampleReadingRecordings"))
         #expect(options.outputDirectoryURL == URL(filePath: "tmp/quality-check"))
         #expect(!options.usesFakeModel)
-        #expect(options.quizGenerationModels == [.onDevice, .openAI, .gemini, .privateCloudCompute])
+        #expect(options.quizGenerationModels == [.onDevice, .openAI, .gemini, .claudeHaiku, .claudeOpus, .privateCloudCompute])
         #expect(options.graderModel == .openAI)
         #expect(options.commitHash == nil)
         #expect(options.questionKinds == [.comprehension, .summaryTrueFalse, .fillInTheBlank, .written])
@@ -114,10 +114,13 @@ struct QualityCheckOptionsTests {
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--fake-models"]) }
     }
 
-    /// API キーは `OPENAI_API_KEY`・`GEMINI_API_KEY` から読み、空の値と無い値はキーが無いものとすることを確かめる。
+    /// API キーは `OPENAI_API_KEY`・`GEMINI_API_KEY`・`ANTHROPIC_API_KEY` から読み、空の値と無い値はキーが無いものとすることを確かめる。
     @Test func 決まった環境変数のAPIキーを読み空の値は無いものとする() {
-        #expect(qualityCheckAPIKeys(environment: ["OPENAI_API_KEY": "sk-test", "GEMINI_API_KEY": "gm-test"]) == [.openAI: "sk-test", .gemini: "gm-test"])
-        #expect(qualityCheckAPIKeys(environment: ["OPENAI_API_KEY": "", "GEMINI_KEY": "gm-test"]).isEmpty)
+        #expect(
+            qualityCheckAPIKeys(environment: ["OPENAI_API_KEY": "openai-test", "GEMINI_API_KEY": "gemini-test", "ANTHROPIC_API_KEY": "anthropic-test"])
+                == [.openAI: "openai-test", .gemini: "gemini-test", .anthropic: "anthropic-test"])
+        #expect(qualityCheckAPIKeys(environment: ["OPENAI_API_KEY": "", "GEMINI_KEY": "gemini-test", "CLAUDE_API_KEY": "anthropic-test"]).isEmpty)
+        #expect(qualityCheckAPIKeys(environment: ["ANTHROPIC_API_KEY": ""]).isEmpty)
     }
 
     /// 偽のモデルの時は、本文の文字列の入力と偽のモデルの組み合わせ 1 つだけを返し、それが使えることを確かめる。
@@ -146,6 +149,23 @@ struct QualityCheckOptionsTests {
                 .checkAvailabilityAndMakeQuizEngineMaker()
         else {
             Issue.record("API キーが無いのに使えることになった")
+            return
+        }
+        #expect(unavailableError.reason == "API キーが保存されていない")
+    }
+
+    /// Claude の 2 つのモデルは、Anthropic のキー 1 つでどちらも使え、キーが無い時と、別の提供元のキーだけがある時は使えない。
+    @Test(arguments: [QuizGenerationModel.claudeHaiku, .claudeOpus])
+    func claudeのモデルはAnthropicのキーで使える(quizGenerationModel: QuizGenerationModel) throws {
+        let options = try qualityCheckOptions(arguments: ["--models", quizGenerationModel.rawValue, "--grader-model", quizGenerationModel.rawValue])
+        #expect(options.graderModel == quizGenerationModel)
+        guard case .success = qualityCheckCombinations(options: options, apiKeys: [.anthropic: "anthropic-test"])[0].checkAvailabilityAndMakeQuizEngineMaker() else {
+            Issue.record("Anthropic のキーがあるのに使えないことになった")
+            return
+        }
+        guard case .failure(let unavailableError) = qualityCheckCombinations(options: options, apiKeys: [.openAI: "openai-test"])[0].checkAvailabilityAndMakeQuizEngineMaker()
+        else {
+            Issue.record("Anthropic のキーが無いのに使えることになった")
             return
         }
         #expect(unavailableError.reason == "API キーが保存されていない")
