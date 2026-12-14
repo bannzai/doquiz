@@ -22,7 +22,8 @@ final class AppStoreScreenshotTests: XCTestCase {
             app.launchArguments += ["-uiTestInMemoryStore", "-appStoreScreenshotPage", page, "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
             // 前の画面のアプリ (前のテストか、前の周回で起動したアプリ) を終わらせてから起動する (`terminatePreviousApp(app:)` が待つ理由)。
             terminatePreviousApp(app: app)
-            app.launch()
+            // 起動したことが XCTest に遅れて届いても落ちないよう、ほかの UI テストと同じ起動を使う (`launchWaitingForDelayedNotifications(app:)` が待つ理由)。
+            launchWaitingForDelayedNotifications(app: app)
             // GitHub の runner の Simulator は起動直後の描画が遅いことがあるため、ほかの UI テストの起動と同じく 30 秒待つ。
             XCTAssertTrue(app.staticTexts["app_store_screenshot_title"].waitForExistence(timeout: 30), "\(page) の画面が出ない")
             if page == "evidence" {
