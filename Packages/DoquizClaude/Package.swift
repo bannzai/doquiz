@@ -15,11 +15,11 @@ let package = Package(
 )
 
 #if compiler(>=6.4)
-package.dependencies.append(
-    // Beta の package で版の間に互換性の保証が無いため、bannzai/poppo と同じ版 (2026-10-07 の release) に固定する
-    .package(url: "https://github.com/anthropics/ClaudeForFoundationModels", exact: "0.2.3")
-)
-package.targets[0].dependencies.append(
-    .product(name: "ClaudeForFoundationModels", package: "ClaudeForFoundationModels")
-)
+    package.dependencies.append(
+        // Beta の package で版の間に互換性の保証が無いため、bannzai/poppo と同じ版 (2026-10-07 の release) に固定する
+        .package(url: "https://github.com/anthropics/ClaudeForFoundationModels", exact: "0.2.3")
+    )
+    package.targets[0].dependencies.append(
+        .product(name: "ClaudeForFoundationModels", package: "ClaudeForFoundationModels")
+    )
 #endif
