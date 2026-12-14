@@ -148,9 +148,9 @@ nonisolated let privateCloudComputeEntitlementName = "com.apple.developer.privat
 
 /// iOS のビルドの署名に入れる entitlement の名前の一覧 (`Doquiz/Doquiz.entitlements` の鍵と同じ。合っていることは `QuizGenerationTests` が確かめる)。
 /// iOS は自分の署名の entitlement を読む公開の API が無いため、ファイルの中身を固定値で持つ。
-/// 空: PCC と App Attest の entitlement をまだ書いていないため (App ID の capability を先に有効にし、provisioning profile を作り直す必要がある。
-/// https://github.com/bannzai/doquiz/issues/195 )
-nonisolated let iOSEntitlementNames: Set<String> = []
+/// PCC が無いのは、PCC の entitlement が Apple への申請と付与を待っていて、App ID の capability を有効にできないため
+/// (付いていない entitlement を書くと配布の署名が失敗する。 https://github.com/bannzai/doquiz/issues/195#issuecomment-7714549033 )
+nonisolated let iOSEntitlementNames: Set<String> = [appAttestEntitlementName]
 
 /// このビルドに、`entitlementName` の entitlement が付いているかを返す。
 ///

@@ -31,6 +31,7 @@ gh run watch "$RUN_ID" --repo bannzai/doquiz
 - provisioning profile の名前は `Doquiz.AppStore`。`Doquiz.xcodeproj/project.pbxproj` の `PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]` と、workflow の ExportOptions の名前を同じにする
 - 手動署名にしているのは Release の実機向け (`[sdk=iphoneos*]`) だけ。Debug と iOS Simulator は自動署名のまま
 - profile の期限は証明書と同じ日に切れる。切れる前に、profile を発行し直して secret `IOS_PROVISIONING_PROFILE_BASE64` を更新する。アプリに App Extension を足した時は、Extension の profile も一緒に発行し直し、対応する secret を全部更新する (workflow は渡した profile を全部必須にする)
+- App ID の capability を変えると、今の profile は `INVALID` になる (2026-12-15 に App Attest を有効にした後、`Doquiz.AppStore` が `INVALID` になったのを App Store Connect の API で確かめた)。capability を変えた時も、下の手順で profile を発行し直して secret を更新する
 
 ```sh
 bash ~/.claude/skills/ios-deploy-actions/scripts/signing-assets.sh create-profile \
