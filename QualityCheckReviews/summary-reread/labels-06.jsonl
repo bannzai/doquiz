@@ -1,0 +1,51 @@
+{"id": "q256", "verdict": "good", "categories": [], "note": ""}
+{"id": "q257", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "不正は禁じて罰するべきという一般常識だけで「正しい」と答えられ、本文を読んだかを確かめていない"}
+{"id": "q258", "verdict": "good", "categories": [], "note": ""}
+{"id": "q259", "verdict": "good", "categories": [], "note": ""}
+{"id": "q260", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その方向を見ている」が指す向きが決まらず、本文の「筑波はいつもお光の方を向いている」という意味にならない"}
+{"id": "q261", "verdict": "good", "categories": [], "note": ""}
+{"id": "q262", "verdict": "good", "categories": [], "note": ""}
+{"id": "q263", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は、世界を驚かす大科学者になるとは誰も思わなかったと述べており、実際には大科学者になったので「正しい」は誤り"}
+{"id": "q264", "verdict": "good", "categories": [], "note": ""}
+{"id": "q265", "verdict": "good", "categories": [], "note": ""}
+{"id": "q266", "verdict": "good", "categories": [], "note": ""}
+{"id": "q267", "verdict": "good", "categories": [], "note": ""}
+{"id": "q268", "verdict": "good", "categories": [], "note": ""}
+{"id": "q269", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の 8 つは 2024 年に指定 90 周年を迎えた国立公園の数で、2024 年に指定された数ではない"}
+{"id": "q270", "verdict": "good", "categories": [], "note": ""}
+{"id": "q271", "verdict": "bad", "categories": ["copiedText"], "note": "本文の 1 文を少し縮めてほぼ写しただけで、要の「大量に生産されている」も落ちている"}
+{"id": "q272", "verdict": "good", "categories": [], "note": ""}
+{"id": "q273", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "優秀だと自負しているのは会社側で、筆者は改良の余地があると述べており、優秀であるとは本文は言っていない"}
+{"id": "q274", "verdict": "good", "categories": [], "note": ""}
+{"id": "q275", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "循環型社会のために社会を循環型に変えるという同語の繰り返しで、読まずに「正しい」と答えられる"}
+{"id": "q276", "verdict": "good", "categories": [], "note": ""}
+{"id": "q277", "verdict": "bad", "categories": ["trivialDetail", "copiedText"], "note": "住家被害の件数という細かい数値の正誤を、本文の 1 文を縮めて写した文で聞いている"}
+{"id": "q278", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は汗を直ちに気体にする下襦袢はないものかと願っているだけで、方法がなかったとは述べていない"}
+{"id": "q279", "verdict": "good", "categories": [], "note": ""}
+{"id": "q280", "verdict": "good", "categories": [], "note": ""}
+{"id": "q281", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "難産の雌の虎を手当てして助けたのは連れて来られた女で、虎は女を運んだだけである"}
+{"id": "q282", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰が誰に何を聞くのかが分からず、本文で聞かれているのは退院を許可する理由ではなく患者の事情である"}
+{"id": "q283", "verdict": "good", "categories": [], "note": ""}
+{"id": "q284", "verdict": "good", "categories": [], "note": ""}
+{"id": "q285", "verdict": "good", "categories": [], "note": ""}
+{"id": "q286", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文では命名を依頼されておらず、大観が自分から名を付けると言い出しており、「その人」が誰かも書かれていない"}
+{"id": "q287", "verdict": "good", "categories": [], "note": ""}
+{"id": "q288", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "明治の末から書いたのは学問上の論文で、挙げた 2 冊は大正 2 年に出た最初の書物なので、本文と合わない"}
+{"id": "q289", "verdict": "bad", "categories": ["unclearQuestion"], "note": "何の補助制度かが問いにも本文にも無く、本文の冒頭の切れ端を言い換えただけである"}
+{"id": "q290", "verdict": "good", "categories": [], "note": ""}
+{"id": "q291", "verdict": "good", "categories": [], "note": ""}
+{"id": "q292", "verdict": "good", "categories": [], "note": ""}
+{"id": "q293", "verdict": "good", "categories": [], "note": ""}
+{"id": "q294", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "国際的な取り組みが進んでいるという漠然とした文で、一般の知識だけで「正しい」と答えられる"}
+{"id": "q295", "verdict": "good", "categories": [], "note": ""}
+{"id": "q296", "verdict": "good", "categories": [], "note": ""}
+{"id": "q297", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の蔡温は以前から多くの本を読んでおり、琉球の状況を理解するために読み始めたとは書かれていない"}
+{"id": "q298", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "どの山の頂上かが書かれておらず、穂高は谷を越えると見えるのではなく谷をへだててすぐ前に見えている"}
+{"id": "q299", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「二人」が誰か書かれておらず、「絶え間なく走り回った」が本文のどの場面を指すかも決まらない"}
+{"id": "q300", "verdict": "good", "categories": [], "note": ""}
+{"id": "q301", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の 40 文字ほどの部分を語順だけ変えて写し、どの街区かも示さずに割合の数値を聞いている"}
+{"id": "q302", "verdict": "good", "categories": [], "note": ""}
+{"id": "q303", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「許可する理由が、退院できないという事実である」と文の意味が通らず、本文の内容とも合わない"}
+{"id": "q304", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "悄気ていたのは今回白馬を登っている最中のことで、登った後に悄気たのではない"}
+{"id": "q305", "verdict": "good", "categories": [], "note": ""}
+{"id": "q306", "verdict": "bad", "categories": ["copiedText"], "note": "本文の 70 文字ほどの文をほぼそのまま写している"}

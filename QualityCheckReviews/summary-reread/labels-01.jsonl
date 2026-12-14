@@ -1,0 +1,51 @@
+{"id": "q001", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「対策を促進するための取り組みが促進される」と同じことを繰り返すだけで主語も取り組みの中身も無く、本文の何を確かめる文かが決まらない"}
+{"id": "q002", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「2030年までの行動目標として…23個のグローバルターゲットが設定されました。」から一句を抜いただけで、ほぼそのまま写している"}
+{"id": "q003", "verdict": "good", "categories": [], "note": ""}
+{"id": "q004", "verdict": "good", "categories": [], "note": ""}
+{"id": "q005", "verdict": "good", "categories": [], "note": ""}
+{"id": "q006", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "哲学 (フィロソフィア) の語源が知識の愛であることは一般の知識で、本文を読まずに「正しい」と答えられる"}
+{"id": "q007", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「一人一人がライフスタイルシフトを意識する事によって環境にどのような好影響を与えるのか、SNS等による情報発信」をほぼそのまま写している"}
+{"id": "q008", "verdict": "good", "categories": [], "note": ""}
+{"id": "q009", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では老牛馬も殺せず斃死を待ってから渡し、必要品になるのは剥いだ皮の皮革なので、老牛馬を渡して必要品にしたという文は本文と合わない"}
+{"id": "q010", "verdict": "good", "categories": [], "note": ""}
+{"id": "q011", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "牛が立ち塞がっていると言うのは小雛で、熊吉の眼には牛は見えていないので「正しい」は誤り"}
+{"id": "q012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q013", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の 1 文から「本当に」を除いただけの写しで、場面の一瞬の描写を覚えているかしか確かめていない"}
+{"id": "q014", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰がそう感じたのかも「その雰囲気」が何かも書かれておらず、客が間の山節を目当てに来たという話の要点とも外れていて、何を確かめる文か分からない"}
+{"id": "q015", "verdict": "good", "categories": [], "note": ""}
+{"id": "q016", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "父の技を褒められて喜んだのは米粒と豆を見せに来た男で、語り手の「私」ではないので「正しい」は誤り"}
+{"id": "q017", "verdict": "bad", "categories": ["unclearQuestion"], "note": "何を普通語に変えるのか、誰の考えなのかが書かれておらず、何を確かめる文か分からない"}
+{"id": "q018", "verdict": "good", "categories": [], "note": ""}
+{"id": "q019", "verdict": "good", "categories": [], "note": ""}
+{"id": "q020", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰が何によって可視化を進めるのかが無く、本文のどの取組の話かが決まらない"}
+{"id": "q021", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「自然共生サイトは、…国土全体における多種多様な場の保全を進めることができる画期的な制度です。」を途中の句を抜いただけで写している"}
+{"id": "q022", "verdict": "good", "categories": [], "note": ""}
+{"id": "q023", "verdict": "good", "categories": [], "note": ""}
+{"id": "q024", "verdict": "good", "categories": [], "note": ""}
+{"id": "q025", "verdict": "good", "categories": [], "note": ""}
+{"id": "q026", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文の「南瓜」は御隠居の体をからかったたとえなのに、南瓜の「状態を指摘した」とだけ書いていて、何を確かめる文か分からない"}
+{"id": "q027", "verdict": "good", "categories": [], "note": ""}
+{"id": "q028", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は事故で放射性物質が放出されたことと、その後の線量の減少を述べていて、放出が続いているとは書いていないので「正しい」は誤り"}
+{"id": "q029", "verdict": "good", "categories": [], "note": ""}
+{"id": "q030", "verdict": "good", "categories": [], "note": ""}
+{"id": "q031", "verdict": "bad", "categories": ["wrongModelAnswer", "copiedText"], "note": "本文の文をそのまま写した本文どおりの文なのに、模範の答えが「誤り」になっている"}
+{"id": "q032", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "腸がどこへ行ったかと思ったのは語り手の「私」で、腸の音を聞いたという記述も無いので「正しい」は誤り"}
+{"id": "q033", "verdict": "good", "categories": [], "note": ""}
+{"id": "q034", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「誰かに殺されていたことを知った」では殺されたのが折枝自身とも読め、殺されたちま子が出てこないため、正誤が決まらない"}
+{"id": "q035", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で木に干したのは洗った下著で、着替えをしたとは書かれていないので「正しい」は誤り"}
+{"id": "q036", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の「教の政における、その帰、一なり」は教と政の行き着く所が同じという意味で、教の役割が一つという意味ではない"}
+{"id": "q037", "verdict": "good", "categories": [], "note": ""}
+{"id": "q038", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文はお玉が縁より上へ上がれない身分のため、いつも庭で聞かせると述べていて、お玉が庭を選んだとする文は本文の趣旨と合わない"}
+{"id": "q039", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は『西洋事情』が両派に辞引として使われたことと政治への無関心の偽装を述べるだけで、著作が両派の意見を反映したかは書かれていない"}
+{"id": "q040", "verdict": "good", "categories": [], "note": ""}
+{"id": "q041", "verdict": "good", "categories": [], "note": ""}
+{"id": "q042", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では女を奪うのは山の妖物で、子を産まない者は帰されないだけであり、死ぬのは帰されて子を育てない母なので「正しい」は誤り"}
+{"id": "q043", "verdict": "good", "categories": [], "note": ""}
+{"id": "q044", "verdict": "good", "categories": [], "note": ""}
+{"id": "q045", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "借金は「私」が会社の人々から自分でしたもので、主任から聞かされたのは京子なので、会社から知らされていたという文は本文と合わない"}
+{"id": "q046", "verdict": "good", "categories": [], "note": ""}
+{"id": "q047", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は高麗焼について、職人の合作であることを民藝品と共通する性質の一つに挙げただけで、「多くの品物」の美しさの理由を合作だとはしていない"}
+{"id": "q048", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "「理由が…ことが…ことにある」と文が壊れており、本文で石川屋の家運が上がったのは時流と湯川氏の数算・蘊蓄によるので理由も合わない"}
+{"id": "q049", "verdict": "bad", "categories": ["copiedText"], "note": "本文の冒頭の文の「経済社会システムそのものを循環型に変えていくことが必要です」を、間の句を抜いただけで写している"}
+{"id": "q050", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「試験を終えると飛んで宿に帰り、急いで荷物を整えてはあたふたと駅へ向った。」をほぼそのまま写している"}
+{"id": "q051", "verdict": "good", "categories": [], "note": ""}

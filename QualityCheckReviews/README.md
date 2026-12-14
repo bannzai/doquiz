@@ -10,3 +10,4 @@
 | `after-second` | 2 回目に直した後 (`answerableQuestion`)。234 回の読書。穴埋めの割合が直す前より上がったため、活用する言葉を答えにした穴埋めを捨てる検査 (`fillInTheBlankAnswerInflected`) を足した。`rejected-by-added-check.jsonl` は、読んだ問いのうちこの検査が捨てる問い |
 | `after-third` | その検査を足した版。234 回の読書。穴埋めが 43 / 75 (57.33%) で直す前の 47 / 82 (57.32%) をわずかに上回ったため、1 文字・ひらがなだけ・数を答えにした穴埋めを捨てる検査 (`fillInTheBlankAnswerMinor`) を足した |
 | `after` | 配る版。その検査も足した版で 234 回の読書から作り直した。四択・穴埋め・記述の割合は直す前より下がり、要約の正誤は 90 / 170 (52.9%) で直す前の 81 / 170 (47.6%、`summary-holdout` の分を含む) を上回った |
+| `summary-reread` | 要約の正誤だけ。`before` (`summary-holdout` の `readableQuestion` を含む)・`after-third`・`after` で読んだ 170 問ずつを混ぜ、同じ 10 の agent が版を伏せて読み直した。問いの文は `key.jsonl` の `source` のフォルダの `sourceID` の行にある。悪い問いは 83・81・101 問 |

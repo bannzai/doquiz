@@ -1,0 +1,51 @@
+{"id": "q358", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "勉強するよう勧めたのは「私」で、勧められたのは生徒たちなので、「正しい」は誤り"}
+{"id": "q359", "verdict": "good", "categories": [], "note": ""}
+{"id": "q360", "verdict": "good", "categories": [], "note": ""}
+{"id": "q361", "verdict": "good", "categories": [], "note": ""}
+{"id": "q362", "verdict": "good", "categories": [], "note": ""}
+{"id": "q363", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "絶滅の危機にある種が増えていることは一般の知識で分かり、本文を読まずに「正しい」と答えられる"}
+{"id": "q364", "verdict": "good", "categories": [], "note": ""}
+{"id": "q365", "verdict": "good", "categories": [], "note": ""}
+{"id": "q366", "verdict": "bad", "categories": ["unclearQuestion"], "note": "何に「目的がある」のかの主語が無く、何について正誤を答えるのかが決まらない"}
+{"id": "q367", "verdict": "good", "categories": [], "note": ""}
+{"id": "q368", "verdict": "good", "categories": [], "note": ""}
+{"id": "q369", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "いつ・何のための上京かが書かれておらず、人数という細部だけを聞いている"}
+{"id": "q370", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "言葉づかいが難しかったと本文にあるのはマコレイの『イギリス史』だけで、「いくつかあった」とは書かれていない"}
+{"id": "q371", "verdict": "good", "categories": [], "note": ""}
+{"id": "q372", "verdict": "good", "categories": [], "note": ""}
+{"id": "q373", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「記者の中には、稚拙で粗雑なものもあった」となっていて、稚拙なのが投稿か記者かが分からない壊れた文になっている"}
+{"id": "q374", "verdict": "good", "categories": [], "note": ""}
+{"id": "q375", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "少年はお種に自分を忘れたのかと聞いただけで、少年のことを知っている人に尋ねた場面は無い"}
+{"id": "q376", "verdict": "good", "categories": [], "note": ""}
+{"id": "q377", "verdict": "good", "categories": [], "note": ""}
+{"id": "q378", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "国連の条約や SDGs に沿った行動ができるようにする枠組みは SBTs for Nature で、TNFD ではない"}
+{"id": "q379", "verdict": "good", "categories": [], "note": ""}
+{"id": "q380", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "循環経済が資源の効率的な利用や環境負荷の低減に役立つことは言葉の意味と一般の知識で分かり、本文を読まずに答えられる"}
+{"id": "q381", "verdict": "good", "categories": [], "note": ""}
+{"id": "q382", "verdict": "good", "categories": [], "note": ""}
+{"id": "q383", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "古い貨幣の話は彼が心の中で繰り返した新聞記事で、誰かと話していたのではなく、問いの文に主語も無い"}
+{"id": "q384", "verdict": "good", "categories": [], "note": ""}
+{"id": "q385", "verdict": "bad", "categories": ["copiedText", "answerableWithoutReading"], "note": "本文の「有機農業は、農業が利活用する土地や水、生物資源などの…持続可能性を保つために有用」をほぼそのまま写していて、一般の知識でも答えられる"}
+{"id": "q386", "verdict": "good", "categories": [], "note": ""}
+{"id": "q387", "verdict": "good", "categories": [], "note": ""}
+{"id": "q388", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "プロフェッサーの家のお茶の席での会話で、実験を続けながら話してはいない"}
+{"id": "q389", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「間違えられずに」の意味が決まらず、気付かれずにという意味なら町の人に見つかっているので「正しい」は誤り"}
+{"id": "q390", "verdict": "good", "categories": [], "note": ""}
+{"id": "q391", "verdict": "good", "categories": [], "note": ""}
+{"id": "q392", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "著者が原因を明らかにしようとしているのは「狐狗狸 (コックリ)」で、本文が別のものとして書く「狐狸」ではない"}
+{"id": "q393", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「自分の登った山は今度はその近くを通るとき、今までとはちがった親しみをもって眺める」をほぼそのまま写している"}
+{"id": "q394", "verdict": "good", "categories": [], "note": ""}
+{"id": "q395", "verdict": "good", "categories": [], "note": ""}
+{"id": "q396", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "女はそっとしておいてほしいと言っていて話す機会を求めておらず、「臨終に近い」と「臨終のようではなかった」が 1 つの文の中で食い違う"}
+{"id": "q397", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "有名な俳句の言い回しで本文を読まずに答えられ、「のたりとしてある」と文も壊れている"}
+{"id": "q398", "verdict": "bad", "categories": ["copiedText"], "note": "本文の最初の文の語句をほぼそのまま並べ替えただけで、要点をつかめたかを確かめていない"}
+{"id": "q399", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "地域づくりに貢献しようと活動しているのは自治体などの団体で、「コウノトリの活動」ではない"}
+{"id": "q400", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この老人」が誰か、誰にとって懐かしいのかが問いの文から分からず、本文の「尊く」も「珍しく」に変わっている"}
+{"id": "q401", "verdict": "good", "categories": [], "note": ""}
+{"id": "q402", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「その絵を描いている人」が本文の何人もの画家の誰を指すか決まらず、根拠の引用の画家なら自分の絵を描いていないので「誤り」は合わない"}
+{"id": "q403", "verdict": "good", "categories": [], "note": ""}
+{"id": "q404", "verdict": "good", "categories": [], "note": ""}
+{"id": "q405", "verdict": "bad", "categories": ["answerableWithoutReading", "copiedText"], "note": "再生可能エネルギーの電力メニューを売る事業者がいることは一般の知識で分かり、文も本文をほぼ写している"}
+{"id": "q406", "verdict": "bad", "categories": ["unclearQuestion"], "note": "何の認識になじみが深いのかの主語が無く、何を聞いているか分からない"}
+{"id": "q407", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は選書などの運動が統一されて良書が売れるようになった時に法案の底力があらわれるとしていて、法案の支援がきっかけになるとは書いていない"}
+{"id": "q408", "verdict": "good", "categories": [], "note": ""}

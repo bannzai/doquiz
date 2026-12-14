@@ -1,0 +1,51 @@
+{"id": "q052", "verdict": "good", "categories": [], "note": ""}
+{"id": "q053", "verdict": "bad", "categories": ["copiedText"], "note": "本文の 50 文字を超える文を「肝心の」を落としただけでほぼそのまま写している"}
+{"id": "q054", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文はユタが社会で問題になっていると述べるだけで、深刻かどうかは書かれておらず、答えが決まらない"}
+{"id": "q055", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「シナリオ・ライターが、大衆の知恵を、どう測定し、…」の文を文末だけ変えてほぼそのまま写している"}
+{"id": "q056", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は国民が傍聴席へ行くのを国民のつとめと述べており、議員が行くとは書いていない"}
+{"id": "q057", "verdict": "good", "categories": [], "note": ""}
+{"id": "q058", "verdict": "good", "categories": [], "note": ""}
+{"id": "q059", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は国際協力の強化が重要と述べて日本の会合の開催などを挙げるだけで、国際的な議論が日本の国際協力で強化されているとは書いていない"}
+{"id": "q060", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「犯人の口を確かめる」の意味が通らず、本文の口を開かせるための特等訊問法を指すのかが決まらない"}
+{"id": "q061", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「子供に夢を心配させないようにした」の意味が通らず、老人がそのようにした場面も本文に無い"}
+{"id": "q062", "verdict": "bad", "categories": ["copiedText"], "note": "本文の 1 文から例示を抜いただけで、残りの長い語句をほぼそのまま写している"}
+{"id": "q063", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は村落内の職業で始末せねばならなかったが収容し切れず外に溢れたと述べており、職業によって処理されるとは言えない"}
+{"id": "q064", "verdict": "good", "categories": [], "note": ""}
+{"id": "q065", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では富士山は単にみえるだけで私の関心をそそらなかったとあり、特別な意味を持つようになったとは書いていない"}
+{"id": "q066", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「自分の登った山は今度はその近くを通るとき、…」の約 40 文字の文をほぼそのまま写している"}
+{"id": "q067", "verdict": "good", "categories": [], "note": ""}
+{"id": "q068", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "地球全体の自然が変化しているという漠然とした文で、本文を読まなくても一般の知識で正しいと答えられる"}
+{"id": "q069", "verdict": "good", "categories": [], "note": ""}
+{"id": "q070", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "明治三年七月二十七日は黒田が樺太に出発した日で、アメリカを頼って北海道開発を進めた日ではない"}
+{"id": "q071", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「その絵」が何を指すか分からず、本文では人を集めて覗かせたのであって見せに行ってはいない"}
+{"id": "q072", "verdict": "good", "categories": [], "note": ""}
+{"id": "q073", "verdict": "good", "categories": [], "note": ""}
+{"id": "q074", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は仲の好い姉妹で姉はお人好し、妹は気性者と述べており、姉が優しく妹が気難しいという関係とは合わない"}
+{"id": "q075", "verdict": "bad", "categories": ["copiedText"], "note": "本文の制度の説明の文から途中の句を抜いただけで、残りをほぼそのまま写している"}
+{"id": "q076", "verdict": "good", "categories": [], "note": ""}
+{"id": "q077", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で否定されるのは矛盾に陥った知識で、矛盾が否定されるのではない"}
+{"id": "q078", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の衰微は政道が本法によらない場合の仮定の話で、実際に衰えが進んでいたとは書いていない"}
+{"id": "q079", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "プロフェッサーが夜通し働いていたとは書かれておらず、徹夜の話は私の研究を聞いた夫人の受け止め方のたとえである"}
+{"id": "q080", "verdict": "good", "categories": [], "note": ""}
+{"id": "q081", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "同僚から金を借りるのは私で、黒川はその方法を私に勧めて金を預かる側である"}
+{"id": "q082", "verdict": "good", "categories": [], "note": ""}
+{"id": "q083", "verdict": "good", "categories": [], "note": ""}
+{"id": "q084", "verdict": "good", "categories": [], "note": ""}
+{"id": "q085", "verdict": "good", "categories": [], "note": ""}
+{"id": "q086", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "気候変動が地球環境に影響を与えていることは一般の知識で、本文を読まずに答えられる"}
+{"id": "q087", "verdict": "good", "categories": [], "note": ""}
+{"id": "q088", "verdict": "good", "categories": [], "note": ""}
+{"id": "q089", "verdict": "good", "categories": [], "note": ""}
+{"id": "q090", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "逃げ足が早いのは丁で、女は追い付けないと諦めて水に飛び込んだ"}
+{"id": "q091", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「シナリオ・ライターが、大衆の知恵を、どう測定し、…」の文を文末などを変えただけでほぼそのまま写している"}
+{"id": "q092", "verdict": "good", "categories": [], "note": ""}
+{"id": "q093", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「一致する理由がある」が何の理由を指すのか分からず、何の正誤を答えればよいかが決まらない"}
+{"id": "q094", "verdict": "good", "categories": [], "note": ""}
+{"id": "q095", "verdict": "good", "categories": [], "note": ""}
+{"id": "q096", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の宗教上の儀式や家庭の事情は女子が尊敬されるようになったことと貞操の萌芽の理由で、女が男子を敬うことが減った理由ではない"}
+{"id": "q097", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は胸の轟く時期が過ぎ去って心が落ち着いていたと述べており、胸の轟く時に落ち着いていたのではない"}
+{"id": "q098", "verdict": "good", "categories": [], "note": ""}
+{"id": "q099", "verdict": "good", "categories": [], "note": ""}
+{"id": "q100", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "西へ行こうと言ったのは孔生で、公子の勧めで故郷へ帰っており、西へは向かっていない"}
+{"id": "q101", "verdict": "bad", "categories": ["copiedText"], "note": "本文の次期生物多様性国家戦略の文から途中の句を抜いただけで、残りをほぼそのまま写している"}
+{"id": "q102", "verdict": "good", "categories": [], "note": ""}

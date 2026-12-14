@@ -1,0 +1,51 @@
+{"id": "q307", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "映画の質を上げることと映画を引き上げることが同じ意味で、本文の要点 (観客一般の文化の質を引き上げること) が抜け、読まなくても「正しい」と答えられる"}
+{"id": "q308", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「智恵を貸して事件の解決を助けを求める」は文が壊れていて、智恵を貸すのが喜三郎と読めるため、本文 (平次に智恵を借りる) と合うかが決まらない"}
+{"id": "q309", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の女房は見たことを正直に話していて、嘘をついたとは書かれていないのに「正しい」としている"}
+{"id": "q310", "verdict": "good", "categories": [], "note": ""}
+{"id": "q311", "verdict": "good", "categories": [], "note": ""}
+{"id": "q312", "verdict": "good", "categories": [], "note": ""}
+{"id": "q313", "verdict": "good", "categories": [], "note": ""}
+{"id": "q314", "verdict": "bad", "categories": ["trivialDetail", "copiedText"], "note": "誰のことかを書かずに本文の短い文をそのまま写し、昼を食べる場所という細部だけを聞いていて、理解を確かめない"}
+{"id": "q315", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "生のどじょうは宿で出された魚の御馳走の話で、硫黄の代わりでも習慣でもないのに「正しい」としている"}
+{"id": "q316", "verdict": "good", "categories": [], "note": ""}
+{"id": "q317", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「死の象徴を置く」が本文に無く何を指すか分からず、影響が出るのも変死者を出した楼の主の一家である"}
+{"id": "q318", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "紙で作った物を実際のように使う工夫は本文に無く、「実際のように使う」の意味も決まらない"}
+{"id": "q319", "verdict": "good", "categories": [], "note": ""}
+{"id": "q320", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は容易に死を選ぶことを嘆いて例を挙げるだけで、容易である理由を説明していないのに「正しい」としている"}
+{"id": "q321", "verdict": "bad", "categories": ["copiedText"], "note": "本文の長い一文から修飾を抜いただけの文で、要点をつかめたかを確かめていない"}
+{"id": "q322", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「教の政における帰りが一つの理由になる」は「その帰、一なり」を読み違えた壊れた文で、何を言っているか分からない"}
+{"id": "q323", "verdict": "good", "categories": [], "note": ""}
+{"id": "q324", "verdict": "bad", "categories": ["trivialDetail", "copiedText"], "note": "誰の目標かを書かずに、8トン超・5,000台という数値の細部を本文からほぼ写して聞いている"}
+{"id": "q325", "verdict": "good", "categories": [], "note": ""}
+{"id": "q326", "verdict": "good", "categories": [], "note": ""}
+{"id": "q327", "verdict": "bad", "categories": ["answerNotInText", "answerableWithoutReading"], "note": "本文は危機が相互に関連すると述べるだけで、気温上昇と気象災害が生物多様性への影響を大きくしているとは書いておらず、一般の知識で答えることになる"}
+{"id": "q328", "verdict": "good", "categories": [], "note": ""}
+{"id": "q329", "verdict": "good", "categories": [], "note": ""}
+{"id": "q330", "verdict": "good", "categories": [], "note": ""}
+{"id": "q331", "verdict": "good", "categories": [], "note": ""}
+{"id": "q332", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "8つの国立公園は2024年に指定90周年を迎えたもので、2024年に指定されたものではないのに「正しい」としている"}
+{"id": "q333", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "誰が何の補助制度を創設したのかが書かれておらず、本文の切れ端を写しただけで何を確かめる問いか分からない"}
+{"id": "q334", "verdict": "bad", "categories": ["answerNotInText"], "note": "佐幕派や倒幕派の意見を反映していない書だったとは本文に書かれておらず、両派が自家政見のための辞引にしたとあるため正誤が決まらない"}
+{"id": "q335", "verdict": "bad", "categories": ["unclearQuestion"], "note": "江戸にいたと語られるのは晒されている男で、発言した旅の男自身のことかが曖昧なため、誰について答えるのかが決まらない"}
+{"id": "q336", "verdict": "bad", "categories": ["copiedText"], "note": "本文の長い一文から語を抜いただけで、ほぼそのまま写している"}
+{"id": "q337", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "配線の中へ喰い込んでいたのは仕掛けの線で、犯人が男湯の配線の中へ侵入したとは書かれていないのに「正しい」としている"}
+{"id": "q338", "verdict": "good", "categories": [], "note": ""}
+{"id": "q339", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「意工夫を凝らした取組」という途中で切れた語を写していて、何の取組を誰が支援する計画かが分からない"}
+{"id": "q340", "verdict": "good", "categories": [], "note": ""}
+{"id": "q341", "verdict": "good", "categories": [], "note": ""}
+{"id": "q342", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "自然と共生する暮らしはかつてのことで、今は自然の恵みにあまり頼らない暮らしに変わったと本文にあるのに「正しい」としている"}
+{"id": "q343", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "お光は呼ばれて庭に出て客を舟で送り、後には一人で舟を出しているのに、家の中で過ごしていたを「正しい」としている"}
+{"id": "q344", "verdict": "good", "categories": [], "note": ""}
+{"id": "q345", "verdict": "good", "categories": [], "note": ""}
+{"id": "q346", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で広く話題になっているのは狐狗狸 (コックリ) で、狐狸の話ではないのに「正しい」としている"}
+{"id": "q347", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "彼は安心させるつもりで夢の話をごくあっさりと話しており、話すつもりだったが深刻になったという文は本文と合わない"}
+{"id": "q348", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の文の後半をそのまま写し、ターゲットの数だけを確かめる問いになっている"}
+{"id": "q349", "verdict": "good", "categories": [], "note": ""}
+{"id": "q350", "verdict": "good", "categories": [], "note": ""}
+{"id": "q351", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "直輝が妻に何かを教えていたとは本文に無く、稽古ごとを勧めたのはかな女なのに「正しい」としている"}
+{"id": "q352", "verdict": "good", "categories": [], "note": ""}
+{"id": "q353", "verdict": "bad", "categories": ["unclearQuestion", "answerNotInText"], "note": "本文の「誰も気が付いていたらしい」を「私は」に替えたため、自分のことを「らしい」と推測する文になり、正誤を決めにくい"}
+{"id": "q354", "verdict": "bad", "categories": ["copiedText"], "note": "本文の41文字の文を「穏当」を「穏やか」に替えただけでほぼそのまま写している"}
+{"id": "q355", "verdict": "bad", "categories": ["other"], "note": "同じ文が2回繰り返された壊れた問いの文になっている"}
+{"id": "q356", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "水で遊んでいたのは昭青年自身と姫で、法戦で裁くと決めたのは三要なのに「正しい」としている"}
+{"id": "q357", "verdict": "good", "categories": [], "note": ""}
