@@ -137,8 +137,8 @@ remote-mac run bannzai/doquiz <ブランチか commit> -- '
 
 - `run` の最後の出力が `report.txt` の中身。ファイルは `remote-mac sync bannzai/doquiz <ブランチか commit>` が出す向こうの worktree の `tmp/quality-check/` にあり、`scp bannzai-mbp-3:<worktree>/tmp/quality-check/report.json tmp/` で手元に取り出せる
 - 端末内のモデルは、向こうの Apple Intelligence が有効な時だけ使える。使えない時は `skipped` (「端末内のモデルが使えない」) になる
-- PCC (`privateCloudCompute`) は、2026-12-01 に bannzai-mbp-3 で動かした時、4 つの組み合わせのどれも `failed` (`FoundationModels.LanguageModelError Code=-1`) になった。開発用の署名 (ad hoc) で `com.apple.developer.private-cloud-compute` の entitlement を持たないことが原因かは未確認。PCC は全部の録画のほかのモデルの後に動かす (PCC で落ちても、それより前の組み合わせの報告を全部の録画で残すため)
-- 外部の LLM (OpenAI・Gemini) の API キーは、アプリが環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読む (値は報告にも出力にも書かない)。2026-12-02 に owner が bannzai-mbp-3 に用意した。キーが無い時は、外部の LLM で問いを作る組み合わせは `skipped` (「API キーが保存されていない」) になり、既定の採点役 (OpenAI) の採点は全部の問いで失敗して不合格になる
+- PCC (`privateCloudCompute`) は、2026-12-01 に bannzai-mbp-3 で動かした時、4 つの組み合わせのどれも `failed` (`FoundationModels.LanguageModelError Code=-1`) になった。開発用の署名 (ad hoc) で `com.apple.developer.private-cloud-compute` の entitlement を持たないことが原因かは未確認。2026-12-14 からは、アプリの署名にこの entitlement が無い時は動かさず、`skipped` (「PCC を使う許可 (entitlement) がこのビルドに付いていない」) にする。PCC は全部の録画のほかのモデルの後に動かす (PCC で落ちても、それより前の組み合わせの報告を全部の録画で残すため)
+- 外部の LLM (OpenAI・Gemini・Claude) の API キーは、アプリが環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY`・`ANTHROPIC_API_KEY` から読む (値は報告にも出力にも書かない)。OpenAI と Gemini のキーは、2026-12-02 に owner が bannzai-mbp-3 に用意した。Claude のモデルは `claudeHaiku` と `claudeOpus` の 2 つで、キーは共通。キーが無い時は、外部の LLM で問いを作る組み合わせは `skipped` (「API キーが保存されていない」) になり、既定の採点役 (OpenAI) の採点は全部の問いで失敗して不合格になる
 - 録画 6 本 × 入力 2 通り × モデルの数だけ組み合わせがあり、問いごとの採点も含めて、端末内のモデル 1 つで (所要時間は下の「材料の量」)
 - このアプリのために書いた本 (misaki) の録画は本文が短く、組み合わせごとに問いが 1 問 (選んだ種類の先頭) しか作られない。青空文庫の本の録画は本文が約 3000 文字で、問いが 3〜4 問作られる。1 つの種類だけを確かめる時は `--question-kinds summaryTrueFalse` のように絞って動かす
 
