@@ -129,7 +129,7 @@ func quizGenerationUnavailableReason(
         case .onDevice:
             return "端末内のモデルが使えない"
         case .privateCloudCompute:
-            return privateCloudComputeUnavailableReason(hasEntitlement: hasPrivateCloudComputeEntitlement())
+            return privateCloudComputeUnavailableReason(hasEntitlement: hasEntitlement(entitlementName: privateCloudComputeEntitlementName))
         case .openAI, .gemini:
             return "API キーが保存されていない"
         case .claudeHaiku, .claudeOpus:
@@ -146,19 +146,30 @@ func quizGenerationUnavailableReason(
 /// PCC を使うために Apple が付ける entitlement の名前 ( https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.private-cloud-compute )
 nonisolated let privateCloudComputeEntitlementName = "com.apple.developer.private-cloud-compute"
 
-/// このビルドに、PCC を使う entitlement が付いているかを返す。
+/// iOS のビルドの署名に入れる entitlement の名前の一覧 (`Doquiz/Doquiz.entitlements` の鍵と同じ。合っていることは `QuizGenerationTests` が確かめる)。
+/// iOS は自分の署名の entitlement を読む公開の API が無いため、ファイルの中身を固定値で持つ。
+/// 空: PCC と App Attest の entitlement をまだ書いていないため (App ID の capability を先に有効にし、provisioning profile を作り直す必要がある。
+/// https://github.com/bannzai/doquiz/issues/195 )
+nonisolated let iOSEntitlementNames: Set<String> = []
+
+/// このビルドに、`entitlementName` の entitlement が付いているかを返す。
 ///
-/// `PrivateCloudComputeLanguageModel` の `isAvailable` は entitlement が無くても true を返し、問いを作る時に失敗するため
-/// (品質チェックのアプリで実測。`documents/quality-check-macos.md`)、別に確かめる。
-/// macOS は動いているアプリの署名から読む。iOS は自分の署名の entitlement を読む公開の API が無いため、`Doquiz/Doquiz.entitlements` に書いたかを固定値で持つ
-/// (ファイルと合っていることは `QuizGenerationTests` が確かめる)。
-nonisolated func hasPrivateCloudComputeEntitlement() -> Bool {
+/// macOS は動いているアプリの署名から読み、値が false の時は付いていないとする (PCC は Bool、App Attest は環境の名前の文字列を値に持つため、有無と false でないことを見る)。
+/// iOS は `iOSEntitlementNames` に入っているかを返す。
+nonisolated func hasEntitlement(entitlementName: String) -> Bool {
     #if os(macOS)
-        return SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, privateCloudComputeEntitlementName as CFString, nil) } as? Bool == true
+        // 署名を読めない時と、署名にその鍵が無い時 (nil) は、付いていないとする (付いていない entitlement で問いを作ると失敗するため)
+        return SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, entitlementName as CFString, nil) }.map { $0 as? Bool != false } ?? false
     #else
-        // Doquiz/Doquiz.entitlements に entitlement をまだ書いていないため (App ID の capability を先に有効にする。 https://github.com/bannzai/doquiz/issues/195 )
-        return false
+        return iOSEntitlementNames.contains(entitlementName)
     #endif
+}
+
+/// PCC で問いを作れるかを返す。`hasEntitlement` はこのビルドに PCC の entitlement が付いているか、`isLanguageModelAvailable` は `PrivateCloudComputeLanguageModel` の `isAvailable`。
+///
+/// `isAvailable` は entitlement が無くても true を返し、問いを作る時に失敗するため (品質チェックのアプリで実測。`documents/quality-check-macos.md`)、両方を見る。
+nonisolated func isPrivateCloudComputeAvailable(hasEntitlement: Bool, isLanguageModelAvailable: Bool) -> Bool {
+    hasEntitlement && isLanguageModelAvailable
 }
 
 /// PCC が使えない理由を返す。`hasEntitlement` はこのビルドに PCC を使う entitlement が付いているか。
@@ -173,20 +184,6 @@ nonisolated let claudeAppAttestClientID: String? = nil
 
 /// App Attest を使うために付ける entitlement の名前 ( https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.devicecheck.appattest-environment )
 nonisolated let appAttestEntitlementName = "com.apple.developer.devicecheck.appattest-environment"
-
-/// このビルドに、App Attest を使う entitlement が付いているかを返す。
-///
-/// macOS は動いているアプリの署名から読む (値は環境の名前の文字列のため、有無だけを見る)。iOS は自分の署名の entitlement を読む公開の API が無いため、
-/// `Doquiz/Doquiz.entitlements` に書いたかを固定値で持つ (ファイルと合っていることは `QuizGenerationTests` が確かめる)。
-nonisolated func hasAppAttestEntitlement() -> Bool {
-    #if os(macOS)
-        return SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, appAttestEntitlementName as CFString, nil) } != nil
-    #else
-        // Doquiz/Doquiz.entitlements に entitlement をまだ書いていないため (App ID の capability を変えると今の provisioning profile が無効になり、
-        // 発行し直しが要る。 https://github.com/bannzai/doquiz/issues/195 )
-        return false
-    #endif
-}
 
 /// Claude を App Attest で呼べない理由を返す。呼べる時は nil。
 ///
@@ -210,7 +207,7 @@ nonisolated func claudeUnavailableReason(clientID: String?, hasEntitlement: Bool
 nonisolated func currentClaudeUnavailableReason() -> String? {
     claudeUnavailableReason(
         clientID: claudeAppAttestClientID,
-        hasEntitlement: hasAppAttestEntitlement(),
+        hasEntitlement: hasEntitlement(entitlementName: appAttestEntitlementName),
         isAppAttestSupported: DCAppAttestService.shared.isSupported
     )
 }

@@ -48,6 +48,9 @@ import Testing
 
     /// モデルが使えない時は、モデルの種類ごとの理由を返す (画像を受け付けるかより先に見る)。
     @Test func モデルが使えない時はモデルの種類ごとの理由を返す() {
+        // PCC と Claude の理由は今のビルド (PCC の entitlement と Claude の client ID が無い) で決まるため、その間だけを確かめる。
+        // 付けた時の理由は、引数で条件を渡す privateCloudComputeUnavailableReason と claudeUnavailableReason のテストが確かめる
+        guard !iOSEntitlementNames.contains(privateCloudComputeEntitlementName), claudeAppAttestClientID == nil else { return }
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageImage, quizGenerationModel: .onDevice, isModelAvailable: false, acceptsImages: false)
                 == "端末内のモデルが使えない"
@@ -58,7 +61,7 @@ import Testing
                 quizGenerationModel: .privateCloudCompute,
                 isModelAvailable: false,
                 acceptsImages: true
-            ) == (hasPrivateCloudComputeEntitlement() ? "PCC が使えない" : "PCC を使う許可 (entitlement) がこのビルドに付いていない")
+            ) == "PCC を使う許可 (entitlement) がこのビルドに付いていない"
         )
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .openAI, isModelAvailable: false, acceptsImages: false)
@@ -70,11 +73,11 @@ import Testing
         )
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .claudeHaiku, isModelAvailable: false, acceptsImages: false)
-                == currentClaudeUnavailableReason() ?? "Claude が使えない"
+                == "Claude を呼ぶ client ID (App Attest) がまだ無い"
         )
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .claudeOpus, isModelAvailable: false, acceptsImages: false)
-                == currentClaudeUnavailableReason() ?? "Claude が使えない"
+                == "Claude を呼ぶ client ID (App Attest) がまだ無い"
         )
     }
 
@@ -100,16 +103,28 @@ import Testing
         #expect(!usesAPIKey(quizGenerationModel: .claudeOpus))
     }
 
-    /// アプリが App Attest の entitlement を持つとする固定値は、アプリの署名に入れる `Doquiz/Doquiz.entitlements` の中身と同じ。
-    @Test func appAttestのentitlementの固定値はentitlementsのファイルと同じ() throws {
-        #expect(
-            (try #require(
+    /// iOS のビルドが持つとする entitlement の名前の固定値は、アプリの署名に入れる `Doquiz/Doquiz.entitlements` の PCC と App Attest の鍵と同じ。
+    @Test func iOSのentitlementの固定値はentitlementsのファイルと同じ() throws {
+        let entitlementsFileKeys = Set(
+            try #require(
                 try PropertyListSerialization.propertyList(
                     from: Data(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../Doquiz/Doquiz.entitlements")),
                     format: nil
                 ) as? [String: Any]
-            )[appAttestEntitlementName] != nil) == hasAppAttestEntitlement()
+            ).keys
         )
+        for entitlementName in [privateCloudComputeEntitlementName, appAttestEntitlementName] {
+            #expect(entitlementsFileKeys.contains(entitlementName) == iOSEntitlementNames.contains(entitlementName))
+            #expect(hasEntitlement(entitlementName: entitlementName) == iOSEntitlementNames.contains(entitlementName))
+        }
+    }
+
+    /// PCC は、entitlement があり、かつモデルが使えると答えた時だけ使える。片方だけの時は使えない。
+    @Test func pccはentitlementとモデルの両方がそろった時だけ使える() {
+        #expect(isPrivateCloudComputeAvailable(hasEntitlement: true, isLanguageModelAvailable: true))
+        #expect(!isPrivateCloudComputeAvailable(hasEntitlement: true, isLanguageModelAvailable: false))
+        #expect(!isPrivateCloudComputeAvailable(hasEntitlement: false, isLanguageModelAvailable: true))
+        #expect(!isPrivateCloudComputeAvailable(hasEntitlement: false, isLanguageModelAvailable: false))
     }
 
     /// PCC が使えない理由は、entitlement が無い時と、entitlement があっても使えない時 (Apple Intelligence が使えない等) で分ける。
@@ -120,22 +135,10 @@ import Testing
 
     /// PCC を使う entitlement がビルドに無い時は、端末で PCC が使えるかにかかわらず、PCC は使えないと返す。
     @Test func pccはentitlementが無い時は使えない() {
-        // iOS では entitlement の有無を外から変えられないため、無い間 (今のビルド) だけを確かめる。付けた時は下のテストがファイルとの食い違いで落ちる
-        guard !hasPrivateCloudComputeEntitlement() else { return }
+        // iOS では entitlement の有無を外から変えられないため、無い間 (今のビルド) だけを確かめる。両方の組み合わせは上の isPrivateCloudComputeAvailable のテストが確かめる
+        guard !iOSEntitlementNames.contains(privateCloudComputeEntitlementName) else { return }
         #expect(!quizGenerationModelState(quizGenerationModel: .privateCloudCompute, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
         #expect(!quizGenerationModelState(quizGenerationModel: .privateCloudCompute, isOnDeviceModelAvailable: false, apiKey: nil).isModelAvailable)
-    }
-
-    /// アプリが PCC の entitlement を持つとする固定値は、アプリの署名に入れる `Doquiz/Doquiz.entitlements` の中身と同じ。
-    @Test func pccのentitlementの固定値はentitlementsのファイルと同じ() throws {
-        #expect(
-            (try #require(
-                try PropertyListSerialization.propertyList(
-                    from: Data(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../Doquiz/Doquiz.entitlements")),
-                    format: nil
-                ) as? [String: Any]
-            )[privateCloudComputeEntitlementName] as? Bool == true) == hasPrivateCloudComputeEntitlement()
-        )
     }
 
     /// 使えるモデルでは、画像を受け付けないモデルの画像の入力だけを選べず、文字列の入力はいつでも選べる。

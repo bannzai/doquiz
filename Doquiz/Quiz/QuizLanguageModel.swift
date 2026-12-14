@@ -21,7 +21,10 @@ func quizGenerationModelState(
         case .privateCloudCompute:
             return (
                 // PCC の型でない値は返らないが、返った時は使えないことにする (使えるか分からないモデルで生成を試さないため)
-                isModelAvailable: hasPrivateCloudComputeEntitlement() && (languageModel as? PrivateCloudComputeLanguageModel)?.isAvailable ?? false,
+                isModelAvailable: isPrivateCloudComputeAvailable(
+                    hasEntitlement: hasEntitlement(entitlementName: privateCloudComputeEntitlementName),
+                    isLanguageModelAvailable: (languageModel as? PrivateCloudComputeLanguageModel)?.isAvailable ?? false
+                ),
                 acceptsImages: languageModel.capabilities.contains(.vision)
             )
         case .openAI, .gemini:
