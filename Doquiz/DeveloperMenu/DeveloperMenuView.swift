@@ -171,6 +171,7 @@
                 Section {
                     Button {
                         fakePurchaseBehavior = nextDeveloperMenuFakePurchaseBehavior(behavior: fakePurchaseBehavior)
+                        discardDeveloperMenuFakePurchaseServiceInUse()
                     } label: {
                         Text(verbatim: "購入を 実物と偽物の動きで順に切り替える")
                     }
