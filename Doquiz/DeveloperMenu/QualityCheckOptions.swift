@@ -155,14 +155,13 @@
         let checkAvailabilityAndMakeQuizEngineMaker: () -> Result<([CGImage], @escaping (QuestionAttempt) -> Void) -> any QuizEngine, QuizGenerationUnavailableError>
     }
 
-    /// 環境変数 `environment` から、外部の LLM の API キーを読んで返す。キーの無い提供元は含めない。
+    /// 環境変数 `environment` から、外部の LLM の API キーを読んで返す。キーの無いモデルは含めない。
     ///
-    /// OpenAI は `OPENAI_API_KEY`、Gemini は `GEMINI_API_KEY`、Claude は `ANTHROPIC_API_KEY` から読む。空の値は無いものとする。
-    func qualityCheckAPIKeys(environment: [String: String]) -> [QuizModelAPIKeyProvider: String] {
+    /// OpenAI は `OPENAI_API_KEY`、Gemini は `GEMINI_API_KEY` から読む (owner の Mac の `~/.env.1password` の宣言と同じ名前)。空の値は無いものとする。
+    func qualityCheckAPIKeys(environment: [String: String]) -> [QuizGenerationModel: String] {
         [
             .openAI: environment["OPENAI_API_KEY"],
             .gemini: environment["GEMINI_API_KEY"],
-            .anthropic: environment["ANTHROPIC_API_KEY"],
         ]
         .compactMapValues { $0?.isEmpty == false ? $0 : nil }
     }
@@ -172,8 +171,8 @@
     /// 偽のモデルの時は、本文の文字列の入力 1 つだけを返す (偽のモデルは入力を見分けないため)。
     /// 本物のモデルの時は、モデルごと (`options.quizGenerationModels` の順)・問いを作る指示の文の候補ごと (`options.questionPromptCandidates` の順)・
     /// 入力ごと (`options.quizGenerationInputs` の順) に返す。
-    /// 端末内のモデルが使えるかは実物の値 (`SystemLanguageModel.default.isAvailable`) で決め、OpenAI・Gemini・Claude には `apiKeys` のキーを渡す。
-    func qualityCheckCombinations(options: QualityCheckOptions, apiKeys: [QuizModelAPIKeyProvider: String]) -> [QualityCheckCombination] {
+    /// 端末内のモデルが使えるかは実物の値 (`SystemLanguageModel.default.isAvailable`) で決め、OpenAI と Gemini には `apiKeys` のキーを渡す。
+    func qualityCheckCombinations(options: QualityCheckOptions, apiKeys: [QuizGenerationModel: String]) -> [QualityCheckCombination] {
         guard !options.usesFakeModel else {
             return [
                 QualityCheckCombination(
@@ -195,7 +194,7 @@
                             let quizGenerationModelState = quizGenerationModelState(
                                 quizGenerationModel: quizGenerationModel,
                                 isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
-                                apiKey: quizModelAPIKeyProvider(quizGenerationModel: quizGenerationModel).flatMap { apiKeys[$0] }
+                                apiKey: apiKeys[quizGenerationModel]
                             )
                             if let unavailableReason = quizGenerationUnavailableReason(
                                 quizGenerationInput: quizGenerationInput,
@@ -210,7 +209,7 @@
                                     quizGenerationInput: quizGenerationInput,
                                     quizGenerationModel: quizGenerationModel,
                                     currentReadingPageImages: capturedPageImages,
-                                    apiKey: quizModelAPIKeyProvider(quizGenerationModel: quizGenerationModel).flatMap { apiKeys[$0] },
+                                    apiKey: apiKeys[quizGenerationModel],
                                     questionPromptCandidate: questionPromptCandidate,
                                     recordQuestionAttempt: recordQuestionAttempt
                                 )

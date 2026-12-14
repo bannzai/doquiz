@@ -98,7 +98,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// 今回の読書のページの画像。読んだ順で、`makeQuestions` の `currentReadingPageTexts` と同じ数・同じ順にする。
     /// 画像の入力の時だけ使う。メモリの中にだけ置き、保存データに書かない。既定は空 (画像の入力を選ばない配るビルドは画像を持たないため)。
     var currentReadingPageImages: [CGImage] = []
-    /// OpenAI・Gemini・Claude を選んだ時に使う、保存してある API キー。既定は nil (配るビルドは API キーを使わないため)。
+    /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドと Claude は API キーを使わないため)。
     var apiKey: String?
     /// 問いを作るモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドは引数を渡さずに作るため)。
     var questionPromptCandidate = releasedQuestionPromptCandidate

@@ -1,4 +1,5 @@
 import CoreGraphics
+import DeviceCheck
 import Foundation
 
 #if os(macOS)
@@ -34,22 +35,10 @@ nonisolated enum QuizGenerationModel: String, CaseIterable {
     case openAI
     /// Gemini のモデル (開発者メニューで保存した API キーで使う)。選ぶと、本文が Google のサーバーへ送られる
     case gemini
-    /// Claude の Haiku (開発者メニューで保存した API キーで使う)。値段の安い方として比べる。選ぶと、本文が Anthropic のサーバーへ送られる
+    /// Claude の Haiku (API キーを持たず、App Attest で呼ぶ。`claudeUnavailableReason`)。値段の安い方として比べる。選ぶと、本文が Anthropic のサーバーへ送られる
     case claudeHaiku
-    /// Claude の Opus (開発者メニューで保存した API キーで使う)。質の高い方として比べる。選ぶと、本文が Anthropic のサーバーへ送られる
+    /// Claude の Opus (API キーを持たず、App Attest で呼ぶ。`claudeUnavailableReason`)。質の高い方として比べる。選ぶと、本文が Anthropic のサーバーへ送られる
     case claudeOpus
-}
-
-/// API キーを使うモデルの提供元。API キーは、モデルごとではなく提供元ごとに 1 つ持つ (Claude の 2 つのモデルは同じキーで使うため)。
-///
-/// 生の値は、API キーの Keychain の account に書くため、変えない。
-nonisolated enum QuizModelAPIKeyProvider: String, CaseIterable {
-    /// OpenAI
-    case openAI
-    /// Google の Gemini API
-    case gemini
-    /// Anthropic の Claude API
-    case anthropic
 }
 
 /// 開発者メニューとクイズの画面に出す、入力 `quizGenerationInput` の名前を返す。
@@ -80,35 +69,20 @@ func quizGenerationModelLabel(quizGenerationModel: QuizGenerationModel) -> Strin
     }
 }
 
-/// 開発者メニューに出す、API キーの提供元 `quizModelAPIKeyProvider` の名前を返す。
-func quizModelAPIKeyProviderLabel(quizModelAPIKeyProvider: QuizModelAPIKeyProvider) -> String {
-    switch quizModelAPIKeyProvider {
-    case .openAI:
-        "OpenAI"
-    case .gemini:
-        "Gemini"
-    case .anthropic:
-        "Claude"
-    }
-}
-
 /// クイズの画面に出す、問いを作った入力とモデルの組み合わせの文を返す (例: 「本文の文字列 × 端末内のモデル」)。
 func quizGenerationLabel(quizGenerationInput: QuizGenerationInput, quizGenerationModel: QuizGenerationModel) -> String {
     quizGenerationInputLabel(quizGenerationInput: quizGenerationInput) + " × "
         + quizGenerationModelLabel(quizGenerationModel: quizGenerationModel)
 }
 
-/// `quizGenerationModel` のモデルを使うのに要る API キーの提供元を返す。API キーが要らないモデルでは nil。
-nonisolated func quizModelAPIKeyProvider(quizGenerationModel: QuizGenerationModel) -> QuizModelAPIKeyProvider? {
+/// `quizGenerationModel` のモデルを使うのに、開発者メニューで保存する API キーが要るかを返す。
+/// Claude はアプリに API キーを置かず App Attest で呼ぶため、要らない (owner の決定。`documents/DIRECTION.md` の 2026-12-14 19:59 の行)。
+func usesAPIKey(quizGenerationModel: QuizGenerationModel) -> Bool {
     switch quizGenerationModel {
-    case .onDevice, .privateCloudCompute:
-        nil
-    case .openAI:
-        .openAI
-    case .gemini:
-        .gemini
-    case .claudeHaiku, .claudeOpus:
-        .anthropic
+    case .onDevice, .privateCloudCompute, .claudeHaiku, .claudeOpus:
+        false
+    case .openAI, .gemini:
+        true
     }
 }
 
@@ -141,7 +115,7 @@ func quizGenerationSelection(
 
 /// 入力 `quizGenerationInput` とモデル `quizGenerationModel` の組み合わせで問いを作れない理由を返す。作れる時は nil。
 ///
-/// `isModelAvailable` はモデルが今使えるか (端末内のモデルと PCC はモデルが返す使えるか、OpenAI・Gemini・Claude は API キーを保存しているか)。
+/// `isModelAvailable` はモデルが今使えるか (端末内のモデルと PCC はモデルが返す使えるか、OpenAI・Gemini は API キーを保存しているか、Claude は App Attest で呼べるか)。
 /// `acceptsImages` はモデルが画像を受け付けると宣言しているか (Foundation Models の `LanguageModelCapabilities` の `vision`)。
 /// 開発者メニュー (選べるか) と問いを作る処理 (作る前の確かめ) が同じこの関数で決める。
 func quizGenerationUnavailableReason(
@@ -156,8 +130,11 @@ func quizGenerationUnavailableReason(
             return "端末内のモデルが使えない"
         case .privateCloudCompute:
             return privateCloudComputeUnavailableReason(hasEntitlement: hasPrivateCloudComputeEntitlement())
-        case .openAI, .gemini, .claudeHaiku, .claudeOpus:
+        case .openAI, .gemini:
             return "API キーが保存されていない"
+        case .claudeHaiku, .claudeOpus:
+            // 呼ぶための条件がそろっていても使えないと渡された時 (呼び出し側が別の理由で使えないと決めた時) は、理由を特定できないため一般の文にする
+            return currentClaudeUnavailableReason() ?? "Claude が使えない"
         }
     }
     guard quizGenerationInput == .pageText || acceptsImages else {
@@ -187,6 +164,55 @@ nonisolated func hasPrivateCloudComputeEntitlement() -> Bool {
 /// PCC が使えない理由を返す。`hasEntitlement` はこのビルドに PCC を使う entitlement が付いているか。
 nonisolated func privateCloudComputeUnavailableReason(hasEntitlement: Bool) -> String {
     hasEntitlement ? "PCC が使えない" : "PCC を使う許可 (entitlement) がこのビルドに付いていない"
+}
+
+/// Claude を App Attest で呼ぶ時の client ID。owner が Claude Console で `app.bannzai.doquiz` の app integration を作ると決まる、公開してよい設定の値
+/// ( https://github.com/anthropics/ClaudeForFoundationModels の README の「`.appAttest` needs three things」)。
+/// nil: まだ owner から届いていないため (https://github.com/bannzai/doquiz/issues/195#issuecomment-7696515688 )。nil の間は Claude を選べない
+nonisolated let claudeAppAttestClientID: String? = nil
+
+/// App Attest を使うために付ける entitlement の名前 ( https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.devicecheck.appattest-environment )
+nonisolated let appAttestEntitlementName = "com.apple.developer.devicecheck.appattest-environment"
+
+/// このビルドに、App Attest を使う entitlement が付いているかを返す。
+///
+/// macOS は動いているアプリの署名から読む (値は環境の名前の文字列のため、有無だけを見る)。iOS は自分の署名の entitlement を読む公開の API が無いため、
+/// `Doquiz/Doquiz.entitlements` に書いたかを固定値で持つ (ファイルと合っていることは `QuizGenerationTests` が確かめる)。
+nonisolated func hasAppAttestEntitlement() -> Bool {
+    #if os(macOS)
+        return SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, appAttestEntitlementName as CFString, nil) } != nil
+    #else
+        // Doquiz/Doquiz.entitlements に entitlement をまだ書いていないため (App ID の capability を変えると今の provisioning profile が無効になり、
+        // 発行し直しが要る。 https://github.com/bannzai/doquiz/issues/195 )
+        return false
+    #endif
+}
+
+/// Claude を App Attest で呼べない理由を返す。呼べる時は nil。
+///
+/// `clientID` は Claude Console で作った client ID (無い時は nil)、`hasEntitlement` はこのビルドに App Attest の entitlement が付いているか、
+/// `isAppAttestSupported` はこの端末が App Attest を使えるか (`DCAppAttestService.shared.isSupported`。simulator では false)。
+/// 3 つのどれかが欠けると、問いを作る時に認証で失敗するため、選べなくする
+nonisolated func claudeUnavailableReason(clientID: String?, hasEntitlement: Bool, isAppAttestSupported: Bool) -> String? {
+    guard clientID != nil else {
+        return "Claude を呼ぶ client ID (App Attest) がまだ無い"
+    }
+    guard hasEntitlement else {
+        return "App Attest を使う許可 (entitlement) がこのビルドに付いていない"
+    }
+    guard isAppAttestSupported else {
+        return "この端末は App Attest を使えない"
+    }
+    return nil
+}
+
+/// このビルドとこの端末で、Claude を App Attest で呼べない理由を返す。呼べる時は nil。
+nonisolated func currentClaudeUnavailableReason() -> String? {
+    claudeUnavailableReason(
+        clientID: claudeAppAttestClientID,
+        hasEntitlement: hasAppAttestEntitlement(),
+        isAppAttestSupported: DCAppAttestService.shared.isSupported
+    )
 }
 
 /// 開発者メニューでモデルを選んだ後の入力を返す。`currentInput` は選ぶ前の入力、`acceptsImages` は選んだモデルが画像を受け付けると宣言しているか。

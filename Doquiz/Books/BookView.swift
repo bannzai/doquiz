@@ -38,7 +38,7 @@ struct BookView: View {
         @AppStorage(developerMenuQuestionPromptCandidateKey) private var storedQuestionPromptCandidate: QuestionPromptCandidate?
         /// 開発者メニューで選んだ、答えを判定するモデルへの指示の文の候補。値が無い時の扱いは `promptCandidateSelection`。
         @AppStorage(developerMenuJudgementPromptCandidateKey) private var storedJudgementPromptCandidate: JudgementPromptCandidate?
-        /// 開発者メニューで保存した、問いを作るモデルの API キーの保存先。OpenAI・Gemini・Claude を選んだ時に、問いを作る前にキーを読む。
+        /// 開発者メニューで保存した、問いを作るモデルの API キーの保存先。OpenAI か Gemini を選んだ時に、問いを作る前にキーを読む。
         @Environment(QuizModelAPIKeyStore.self) private var quizModelAPIKeyStore
     #endif
     /// 続いている読書のページの画像。読んだ順で、保存したページと同じ数・同じ順。問いを作る時の入力がページの画像の時だけ持つ。

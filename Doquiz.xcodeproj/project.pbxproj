@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		4D1E20A7C3B94F6E8A5D7B01 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 6F3A20B8D4CA4E7F9B6E8C02 /* RevenueCat */; };
+		D0C1A0DE00000000000000A4 /* DoquizClaude in Frameworks */ = {isa = PBXBuildFile; productRef = D0C1A0DE00000000000000A2 /* DoquizClaude */; };
+		D0C1A0DE00000000000000A5 /* DoquizClaude in Frameworks */ = {isa = PBXBuildFile; productRef = D0C1A0DE00000000000000A3 /* DoquizClaude */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,7 +58,6 @@
 				Models/Question.swift,
 				Models/QuestionKind.swift,
 				Models/ReadingSession.swift,
-				Quiz/ClaudeMessagesLanguageModel.swift,
 				Quiz/FoundationModelsQuizEngine.swift,
 				Quiz/QuestionAcceptance.swift,
 				Quiz/QuestionAssembly.swift,
@@ -111,6 +112,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D1E20A7C3B94F6E8A5D7B01 /* RevenueCat in Frameworks */,
+				D0C1A0DE00000000000000A4 /* DoquizClaude in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,6 +120,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D0C1A0DE00000000000000A5 /* DoquizClaude in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -168,6 +171,7 @@
 			name = Doquiz;
 			packageProductDependencies = (
 				6F3A20B8D4CA4E7F9B6E8C02 /* RevenueCat */,
+				D0C1A0DE00000000000000A2 /* DoquizClaude */,
 			);
 			productName = Doquiz;
 			productReference = D47CD339E01D308E6F916596 /* Doquiz.app */;
@@ -233,6 +237,7 @@
 			);
 			name = DoquizQualityCheck;
 			packageProductDependencies = (
+				D0C1A0DE00000000000000A3 /* DoquizClaude */,
 			);
 			productName = DoquizQualityCheck;
 			productReference = 4A7C21D0E1F2435A9B6C7D02 /* DoquizQualityCheck.app */;
@@ -267,6 +272,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				8B5C20DAF6EC40919D80AE04 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
+				D0C1A0DE00000000000000A1 /* XCLocalSwiftPackageReference "Packages/DoquizClaude" */,
 			);
 			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
@@ -700,6 +706,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		D0C1A0DE00000000000000A1 /* XCLocalSwiftPackageReference "Packages/DoquizClaude" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DoquizClaude;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		8B5C20DAF6EC40919D80AE04 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -716,6 +729,14 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8B5C20DAF6EC40919D80AE04 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
 			productName = RevenueCat;
+		};
+		D0C1A0DE00000000000000A2 /* DoquizClaude */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DoquizClaude;
+		};
+		D0C1A0DE00000000000000A3 /* DoquizClaude */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DoquizClaude;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

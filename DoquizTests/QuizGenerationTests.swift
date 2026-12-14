@@ -1,4 +1,5 @@
 import CoreGraphics
+import DoquizClaude
 import Foundation
 import FoundationModels
 import Synchronization
@@ -69,11 +70,45 @@ import Testing
         )
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .claudeHaiku, isModelAvailable: false, acceptsImages: false)
-                == "API キーが保存されていない"
+                == currentClaudeUnavailableReason() ?? "Claude が使えない"
         )
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .claudeOpus, isModelAvailable: false, acceptsImages: false)
-                == "API キーが保存されていない"
+                == currentClaudeUnavailableReason() ?? "Claude が使えない"
+        )
+    }
+
+    /// Claude を App Attest で呼べない理由は、client ID・entitlement・端末が App Attest を使えるか、の順に最初に欠けたものを返し、3 つそろった時だけ nil を返す。
+    @Test func claudeを呼べない理由は欠けた条件を返す() {
+        #expect(claudeUnavailableReason(clientID: nil, hasEntitlement: true, isAppAttestSupported: true) == "Claude を呼ぶ client ID (App Attest) がまだ無い")
+        #expect(claudeUnavailableReason(clientID: nil, hasEntitlement: false, isAppAttestSupported: false) == "Claude を呼ぶ client ID (App Attest) がまだ無い")
+        #expect(
+            claudeUnavailableReason(clientID: "clid_test", hasEntitlement: false, isAppAttestSupported: true)
+                == "App Attest を使う許可 (entitlement) がこのビルドに付いていない"
+        )
+        #expect(claudeUnavailableReason(clientID: "clid_test", hasEntitlement: true, isAppAttestSupported: false) == "この端末は App Attest を使えない")
+        #expect(claudeUnavailableReason(clientID: "clid_test", hasEntitlement: true, isAppAttestSupported: true) == nil)
+    }
+
+    /// Claude は API キーを使わないため、API キーを渡しても、client ID が無い間 (今のビルド) は使えない。
+    @Test func claudeはAPIキーがあってもclientIDが無い間は使えない() {
+        // client ID を足した時は、テストを動かす端末で App Attest を使えるかで結果が変わるため、無い間だけを確かめる
+        guard claudeAppAttestClientID == nil else { return }
+        #expect(!quizGenerationModelState(quizGenerationModel: .claudeHaiku, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
+        #expect(!quizGenerationModelState(quizGenerationModel: .claudeOpus, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
+        #expect(!usesAPIKey(quizGenerationModel: .claudeHaiku))
+        #expect(!usesAPIKey(quizGenerationModel: .claudeOpus))
+    }
+
+    /// アプリが App Attest の entitlement を持つとする固定値は、アプリの署名に入れる `Doquiz/Doquiz.entitlements` の中身と同じ。
+    @Test func appAttestのentitlementの固定値はentitlementsのファイルと同じ() throws {
+        #expect(
+            (try #require(
+                try PropertyListSerialization.propertyList(
+                    from: Data(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../Doquiz/Doquiz.entitlements")),
+                    format: nil
+                ) as? [String: Any]
+            )[appAttestEntitlementName] != nil) == hasAppAttestEntitlement()
         )
     }
 
@@ -204,7 +239,7 @@ import Testing
     }
 
     #if compiler(>=6.4)
-        /// 選んだモデルの種類ごとに、そのモデルの Foundation Models の型 (OpenAI と Gemini はそれぞれの提供元の接続先、Claude は 2 つのモデルの名前) を作る。
+        /// 選んだモデルの種類ごとに、そのモデルの Foundation Models の型 (OpenAI と Gemini はそれぞれの提供元の接続先、Claude は公式の package の 2 つのモデル) を作る。
         @Test func 選んだモデルの種類ごとにそのモデルの型を作る() throws {
             #expect(quizLanguageModel(quizGenerationModel: .onDevice, apiKey: "test-key") is SystemLanguageModel)
             #expect(
@@ -221,15 +256,11 @@ import Testing
             #expect(openAILanguageModel.apiKey == "test-key")
             #expect(geminiLanguageModel.baseURL.host() == "generativelanguage.googleapis.com")
             #expect(geminiLanguageModel.apiKey == "test-key")
-            let claudeHaikuLanguageModel = try #require(
-                quizLanguageModel(quizGenerationModel: .claudeHaiku, apiKey: "test-key") as? ClaudeMessagesLanguageModel
-            )
-            #expect(claudeHaikuLanguageModel == ClaudeMessagesLanguageModel(modelName: "claude-haiku-5-5", apiKey: "test-key"))
-            #expect(!claudeHaikuLanguageModel.capabilities.contains(.vision))
-            #expect(
-                quizLanguageModel(quizGenerationModel: .claudeOpus, apiKey: "test-key") as? ClaudeMessagesLanguageModel
-                    == ClaudeMessagesLanguageModel(modelName: "claude-opus-5-5", apiKey: "test-key")
-            )
+            let claudeHaikuLanguageModel = try #require(quizLanguageModel(quizGenerationModel: .claudeHaiku, apiKey: "test-key") as? ClaudeLanguageModel)
+            #expect(claudeHaikuLanguageModel.model.id == "claude-haiku-5-5")
+            // Claude は画像を受け付けると宣言する (公式の package が画像を送る形を持つため)
+            #expect(claudeHaikuLanguageModel.capabilities.contains(.vision))
+            #expect((quizLanguageModel(quizGenerationModel: .claudeOpus, apiKey: "test-key") as? ClaudeLanguageModel)?.model.id == "claude-opus-5-5")
             // OpenAI と Gemini は画像を受け付けないと宣言する (画像を送る形を実装していないため)
             #expect(!openAILanguageModel.capabilities.contains(.vision))
         }
@@ -592,13 +623,8 @@ import Testing
             #expect(!String(describing: try #require(jsonSchemaFormat["schema"])).contains("x-order"))
         }
 
-        /// OpenAI・Gemini・Claude は、API キーを保存している時だけ使える。空のキーは保存していない時と同じに扱う。
-        @Test func 外部のモデルはAPIキーがある時だけ使える() {
-            #expect(quizGenerationModelState(quizGenerationModel: .claudeHaiku, isOnDeviceModelAvailable: false, apiKey: "key").isModelAvailable)
-            #expect(quizGenerationModelState(quizGenerationModel: .claudeOpus, isOnDeviceModelAvailable: false, apiKey: "key").isModelAvailable)
-            #expect(!quizGenerationModelState(quizGenerationModel: .claudeHaiku, isOnDeviceModelAvailable: true, apiKey: nil).isModelAvailable)
-            #expect(!quizGenerationModelState(quizGenerationModel: .claudeOpus, isOnDeviceModelAvailable: true, apiKey: "").isModelAvailable)
-            #expect(!quizGenerationModelState(quizGenerationModel: .claudeOpus, isOnDeviceModelAvailable: true, apiKey: "key").acceptsImages)
+        /// OpenAI と Gemini は、API キーを保存している時だけ使える。空のキーは保存していない時と同じに扱う。
+        @Test func openAIとGeminiはAPIキーがある時だけ使える() {
             #expect(quizGenerationModelState(quizGenerationModel: .openAI, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
             #expect(!quizGenerationModelState(quizGenerationModel: .openAI, isOnDeviceModelAvailable: true, apiKey: nil).isModelAvailable)
             #expect(!quizGenerationModelState(quizGenerationModel: .gemini, isOnDeviceModelAvailable: true, apiKey: "").isModelAvailable)
@@ -673,18 +699,6 @@ import Testing
         #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .gemini) == nil)
         try quizModelAPIKeyStore.delete(.openAI)
         #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
-    }
-
-    /// Anthropic のキーを 1 回保存すると、Claude の 2 つのモデルのどちらでも読める。キーの要らないモデルでは何も読めない。
-    @Test func anthropicのキーはClaudeの2つのモデルで共有する() throws {
-        let quizModelAPIKeyStore = makeInMemoryQuizModelAPIKeyStore()
-
-        try quizModelAPIKeyStore.save("anthropic-key", .anthropic)
-        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .claudeHaiku) == "anthropic-key")
-        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .claudeOpus) == "anthropic-key")
-        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
-        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .onDevice) == nil)
-        #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .privateCloudCompute) == nil)
     }
 
     /// 幅 `width`・高さ 1 の画像を作る。どのページの画像を添えたかを幅で見分けるため、中身は決めない。

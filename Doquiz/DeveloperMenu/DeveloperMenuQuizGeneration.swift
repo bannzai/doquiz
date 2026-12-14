@@ -2,7 +2,7 @@
     import FoundationModels
     import SwiftUI
 
-    /// 開発者メニューの、問いの作り方 (入力とモデル) を選ぶ section と、外部のモデルの API キーを保存する section。
+    /// 開発者メニューの、問いの作り方 (入力とモデル) を選ぶ section と、OpenAI と Gemini の API キーを保存する section。
     ///
     /// 選んだ組み合わせは UserDefaults に保存し、本の画面が読書を終えた後のクイズを作る時に同じ値を読む (`quizGenerationSelection`)。
     /// 選べない組み合わせ (`quizGenerationUnavailableReason` が理由を返す組み合わせ) の行は、理由を出して押せなくする。
@@ -25,9 +25,9 @@
         /// モデルごとの、今使えるかと、画像を受け付けると宣言しているか。画面を開いた時・API キーを保存か削除した時・端末内のモデルの確かめ方を変えた時に読み直す。
         /// 最初は空 (画面を開いた時に読むまで、どのモデルも使えない・画像を受け付けないとして扱い、読む前に使えない組み合わせを選ばせないため)。
         @State private var quizGenerationModelStates: [QuizGenerationModel: (isModelAvailable: Bool, acceptsImages: Bool)] = [:]
-        /// API キーの入力欄に入れている文。提供元ごとに持ち、保存したら空にする。
+        /// API キーの入力欄に入れている文。モデルごとに持ち、保存したら空にする。
         /// 最初は空 (保存したキーを入力欄に読み戻さず、入れ直す時だけ打つため)。
-        @State private var enteredAPIKeyTexts: [QuizModelAPIKeyProvider: String] = [:]
+        @State private var enteredAPIKeyTexts: [QuizGenerationModel: String] = [:]
 
         var body: some View {
             Section {
@@ -112,8 +112,8 @@
                 Text(verbatim: "配るビルドは \(releasedJudgementPromptCandidate.rawValue) だけを使う\n選んだモデル (PCC を含む) で使う")
             }
             Section {
-                ForEach(QuizModelAPIKeyProvider.allCases, id: \.self) { quizModelAPIKeyProvider in
-                    apiKeyRows(quizModelAPIKeyProvider: quizModelAPIKeyProvider)
+                ForEach(QuizGenerationModel.allCases.filter { usesAPIKey(quizGenerationModel: $0) }, id: \.self) { apiKeyQuizGenerationModel in
+                    apiKeyRows(quizGenerationModel: apiKeyQuizGenerationModel)
                 }
             } header: {
                 Text(verbatim: "API キー")
@@ -213,67 +213,60 @@
             .accessibilityIdentifier(accessibilityIdentifier)
         }
 
-        /// `quizModelAPIKeyProvider` の API キーを保存しているか。API キーを使うモデルは、キーを保存している時だけ使えるため、最後に読んだモデルの状態で答える。
-        private func hasSavedAPIKey(quizModelAPIKeyProvider: QuizModelAPIKeyProvider) -> Bool {
-            quizGenerationModelStates.contains { quizGenerationModel, state in
-                Doquiz.quizModelAPIKeyProvider(quizGenerationModel: quizGenerationModel) == quizModelAPIKeyProvider && state.isModelAvailable
-            }
-        }
-
-        /// `quizModelAPIKeyProvider` の API キーの入力欄に入れている文を返す。
-        private func enteredAPIKeyText(quizModelAPIKeyProvider: QuizModelAPIKeyProvider) -> String {
+        /// `quizGenerationModel` の API キーの入力欄に入れている文を返す。
+        private func enteredAPIKeyText(quizGenerationModel: QuizGenerationModel) -> String {
             // まだ何も入れていない入力欄は空で始まるため、空文字にする
-            enteredAPIKeyTexts[quizModelAPIKeyProvider] ?? ""
+            enteredAPIKeyTexts[quizGenerationModel] ?? ""
         }
 
-        /// `quizModelAPIKeyProvider` の API キーの入力欄・保存・削除の行と、保存しているかの行。
+        /// `quizGenerationModel` の API キーの入力欄・保存・削除の行と、保存しているかの行。
         @ViewBuilder
-        private func apiKeyRows(quizModelAPIKeyProvider: QuizModelAPIKeyProvider) -> some View {
+        private func apiKeyRows(quizGenerationModel: QuizGenerationModel) -> some View {
             SecureField(
                 text: Binding(
-                    get: { enteredAPIKeyText(quizModelAPIKeyProvider: quizModelAPIKeyProvider) },
-                    set: { enteredAPIKeyTexts[quizModelAPIKeyProvider] = $0 }
+                    get: { enteredAPIKeyText(quizGenerationModel: quizGenerationModel) },
+                    set: { enteredAPIKeyTexts[quizGenerationModel] = $0 }
                 ),
                 label: {
-                    Text(verbatim: "\(quizModelAPIKeyProviderLabel(quizModelAPIKeyProvider: quizModelAPIKeyProvider)) の API キー")
+                    Text(verbatim: "\(quizGenerationModelLabel(quizGenerationModel: quizGenerationModel)) の API キー")
                 }
             )
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .accessibilityIdentifier("developer_menu_api_key_field_\(quizModelAPIKeyProvider.rawValue)")
+            .accessibilityIdentifier("developer_menu_api_key_field_\(quizGenerationModel.rawValue)")
             HStack {
                 Button {
                     failureDescription = developerMenuFailureDescription(operation: {
                         try quizModelAPIKeyStore.save(
-                            quizModelAPIKey(enteredText: enteredAPIKeyText(quizModelAPIKeyProvider: quizModelAPIKeyProvider)),
-                            quizModelAPIKeyProvider
+                            quizModelAPIKey(enteredText: enteredAPIKeyText(quizGenerationModel: quizGenerationModel)),
+                            quizGenerationModel
                         )
                     })
-                    enteredAPIKeyTexts[quizModelAPIKeyProvider] = nil
+                    enteredAPIKeyTexts[quizGenerationModel] = nil
                     refreshQuizGenerationModelStates()
                 } label: {
                     Text(verbatim: "保存する")
                 }
                 .buttonStyle(.borderless)
-                .disabled(quizModelAPIKey(enteredText: enteredAPIKeyText(quizModelAPIKeyProvider: quizModelAPIKeyProvider)).isEmpty)
-                .accessibilityIdentifier("developer_menu_save_api_key_\(quizModelAPIKeyProvider.rawValue)")
+                .disabled(quizModelAPIKey(enteredText: enteredAPIKeyText(quizGenerationModel: quizGenerationModel)).isEmpty)
+                .accessibilityIdentifier("developer_menu_save_api_key_\(quizGenerationModel.rawValue)")
                 Spacer()
                 Button(role: .destructive) {
                     failureDescription = developerMenuFailureDescription(operation: {
-                        try quizModelAPIKeyStore.delete(quizModelAPIKeyProvider)
+                        try quizModelAPIKeyStore.delete(quizGenerationModel)
                     })
                     refreshQuizGenerationModelStates()
                 } label: {
                     Text(verbatim: "消す")
                 }
                 .buttonStyle(.borderless)
-                .accessibilityIdentifier("developer_menu_delete_api_key_\(quizModelAPIKeyProvider.rawValue)")
+                .accessibilityIdentifier("developer_menu_delete_api_key_\(quizGenerationModel.rawValue)")
             }
             HStack {
-                Text(verbatim: "\(quizModelAPIKeyProviderLabel(quizModelAPIKeyProvider: quizModelAPIKeyProvider)) のキー")
+                Text(verbatim: "\(quizGenerationModelLabel(quizGenerationModel: quizGenerationModel)) のキー")
                 Spacer()
-                Text(verbatim: hasSavedAPIKey(quizModelAPIKeyProvider: quizModelAPIKeyProvider) ? "保存済み" : "保存していない")
-                    .accessibilityIdentifier("developer_menu_api_key_state_\(quizModelAPIKeyProvider.rawValue)")
+                Text(verbatim: quizGenerationModelStates[quizGenerationModel]?.isModelAvailable == true ? "保存済み" : "保存していない")
+                    .accessibilityIdentifier("developer_menu_api_key_state_\(quizGenerationModel.rawValue)")
             }
         }
     }
