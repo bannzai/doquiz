@@ -1,0 +1,40 @@
+{"id": "q281", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文の「南瓜」は御隠居の体をからかったたとえなのに、本物の南瓜の状態を指摘したように書いていて、正しいか誤りかを決められない"}
+{"id": "q282", "verdict": "good", "categories": [], "note": ""}
+{"id": "q283", "verdict": "good", "categories": [], "note": ""}
+{"id": "q284", "verdict": "good", "categories": [], "note": ""}
+{"id": "q285", "verdict": "good", "categories": [], "note": ""}
+{"id": "q286", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "はい・いいえで答える問いを四択にしていて、問いの文の「大幅な変更」をそのまま含む選択肢が正解だと読まずに分かる"}
+{"id": "q287", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "団体を聞いているのに選択肢が法律の施行や制度の説明の文で、正解の選択肢も団体の立ち上げの時期を述べた文になっている"}
+{"id": "q288", "verdict": "good", "categories": [], "note": ""}
+{"id": "q289", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その原点」の指す先も誰の政策かも問いの文に無く、本文の言い回しを一字一句覚えていないと空欄に入る語が決まらない"}
+{"id": "q290", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "同じ文の後ろに「父母の膝に突伏して」とあり、本文を読まなくても空欄が親を指す語だと分かる"}
+{"id": "q291", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では洗った下着を枝に干して乾かしただけで、着替えを行ったとは書かれていないのに「正しい」としている"}
+{"id": "q292", "verdict": "good", "categories": [], "note": ""}
+{"id": "q293", "verdict": "good", "categories": [], "note": ""}
+{"id": "q294", "verdict": "good", "categories": [], "note": ""}
+{"id": "q295", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "作中のせりふをそのまま問いにしていて何を答えるのかが分からず、模範の答えも井戸か水道かに答えていない"}
+{"id": "q296", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文では大観が自分から名を付けると言い出していて命名を依頼されておらず、「その人」が誰かも分からない"}
+{"id": "q297", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "絶滅のおそれのある四国の個体群を除いたクマ類を指定して管理すると本文にあり、「絶滅の危険性が低いクマ類を指定する」も本文に合う"}
+{"id": "q298", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の「初て」(初めて) を「初めから」と取り違えていて意味が変わっているのに「正しい」としている"}
+{"id": "q299", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で地球環境に限界をもたらしつつあるとされるのは大量生産・大量消費・大量廃棄の経済活動と日常生活で、気候変動問題ではない"}
+{"id": "q300", "verdict": "bad", "categories": ["unclearQuestion"], "note": "前の文の切れ端の「歩けない。」から始まっていて、誰が何の話で歩くのかが問いの文から分からない"}
+{"id": "q301", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "よく知られた俳句の言い回しをそのまま述べただけで、本文を読まなくても「正しい」と答えられる"}
+{"id": "q302", "verdict": "good", "categories": [], "note": ""}
+{"id": "q303", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文には知性は技術的である・媒介的であるという記述もあり、「自律的」のほかの語も空欄に入る"}
+{"id": "q304", "verdict": "good", "categories": [], "note": ""}
+{"id": "q305", "verdict": "bad", "categories": ["answerNotInText"], "note": "合致している理由は本文に書かれておらず、模範の答えも合致しているという結論を繰り返しているだけになっている"}
+{"id": "q306", "verdict": "good", "categories": [], "note": ""}
+{"id": "q307", "verdict": "good", "categories": [], "note": ""}
+{"id": "q308", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この男」が告げた旅の男か、晒しの男か、千草股引の男かが分からず、誰が百姓ではないのかも決まらない"}
+{"id": "q309", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は高麗焼の性質の一つとして無名の職人達の合作を挙げているだけで、「多くの品物」が美しい理由を合作だとは述べていない"}
+{"id": "q310", "verdict": "good", "categories": [], "note": ""}
+{"id": "q311", "verdict": "good", "categories": [], "note": ""}
+{"id": "q312", "verdict": "bad", "categories": ["unclearQuestion"], "note": "同じ文を 2 回繰り返した壊れた文になっている"}
+{"id": "q313", "verdict": "good", "categories": [], "note": ""}
+{"id": "q314", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "逃げ足が早いのは丁なのに誰の逃げ足かが書かれておらず、女の逃げ足が早いと読めて正しいか誤りかが決まらない"}
+{"id": "q315", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で変わったのは娘達の結婚や男女の結び付き方で、男同士の関係が変わったとは書かれていない"}
+{"id": "q316", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で仕事を求めた理由は自分と年とった母が生きていくためで、「働く場所がないと考えたから」は理由になっていない"}
+{"id": "q317", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "銀太郎は駐在所のほかに西堀の助次郎の舟へも稼ぎに行っており、いつの話かが問いの文に無いため正解が 2 つある"}
+{"id": "q318", "verdict": "good", "categories": [], "note": ""}
+{"id": "q319", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "告白した理由を聞いているのに、正解の選択肢が告白のせりふで理由を述べた選択肢が無い"}
+{"id": "q320", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "「円という定義はどこまでであるか」が何を聞いているか分からず、選択肢も本文の文の切れ端で問いと噛み合わない"}

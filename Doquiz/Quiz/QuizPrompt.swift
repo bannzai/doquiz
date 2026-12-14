@@ -57,7 +57,8 @@ nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
 /// 配るビルドが使う、問いを作るモデルへの指示の文の候補。
 ///
 /// `answerableQuestion` にした理由: 2026-12-14 の品質チェックで、同じ 234 回分の本文から作った、利用者に出る問いを agent が読み、悪い問いの割合が、
-/// 写しの要約と活用する言葉の穴埋めを捨てる検査と合わせて、直す前の `readableQuestion` より 4 種類のどれでも増えず、全体で下がったため
+/// `QuestionRejectionReason` の検査と合わせて、直す前の `readableQuestion` より全体と四択・穴埋め・記述で下がったため。要約の正誤は、頼む文が
+/// `readableQuestion` と同じで、下がっていない
 /// (割合の表は issue https://github.com/bannzai/doquiz/issues/186 の PR の本文、読んだ結果は `QualityCheckReviews/`)。
 nonisolated let releasedQuestionPromptCandidate = QuestionPromptCandidate.answerableQuestion
 

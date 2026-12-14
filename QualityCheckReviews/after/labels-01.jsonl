@@ -1,0 +1,40 @@
+{"id": "q001", "verdict": "good", "categories": [], "note": ""}
+{"id": "q002", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「誰が死んでいるか」に対して「拳骨が死んでいる」「拳骨が宙に躍っている」という人でも答えでもない選択肢が並び、問いの文と選択肢が噛み合わない"}
+{"id": "q003", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は理科の知識が職工に普及しなければ精巧な器械は造れないと述べていて、普及しない理由は書いておらず、模範の答えの「外形をまねるためだから」は本文の因果と違う"}
+{"id": "q004", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は雨飾山を可愛い山と言い、登って面白い山と対比して見て美しい山とも示しているため、「見て美しい山である」も本文に合う"}
+{"id": "q005", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "時間を聞いているのに選択肢が本文の文の写しで、4 つのうち 3 つに「二十日は早朝から」が含まれ、どれも正解になる"}
+{"id": "q006", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "模範の答えの「結核の病竈」は 1 語でなく、「結核」「病竈」と書いても本文に合う"}
+{"id": "q007", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "「どちらの作品が」と聞いているのに正解が「特殊な作者のみの世界なのです。」で答えになっておらず、「貴族的な作品です」の方が本文に合う"}
+{"id": "q008", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "明治三年七月二十七日は黒田が樺太に出発した日で、アメリカに拠って北海道開発を進めた日ではないため、「正しい」は誤り"}
+{"id": "q009", "verdict": "bad", "categories": ["copiedText"], "note": "本文の文から途中の句を抜いただけで、残りの語句をそのまま写していて、要点をつかめたかを確かめていない"}
+{"id": "q010", "verdict": "good", "categories": [], "note": ""}
+{"id": "q011", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "有名なのかという問いに対して選択肢がどれも疑問文か会話の写しで、正解の「新潟の豆腐は有名なのですか。」が答えになっていない"}
+{"id": "q012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q013", "verdict": "good", "categories": [], "note": ""}
+{"id": "q014", "verdict": "good", "categories": [], "note": ""}
+{"id": "q015", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "水で遊んでいた二人の一人が昭青年本人で、法戦を言い出したのは住持の三要であり、昭青年は裁かれる側なので「正しい」は誤り"}
+{"id": "q016", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「少年は、少年のことを知っている人に尋ねた」は誰に何を尋ねたのか分からず、お種は少年に見覚えが無いので本文とも合わない"}
+{"id": "q017", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "会話に出る飼犬の名前を当てさせるだけで敬語の話の理解を確かめず、文脈が無いため「犬」なども入る"}
+{"id": "q018", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「自分の登った山は今度はその近くを通るとき、今までとはちがった親しみをもって眺めるものだ」をほぼそのまま写している"}
+{"id": "q019", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は本能を適応の最も単純な仕方とし、人間は知性と技術によっても適応すると述べているため、本能によって行われると言い切る文を「正しい」とするのは合わない"}
+{"id": "q020", "verdict": "good", "categories": [], "note": ""}
+{"id": "q021", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「雪をかけながら滑る」は本文に無く、小さな塊が何を指すのかも書かれていないため、何の正誤を答えるのか分からない"}
+{"id": "q022", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は幹次郎が妻恋坂に住んだ頃の話で別れた妻の話とは書かれておらず、「その話」が何を指すかも分からない"}
+{"id": "q023", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文には文展の絵と外国帰りの二人の絵が出てくるのに「その絵」がどれを指すか分からない"}
+{"id": "q024", "verdict": "good", "categories": [], "note": ""}
+{"id": "q025", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「人を追い詰める悲鳴」が何を指すのか分からず、本文にあるのは断末魔のうめき声と大野さんの叫びと折枝の悲鳴で、正誤を決められない"}
+{"id": "q026", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "町が変わっても気づく人はいないという極端な言い切りで、本文を読まなくても誤りと分かる"}
+{"id": "q027", "verdict": "good", "categories": [], "note": ""}
+{"id": "q028", "verdict": "good", "categories": [], "note": ""}
+{"id": "q029", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "教の大本は何かという問いの正解が「教の大本なり。」で、邪を拒ぎ真を求めるという本文の答えが選択肢に無い"}
+{"id": "q030", "verdict": "good", "categories": [], "note": ""}
+{"id": "q031", "verdict": "good", "categories": [], "note": ""}
+{"id": "q032", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "明日小父さんに会ったら餌をくれと言ったのは少年で、予はその小父さん本人なので問いが成り立たず、選択肢の「少しおくれ。」も何をするかの答えになっていない"}
+{"id": "q033", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "短い書き出しの 1 語を抜いただけで「役目」「任務」なども入り、本文の理解を確かめていない"}
+{"id": "q034", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "悪事を実行して文明的な人間になり功績を認めてもらうという前提が本文に無く、福沢は維新政府の人々の変わりようを称えただけで、模範の答えも問いに答えていない"}
+{"id": "q035", "verdict": "good", "categories": [], "note": ""}
+{"id": "q036", "verdict": "good", "categories": [], "note": ""}
+{"id": "q037", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「三人が揮発の大罐に火が移って爆発した」は主語と述語がつながらない壊れた文で、三人が何をしたのか分からない"}
+{"id": "q038", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は協会の目的に有用の器械の発明と改良の奨励も挙げているため、「有用の器械の発明並びに改良を奨め」も正解になる"}
+{"id": "q039", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その創業」が人力車を指すことが問いの文から分からず、本文の文をそのまま抜いた空欄に何を書けばよいか決まらない"}
+{"id": "q040", "verdict": "bad", "categories": ["copiedText"], "note": "本文の文から途中の句を抜いただけで、「2030年までに達成すべき目標・取り組むべき施策を盛り込んで」をそのまま写している"}

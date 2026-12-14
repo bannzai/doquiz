@@ -1,0 +1,40 @@
+{"id": "q321", "verdict": "good", "categories": [], "note": ""}
+{"id": "q322", "verdict": "good", "categories": [], "note": ""}
+{"id": "q323", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "記憶が薄れたのは巣鴨に拘置されている間のことで、波の音を聞いた時はむしろ自分を取り戻した心持ちになったと書かれており、「正しい」は誤り"}
+{"id": "q324", "verdict": "good", "categories": [], "note": ""}
+{"id": "q325", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "理由は販売期限が過ぎて廃棄される食品を減らせるからなのに、模範の答えは消費者の理解と協力が不可欠という別の文で、理由になっていない"}
+{"id": "q326", "verdict": "good", "categories": [], "note": ""}
+{"id": "q327", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "富士山が私にとって特別な意味を持つようになったとは本文に無く、むしろ関心をそそることはなかったと書かれており、「正しい」は誤り"}
+{"id": "q328", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "三人が載せるのは左手で、指を載せるのは別の土地の「好める人」の話であり、2 つの土地の仕方を混ぜた文を「正しい」としている"}
+{"id": "q329", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "模範の答えは仕事が手につかない様子そのもので理由になっておらず、本文にも理由ははっきり書かれていない"}
+{"id": "q330", "verdict": "good", "categories": [], "note": ""}
+{"id": "q331", "verdict": "good", "categories": [], "note": ""}
+{"id": "q332", "verdict": "good", "categories": [], "note": ""}
+{"id": "q333", "verdict": "good", "categories": [], "note": ""}
+{"id": "q334", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の連続する 2 文の語句をほぼそのままつないだ情景の描写で、要点をつかめたかを確かめていない"}
+{"id": "q335", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答えは本文の文をつないだ壊れた文で、妻の自殺と遺伝病の判明という理由を答えていない"}
+{"id": "q336", "verdict": "good", "categories": [], "note": ""}
+{"id": "q337", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文は開化の定義をこれから決めると述べるだけで答えが無く、模範の答えの「その性質を調べる必要がある」は問いの答えになっていない"}
+{"id": "q338", "verdict": "good", "categories": [], "note": ""}
+{"id": "q339", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「人間のこの特性」が何を指すかが問いの文に無く、何の正誤を答えればよいか分からない"}
+{"id": "q340", "verdict": "good", "categories": [], "note": ""}
+{"id": "q341", "verdict": "good", "categories": [], "note": ""}
+{"id": "q342", "verdict": "good", "categories": [], "note": ""}
+{"id": "q343", "verdict": "good", "categories": [], "note": ""}
+{"id": "q344", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "噴煙が流れる時がいつかは本文に無く、模範の答えの「棚引いてのことだ」は時を答えていない"}
+{"id": "q345", "verdict": "good", "categories": [], "note": ""}
+{"id": "q346", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に模範の答えの文がそのまま書いてあり、本文を読まずに答えられる"}
+{"id": "q347", "verdict": "good", "categories": [], "note": ""}
+{"id": "q348", "verdict": "bad", "categories": ["trivialDetail", "answerableWithoutReading"], "note": "「三界万霊」という決まった言葉の後ろ半分を書かせるだけで、言葉を知っているかの問いになり本文の理解を確かめない"}
+{"id": "q349", "verdict": "good", "categories": [], "note": ""}
+{"id": "q350", "verdict": "good", "categories": [], "note": ""}
+{"id": "q351", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "はい・いいえで済む問いで、問いの文に模範の答えがそのまま書いてある"}
+{"id": "q352", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "「多く存在するほど文化は進む」は多いことの結果で理由ではなく、多い理由を聞く問いの答えになっていない"}
+{"id": "q353", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "情景の描写の中の空の色の名を書かせるだけで理解を確かめず、本文の「青き空」から「青」と書いても合う"}
+{"id": "q354", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「誰に」と聞いているのに、選択肢も模範の答えも人ではなく発言や行動になっている"}
+{"id": "q355", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "GX がエネルギー安定供給につながる理由は本文に無く、模範の答えは問いの文の内容を言い直しただけになっている"}
+{"id": "q356", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文に指輪がいくつも出るのに「その指輪」がどれを指すか書かれておらず、模範の答えの「その石」も何の石か分からない"}
+{"id": "q357", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "佐幕派や倒幕派の意見を反映していないとは本文に無く、両派が自家の政見のための辞引にしたとあるため「正しい」と決められない"}
+{"id": "q358", "verdict": "good", "categories": [], "note": ""}
+{"id": "q359", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "温泉だと言われて粗末な小屋へ連れていかれたのは老爺さんではなく連れていかれた側で、硫黄の代わりという話も本文に無い"}
+{"id": "q360", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "「十に八、九」は失望が起こる割合なのに深刻さを聞いており、「その失望」の指す先も無く、問いと選択肢が噛み合わない"}

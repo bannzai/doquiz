@@ -1,0 +1,40 @@
+{"id": "q201", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答えが「＿＿だった」と空欄のままで、怪物の形 (兎のような形) が書かれておらず答えになっていない"}
+{"id": "q202", "verdict": "good", "categories": [], "note": ""}
+{"id": "q203", "verdict": "good", "categories": [], "note": ""}
+{"id": "q204", "verdict": "good", "categories": [], "note": ""}
+{"id": "q205", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerableWithoutReading"], "note": "「中学校に入る者も少なかった。」も本文に合う上、問いの文「中学校に入るか」に正解がそのまま書いてある"}
+{"id": "q206", "verdict": "good", "categories": [], "note": ""}
+{"id": "q207", "verdict": "good", "categories": [], "note": ""}
+{"id": "q208", "verdict": "bad", "categories": ["trivialDetail"], "note": "一度だけ出る子の名前を書かせるだけで、話の理解を確かめていない"}
+{"id": "q209", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その活動」が指す先が問いの文に無く、どの団体のどの活動かが分からない"}
+{"id": "q210", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "正解だけが具体的な文書名を挙げていて、ほかの選択肢は漠然としているため、読まなくても選べる"}
+{"id": "q211", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「その帰、一なり」(行き着く所は同じ) を「帰りが一つの理由になる」と読み違えた意味の通らない文で、正誤を決められない"}
+{"id": "q212", "verdict": "good", "categories": [], "note": ""}
+{"id": "q213", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は「独立して行ける資格を備えた国民を養成する」ことが目的なのに、「国民を養成するのに十分な資格を備えさせる」と関係が入れ替わっていて「正しい」と言えない"}
+{"id": "q214", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "「少なくなかった。」も本文に合い、誰のどんな投稿の話かも問いの文に無い"}
+{"id": "q215", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「誰に」と聞いているのに、正解も含めて選択肢が人を答える形になっていない"}
+{"id": "q216", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「二者」が何を指すかが問いの文に無く、「協力していた。」も本文に合う"}
+{"id": "q217", "verdict": "good", "categories": [], "note": ""}
+{"id": "q218", "verdict": "good", "categories": [], "note": ""}
+{"id": "q219", "verdict": "good", "categories": [], "note": ""}
+{"id": "q220", "verdict": "good", "categories": [], "note": ""}
+{"id": "q221", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "正解だけが問いの文の「成立する概念である」を繰り返していて読まずに選べ、「性格は人々への関係を含んでいる。」も本文に合う"}
+{"id": "q222", "verdict": "bad", "categories": ["trivialDetail"], "note": "並んだ順番と年齢という、話の理解と関係の無い細部を聞いている"}
+{"id": "q223", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の 50 文字ほどの部分をほぼそのまま写している"}
+{"id": "q224", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「下町の目抜という場所で…その往来のまん中で二匹の牛が暴れ出した」の選択肢も正解で、模範の答えよりも問いに合っている"}
+{"id": "q225", "verdict": "good", "categories": [], "note": ""}
+{"id": "q226", "verdict": "good", "categories": [], "note": ""}
+{"id": "q227", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は様々の性格を有つものとして「現われ得た」と書いているのに問いの前提が逆で、模範の答えも問いの繰り返しで理由になっていない"}
+{"id": "q228", "verdict": "good", "categories": [], "note": ""}
+{"id": "q229", "verdict": "good", "categories": [], "note": ""}
+{"id": "q230", "verdict": "good", "categories": [], "note": ""}
+{"id": "q231", "verdict": "good", "categories": [], "note": ""}
+{"id": "q232", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄には「反映」「加味」なども同じく入り、質問者の言い回しの 1 語を覚えているかだけを聞いている"}
+{"id": "q233", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「音は何を聞かせるのか」が何を聞いているか分からず、模範の答えも問いに対応していない"}
+{"id": "q234", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "信仰の根の深さの話であることが問いの文に無く、浅いものが揺れやすいと一般の知識だけで答えられる"}
+{"id": "q235", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "「その服装」が誰の服装かが分からず、誰が目撃して誰が記録したかという出典の細部を聞いている"}
+{"id": "q236", "verdict": "good", "categories": [], "note": ""}
+{"id": "q237", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文「昔の物に固着しているか」に正解の選択肢がそのまま書いてある"}
+{"id": "q238", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄には「はっきり」のほか「強く」「堂々と」なども入り、長い引用の中の副詞 1 語を聞くだけで理解を確かめていない"}
+{"id": "q239", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答えが「勉強をやめた」と問いを言い直しただけで、体の弱さや度重なる落第という理由を答えていない"}
+{"id": "q240", "verdict": "good", "categories": [], "note": ""}

@@ -1,0 +1,40 @@
+{"id": "q041", "verdict": "good", "categories": [], "note": ""}
+{"id": "q042", "verdict": "good", "categories": [], "note": ""}
+{"id": "q043", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の衰微は政道が本法でない場合の仮定の話で、実際に衰えが進み食料の確保が困難になりつつあったとは書かれていない"}
+{"id": "q044", "verdict": "good", "categories": [], "note": ""}
+{"id": "q045", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文は行為が「独立なものと独立なものとの間に成り立つ」と書いていて、「どこで」だけではそれと「一つの場所」のどちらを答えればよいかが決まらない"}
+{"id": "q046", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "土が真っ黒なことと人が歩いた様子がないことは別々の観察で、本文に無い因果関係を正しいとしている"}
+{"id": "q047", "verdict": "bad", "categories": ["unclearQuestion"], "note": "何に「目的がある」のかの主語が無く、法改正・プロジェクト・実証実験のどれについての文かが決まらない"}
+{"id": "q048", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "二つの系統は古語を保存する努力と漢字を日本語に移す努力で、両方が選択肢にあるのに片方だけを正解にしている"}
+{"id": "q049", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "牛を見たと言うのは小雛で、熊吉の眼には牛の影も見えていないため、熊吉が知っているという文は誤り"}
+{"id": "q050", "verdict": "good", "categories": [], "note": ""}
+{"id": "q051", "verdict": "bad", "categories": ["unclearQuestion"], "note": "関係があったのは夫自身で、知ったのが夫なのか語り手の妻なのかで正誤が変わる読み方の定まらない文になっている"}
+{"id": "q052", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の「英仏日耳曼」は英語・フランス語・ドイツ語で、「英仏日の言語」は誤りなのに正しいとしている"}
+{"id": "q053", "verdict": "good", "categories": [], "note": ""}
+{"id": "q054", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "なぜ無心なのかの問いに「無心だから」と同じことを繰り返していて、理由の答えになっていない"}
+{"id": "q055", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "絵を黒く塗ったのは妻なのに草雲が塗ったという誤った前提で聞き、選択肢も疑問文などで理由の答えになっていない"}
+{"id": "q056", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「大切」「必要」なども同じく入り、内容の理解も確かめていない"}
+{"id": "q057", "verdict": "good", "categories": [], "note": ""}
+{"id": "q058", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "どのような取り組みを表彰しているかを聞いているのに、選択肢はどれも取り組みの中身を答えておらず噛み合わない"}
+{"id": "q059", "verdict": "bad", "categories": ["unclearQuestion"], "note": "旅の男が話しているのは晒されている別の男が江戸にいたことで、誰が江戸で過ごしていたのかが文から決まらない"}
+{"id": "q060", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "殿下と一行も私と一緒に頂上に着いていて、「私」のほかの選択肢も本文に合う"}
+{"id": "q061", "verdict": "good", "categories": [], "note": ""}
+{"id": "q062", "verdict": "good", "categories": [], "note": ""}
+{"id": "q063", "verdict": "good", "categories": [], "note": ""}
+{"id": "q064", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "正解の「失敗に失敗する。」は意味の通らない文で、初陣が困難な理由 (種々の敵に出会う) の答えになっていない"}
+{"id": "q065", "verdict": "good", "categories": [], "note": ""}
+{"id": "q066", "verdict": "good", "categories": [], "note": ""}
+{"id": "q067", "verdict": "good", "categories": [], "note": ""}
+{"id": "q068", "verdict": "bad", "categories": ["trivialDetail"], "note": "割合の数値を覚えているかだけを聞いていて、本文の理解を確かめていない"}
+{"id": "q069", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「貯留能力」「貯留容量」なども同じく入り、長い文の言い回しを覚えているかだけを聞いている"}
+{"id": "q070", "verdict": "good", "categories": [], "note": ""}
+{"id": "q071", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は彼女達が容易に死を選ぶと嘆いているだけで、容易である理由は説明していない"}
+{"id": "q072", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "布団を敷くのは夜という常識だけで答えが決まり、話の理解を確かめていない"}
+{"id": "q073", "verdict": "bad", "categories": ["trivialDetail"], "note": "文語の言い回しの 1 語をそのまま覚えているかだけを聞いていて、本文の理解を確かめていない"}
+{"id": "q074", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「智恵を貸して事件の解決を助けを求める」が壊れた文で、喜三郎が智恵を貸す側とも読める"}
+{"id": "q075", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "今回の本文ではお光は呼ばれても返事がなく舟で出ていて、文は本文に合うのに誤りとしている"}
+{"id": "q076", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "どうやって早く和るかの方法を聞いているのに、正解が「早く聴牌ができて和ってしまう」で方法を答えていない"}
+{"id": "q077", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "ほかの 3 つの選択肢がどれも弱い波で正解だけが目立ち、聞いているのも波の形容だけ"}
+{"id": "q078", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "妻になっているのはすてで、袴野は夫に当たる"}
+{"id": "q079", "verdict": "good", "categories": [], "note": ""}
+{"id": "q080", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この老人」の指す先が無く、本文の「尊くまた懐しく」見える昔の風俗を「習慣が珍しく」と言い換えていて正誤を決めにくい"}
