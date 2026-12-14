@@ -116,7 +116,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
         switch quizGenerationModel {
         case .onDevice:
             SystemLanguageModel.default.availability
-        case .privateCloudCompute, .openAI, .gemini:
+        case .privateCloudCompute, .openAI, .gemini, .claudeHaiku, .claudeOpus:
             .available
         }
     }
