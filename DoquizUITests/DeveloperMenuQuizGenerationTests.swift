@@ -62,9 +62,10 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         let deleteOpenAIKeyButton = app.buttons["developer_menu_delete_api_key_openAI"]
         scrollUntilHittable(app: app, element: deleteOpenAIKeyButton)
         deleteOpenAIKeyButton.tap()
+        // 状態の行は消すボタンの行の 1 つ下にあり、消すボタンが画面の下端で押せる位置に来た時は画面の外に残る。
+        // 画面の外の行は要素の一覧に出ないことがあるため、読む前に画面に出す
+        // (CI の run 49034833717 で、上へ 4 回送った所で消すボタンが押せる位置に来て押し、状態の文字が要素の一覧に無く落ちた)。
         let openAIKeyState = app.staticTexts["developer_menu_api_key_state_openAI"]
-        // 状態の行は消すボタンの下にあり、消すボタンを押せる位置まで送っても、画面の要素にまだ無いことがある
-        // (CI の run 49134079194 のログの要素の一覧に、この行が無かった)。
         scrollUntilHittable(app: app, element: openAIKeyState)
         XCTAssertEqual(openAIKeyState.label, "保存していない")
 
@@ -86,6 +87,7 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         // キーボードを閉じる (開いたままだと、メニューを送る操作がキーボードに当たり、上の行まで戻れないため。前の版の CI の実測)
         openAIKeyField.typeText("\n")
         app.buttons["developer_menu_save_api_key_openAI"].tap()
+        // 画面に出してから読む理由は、上の消すボタンを押した後と同じ
         scrollUntilHittable(app: app, element: openAIKeyState)
         assertEventually(element: openAIKeyState, predicateFormat: "label == '保存済み'")
 
