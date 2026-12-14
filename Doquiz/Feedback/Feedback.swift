@@ -22,7 +22,7 @@ nonisolated struct Feedback: Codable, Equatable {
     /// OS の版 (例: `iOS 27.1`)。
     let osVersion: String
     /// 問いを作るモデルへの指示の文の候補 (`QuestionPromptCandidate` の生の値)。ボタンを押した時に、このビルドが問いを作るのに使う候補。
-    /// 問いは保存した時の候補を持たないため、前の版のビルドで作った問いを履歴から送った時は、問いを作った時の候補と違うことがある (`appVersion` で見分ける)。
+    /// 問いは保存した時の候補を持たないため、前の版のビルドで作った問いを履歴から送った時は、問いを作った時の候補と違うことがある (`appVersion` と `buildNumber` も押した時の値のため、違うかどうかはこのファイルだけでは分からない)。
     let questionPromptCandidate: String
     /// 答えを判定するモデルへの指示の文の候補 (`JudgementPromptCandidate` の生の値)。`questionPromptCandidate` と同じく、ボタンを押した時の候補。
     let judgementPromptCandidate: String
