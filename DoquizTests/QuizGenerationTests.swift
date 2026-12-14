@@ -1,4 +1,5 @@
 import CoreGraphics
+import DoquizClaude
 import Foundation
 import FoundationModels
 import Synchronization
@@ -47,6 +48,9 @@ import Testing
 
     /// モデルが使えない時は、モデルの種類ごとの理由を返す (画像を受け付けるかより先に見る)。
     @Test func モデルが使えない時はモデルの種類ごとの理由を返す() {
+        // PCC と Claude の理由は今のビルド (PCC の entitlement と Claude の client ID が無い) で決まるため、その間だけを確かめる。
+        // 付けた時の理由は、引数で条件を渡す privateCloudComputeUnavailableReason と claudeUnavailableReason のテストが確かめる
+        guard !iOSEntitlementNames.contains(privateCloudComputeEntitlementName), claudeAppAttestClientID == nil else { return }
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageImage, quizGenerationModel: .onDevice, isModelAvailable: false, acceptsImages: false)
                 == "端末内のモデルが使えない"
@@ -57,7 +61,7 @@ import Testing
                 quizGenerationModel: .privateCloudCompute,
                 isModelAvailable: false,
                 acceptsImages: true
-            ) == "PCC が使えない"
+            ) == "PCC を使う許可 (entitlement) がこのビルドに付いていない"
         )
         #expect(
             quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .openAI, isModelAvailable: false, acceptsImages: false)
@@ -67,6 +71,74 @@ import Testing
             quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .gemini, isModelAvailable: false, acceptsImages: false)
                 == "API キーが保存されていない"
         )
+        #expect(
+            quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .claudeHaiku, isModelAvailable: false, acceptsImages: false)
+                == "Claude を呼ぶ client ID (App Attest) がまだ無い"
+        )
+        #expect(
+            quizGenerationUnavailableReason(quizGenerationInput: .pageText, quizGenerationModel: .claudeOpus, isModelAvailable: false, acceptsImages: false)
+                == "Claude を呼ぶ client ID (App Attest) がまだ無い"
+        )
+    }
+
+    /// Claude を App Attest で呼べない理由は、client ID・entitlement・端末が App Attest を使えるか、の順に最初に欠けたものを返し、3 つそろった時だけ nil を返す。
+    @Test func claudeを呼べない理由は欠けた条件を返す() {
+        #expect(claudeUnavailableReason(clientID: nil, hasEntitlement: true, isAppAttestSupported: true) == "Claude を呼ぶ client ID (App Attest) がまだ無い")
+        #expect(claudeUnavailableReason(clientID: nil, hasEntitlement: false, isAppAttestSupported: false) == "Claude を呼ぶ client ID (App Attest) がまだ無い")
+        #expect(
+            claudeUnavailableReason(clientID: "clid_test", hasEntitlement: false, isAppAttestSupported: true)
+                == "App Attest を使う許可 (entitlement) がこのビルドに付いていない"
+        )
+        #expect(claudeUnavailableReason(clientID: "clid_test", hasEntitlement: true, isAppAttestSupported: false) == "この端末は App Attest を使えない")
+        #expect(claudeUnavailableReason(clientID: "clid_test", hasEntitlement: true, isAppAttestSupported: true) == nil)
+    }
+
+    /// Claude は API キーを使わないため、API キーを渡しても、client ID が無い間 (今のビルド) は使えない。
+    @Test func claudeはAPIキーがあってもclientIDが無い間は使えない() {
+        // client ID を足した時は、テストを動かす端末で App Attest を使えるかで結果が変わるため、無い間だけを確かめる
+        guard claudeAppAttestClientID == nil else { return }
+        #expect(!quizGenerationModelState(quizGenerationModel: .claudeHaiku, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
+        #expect(!quizGenerationModelState(quizGenerationModel: .claudeOpus, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
+        #expect(!usesAPIKey(quizGenerationModel: .claudeHaiku))
+        #expect(!usesAPIKey(quizGenerationModel: .claudeOpus))
+    }
+
+    /// iOS のビルドが持つとする entitlement の名前の固定値は、アプリの署名に入れる `Doquiz/Doquiz.entitlements` の PCC と App Attest の鍵と同じ。
+    @Test func iOSのentitlementの固定値はentitlementsのファイルと同じ() throws {
+        let entitlementsFileKeys = Set(
+            try #require(
+                try PropertyListSerialization.propertyList(
+                    from: Data(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../Doquiz/Doquiz.entitlements")),
+                    format: nil
+                ) as? [String: Any]
+            ).keys
+        )
+        for entitlementName in [privateCloudComputeEntitlementName, appAttestEntitlementName] {
+            #expect(entitlementsFileKeys.contains(entitlementName) == iOSEntitlementNames.contains(entitlementName))
+            #expect(hasEntitlement(entitlementName: entitlementName) == iOSEntitlementNames.contains(entitlementName))
+        }
+    }
+
+    /// PCC は、entitlement があり、かつモデルが使えると答えた時だけ使える。片方だけの時は使えない。
+    @Test func pccはentitlementとモデルの両方がそろった時だけ使える() {
+        #expect(isPrivateCloudComputeAvailable(hasEntitlement: true, isLanguageModelAvailable: true))
+        #expect(!isPrivateCloudComputeAvailable(hasEntitlement: true, isLanguageModelAvailable: false))
+        #expect(!isPrivateCloudComputeAvailable(hasEntitlement: false, isLanguageModelAvailable: true))
+        #expect(!isPrivateCloudComputeAvailable(hasEntitlement: false, isLanguageModelAvailable: false))
+    }
+
+    /// PCC が使えない理由は、entitlement が無い時と、entitlement があっても使えない時 (Apple Intelligence が使えない等) で分ける。
+    @Test func pccが使えない理由はentitlementの有無で分ける() {
+        #expect(privateCloudComputeUnavailableReason(hasEntitlement: false) == "PCC を使う許可 (entitlement) がこのビルドに付いていない")
+        #expect(privateCloudComputeUnavailableReason(hasEntitlement: true) == "PCC が使えない")
+    }
+
+    /// PCC を使う entitlement がビルドに無い時は、端末で PCC が使えるかにかかわらず、PCC は使えないと返す。
+    @Test func pccはentitlementが無い時は使えない() {
+        // iOS では entitlement の有無を外から変えられないため、無い間 (今のビルド) だけを確かめる。両方の組み合わせは上の isPrivateCloudComputeAvailable のテストが確かめる
+        guard !iOSEntitlementNames.contains(privateCloudComputeEntitlementName) else { return }
+        #expect(!quizGenerationModelState(quizGenerationModel: .privateCloudCompute, isOnDeviceModelAvailable: true, apiKey: "key").isModelAvailable)
+        #expect(!quizGenerationModelState(quizGenerationModel: .privateCloudCompute, isOnDeviceModelAvailable: false, apiKey: nil).isModelAvailable)
     }
 
     /// 使えるモデルでは、画像を受け付けないモデルの画像の入力だけを選べず、文字列の入力はいつでも選べる。
@@ -170,7 +242,7 @@ import Testing
     }
 
     #if compiler(>=6.4)
-        /// 選んだモデルの種類ごとに、そのモデルの Foundation Models の型 (OpenAI と Gemini は、それぞれの提供元の接続先) を作る。
+        /// 選んだモデルの種類ごとに、そのモデルの Foundation Models の型 (OpenAI と Gemini はそれぞれの提供元の接続先、Claude は公式の package の 2 つのモデル) を作る。
         @Test func 選んだモデルの種類ごとにそのモデルの型を作る() throws {
             #expect(quizLanguageModel(quizGenerationModel: .onDevice, apiKey: "test-key") is SystemLanguageModel)
             #expect(
@@ -187,6 +259,11 @@ import Testing
             #expect(openAILanguageModel.apiKey == "test-key")
             #expect(geminiLanguageModel.baseURL.host() == "generativelanguage.googleapis.com")
             #expect(geminiLanguageModel.apiKey == "test-key")
+            let claudeHaikuLanguageModel = try #require(quizLanguageModel(quizGenerationModel: .claudeHaiku, apiKey: "test-key") as? ClaudeLanguageModel)
+            #expect(claudeHaikuLanguageModel.model.id == "claude-haiku-5-5")
+            // Claude は画像を受け付けると宣言する (公式の package が画像を送る形を持つため)
+            #expect(claudeHaikuLanguageModel.capabilities.contains(.vision))
+            #expect((quizLanguageModel(quizGenerationModel: .claudeOpus, apiKey: "test-key") as? ClaudeLanguageModel)?.model.id == "claude-opus-5-5")
             // OpenAI と Gemini は画像を受け付けないと宣言する (画像を送る形を実装していないため)
             #expect(!openAILanguageModel.capabilities.contains(.vision))
         }
@@ -416,7 +493,7 @@ import Testing
 
         /// 端末内のモデルのほかを選んだ実物のクイズは、端末内のモデルが使えるかに関わらず、使えると返す (「読書を始める」を止めないため)。
         @Test func 端末内のモデルのほかを選んだクイズは使えると返す() {
-            for quizGenerationModel in [QuizGenerationModel.privateCloudCompute, .openAI, .gemini] {
+            for quizGenerationModel in QuizGenerationModel.allCases where quizGenerationModel != .onDevice {
                 guard case .available = FoundationModelsQuizEngine(quizGenerationModel: quizGenerationModel).availability else {
                     Issue.record("\(quizGenerationModel) が使えると返さなかった")
                     continue

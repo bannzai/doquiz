@@ -87,8 +87,8 @@ nonisolated struct GeneratedParaphraseAwareJudgement {
 /// Foundation Models のモデルで問いを作り、回答を判定する、実物の `QuizEngine`。
 ///
 /// 配るビルドは `FoundationModelsQuizEngine()` (端末内のモデル `SystemLanguageModel.default` に本文の文字列) で作り、本文を端末の外に出さない
-/// (`documents/adr/0002-on-device-only-infrastructure.md`)。開発用のビルドでは、開発者メニューで選んだ入力とモデル (`quizGenerationSelection`) で作る。
-/// PCC では Apple の、OpenAI では OpenAI の、Gemini では Google のサーバーへ、本文か画像が送られる。
+/// (`documents/adr/0003-allow-private-cloud-compute.md`)。開発用のビルドでは、開発者メニューで選んだ入力とモデル (`quizGenerationSelection`) で作る。
+/// PCC では Apple の、OpenAI では OpenAI の、Gemini では Google の、Claude では Anthropic のサーバーへ、本文か画像が送られる。
 /// GitHub Actions の iOS Simulator で実物のモデルが動くかは確かめておらず、自動テストでは動かさない (`documents/adr/0001-verify-on-external-machines.md`)。
 struct FoundationModelsQuizEngine: QuizEngine {
     /// 問いを作る時にモデルに渡す入力。既定は配るビルドと同じ本文の文字列 (配るビルドは引数を渡さずに作るため)。
@@ -98,7 +98,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// 今回の読書のページの画像。読んだ順で、`makeQuestions` の `currentReadingPageTexts` と同じ数・同じ順にする。
     /// 画像の入力の時だけ使う。メモリの中にだけ置き、保存データに書かない。既定は空 (画像の入力を選ばない配るビルドは画像を持たないため)。
     var currentReadingPageImages: [CGImage] = []
-    /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドは API キーを使わないため)。
+    /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドと Claude は API キーを使わないため)。
     var apiKey: String?
     /// 問いを作るモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドは引数を渡さずに作るため)。
     var questionPromptCandidate = releasedQuestionPromptCandidate
@@ -116,7 +116,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
         switch quizGenerationModel {
         case .onDevice:
             SystemLanguageModel.default.availability
-        case .privateCloudCompute, .openAI, .gemini:
+        case .privateCloudCompute, .openAI, .gemini, .claudeHaiku, .claudeOpus:
             .available
         }
     }
@@ -239,7 +239,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
 /// ( https://developer.apple.com/documentation/foundationmodels/managing-the-context-window )、残りの半分をそれらに空ける。
 /// 半分で足りるかは実機で確かめていない。
 ///
-/// 端末内のモデルのほか (`quizGenerationModel` が PCC・OpenAI・Gemini) を選んでいて上限が 0 以下になる時 (端末内のモデルが量を返さない端末) は、
+/// 端末内のモデルのほか (`quizGenerationModel` が PCC・OpenAI・Gemini・Claude) を選んでいて上限が 0 以下になる時 (端末内のモデルが量を返さない端末) は、
 /// 問いが 1 問も決まらずに空の結果を返してしまうため、`QuizGenerationUnavailableError` を投げて失敗としてクイズの画面に出す。
 /// 端末内のモデルを選んでいる時は投げない (端末内のモデルが使えない時は読書を始められず、配るビルドの振る舞いを変えないため)。
 func pageTextCharacterLimit(onDeviceContextSize: Int, quizGenerationModel: QuizGenerationModel) throws -> Int {
