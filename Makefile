@@ -19,8 +19,8 @@ DEVELOPMENT_TEAM ?= $(FASTLANE_TEAM_ID)
 
 .PHONY: secrets-xcconfig build-ios ios device install-device test clean
 
-# 環境変数 REVENUECAT_PUBLIC_API_KEY_IOS (.envrc が export する) を、Doquiz.xcconfig が読み込む git 管理外の Secrets.xcconfig に書き出す。
-# 環境変数が空の時は空の値を書き、アプリは RevenueCat の SDK を初期化しない。
+# 環境変数 REVENUECAT_PUBLIC_API_KEY_IOS と CLAUDE_APP_ATTEST_CLIENT_ID (.envrc が export する) を、Doquiz.xcconfig が読み込む git 管理外の Secrets.xcconfig に書き出す。
+# 環境変数が空の時は空の値を書き、アプリは RevenueCat の SDK を初期化せず、開発者メニューで Claude を選べない。
 secrets-xcconfig:
 	bash scripts/write-secrets-xcconfig.sh
 

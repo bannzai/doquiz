@@ -190,13 +190,15 @@ assert_equal "profile を MobileDevice の下に復号して置く" \
 assert_equal "profile を Xcode 16 以降が探す Developer/Xcode/UserData の下にも置く" \
   "$(cat "$step_directory/home/Library/Developer/Xcode/UserData/Provisioning Profiles/Doquiz_AppStore.mobileprovision" 2>/dev/null)" "dummy"
 
-actual=0; run_secret_step "RevenueCat の公開 SDK キーを書き出す" REVENUECAT_PUBLIC_API_KEY_IOS= || actual=$?
+actual=0; run_secret_step "RevenueCat の公開 SDK キーと Claude の client ID を書き出す" REVENUECAT_PUBLIC_API_KEY_IOS= CLAUDE_APP_ATTEST_CLIENT_ID=client_dummy || actual=$?
 assert_exit_code "RevenueCat の公開 SDK キーが空なら、配布では止める" "$actual" 1
+actual=0; run_secret_step "RevenueCat の公開 SDK キーと Claude の client ID を書き出す" REVENUECAT_PUBLIC_API_KEY_IOS=appl_dummy CLAUDE_APP_ATTEST_CLIENT_ID= || actual=$?
+assert_exit_code "Claude の client ID が空なら、配布では止める" "$actual" 1
 step_directory="$(mktemp -d "$work_directory/step.XXXXXX")"
-actual=0; run_step_in "$step_directory" "RevenueCat の公開 SDK キーを書き出す" REVENUECAT_PUBLIC_API_KEY_IOS=appl_dummy || actual=$?
-assert_exit_code "RevenueCat の公開 SDK キーがあれば通す" "$actual" 0
-assert_equal "RevenueCat の公開 SDK キーを Secrets.xcconfig に書き出す" \
-  "$(cat "$step_directory/repository/Secrets.xcconfig" 2>/dev/null)" "REVENUECAT_PUBLIC_API_KEY_IOS = appl_dummy"
+actual=0; run_step_in "$step_directory" "RevenueCat の公開 SDK キーと Claude の client ID を書き出す" REVENUECAT_PUBLIC_API_KEY_IOS=appl_dummy CLAUDE_APP_ATTEST_CLIENT_ID=client_dummy || actual=$?
+assert_exit_code "RevenueCat の公開 SDK キーと Claude の client ID の両方があれば通す" "$actual" 0
+assert_equal "RevenueCat の公開 SDK キーと Claude の client ID を Secrets.xcconfig に書き出す" \
+  "$(cat "$step_directory/repository/Secrets.xcconfig" 2>/dev/null)" "$(printf 'REVENUECAT_PUBLIC_API_KEY_IOS = appl_dummy\nCLAUDE_APP_ATTEST_CLIENT_ID = client_dummy')"
 
 # ビルド番号は run の番号に offset を足した値を GITHUB_ENV に追記する
 step_directory="$(mktemp -d "$work_directory/step.XXXXXX")"
