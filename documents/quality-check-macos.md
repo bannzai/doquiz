@@ -130,15 +130,23 @@ remote-mac check bannzai/doquiz
 remote-mac run bannzai/doquiz <ブランチか commit> -- '
   set -e
   mkdir -p tmp
-  xcodebuild -project Doquiz.xcodeproj -target DoquizQualityCheck -configuration Debug SYMROOT="$PWD/tmp/build" build > tmp/quality-check-build.log
+  xcodebuild -project Doquiz.xcodeproj -target DoquizQualityCheck -configuration Debug SYMROOT="$PWD/tmp/build" QUALITY_CHECK_SIGNING=Development build > tmp/quality-check-build.log
   tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck --models onDevice,privateCloudCompute --commit "$(git rev-parse HEAD)"
 '
 ```
 
+### 署名
+
+PCC は、アプリの署名に `com.apple.developer.private-cloud-compute` の entitlement が無いと使えない。この entitlement は Apple が許可したアカウントの provisioning profile でしか付けられないため、bannzai-mbp-3 では `QUALITY_CHECK_SIGNING=Development` を付けてビルドし、開発用の証明書と profile で署名する (付けない時と CI は ad hoc の署名で、PCC と Claude は skipped になる)。設定は `DoquizQualityCheck.xcconfig` が正。
+
+- 証明書: bannzai-mbp-3 のログインのキーチェーンにある Apple Development の証明書 (App Store Connect の id `ALDDFQ9DPN`)。秘密鍵は向こうのキーチェーンにだけあり、リポジトリにも 1Password にも置かない。証明書を替えた時は、`scripts/install-quality-check-signing-profile.sh` の証明書の id を書き換えて profile を作り直す
+- provisioning profile: `Doquiz.QualityCheck.MacDevelopment` (Mac の開発用。App ID は iOS のアプリと同じ `app.bannzai.doquiz`、端末は bannzai-mbp-3)。向こうの `~/Library/Developer/Xcode/UserData/Provisioning Profiles/` に置き、リポジトリには置かない。期限 (2027-12-15) が切れた時と、`app.bannzai.doquiz` の capability を変えて profile が `INVALID` になった時 (`documents/ios-testflight-distribution.md` の「署名」) は、作業用の Mac で `bash scripts/install-quality-check-signing-profile.sh` を実行して作り直す (App Store Connect の API キーの環境変数が要る。スクリプトのヘッダー)
+- App ID を iOS のアプリと同じにしたのは、PCC の capability を有効にした App ID が `app.bannzai.doquiz` だけで、新しい App ID に PCC を付けるには Apple ID のログイン (owner の 2 段階認証) が要るため (App Store Connect の API は PCC の capability を 409 で拒否する。issue #195)。署名した品質チェックのアプリの bundle ID は `app.bannzai.doquiz` になる
+
 - `run` の最後の出力が `report.txt` の中身。ファイルは `remote-mac sync bannzai/doquiz <ブランチか commit>` が出す向こうの worktree の `tmp/quality-check/` にあり、`scp bannzai-mbp-3:<worktree>/tmp/quality-check/report.json tmp/` で手元に取り出せる
 - 端末内のモデルは、向こうの Apple Intelligence が有効な時だけ使える。使えない時は `skipped` (「端末内のモデルが使えない」) になる
-- PCC (`privateCloudCompute`) は、2026-12-01 に bannzai-mbp-3 で動かした時、4 つの組み合わせのどれも `failed` (`FoundationModels.LanguageModelError Code=-1`) になった。開発用の署名 (ad hoc) で `com.apple.developer.private-cloud-compute` の entitlement を持たないことが原因かは未確認。2026-12-14 からは、アプリの署名にこの entitlement が無い時は動かさず、`skipped` (「PCC を使う許可 (entitlement) がこのビルドに付いていない」) にする。PCC は全部の録画のほかのモデルの後に動かす (PCC で落ちても、それより前の組み合わせの報告を全部の録画で残すため)
-- OpenAI と Gemini の API キーは、アプリが環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読む (値は報告にも出力にも書かない)。キーは 2026-12-02 に owner が bannzai-mbp-3 に用意した。Claude のモデル (`claudeHaiku` と `claudeOpus`) は API キーを使わず、App Attest で呼ぶ (Claude の API キーをアプリに置かない owner の決定。`documents/DIRECTION.md` の 2026-12-14 19:59 の行)。client ID が無い時・アプリの署名に App Attest の entitlement が無い時 (開発用の ad hoc の署名) は `skipped` になる。キーが無い時は、OpenAI と Gemini で問いを作る組み合わせは `skipped` (「API キーが保存されていない」) になり、既定の採点役 (OpenAI) の採点は全部の問いで失敗して不合格になる
+- PCC (`privateCloudCompute`) は、ad hoc の署名のアプリで 2026-12-01 に動かした時、4 つの組み合わせのどれも `failed` (`FoundationModels.LanguageModelError Code=-1`) になった。2026-12-15 に上の「署名」の形 (`QUALITY_CHECK_SIGNING=Development`) で署名して動かすと、本文の文字列の入力の 6 本の録画のどれも `ok` で、モデルが 35 問を返し、検査を通った問いが 20 問になった (commit 373d604。issue #203 の PR に報告の全文)。アプリの署名に entitlement が無い時は動かさず、`skipped` (「PCC を使う許可 (entitlement) がこのビルドに付いていない」) にする。PCC は全部の録画のほかのモデルの後に動かす (PCC で落ちても、それより前の組み合わせの報告を全部の録画で残すため)
+- OpenAI と Gemini の API キーは、アプリが環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読む (値は報告にも出力にも書かない)。キーは 2026-12-02 に owner が bannzai-mbp-3 に用意した。Claude のモデル (`claudeHaiku` と `claudeOpus`) は API キーを使わず、App Attest で呼ぶ (Claude の API キーをアプリに置かない owner の決定。`documents/DIRECTION.md` の 2026-12-14 19:59 の行)。client ID が無い時・アプリの署名に App Attest の entitlement が無い時は `skipped` になる。品質チェックのアプリは、上の「署名」の形でも App Attest の entitlement を持てないため、Claude を使えない: App ID `app.bannzai.doquiz` の App Attest の capability は有効だが、Mac の開発用の profile `Doquiz.QualityCheck.MacDevelopment` の entitlement に `com.apple.developer.devicecheck.appattest-environment` が入らず、bannzai-mbp-3 で `DCAppAttestService.shared.isSupported` は false だった (2026-12-15 に swift のスクリプトで読んだ値。署名したアプリの中では読んでいない)。キーが無い時は、OpenAI と Gemini で問いを作る組み合わせは `skipped` (「API キーが保存されていない」) になり、既定の採点役 (OpenAI) の採点は全部の問いで失敗して不合格になる
 - 録画 6 本 × 入力 2 通り × モデルの数だけ組み合わせがあり、問いごとの採点も含めて、端末内のモデル 1 つで (所要時間は下の「材料の量」)
 - このアプリのために書いた本 (misaki) の録画は本文が短く、組み合わせごとに問いが 1 問 (選んだ種類の先頭) しか作られない。青空文庫の本の録画は本文が約 3000 文字で、問いが 3〜4 問作られる。1 つの種類だけを確かめる時は `--question-kinds summaryTrueFalse` のように絞って動かす
 

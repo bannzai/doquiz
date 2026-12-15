@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# 品質チェックの macOS アプリ (DoquizQualityCheck) を QUALITY_CHECK_SIGNING=Development で署名するための
+# Mac の開発用の provisioning profile (Doquiz.QualityCheck.MacDevelopment) を App Store Connect の API で用意し、bannzai-mbp-3 に置く。
+#
+# - 同じ名前の profile が ACTIVE ならそれを取り出す。INVALID (App ID の capability を変えると INVALID になる) か
+#   期限切れなら消して作り直す。無ければ作る
+# - 取り出した profile に PCC の entitlement が無い時は置かずに止まる (App ID の capability が外れている)
+# - 置き場所は向こうの ~/Library/Developer/Xcode/UserData/Provisioning Profiles/<UUID>.provisionprofile (xcodebuild が名前で探す場所)
+#
+# Usage: bash scripts/install-quality-check-signing-profile.sh
+# 環境変数:
+#   ASC_API_KEY_ID / ASC_API_KEY_ISSUER_ID / ASC_API_KEY_P8_BASE64 (必須。ASC_API_SCRIPT が読む)
+#   ASC_API_SCRIPT   App Store Connect の API を呼ぶスクリプト (既定は ios-deploy-actions skill の asc-api.sh。テストで差し替える)
+#   REMOTE_MAC_HOST  profile を置く Mac の ssh の Host (既定 bannzai-mbp-3)
+# exit code: 0 = 置いた / 1 = API の失敗か、profile に PCC の entitlement が無い / 2 = 必要なコマンドが無い
+set -euo pipefail
+
+profile_name="Doquiz.QualityCheck.MacDevelopment"
+bundle_identifier="app.bannzai.doquiz"
+# bannzai-mbp-3 のキーチェーンに秘密鍵がある Apple Development の証明書 (期限 2027-07-11。2026-12-15 に指紋で照合した)。
+# 証明書を替えた時は、向こうの `security find-identity -v -p codesigning` の指紋と App Store Connect の証明書の指紋を照らして書き換える
+certificate_id="ALDDFQ9DPN"
+# bannzai-mbp-3 を Mac の端末として登録した id (Provisioning UDID 00006001-000810263404801E)
+device_id="4AASQD7TT7"
+required_entitlement="com.apple.developer.private-cloud-compute"
+
+remote_host="${REMOTE_MAC_HOST:-bannzai-mbp-3}"
+
+for command in jq base64 ssh scp; do
+  command -v "$command" > /dev/null || { echo "$command がありません" >&2; exit 2; }
+done
+
+# App Store Connect の API を呼ぶ (引数は asc-api.sh と同じ METHOD PATH [BODY]。応答の body を標準出力に出し、失敗の時は 0 でない exit code を返す)
+asc() { bash "${ASC_API_SCRIPT:-$HOME/.claude/skills/ios-deploy-actions/scripts/asc-api.sh}" "$@"; }
+
+work_directory="$(mktemp -d)"
+trap 'rm -rf "$work_directory"' EXIT
+
+existing="$(asc GET "/v1/profiles?filter[name]=$profile_name&fields[profiles]=name,profileState,profileContent,uuid")"
+profile_json=""
+if [ "$(jq '.data | length' <<< "$existing")" -gt 0 ]; then
+  state="$(jq -r '.data[0].attributes.profileState' <<< "$existing")"
+  if [ "$state" = "ACTIVE" ]; then
+    echo "既にある profile を使う (state=$state)"
+    profile_json="$(jq '.data[0]' <<< "$existing")"
+  else
+    echo "使えない profile を消して作り直す (state=$state)"
+    asc DELETE "/v1/profiles/$(jq -r '.data[0].id' <<< "$existing")" > /dev/null
+  fi
+fi
+
+if [ -z "$profile_json" ]; then
+  jq -n --arg name "$profile_name" \
+    --arg bundle "$(asc GET "/v1/bundleIds?filter[identifier]=$bundle_identifier" | jq -r --arg identifier "$bundle_identifier" '[.data[] | select(.attributes.identifier == $identifier)][0].id')" \
+    --arg certificate "$certificate_id" --arg device "$device_id" \
+    '{data: {type: "profiles", attributes: {name: $name, profileType: "MAC_APP_DEVELOPMENT"},
+      relationships: {bundleId: {data: {type: "bundleIds", id: $bundle}},
+        certificates: {data: [{type: "certificates", id: $certificate}]},
+        devices: {data: [{type: "devices", id: $device}]}}}}' > "$work_directory/request.json"
+  profile_json="$(asc POST /v1/profiles "@$work_directory/request.json" | jq '.data')"
+  echo "profile を作った"
+fi
+
+uuid="$(jq -r '.attributes.uuid' <<< "$profile_json")"
+profile_path="$work_directory/$uuid.provisionprofile"
+jq -r '.attributes.profileContent' <<< "$profile_json" | base64 -d > "$profile_path"
+
+# profile は署名した plist (CMS) で、entitlement の鍵は平文のまま中に入っている
+if ! grep -a -q "$required_entitlement" "$profile_path"; then
+  echo "profile に $required_entitlement がありません。App ID ($bundle_identifier) の PCC の capability を確かめてください" >&2
+  exit 1
+fi
+
+remote_directory="Library/Developer/Xcode/UserData/Provisioning Profiles"
+ssh "$remote_host" "mkdir -p '$remote_directory'"
+scp -q "$profile_path" "$remote_host:$remote_directory/$uuid.provisionprofile"
+echo "置いた: $remote_host:~/$remote_directory/$uuid.provisionprofile"
