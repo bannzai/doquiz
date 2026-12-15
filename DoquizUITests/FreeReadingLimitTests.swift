@@ -468,4 +468,34 @@ final class FreeReadingLimitTests: XCTestCase {
 
         assertReadingStartsWithoutPurchaseSheet(app: app)
     }
+
+    /// 偽の購入で購入した後に、開発者メニューで購入の動きの切り替えを一巡させて同じ「商品を返す」に戻すと、購入していない初めの状態から始まり、
+    /// 無料の回数を使い切っている本の画面の「読書を始める」は購入の画面を出す (切り替えた時に、今使っている偽の購入を捨てる)。
+    @MainActor
+    func test購入の後に購入の動きを一巡させて戻すと購入していない状態から始まる() {
+        let app = launchAppWithInMemoryStore()
+        prepareUsedUpFreeReadingsWithSampleData(app: app)
+
+        app.buttons["purchase_entrance"].tap()
+        purchaseAndClosePurchaseSheet(app: app)
+        assertEventually(object: app.buttons["purchase_entrance"], predicateFormat: "exists == %@", argument: NSNumber(value: false))
+
+        // 購入の動きは 10 通りあり、10 回押すと「商品を返す」に戻る。
+        withDeveloperMenu(app: app) {
+            cycleDeveloperMenu(
+                app: app,
+                buttonIdentifier: "developer_menu_cycle_fake_purchase_behavior",
+                stateIdentifier: "developer_menu_fake_purchase_behavior_state",
+                tapCount: 10,
+                expectedLabel: "商品を返す"
+            )
+        }
+
+        bookRow(app: app, title: "潮見町の灯台日誌").tap()
+        XCTAssertTrue(app.buttons["reading_start"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        app.buttons["reading_start"].tap()
+        agreeToScreenCaptureAfterGuide(app: app)
+        XCTAssertTrue(app.buttons["purchase_close_button"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        XCTAssertFalse(app.buttons["reading_end"].exists)
+    }
 }

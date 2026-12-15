@@ -45,7 +45,7 @@ struct BookView: View {
     /// メモリの中にだけ置き、保存データに書かない (取り込んだ画面の画像を保存しない決まり。`documents/DIRECTION.md`「決めたこと」の 2026-11-18 の行)。
     /// 読書を始める時と、読書中の画面とクイズの画面を閉じた時に空にする。
     @State private var currentReadingPageImages: [CGImage] = []
-    /// 読書を始めるかを決める時と、無料の回数を使い切った時の購入の画面で使う、購入の境界の作り方。
+    /// 読書を始めるかを決める時、無料の回数を使い切った時の購入の画面、その画面を閉じた後に購入の状態を確かめ直す時に使う、購入の境界の作り方。
     /// `let` にしているのは、`var` にすると画面の memberwise initializer がこの private な値を引数に持ち、initializer が private になって他の画面から作れなくなるため
     /// (CodeQL のビルド https://github.com/bannzai/doquiz/actions/runs/44919831595 で「BookView initializer is inaccessible due to private protection level」になった)。
     private let purchaseServiceSource = PurchaseServiceSource()

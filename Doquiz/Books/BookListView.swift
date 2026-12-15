@@ -20,8 +20,8 @@ struct BookListView: View {
     /// 本を登録する画面を出しているか。
     @State private var isRegisteringBook = false
     /// 出している購入の画面。出していない間は nil。
-    /// 入口を押すたびに購入の境界を 1 回だけ作って持ち、画面を出している間は同じものを使う
-    /// (出している間に一覧が描き直されても、偽の購入が覚えている状態と、状態の変化を流している stream を作り直さないため)。
+    /// 入口を押した時に購入の境界を受け取って持ち、画面を出している間は同じものを使う
+    /// (出している間に開発者メニューで偽の購入の動きを切り替えても、出している画面の境界は変えないため)。
     @State private var presentedPurchase: PresentedPurchase?
     /// 購入の画面と、購入の状態を確かめる時に使う購入の境界の作り方。
     private let purchaseServiceSource = PurchaseServiceSource()
