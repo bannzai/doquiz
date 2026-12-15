@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 const [url, outputDirectory, prefix] = process.argv.slice(2);
 /** ページを開く画面の大きさ。ほかの PC の幅の画像と同じ大きさで撮るため、workflow が渡す値を使う。 */
 const viewport = (([width, height]) => {
-  if (![width, height].every((length) => Number.isInteger(length) && length > 0)) {
+  if (![height].every((length) => Number.isInteger(length) && length > 0)) {
     console.error(`環境変数 DESIGN_DESKTOP_VIEWPORT_SIZE を <幅>,<高さ> (どちらも 1 以上の整数) の形で渡す (今の値: ${process.env.DESIGN_DESKTOP_VIEWPORT_SIZE})`);
     process.exit(1);
   }
