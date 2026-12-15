@@ -111,7 +111,8 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
     }
 
     /// Claude は API キーを持たず App Attest で呼ぶため、client ID が無い今のビルドでは、値段の安いモデルと質の高いモデルのどちらも理由が出て選べず、
-    /// API キーの欄も出ない。PCC は、使う許可 (entitlement) がビルドに付いていない間は、理由が出て選べない。
+    /// API キーの欄も出ない。PCC は使う許可 (entitlement) がビルドに付いているため、使えない時も理由は entitlement ではない
+    /// (iOS Simulator で PCC が使えるかは確かめていないため、選べるかは見ない)。
     @MainActor
     func test開発者メニューのClaudeはclientIDが無い間は選べない() {
         let app = launchAppWithInMemoryStore()
@@ -124,8 +125,8 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         let claudeOpusRow = app.buttons["developer_menu_quiz_generation_model_claudeOpus"]
         let privateCloudComputeRow = app.buttons["developer_menu_quiz_generation_model_privateCloudCompute"]
         scrollUntilHittable(app: app, element: privateCloudComputeRow)
-        XCTAssertFalse(privateCloudComputeRow.isEnabled)
-        XCTAssertTrue(privateCloudComputeRow.label.contains("PCC を使う許可 (entitlement) がこのビルドに付いていない"))
+        XCTAssertTrue(privateCloudComputeRow.label.contains("PCC"))
+        XCTAssertFalse(privateCloudComputeRow.label.contains("PCC を使う許可 (entitlement) がこのビルドに付いていない"))
         scrollUntilHittable(app: app, element: claudeHaikuRow)
         XCTAssertFalse(claudeHaikuRow.isEnabled)
         XCTAssertTrue(claudeHaikuRow.label.contains("Claude を呼ぶ client ID (App Attest) がまだ無い"))
