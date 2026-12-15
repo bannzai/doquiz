@@ -86,7 +86,10 @@ func usesAPIKey(quizGenerationModel: QuizGenerationModel) -> Bool {
     }
 }
 
-/// このビルドに開発者メニュー (問いの作り方を選ぶ唯一の場所) があるか。
+/// このビルドに、開発者メニューの全部の切り替え (問いの作り方を選ぶ唯一の場所) があるか。開発用のビルド (DEBUG) だけ true。
+///
+/// TestFlight で配ったビルドにも開発者メニューの入口は出るが、中はフィードバックの切り替えだけで、この値は false
+/// (`showsDeveloperMenu`。`documents/DIRECTION.md`「決めたこと」の 2026-12-13 の行)。
 var hasDeveloperMenu: Bool {
     #if DEBUG
         true

@@ -63,6 +63,8 @@
                                     endedDateTime: nil,
                                     book: nil
                                 ),
+                                // ストアの画像は配るビルドの見え方にするため、フィードバックの動画を残していない読書の画面にする。
+                                isRecordingFeedbackVideo: false,
                                 endReading: {}
                             )
                         }

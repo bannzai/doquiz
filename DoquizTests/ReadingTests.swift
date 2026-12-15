@@ -99,6 +99,7 @@ struct ReadingTests {
                 currentDateTime: dateTimes.next,
                 recordExcludedScreen: recordExcludedScreen,
                 pauseAfterEachImage: .zero,
+                recordCapturedImage: { _ in },
                 keepPageImage: keepPageImage,
                 save: writingContext.save
             )
@@ -292,6 +293,7 @@ struct ReadingTests {
                 currentDateTime: dateTimes.next,
                 recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
+                recordCapturedImage: { _ in },
                 keepPageImage: { _ in },
                 save: writingContext.save
             )
@@ -326,6 +328,7 @@ struct ReadingTests {
                 currentDateTime: { Date(timeIntervalSince1970: 1_500) },
                 recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
+                recordCapturedImage: { _ in },
                 keepPageImage: { _ in },
                 save: writingContext.save
             )
@@ -368,6 +371,7 @@ struct ReadingTests {
                 currentDateTime: { Date() },
                 recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
+                recordCapturedImage: { _ in },
                 keepPageImage: { _ in },
                 save: writingContext.save
             )
@@ -449,6 +453,7 @@ struct ReadingTests {
                 currentDateTime: dateTimes.next,
                 recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
+                recordCapturedImage: { _ in },
                 keepPageImage: { _ in },
                 save: writingContext.save
             )
@@ -486,6 +491,7 @@ struct ReadingTests {
                 currentDateTime: { Date() },
                 recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
+                recordCapturedImage: { _ in },
                 keepPageImage: { _ in },
                 save: writingContext.save
             )
@@ -511,6 +517,7 @@ struct ReadingTests {
                 currentDateTime: { Date() },
                 recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
+                recordCapturedImage: { _ in },
                 keepPageImage: { keptPageImageWidths.widths.append($0.width) },
                 save: {
                     saveCounter.count += 1
@@ -541,6 +548,7 @@ struct ReadingTests {
                 currentDateTime: { Date() },
                 recordExcludedScreen: { _ in },
                 pauseAfterEachImage: .zero,
+                recordCapturedImage: { _ in },
                 keepPageImage: { _ in },
                 save: writingContext.save
             )
@@ -587,6 +595,7 @@ struct ReadingTests {
                 recordExcludedScreen: { _ in },
                 // テストの制限時間 (1 分) より長く待たせ、待ちが取り消しで終わらなければテストが落ちるようにする。
                 pauseAfterEachImage: .seconds(600),
+                recordCapturedImage: { _ in },
                 keepPageImage: { _ in },
                 save: writingContext.save
             )

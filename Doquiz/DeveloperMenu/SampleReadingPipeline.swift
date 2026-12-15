@@ -43,10 +43,7 @@
     /// 見本の本 `book` を読んだ見本の読書の画面の録画 `videoURL` を、アプリの取り込みの後の処理 (ページの見分け・本文の抽出・問いの作成) にそのまま通し、
     /// 段ごとの結果を `book` の正解の本文 (`sampleReadingCorrectBodyPageTexts`) と本文でない画面の正解の文 (`sampleReadingNonBodyTexts`) と比べて返す。
     ///
-    /// 取り込みの部品だけを動画の読み出し (`VideoScreenCapture`) に差し替え、ページを足す処理は `saveCapturedPages`、問いを作る処理は `makeQuizQuestions` を使う。
-    /// 足したページの画像はメモリの中にだけ持ち、問いを作る前に `makeQuizEngine` へ渡す (画像の入力で問いを作るため。保存データには書かない)。
-    /// 動画からは `readingPauseAfterEachImage` ごとの画面を取り出す。ページを足す処理は、待たずに次の画面へ進む (動画の時間の上で間隔を空けているため)。
-    /// 本・読書の記録・ページ・問いを `modelContext` に保存する (呼び出し側は、端末に書き込まないメモリ内の保存先を渡す。`.claude/rules/swiftdata.md`)。
+    /// 録画を通す処理は `runRecordedReadingPipeline` で、本・読書の記録・ページ・問いを `modelContext` に保存する。
     /// 冪等ではない: 呼ぶたびに本と読書の記録を 1 件ずつ作り、ページと問いを足す。
     /// - Parameters:
     ///   - book: 録画に映る見本の本
@@ -65,53 +62,16 @@
         questionKinds: [QuestionKind],
         modelContext: ModelContext
     ) async throws -> SampleReadingPipelineResult {
-        let book = Book(id: UUID(), createdDateTime: .now, title: sampleReadingBook.title, questionKinds: questionKinds, questionGuidance: nil)
-        modelContext.insert(book)
-        let readingSession = ReadingSession(id: UUID(), startedDateTime: .now, endedDateTime: nil, book: book)
-        modelContext.insert(readingSession)
-        try modelContext.save()
-
-        // ページの取り込んだ日時は、取り込んだ順に並ぶよう、読書を始めた日時から 1 秒ずつ進める (並べる処理が日時の順で並べるため)。
-        var capturedPageCount = 0
-        var capturedPageImages: [CGImage] = []
-        var excludedScreens: [ExcludedCapturedScreen] = []
-        let clock = ContinuousClock()
-        let pageSavingStart = clock.now
-        try await saveCapturedPages(
-            capturedImages: try await VideoScreenCapture(videoURL: videoURL, frameInterval: readingPauseAfterEachImage).start(),
-            readingSession: readingSession,
+        let recordedReading = try await runRecordedReadingPipeline(
+            videoURL: videoURL,
+            book: Book(id: UUID(), createdDateTime: .now, title: sampleReadingBook.title, questionKinds: questionKinds, questionGuidance: nil),
             pageTextExtractor: pageTextExtractor,
-            modelContext: modelContext,
-            currentDateTime: {
-                capturedPageCount += 1
-                return readingSession.startedDateTime.addingTimeInterval(TimeInterval(capturedPageCount))
-            },
-            recordExcludedScreen: { excludedScreens.append($0) },
-            pauseAfterEachImage: .zero,
-            keepPageImage: { capturedPageImages.append($0) },
-            save: { try modelContext.save() }
+            makeQuizEngine: makeQuizEngine,
+            modelContext: modelContext
         )
-        let pageSavingDuration = clock.now - pageSavingStart
-        var questionAttempts: [QuestionAttempt] = []
-        let questionMakingStart = clock.now
-        let questions: [Question]
-        let questionMakingError: (any Error)?
-        do {
-            questions = try await makeQuizQuestions(
-                book: book,
-                readingSession: readingSession,
-                quizEngine: makeQuizEngine(capturedPageImages, { questionAttempts.append($0) }),
-                modelContext: modelContext,
-                save: { try modelContext.save() }
-            )
-            questionMakingError = nil
-        } catch {
-            questions = []
-            questionMakingError = error
-        }
-        let questionMakingDuration = clock.now - questionMakingStart
-
-        let capturedPages = readingSession.capturedPages.sorted { $0.capturedDateTime < $1.capturedDateTime }
+        let questions = recordedReading.questions
+        let questionAttempts = recordedReading.questionAttempts
+        let capturedPages = recordedReading.readingSession.capturedPages.sorted { $0.capturedDateTime < $1.capturedDateTime }
         // 根拠の引用が正解の本文に含まれるかは、検査 (`questionRejectionReason`) と同じ比べ方 (`isEvidenceQuoteInReadingText`) で決める
         let correctPageTexts = sampleReadingCorrectBodyPageTexts(book: sampleReadingBook)
         let nonBodyTexts = sampleReadingNonBodyTexts(book: sampleReadingBook)
@@ -142,7 +102,7 @@
             correctPageMatchRates: correctPageTexts.map { correctPageText in
                 capturedPages.map { sampleReadingMatchRate(text: $0.text, correctText: correctPageText) }.max() ?? 0
             },
-            excludedScreens: excludedScreens,
+            excludedScreens: recordedReading.excludedScreens,
             questionEvidenceChecks: questions.map { question in
                 (
                     question,
@@ -176,8 +136,103 @@
                     return true
                 }
                 .count,
+            pageSavingDuration: recordedReading.pageSavingDuration,
+            questionMakingDuration: recordedReading.questionMakingDuration,
+            questionMakingError: recordedReading.questionMakingError
+        )
+    }
+
+    /// 読書の画面の録画を、アプリの取り込みの後の処理に通した結果 (`runRecordedReadingPipeline`)。
+    struct RecordedReadingPipelineResult {
+        /// 録画から足したページと作った問いを持つ、読書の記録。
+        let readingSession: ReadingSession
+        /// 作った問い。作った順。問いを作れなかった時は空。
+        let questions: [Question]
+        /// 生成器が `recordQuestionAttempt` に渡した、問い 1 問ごとの結果。渡した順。生成器が結果を渡さない時 (偽の生成器) と、問いの段まで進まなかった時は空。
+        let questionAttempts: [QuestionAttempt]
+        /// 録画の画面のうち、ページにせずに除いた画面と理由 (`saveCapturedPages` の `recordExcludedScreen`)。除いた順。
+        let excludedScreens: [ExcludedCapturedScreen]
+        /// 録画から画面を取り出してページを足し終えるまでにかかった時間 (本文の抽出を含む)。
+        let pageSavingDuration: Duration
+        /// 問いを作り終えるまで (作れなかった時は失敗するまで) にかかった時間 (モデルを呼ぶ時間を含む)。
+        let questionMakingDuration: Duration
+        /// 問いを作れなかった時の error (`makeQuizQuestions` が投げたもの)。作れた時は nil。
+        let questionMakingError: (any Error)?
+    }
+
+    /// 本 `book` を読んだ読書の画面の録画 `videoURL` を、アプリの取り込みの後の処理 (ページの見分け・本文の抽出・問いの作成) にそのまま通して返す。
+    ///
+    /// 見本の録画の品質チェック (`runSampleReadingPipeline`) と、実機から送られたフィードバックの動画から問いを作り直す処理 (`replayFeedback`) の両方が使う。
+    /// 取り込みの部品だけを動画の読み出し (`VideoScreenCapture`) に差し替え、ページを足す処理は `saveCapturedPages`、問いを作る処理は `makeQuizQuestions` を使う。
+    /// 足したページの画像はメモリの中にだけ持ち、問いを作る前に `makeQuizEngine` へ渡す (画像の入力で問いを作るため。保存データには書かない)。
+    /// 動画からは `readingPauseAfterEachImage` ごとの画面を取り出す。ページを足す処理は、待たずに次の画面へ進む (動画の時間の上で間隔を空けているため)。
+    /// `book`・読書の記録・ページ・問いを `modelContext` に保存する (呼び出し側は、端末に書き込まないメモリ内の保存先を渡す。`.claude/rules/swiftdata.md`)。
+    /// 冪等ではない: 呼ぶたびに読書の記録を 1 件作り、ページと問いを足す。
+    /// - Parameters:
+    ///   - book: 録画に映る本。出題の設定 (問いの種類・問いの作り方の指示) で問いを作る。保存先にまだ入れていない本か、`modelContext` に入れた本 (前の読書の記録を付ける時) を渡す
+    ///   - pageTextExtractor: 本文の抽出 (アプリは `VisionPageTextExtractor`)
+    ///   - makeQuizEngine: 問いの作成を返す。ページを足し終えた後に 1 回呼び、足したページの画像を取り込んだ順に渡す (ページの本文と同じ数・同じ順)。
+    ///     問い 1 問ごとの結果を受け取る `recordQuestionAttempt` も渡す
+    /// - Throws: 動画を読めない時と、本・読書の記録・ページの保存に失敗した時。問いを作れなかった時は投げずに `questionMakingError` に入れて返す
+    func runRecordedReadingPipeline(
+        videoURL: URL,
+        book: Book,
+        pageTextExtractor: any PageTextExtractor,
+        makeQuizEngine: (_ capturedPageImages: [CGImage], _ recordQuestionAttempt: @escaping (QuestionAttempt) -> Void) -> any QuizEngine,
+        modelContext: ModelContext
+    ) async throws -> RecordedReadingPipelineResult {
+        modelContext.insert(book)
+        let readingSession = ReadingSession(id: UUID(), startedDateTime: .now, endedDateTime: nil, book: book)
+        modelContext.insert(readingSession)
+        try modelContext.save()
+
+        // ページの取り込んだ日時は、取り込んだ順に並ぶよう、読書を始めた日時から 1 秒ずつ進める (並べる処理が日時の順で並べるため)。
+        var capturedPageCount = 0
+        var capturedPageImages: [CGImage] = []
+        var excludedScreens: [ExcludedCapturedScreen] = []
+        let clock = ContinuousClock()
+        let pageSavingStart = clock.now
+        try await saveCapturedPages(
+            capturedImages: try await VideoScreenCapture(videoURL: videoURL, frameInterval: readingPauseAfterEachImage).start(),
+            readingSession: readingSession,
+            pageTextExtractor: pageTextExtractor,
+            modelContext: modelContext,
+            currentDateTime: {
+                capturedPageCount += 1
+                return readingSession.startedDateTime.addingTimeInterval(TimeInterval(capturedPageCount))
+            },
+            recordExcludedScreen: { excludedScreens.append($0) },
+            pauseAfterEachImage: .zero,
+            // 録画から読んだ画面は、動画に残し直さない (元の録画がある)。
+            recordCapturedImage: { _ in },
+            keepPageImage: { capturedPageImages.append($0) },
+            save: { try modelContext.save() }
+        )
+        let pageSavingDuration = clock.now - pageSavingStart
+        var questionAttempts: [QuestionAttempt] = []
+        let questionMakingStart = clock.now
+        let questions: [Question]
+        let questionMakingError: (any Error)?
+        do {
+            questions = try await makeQuizQuestions(
+                book: book,
+                readingSession: readingSession,
+                quizEngine: makeQuizEngine(capturedPageImages, { questionAttempts.append($0) }),
+                modelContext: modelContext,
+                save: { try modelContext.save() }
+            )
+            questionMakingError = nil
+        } catch {
+            questions = []
+            questionMakingError = error
+        }
+        return RecordedReadingPipelineResult(
+            readingSession: readingSession,
+            questions: questions,
+            questionAttempts: questionAttempts,
+            excludedScreens: excludedScreens,
             pageSavingDuration: pageSavingDuration,
-            questionMakingDuration: questionMakingDuration,
+            questionMakingDuration: clock.now - questionMakingStart,
             questionMakingError: questionMakingError
         )
     }

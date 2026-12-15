@@ -36,12 +36,14 @@ jobs:
       # 撮る端末は iPhone 17。画像の大きさが、check_appstore_screenshots.sh が確かめる App Store の必須の大きさと同じになる。
       # 単体テストを先に流すのは ci.yml の Test と同じ理由 (UI テストの最初の起動をアプリの 2 回目の起動にする)。
       # 単体テストを流さなかった run 46082741232 は、UI テストの runner が「The test runner crashed while preparing to run tests」で落ちた。
+      # 台本の録画のテストは、録画を取り出さないと落ち、取り出すと 45 分の上限に収まらないおそれがあるため外す (ci.yml の scenario-recordings の job が動かす)。
       - name: スクリーンショットを撮る
         run: |
           set -o pipefail
           xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             -only-testing:DoquizTests \
+            -skip-testing:DoquizTests/SampleReadingScenarioRecordingTests \
             -only-testing:DoquizUITests/AppStoreScreenshotTests \
             -resultBundlePath tmp/AppStoreScreenshots.xcresult \
             CODE_SIGNING_ALLOWED=NO test

@@ -10,10 +10,11 @@
     /// 作った問いを採点役のモデル (`options.graderModel`。偽のモデルの時は採点しない) で採点して、組み合わせが 1 つ終わるたびに
     /// `report.json` と `report.txt` を書き直す (途中でプロセスが落ちても、それまでの結果を残すため)。
     /// 録画を動かすのは `options.runsRecordings` の時だけで、`options.runsJudgementSamples` の時は録画の後に、判定の組み合わせごとに答えの判定の見本を判定して同じく書き直す。
+    /// `options.feedbackURL` がある時 (`--feedback`) は、見本の録画も判定の見本も動かさず、フィードバックから問いを作り直して `feedback-report.json` と `feedback-report.txt` を書く (`runFeedbackReplayCommand`)。
     /// 使えない組み合わせは動かさずに理由を書く。OpenAI と Gemini の API キーは環境変数 `OPENAI_API_KEY`・`GEMINI_API_KEY` から読み
     /// (無い時は「API キーが保存されていない」で飛ばす)、値を報告にも出力にも書かない。
     /// 冪等ではない: モデルの出力と所要時間は呼ぶたびに変わり、報告を上書きする。
-    /// - Returns: 0 は報告を書き出せた時 (組み合わせが失敗していても 0)、1 は録画を読めない・報告を書き出せない時、2 は引数を読めない時
+    /// - Returns: 0 は報告を書き出せた時 (組み合わせが失敗していても 0)、1 は録画かフィードバックを読めない・報告を書き出せない時、2 は引数を読めない時
     func runQualityCheckCommand(arguments: [String]) async -> Int32 {
         let options: QualityCheckOptions
         do {
@@ -24,6 +25,9 @@
         }
         // 環境変数から読むのは、キーの値をリポジトリにも引数にも書かずに渡すため (issue #114 の「やること」)
         let apiKeys = qualityCheckAPIKeys(environment: ProcessInfo.processInfo.environment)
+        if let feedbackURL = options.feedbackURL {
+            return await runFeedbackReplayCommand(feedbackURL: feedbackURL, options: options, apiKeys: apiKeys)
+        }
         var report = QualityCheckReport(startedDateTime: .now, commitHash: options.commitHash, runs: [], criteriaResults: [])
         let isGraderModelAvailable = quizGenerationModelState(
             quizGenerationModel: options.graderModel,

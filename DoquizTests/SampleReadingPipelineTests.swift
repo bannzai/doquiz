@@ -35,8 +35,8 @@ nonisolated struct HalfDroppingPageTextExtractor: PageTextExtractor {
 
 /// 受け取った今回の読書のページごとに、`collectAcceptableQuestions` で記述の問いを 3 問ずつ作ろうとし、
 /// 1 問目は本文に無い引用で検査に捨てられ、2 問目は失敗し、3 問目は本文の最初の行を「」で囲んで引用して通る、偽の `QuizEngine`。
-/// 問いごとの結果 (`recordQuestionAttempt`) が通しの結果に届くことを、モデルを呼ばずに確かめるために使う。
-private struct AttemptRecordingQuizEngine: QuizEngine {
+/// 問いごとの結果 (`recordQuestionAttempt`) が通しの結果とフィードバックの作り直しの結果 (`FeedbackReplayTests`) に届くことを、モデルを呼ばずに確かめるために使う。
+struct AttemptRecordingQuizEngine: QuizEngine {
     /// 端末内のモデルが使えるか。問いの段まで進めるため、使えることにする。
     let availability = SystemLanguageModel.Availability.available
     /// 問い 1 問ごとの結果を受け取る。
