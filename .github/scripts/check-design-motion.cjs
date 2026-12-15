@@ -19,7 +19,7 @@ const viewport = ((match) => {
   return { width: Number(match[1]), height: Number(match[2]) };
 })(/^([1-9][0-9]*),([1-9][0-9]*)$/.exec(process.env.DESIGN_DESKTOP_VIEWPORT_SIZE));
 
-/** 動きが始まってから途中の見え方を撮るまでの時間 (ミリ秒)。資料の動きの多くは 0.35〜0.5 秒で、その途中 (どれもまだ終わっていない時点) を撮るようにした。 */
+/** 動きが始まってから途中の見え方を撮るまでの時間 (ミリ秒)。資料の短い動き (0.35〜0.5 秒) がまだ途中の時点を撮るようにした。 */
 const midMotionMilliseconds = 300;
 
 /**

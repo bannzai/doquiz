@@ -23,7 +23,7 @@ env:
   # documents/design の資料を PC の幅で開く大きさ。quiz-look-2026-11-25 の本文の最大幅 1280px と左右の余白 16px×2 に
   # 縦のスクロールバーの幅を足しても収まり、390px の画面 3 枚 (間は 24px) が 1 行に並ぶ幅にした
   DESIGN_DESKTOP_VIEWPORT_SIZE: "1360,900"
-  # 紹介のページと documents/design の資料をスマートフォンの幅で開く大きさ。利用者が多い 6.1 インチの iPhone (iPhone 12〜14) の
+  # 紹介のページと documents/design の資料をスマートフォンの幅で開く大きさ。6.1 インチの iPhone (iPhone 12〜14) の
   # 画面の大きさ (390×844 pt) に合わせた
   MOBILE_VIEWPORT_SIZE: "390,844"
 
