@@ -106,5 +106,15 @@ assert_equal "止まった時も client ID を標準出力と標準エラーに�
 run_script_with_client_id "clnt_Fake_Client_9" "$work_directory/client-underscore.xcconfig"
 assert_equal "_ と数字を含む client ID は exit 0" "$?" "0"
 
+# 出力先の権限は 600 にする。新しく作る時 (止まる側: 既定の umask では 644 になる) と、前から 644 のファイルがある時の両方を確かめる。
+run_script_with_client_id "clnt_FakeClient123" "$work_directory/mode-new.xcconfig"
+assert_equal "新しく作る出力先の権限は 600" "$(ls -l "$work_directory/mode-new.xcconfig" | cut -c1-10)" "-rw-------"
+: > "$work_directory/mode-existing.xcconfig"; chmod 644 "$work_directory/mode-existing.xcconfig"
+run_script_with_client_id "clnt_FakeClient123" "$work_directory/mode-existing.xcconfig"
+assert_equal "前から 644 の出力先も 600 にする" "$(ls -l "$work_directory/mode-existing.xcconfig" | cut -c1-10)" "-rw-------"
+# 通常のファイルでない出力先 (/dev/null) は権限を変えずに通る (止まる側に入れない)
+REVENUECAT_PUBLIC_API_KEY_IOS= CLAUDE_APP_ATTEST_CLIENT_ID="clnt_FakeClient123" bash "$script" /dev/null > "$work_directory/dev-null.log" 2>&1
+assert_equal "/dev/null への書き出しは exit 0" "$?" "0"
+
 echo "passed: $pass, failed: $fail"
 [ "$fail" -eq 0 ]

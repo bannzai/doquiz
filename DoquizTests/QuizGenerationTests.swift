@@ -98,7 +98,7 @@ import Testing
 
     /// Info.plist の client ID の鍵は、ビルド設定 `CLAUDE_APP_ATTEST_CLIENT_ID` を参照し、`Doquiz.xcconfig` がその設定を宣言し `Secrets.xcconfig` を読み込む。
     /// CI のビルドは値が空のため、上の置き換えのテストだけでは、鍵や設定の名前を打ち間違えて配るビルドで Claude を選べなくなっても通る
-    @Test func InfoPlistのclientIDはxcconfigのビルド設定を参照する() throws {
+    @Test func infoPlistのclientIDはxcconfigのビルド設定を参照する() throws {
         let repositoryRootURL = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "..")
         #expect(
             try #require(

@@ -7,7 +7,7 @@
 # - 環境変数が未設定か空の時は、空の値を書く (REVENUECAT_PUBLIC_API_KEY_IOS が空ならアプリは RevenueCat の SDK を初期化せず、
 #   購入の画面は商品を取得できない時の表示になる。CLAUDE_APP_ATTEST_CLIENT_ID が空なら、開発者メニューで Claude を選べない)。
 # - 何回実行しても、出力先は環境変数の今の値を 1 行ずつ持つ同じ内容になる (冪等)。
-# - 値は標準出力・標準エラーに出さない。
+# - 値は標準出力・標準エラーに出さない。出力先が通常のファイルなら、権限を 600 にしてから書く。
 #
 # exit code:
 #   0: 書き出した
@@ -24,6 +24,12 @@ for name in "${names[@]}"; do
   fi
 done
 
+# client ID は secret として扱うため、ほかの利用者が読めない権限 (600) のファイルにしてから値を書く。前から 644 のファイルがあっても 600 にする
+# (/dev/null のような通常のファイルでない出力先は権限を変えない)。
+if [ ! -e "$output_path" ] || [ -f "$output_path" ]; then
+  (umask 077 && : >> "$output_path")
+  chmod 600 "$output_path"
+fi
 for name in "${names[@]}"; do
   printf '%s = %s\n' "$name" "${!name:-}"
 done > "$output_path"
