@@ -118,6 +118,16 @@ jobs:
           xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO build
+      # 配るビルド (Release) は DEBUG の開発者メニューを含まず、TestFlight だけに出す開発者メニューの入口 (Doquiz/DeveloperMenu/DeveloperMenuEntrance.swift) が
+      # DEBUG の定義に頼らずにコンパイルできることを確かめる (issue https://github.com/bannzai/doquiz/issues/187 の完了条件)。
+      # 時間の短い scenario-recordings の台で動かす (ほかの 2 台は 55 分の上限に近いため)。
+      - name: Build (Release・実機向け)
+        if: ${{ matrix.tests == 'scenario-recordings' }}
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -scheme Doquiz -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO build
       - name: Test
         run: |
           set -o pipefail
@@ -249,10 +259,50 @@ jobs:
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --fake-model --output tmp/not-a-directory/quality-check
           test $? -eq 1 || { echo "出力先を作れない時に 1 にならなかった"; exit 1; }
+      # 実機から送られたフィードバックの zip を渡すと、中の動画から問いを作り直し、フィードバックの本文・問いと並べた報告を書くことを確かめる。
+      # フィードバックは、このために書いた本文 (scripts/sample-feedback/feedback.json) と見本の録画から作る (実機から受け取ったファイルはリポジトリに置かない。issue #187)。
+      # 作り直したページと問いの数は確かめない (上の「報告を確かめる」と同じく、この runner では Vision がページを 0 にするため)。
+      - name: フィードバックから問いを作り直す
+        run: |
+          mkdir -p tmp/sample-feedback/doquiz-feedback-sample
+          cp scripts/sample-feedback/feedback.json tmp/sample-feedback/doquiz-feedback-sample/feedback.json
+          cp DoquizTests/SampleReadingRecordings/sample-reading-misaki-horizontal.mp4 tmp/sample-feedback/doquiz-feedback-sample/reading.mp4
+          ditto -c -k --keepParent tmp/sample-feedback/doquiz-feedback-sample tmp/sample-feedback/doquiz-feedback-sample.zip
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/doquiz-feedback-sample.zip --output tmp/feedback-replay --commit "$GITHUB_SHA"
+          # 報告にフィードバックの中身がそのまま入り、偽のモデルの組み合わせ 1 つが飛ばされずに動いたこと
+          jq -e --slurpfile feedback scripts/sample-feedback/feedback.json \
+            '.feedback.memo == $feedback[0].memo and (.feedback.questions | length) == 1 and (.runs | length) == 1 and .runs[0].skippedReason == null and .runs[0].questionMakingError == null and (.runs[0].questionAttemptErrors | length) == 0 and .runs[0].quizGenerationModelName == "fake"' \
+            tmp/feedback-replay/feedback-report.json
+          grep -q "## フィードバックの問い (1 問)" tmp/feedback-replay/feedback-report.txt
+          # zip を報告の書き出し先の中に置いても (文書の置き場 tmp/feedback と --output tmp のような組み合わせ)、渡した zip が消えない
+          mkdir -p tmp/sample-feedback/same-output/feedback
+          cp tmp/sample-feedback/doquiz-feedback-sample.zip tmp/sample-feedback/same-output/feedback/
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/same-output/feedback/doquiz-feedback-sample.zip --output tmp/sample-feedback/same-output
+          test -f tmp/sample-feedback/same-output/feedback/doquiz-feedback-sample.zip
+          # 展開したディレクトリを渡しても読み、動画が無いフィードバックは問いを作り直さずに理由を書いて飛ばす
+          # (ディレクトリの名前に空白を入れ、同じ名前のファイルを受け取って末尾に「 2」が付いた時のような、空白のあるパスでも読めることも確かめる)
+          mkdir -p "tmp/sample-feedback/without video"
+          cp scripts/sample-feedback/feedback.json "tmp/sample-feedback/without video/feedback.json"
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback "tmp/sample-feedback/without video" --output tmp/feedback-replay-without-video
+          jq -e '(.runs | length) == 1 and .runs[0].skippedReason == "フィードバックに読書の動画が入っていない"' tmp/feedback-replay-without-video/feedback-report.json
+          # フィードバックのファイルが無い時と、zip を展開できない時は 1 で終わる
+          set +e
+          echo "zip でない中身" > tmp/sample-feedback/broken.zip
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/broken.zip --output tmp/feedback-replay-broken
+          test $? -eq 1 || { echo "zip を展開できない時に 1 にならなかった"; exit 1; }
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/no-such.zip --output tmp/feedback-replay-missing
+          test $? -eq 1 || { echo "フィードバックのファイルが無い時に 1 にならなかった"; exit 1; }
       - name: 報告を残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quality-check-report
-          path: tmp/quality-check
+          path: |
+            tmp/quality-check
+            tmp/feedback-replay
           if-no-files-found: ignore

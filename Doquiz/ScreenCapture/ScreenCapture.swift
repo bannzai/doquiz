@@ -5,6 +5,7 @@ import CoreGraphics
 /// 呼び出し側はこの protocol だけを使い、実物 (`ScreenCaptureKitScreenCapture`) と
 /// 自動テスト用の偽物 (`FakeScreenCapture`) を差し替える。
 /// 取り込んだ画像はメモリの上で呼び出し側に渡すだけで、どの実装もファイルや保存データに書かない。
+/// 例外は呼び出し側の読書の画面で、開発者メニューでフィードバックの機能をオンにした開発用と TestFlight のビルドだけ、受け取った画像を動画のファイルに残す (`FeedbackVideoRecorder`)。
 protocol ScreenCapture {
     /// 取り込みを始め、取り込んだ画面の画像が順に届く流れを返す。
     ///

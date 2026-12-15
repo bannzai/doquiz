@@ -1,0 +1,44 @@
+{
+  "appVersion" : "1.0",
+  "bookTitle" : "見本の本",
+  "buildNumber" : "1",
+  "createdDateTime" : "2026-12-13T07:35:00Z",
+  "judgementPromptCandidate" : "original",
+  "memo" : "CI で品質チェックのアプリに渡すために書いた見本",
+  "osVersion" : "27.0",
+  "pages" : [
+    {
+      "capturedDateTime" : "2026-12-13T07:30:01Z",
+      "text" : "見本のために書いた 1 ページ目の本文"
+    }
+  ],
+  "pressedQuestionIndex" : 0,
+  "previousReadingPageTexts" : [
+    "見本のために書いた、前の読書の本文"
+  ],
+  "questionGuidance" : null,
+  "questionKinds" : [
+    "written"
+  ],
+  "questionPromptCandidate" : "original",
+  "questions" : [
+    {
+      "answers" : [
+        {
+          "answeredDateTime" : "2026-12-13T07:34:00Z",
+          "isCorrect" : false,
+          "text" : "見本のために書いた答え"
+        }
+      ],
+      "choices" : [
+
+      ],
+      "evidenceQuote" : "見本のために書いた 1 ページ目の本文",
+      "kind" : "written",
+      "modelAnswer" : "見本のために書いた模範の答え",
+      "text" : "見本のために書いた問い"
+    }
+  ],
+  "readingEndedDateTime" : "2026-12-13T07:33:00Z",
+  "readingStartedDateTime" : "2026-12-13T07:30:00Z"
+}
