@@ -14,7 +14,7 @@
 #   ASC_API_KEY_ID / ASC_API_KEY_ISSUER_ID / ASC_API_KEY_P8_BASE64 (必須。ASC_API_SCRIPT が読む)
 #   ASC_API_SCRIPT   App Store Connect の API を呼ぶスクリプト (既定は ios-deploy-actions skill の asc-api.sh。テストで差し替える)
 #   REMOTE_MAC_HOST  profile を置く Mac の ssh の Host (既定 bannzai-mbp-3)
-# exit code: 0 = 置いた / 1 = API の失敗か、App ID (app.bannzai.doquiz) が無いか、profile に PCC の entitlement が無い / 2 = 必要なコマンドが無い
+# exit code: 0 = 置いた / 1 = API の失敗か、profile に PCC の entitlement が無い / 2 = 必要なコマンドが無い
 set -euo pipefail
 
 profile_name="Doquiz.QualityCheck.MacDevelopment"
@@ -32,9 +32,8 @@ for command in jq base64 ssh scp; do
   command -v "$command" > /dev/null || { echo "$command がありません" >&2; exit 2; }
 done
 
-# App Store Connect の API を呼ぶ (引数は asc-api.sh と同じ METHOD PATH [BODY])。応答の body を標準出力に出し、失敗の時は exit 1 で止まる
-# (コマンド置換の中で呼んだ時は、置換が 1 を返し、set -e でスクリプトも exit 1 で止まる)
-asc() { bash "${ASC_API_SCRIPT:-$HOME/.claude/skills/ios-deploy-actions/scripts/asc-api.sh}" "$@" || exit 1; }
+# App Store Connect の API を呼ぶ (引数は asc-api.sh と同じ METHOD PATH [BODY]。応答の body を標準出力に出し、失敗の時は 0 でない exit code を返す)
+asc() { bash "${ASC_API_SCRIPT:-$HOME/.claude/skills/ios-deploy-actions/scripts/asc-api.sh}" "$@"; }
 
 work_directory="$(mktemp -d)"
 trap 'rm -rf "$work_directory"' EXIT
@@ -55,10 +54,8 @@ if [ "$(jq '.data | length' <<< "$existing")" -gt 0 ]; then
 fi
 
 if [ -z "$profile_json" ]; then
-  bundle_id="$(asc GET "/v1/bundleIds?filter[identifier]=$bundle_identifier" | jq -r --arg identifier "$bundle_identifier" '[.data[] | select(.attributes.identifier == $identifier)][0].id // empty')"
-  [ -n "$bundle_id" ] || { echo "App ID ($bundle_identifier) が App Store Connect にありません" >&2; exit 1; }
   jq -n --arg name "$profile_name" \
-    --arg bundle "$bundle_id" \
+    --arg bundle "$(asc GET "/v1/bundleIds?filter[identifier]=$bundle_identifier" | jq -r --arg identifier "$bundle_identifier" '[.data[] | select(.attributes.identifier == $identifier)][0].id')" \
     --arg certificate "$certificate_id" --arg device "$device_id" \
     '{data: {type: "profiles", attributes: {name: $name, profileType: "MAC_APP_DEVELOPMENT"},
       relationships: {bundleId: {data: {type: "bundleIds", id: $bundle}},
