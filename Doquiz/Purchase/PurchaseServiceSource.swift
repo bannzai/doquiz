@@ -10,12 +10,12 @@ struct PurchaseServiceSource: DynamicProperty {
         @AppStorage(developerMenuFakePurchaseBehaviorKey) var fakePurchaseBehavior: DeveloperMenuFakePurchaseBehavior?
     #endif
 
-    /// 購入の境界を作る。開発者メニューで偽の購入に切り替えている時は、選んだ動きをする偽の購入を返し、それ以外は実物 (RevenueCat) を返す。
-    /// 呼ぶたびに新しい境界を作る。
+    /// 購入の境界を返す。開発者メニューで偽の購入に切り替えている時は、選んだ動きをする偽の購入を返し、それ以外は実物 (RevenueCat) を返す。
+    /// 偽の購入は、どの画面から呼んでも、開発者メニューで動きを切り替えるまで同じものを返す (`developerMenuFakePurchaseServiceInUse(behavior:)`)。
     func makePurchaseService() -> any PurchaseService {
         #if DEBUG
             if let fakePurchaseBehavior {
-                return makeDeveloperMenuFakePurchaseService(behavior: fakePurchaseBehavior)
+                return developerMenuFakePurchaseServiceInUse(behavior: fakePurchaseBehavior)
             }
         #endif
         return RevenueCatPurchaseService()
@@ -29,13 +29,4 @@ struct PurchaseServiceSource: DynamicProperty {
             "real"
         #endif
     }
-}
-
-/// 購入の状態を確かめ直す時と読書を始めるかを決める時に、前に出した購入の画面が使った購入の境界を使い回すかを返す。
-///
-/// `purchaseSheetKindID` はその境界を作った時の作り方の種類、`currentKindID` は今の作り方の種類 (どちらも `PurchaseServiceSource.kindID`)。
-/// 同じ時だけ使い回す (購入の画面で購入した結果を、購入した境界から読むため)。違う時は、開発者メニューで偽の購入の動きを変えた後で、
-/// 前の境界は今の動きを表さないため使い回さない。
-func reusesPurchaseSheetPurchaseService(purchaseSheetKindID: String, currentKindID: String) -> Bool {
-    purchaseSheetKindID == currentKindID
 }
