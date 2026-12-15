@@ -1,0 +1,32 @@
+// 品質チェックの macOS アプリ (DoquizQualityCheck ターゲット) の署名の設定。
+//
+// QUALITY_CHECK_SIGNING は署名の仕方を表し、AdHoc か Development のどちらかを取る。
+// - AdHoc (既定): 署名の鍵の無い環境 (CI の runner) でビルドできる ad hoc の署名。PCC と App Attest の entitlement を持たず、
+//   PCC と Claude は理由つきで skipped になる
+// - Development: bannzai-mbp-3 のキーチェーンにある Apple Development の証明書と、PCC の entitlement を含む Mac の開発用の
+//   provisioning profile で署名する。xcodebuild の引数に QUALITY_CHECK_SIGNING=Development を付けて選ぶ
+//   (手順は documents/quality-check-macos.md の「bannzai-mbp-3 で本物のモデルで動かす」)
+// 引数の値はほかのターゲット (Swift Package を含む) にも渡るが、この変数を読むのはこのターゲットだけ。
+//
+// Development の bundle ID は iOS のアプリと同じ app.bannzai.doquiz にする。PCC の capability を有効にした App ID で、
+// 新しい App ID に capability を付けるには Apple ID のログイン (owner の 2 段階認証) が要るため。
+QUALITY_CHECK_SIGNING = AdHoc
+
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = $(QUALITY_CHECK_CODE_SIGN_IDENTITY_$(QUALITY_CHECK_SIGNING))
+DEVELOPMENT_TEAM = $(QUALITY_CHECK_DEVELOPMENT_TEAM_$(QUALITY_CHECK_SIGNING))
+PRODUCT_BUNDLE_IDENTIFIER = $(QUALITY_CHECK_PRODUCT_BUNDLE_IDENTIFIER_$(QUALITY_CHECK_SIGNING))
+PROVISIONING_PROFILE_SPECIFIER = $(QUALITY_CHECK_PROVISIONING_PROFILE_SPECIFIER_$(QUALITY_CHECK_SIGNING))
+CODE_SIGN_ENTITLEMENTS = $(QUALITY_CHECK_CODE_SIGN_ENTITLEMENTS_$(QUALITY_CHECK_SIGNING))
+
+QUALITY_CHECK_CODE_SIGN_IDENTITY_AdHoc = -
+QUALITY_CHECK_DEVELOPMENT_TEAM_AdHoc =
+QUALITY_CHECK_PRODUCT_BUNDLE_IDENTIFIER_AdHoc = app.bannzai.doquiz.qualitycheck
+QUALITY_CHECK_PROVISIONING_PROFILE_SPECIFIER_AdHoc =
+QUALITY_CHECK_CODE_SIGN_ENTITLEMENTS_AdHoc =
+
+QUALITY_CHECK_CODE_SIGN_IDENTITY_Development = Apple Development
+QUALITY_CHECK_DEVELOPMENT_TEAM_Development = TQPN82UBBY
+QUALITY_CHECK_PRODUCT_BUNDLE_IDENTIFIER_Development = app.bannzai.doquiz
+QUALITY_CHECK_PROVISIONING_PROFILE_SPECIFIER_Development = Doquiz.QualityCheck.MacDevelopment
+QUALITY_CHECK_CODE_SIGN_ENTITLEMENTS_Development = DoquizQualityCheck/DoquizQualityCheck.entitlements
