@@ -2,17 +2,25 @@
     import Foundation
     import FoundationModels
 
+    /// モデルの利用の上限に当たって止まった時の終了コード。上限が戻ってから同じ引数で続ける実行 (`documents/quality-check-macos.md`) が、
+    /// ほかの失敗 (1) と見分けるため、1 と重ならない値にした。
+    let qualityCheckCorpusUsageLimitExitCode: Int32 = 3
+
     /// 本文の一覧 `corpusDirectoryURL` の本文から問いを作り、問い 1 問ごとの結果を `options.outputDirectoryURL` の `corpus-attempts.jsonl` に、
     /// 数の表を `corpus-report.txt` に書き、プロセスの終了コードを返す。
     ///
-    /// 問いは指示の文の候補ごと (`options.questionPromptCandidates` の順) に、読書ごと (`qualityCheckCorpusReadings` の順。`options.corpusReadingLimit` があれば先頭からその数まで) に、
+    /// 問いは読書ごと (`qualityCheckCorpusReadings` の順。`options.corpusReadingLimit` があれば先頭からその数まで) に、指示の文の候補ごと (`options.questionPromptCandidates` の順) に、
     /// `options.corpusQuizGenerationModel` (`options.usesFakeModel` の時は偽のモデル) で、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` を通して作る。採点はしない。
     /// 読書 1 回を終えるたびに、その読書の結果を `corpus-attempts.jsonl` の末尾に足し、`corpus-report.txt` を書き直す
     /// (何時間もかかる実行が途中で止まっても、それまでの結果を残すため)。`corpus-attempts.jsonl` に既に結果のある候補と読書の組は作り直さない
     /// (止まった実行を同じ引数で続けるため。最初から作り直す時は出力先を変える)。作った条件 (`QualityCheckCorpusConditions`) を `corpus-conditions.json` に書き、
     /// 出力先の結果が違う条件で作られている時は、混ぜずに 1 で終わる。
+    /// モデルの利用の上限 (`qualityCheckModelUsageLimit`) に当たった時は、その読書と候補の組の結果を書かずに止まる
+    /// (上限の後の問いは本文と関係なく失敗するため。同じ引数で続けると、その組から作り直す)。
+    /// 読書ごとにすべての候補を作ってから次の読書に進むのは、上限で止まった時に、候補ごとの結果が同じ読書の範囲に揃うようにするため。
     /// 冪等ではない: モデルの出力と秒数は呼ぶたびに変わる。
-    /// - Returns: 0 は最後まで作れた時 (問いが失敗していても 0)、1 は本文か出力先の結果を読めない・出力先の結果の条件が違う・選んだモデルが使えない・結果を書き出せない時
+    /// - Returns: 0 は最後まで作れた時 (問いが失敗していても 0)、1 は本文か出力先の結果を読めない・出力先の結果の条件が違う・選んだモデルが使えない・結果を書き出せない時、
+    ///   `qualityCheckCorpusUsageLimitExitCode` はモデルの利用の上限に当たって止まった時
     func runQualityCheckCorpusCommand(options: QualityCheckOptions, corpusDirectoryURL: URL) async -> Int32 {
         guard
             options.usesFakeModel
@@ -71,9 +79,11 @@
             try attemptsFile.seekToEnd()
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-            for questionPromptCandidate in options.questionPromptCandidates {
-                for reading in readings where !attempts.contains(where: { $0.questionPromptCandidate == questionPromptCandidate && $0.readingID == reading.id }) {
+            for reading in readings {
+                for questionPromptCandidate in options.questionPromptCandidates
+                where !attempts.contains(where: { $0.questionPromptCandidate == questionPromptCandidate && $0.readingID == reading.id }) {
                     print("\(reading.id) × \(questionPromptCandidate.rawValue) を動かす")
+                    var modelUsageLimit: (resetDate: Date?, debugDescription: String)?
                     let readingAttempts = await qualityCheckCorpusAttempts(
                         reading: reading,
                         questionPromptCandidate: questionPromptCandidate,
@@ -86,7 +96,12 @@
                                 _ = try? await FoundationModelsQuizEngine(
                                     quizGenerationModel: options.corpusQuizGenerationModel,
                                     questionPromptCandidate: questionPromptCandidate,
-                                    recordQuestionAttempt: recordQuestionAttempt
+                                    recordQuestionAttempt: { questionAttempt in
+                                        if case .failed(let error) = questionAttempt, let usageLimit = qualityCheckModelUsageLimit(error: error) {
+                                            modelUsageLimit = usageLimit
+                                        }
+                                        recordQuestionAttempt(questionAttempt)
+                                    }
                                 )
                                 .makeQuestions(
                                     currentReadingPageTexts: [reading.text],
@@ -97,6 +112,13 @@
                             }
                         }
                     )
+                    if let modelUsageLimit {
+                        writeStandardError(
+                            text:
+                                "モデルの利用の上限に当たったため止めます。\(reading.id) × \(questionPromptCandidate.rawValue) の結果は書かず、次の実行で作り直します (上限が戻る日時: \(modelUsageLimit.resetDate.map { $0.ISO8601Format() } ?? "不明")、モデルの説明: \(modelUsageLimit.debugDescription))"
+                        )
+                        return qualityCheckCorpusUsageLimitExitCode
+                    }
                     try attemptsFile.write(contentsOf: readingAttempts.map { try encoder.encode($0) + Data("\n".utf8) }.reduce(Data(), +))
                     attempts += readingAttempts
                     try Data((reportHeader + qualityCheckCorpusReportText(attempts: attempts)).utf8).write(to: options.outputDirectoryURL.appending(path: "corpus-report.txt"))

@@ -1,5 +1,8 @@
 #if DEBUG
     import Foundation
+    #if compiler(>=6.4)
+        import FoundationModels
+    #endif
 
     /// 品質チェックの本文の一覧 (`QualityCheckCorpus/sources.json`。`scripts/collect-quality-check-corpus.py` が書く) の 1 件のうち、品質チェックが読む値。
     ///
@@ -269,4 +272,21 @@
         let rejectedCount = attempts.count { $0.status == .rejected }
         return "| \(name) | \(attempts.count) | \(acceptedCount + rejectedCount) | \(rejectedCount) | \(acceptedCount) | \(attempts.count { $0.status == .failed }) |"
     }
+
+    // PrivateCloudComputeLanguageModel と LanguageModelError は iOS 27・macOS 27 の SDK (Swift 6.4 以降) にしか無い (`QuizLanguageModel.swift` の `#if compiler(>=6.4)` の理由と同じ)
+    #if compiler(>=6.4)
+        /// 問いを作るのに失敗した時の error `error` が、モデルの利用の上限 (PCC の 1 日の上限か、呼ぶ頻度の上限) に当たったことを表す時に、
+        /// 上限が戻る日時 (`resetDate`。分からない時は nil) とモデルの説明 (`debugDescription`) を返す。上限に当たったのでない時は nil を返す。
+        ///
+        /// 上限に当たった後の問いは、本文の良し悪しと関係なく失敗するため、品質チェックはこの値で実行を止め、その読書の結果を書かない。
+        nonisolated func qualityCheckModelUsageLimit(error: any Error) -> (resetDate: Date?, debugDescription: String)? {
+            if case .quotaLimitReached(let quotaLimitReached)? = error as? PrivateCloudComputeLanguageModel.Error {
+                return (quotaLimitReached.resetDate, quotaLimitReached.debugDescription)
+            }
+            if case .rateLimited(let rateLimited)? = error as? LanguageModelError {
+                return (rateLimited.resetDate, rateLimited.debugDescription)
+            }
+            return nil
+        }
+    #endif
 #endif
