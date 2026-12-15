@@ -6,16 +6,25 @@
     /// 数の表を `corpus-report.txt` に書き、プロセスの終了コードを返す。
     ///
     /// 問いは指示の文の候補ごと (`options.questionPromptCandidates` の順) に、読書ごと (`qualityCheckCorpusReadings` の順。`options.corpusReadingLimit` があれば先頭からその数まで) に、
-    /// 端末内のモデル (`options.usesFakeModel` の時は偽のモデル) で、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` を通して作る。採点はしない。
+    /// `options.corpusQuizGenerationModel` (`options.usesFakeModel` の時は偽のモデル) で、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` を通して作る。採点はしない。
     /// 読書 1 回を終えるたびに、その読書の結果を `corpus-attempts.jsonl` の末尾に足し、`corpus-report.txt` を書き直す
     /// (何時間もかかる実行が途中で止まっても、それまでの結果を残すため)。`corpus-attempts.jsonl` に既に結果のある候補と読書の組は作り直さない
     /// (止まった実行を同じ引数で続けるため。最初から作り直す時は出力先を変える)。作った条件 (`QualityCheckCorpusConditions`) を `corpus-conditions.json` に書き、
     /// 出力先の結果が違う条件で作られている時は、混ぜずに 1 で終わる。
     /// 冪等ではない: モデルの出力と秒数は呼ぶたびに変わる。
-    /// - Returns: 0 は最後まで作れた時 (問いが失敗していても 0)、1 は本文か出力先の結果を読めない・出力先の結果の条件が違う・端末内のモデルが使えない・結果を書き出せない時
+    /// - Returns: 0 は最後まで作れた時 (問いが失敗していても 0)、1 は本文か出力先の結果を読めない・出力先の結果の条件が違う・選んだモデルが使えない・結果を書き出せない時
     func runQualityCheckCorpusCommand(options: QualityCheckOptions, corpusDirectoryURL: URL) async -> Int32 {
-        guard options.usesFakeModel || SystemLanguageModel.default.isAvailable else {
-            writeStandardError(text: "端末内のモデルが使えないため、本文から問いを作れません: \(SystemLanguageModel.default.availability)")
+        guard
+            options.usesFakeModel
+                || quizGenerationModelState(
+                    quizGenerationModel: options.corpusQuizGenerationModel,
+                    isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
+                    apiKey: nil
+                ).isModelAvailable
+        else {
+            writeStandardError(
+                text: "\(options.corpusQuizGenerationModel.rawValue) が使えないため、本文から問いを作れません (端末内のモデル: \(SystemLanguageModel.default.availability)、PCC は開発用の署名をしたビルドだけ)"
+            )
             return 1
         }
         do {
@@ -29,7 +38,7 @@
             let attemptsURL = options.outputDirectoryURL.appending(path: "corpus-attempts.jsonl")
             let conditionsURL = options.outputDirectoryURL.appending(path: "corpus-conditions.json")
             let conditions = QualityCheckCorpusConditions(
-                quizGenerationModel: options.usesFakeModel ? qualityCheckFakeModelName : QuizGenerationModel.onDevice.rawValue,
+                quizGenerationModel: options.usesFakeModel ? qualityCheckFakeModelName : options.corpusQuizGenerationModel.rawValue,
                 commitHash: options.commitHash,
                 questionKinds: options.questionKinds
             )
@@ -49,7 +58,7 @@
             let characterLimit =
                 options.usesFakeModel
                 ? qualityCheckCorpusFakeCharacterLimit
-                : try pageTextCharacterLimit(onDeviceContextSize: SystemLanguageModel.default.contextSize, quizGenerationModel: .onDevice)
+                : try pageTextCharacterLimit(onDeviceContextSize: SystemLanguageModel.default.contextSize, quizGenerationModel: options.corpusQuizGenerationModel)
             let reportHeader = [
                 "# 本文から作った問いの数",
                 "",
@@ -74,13 +83,17 @@
                                 await makeQualityCheckCorpusFakeQuestions(reading: reading, characterLimit: characterLimit, recordQuestionAttempt: recordQuestionAttempt)
                             } else {
                                 // 失敗は問いごとに recordQuestionAttempt で受け取るため、全部の問いが失敗した時に投げるエラーは読まない
-                                _ = try? await FoundationModelsQuizEngine(questionPromptCandidate: questionPromptCandidate, recordQuestionAttempt: recordQuestionAttempt)
-                                    .makeQuestions(
-                                        currentReadingPageTexts: [reading.text],
-                                        previousReadingPageTexts: [reading.previousText],
-                                        questionKinds: reading.questionKinds,
-                                        questionGuidance: nil
-                                    )
+                                _ = try? await FoundationModelsQuizEngine(
+                                    quizGenerationModel: options.corpusQuizGenerationModel,
+                                    questionPromptCandidate: questionPromptCandidate,
+                                    recordQuestionAttempt: recordQuestionAttempt
+                                )
+                                .makeQuestions(
+                                    currentReadingPageTexts: [reading.text],
+                                    previousReadingPageTexts: [reading.previousText],
+                                    questionKinds: reading.questionKinds,
+                                    questionGuidance: nil
+                                )
                             }
                         }
                     )

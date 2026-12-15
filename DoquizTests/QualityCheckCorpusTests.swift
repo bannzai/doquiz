@@ -4,7 +4,7 @@ import Testing
 @testable import Doquiz
 
 /// 品質チェックで本文から大量に問いを作る仕組み (`QualityCheckCorpus.swift` の読書の区切り方・問いごとの結果・数の表) と、
-/// その引数 (`--corpus`・`--corpus-reading-limit`) の読み取りを確かめる。
+/// その引数 (`--corpus`・`--corpus-reading-limit`・`--corpus-model`) の読み取りを確かめる。
 struct QualityCheckCorpusTests {
     /// `count` 文字の段落 (`character` を並べたもの) を返す。
     private func paragraph(character: Character, count: Int) -> String {
@@ -231,5 +231,17 @@ struct QualityCheckCorpusTests {
         }
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus-reading-limit", "1"]) }
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus"]) }
+    }
+
+    /// 本文から問いを作るモデルは既定が端末内のモデルで、端末内のモデルと PCC だけを選べ、`--corpus` が無い時は指定できないことを確かめる
+    /// (従量課金の外部の API の Claude・OpenAI・Gemini と、知らない名前は異常)。
+    @Test func 本文から問いを作るモデルは端末内のモデルかPCCでcorpusと一緒に指定する() throws {
+        #expect(try qualityCheckOptions(arguments: ["--corpus", "c"]).corpusQuizGenerationModel == .onDevice)
+        #expect(try qualityCheckOptions(arguments: ["--corpus", "c", "--corpus-model", "privateCloudCompute"]).corpusQuizGenerationModel == .privateCloudCompute)
+        #expect(try qualityCheckOptions(arguments: ["--corpus-model", "onDevice", "--corpus", "c"]).corpusQuizGenerationModel == .onDevice)
+        for value in ["claudeHaiku", "claudeOpus", "openAI", "gemini", "pcc"] {
+            #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus", "c", "--corpus-model", value]) }
+        }
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus-model", "privateCloudCompute"]) }
     }
 }

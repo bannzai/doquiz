@@ -37,9 +37,12 @@
         var judgementRepetitions = qualityCheckDefaultJudgementRepetitions
         /// 本文から大量に問いを作る時の、本文の一覧 (`sources.json`) と本文 (`texts/`) のディレクトリ。nil の時は録画と判定の見本を動かす。
         ///
-        /// 指定した時は録画と判定の見本を動かさず、本文の文字列から端末内のモデル (`--fake-model` の時は偽のモデル) だけで問いを作り、採点しない
+        /// 指定した時は録画と判定の見本を動かさず、本文の文字列から `corpusQuizGenerationModel` (`--fake-model` の時は偽のモデル) だけで問いを作り、採点しない
         /// (大量の問いで外部の従量課金の API を呼ばないため。issue https://github.com/bannzai/doquiz/issues/186 の「手段を選ぶ時の制約」)。
         var corpusDirectoryURL: URL?
+        /// 本文から問いを作るモデル。`qualityCheckCorpusQuizGenerationModels` のどれか。
+        /// 既定は端末内のモデル (署名の無いビルドでも使え、PCC は開発用の署名をしたビルドでしか使えないため。`documents/quality-check-macos.md` の「署名」)。
+        var corpusQuizGenerationModel = QuizGenerationModel.onDevice
         /// 本文から問いを作る読書の数の上限 (`qualityCheckCorpusReadings` の並びの先頭から)。nil の時は全部。所要時間を測る試しの実行で使う。
         var corpusReadingLimit: Int?
     }
@@ -63,6 +66,7 @@
     ///   外部の LLM を呼ばないため、モデル・採点・入力・録画・判定の見本の引数 (`--models`・`--grader-model`・`--inputs`・`--recordings`・`--skip-recordings`・
     ///   `--skip-judgement-samples`・`--judgement-prompt-candidates`・`--judgement-repetitions`) とは同時に指定できない
     /// - `--corpus-reading-limit <数>`: 本文から問いを作る読書の数の上限 (1 以上。`--corpus` と一緒に指定する)
+    /// - `--corpus-model <名前>`: 本文から問いを作るモデルを `QuizGenerationModel` の生の値で選ぶ (`qualityCheckCorpusQuizGenerationModels` のどれか。`--corpus` と一緒に指定する)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
         var restArguments = arguments[...]
@@ -77,7 +81,7 @@
             case "--skip-judgement-samples":
                 options.runsJudgementSamples = false
             case "--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds", "--inputs", "--question-prompt-candidates",
-                "--judgement-prompt-candidates", "--judgement-repetitions", "--corpus", "--corpus-reading-limit":
+                "--judgement-prompt-candidates", "--judgement-repetitions", "--corpus", "--corpus-reading-limit", "--corpus-model":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -126,6 +130,15 @@
                         throw QualityCheckArgumentError(description: "\(argument) は 1 以上の数にしてください: \(value)")
                     }
                     options.corpusReadingLimit = corpusReadingLimit
+                case "--corpus-model":
+                    guard let corpusQuizGenerationModel = QuizGenerationModel(rawValue: value),
+                        qualityCheckCorpusQuizGenerationModels.contains(corpusQuizGenerationModel)
+                    else {
+                        throw QualityCheckArgumentError(
+                            description: "\(argument) は \(qualityCheckCorpusQuizGenerationModels.map(\.rawValue).sorted().joined(separator: "・")) のどれかにしてください: \(value)"
+                        )
+                    }
+                    options.corpusQuizGenerationModel = corpusQuizGenerationModel
                 default:
                     options.commitHash = value
                 }
@@ -133,8 +146,8 @@
                 throw QualityCheckArgumentError(description: "知らない引数です: \(argument)")
             }
         }
-        if options.corpusDirectoryURL == nil, givenArguments.contains("--corpus-reading-limit") {
-            throw QualityCheckArgumentError(description: "--corpus-reading-limit は --corpus と一緒に指定してください")
+        if options.corpusDirectoryURL == nil, let corpusOnlyArgument = ["--corpus-reading-limit", "--corpus-model"].first(where: givenArguments.contains) {
+            throw QualityCheckArgumentError(description: "\(corpusOnlyArgument) は --corpus と一緒に指定してください")
         }
         if options.corpusDirectoryURL != nil {
             // 本文から作る問いは端末内のモデルか偽のモデルだけで作り、採点しない。外部の LLM を呼ぶ引数を受け付けないことで、指定し忘れても呼ばない形にする
@@ -150,6 +163,10 @@
         }
         return options
     }
+
+    /// 本文から問いを作る時に選べるモデル。端末内のモデルと PCC (Apple の Private Cloud Compute) だけにする。
+    /// どちらも従量課金の外部の API ではないため (OpenAI・Gemini・Claude を除く理由は `QualityCheckOptions.corpusDirectoryURL`)。
+    nonisolated let qualityCheckCorpusQuizGenerationModels: Set<QuizGenerationModel> = [.onDevice, .privateCloudCompute]
 
     /// `--corpus` と同時に指定できない引数 (理由は `QualityCheckOptions.corpusDirectoryURL`)。
     nonisolated let qualityCheckArgumentsConflictingWithCorpus: Set<String> = [
