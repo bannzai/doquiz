@@ -23,6 +23,9 @@ env:
   # documents/design の資料を PC の幅で開く大きさ。quiz-look-2026-11-25 の本文の最大幅 1280px と左右の余白 16px×2 に
   # 縦のスクロールバーの幅を足しても収まり、390px の画面 3 枚 (間は 24px) が 1 行に並ぶ幅にした
   DESIGN_DESKTOP_VIEWPORT_SIZE: "1360,900"
+  # 紹介のページと documents/design の資料をスマートフォンの幅で開く大きさ。利用者が多い 6.1 インチの iPhone (iPhone 12〜14) の
+  # 画面の大きさ (390×844 pt) に合わせた
+  MOBILE_VIEWPORT_SIZE: "390,844"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -53,14 +56,14 @@ jobs:
           python3 -m http.server 8000 --directory _site >/dev/null 2>&1 &
           sleep 2
           for page in index Terms-ja PrivacyPolicy-ja SpecifiedCommercialTransactionAct-ja; do
-            npx --yes "playwright@${PLAYWRIGHT_VERSION}" screenshot --full-page --viewport-size=390,844 "http://localhost:8000/${page}.html" "screenshots/${page}-mobile.png"
+            npx --yes "playwright@${PLAYWRIGHT_VERSION}" screenshot --full-page --viewport-size="${MOBILE_VIEWPORT_SIZE}" "http://localhost:8000/${page}.html" "screenshots/${page}-mobile.png"
             npx --yes "playwright@${PLAYWRIGHT_VERSION}" screenshot --full-page --viewport-size=1280,800 "http://localhost:8000/${page}.html" "screenshots/${page}-desktop.png"
           done
       - name: documents/design の資料をスマートフォンの幅と PC の幅で開いた画像を撮る
         run: |
           python3 -m http.server 8001 --directory documents/design >/dev/null 2>&1 &
           sleep 2
-          bash .github/scripts/screenshot-design-documents.sh http://localhost:8001 screenshots mobile=390,844 "desktop=${DESIGN_DESKTOP_VIEWPORT_SIZE}"
+          bash .github/scripts/screenshot-design-documents.sh http://localhost:8001 screenshots "mobile=${MOBILE_VIEWPORT_SIZE}" "desktop=${DESIGN_DESKTOP_VIEWPORT_SIZE}"
       - name: 見た目の案の資料の動きを確かめ 動きの途中の画像を撮る
         run: |
           # スクリプトが require する playwright を、リポジトリの外に入れる (ブラウザは上の step で入れたものを使う)
