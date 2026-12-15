@@ -124,10 +124,11 @@ jobs:
           # UI テストの最初の起動が 2 回目の起動になる。単体テストを流さないと最初の UI テストがアプリの初めての起動になり、
           # 起動に 8〜47 秒かかって、1 回は約 149 秒で「Timed out while launching application」で落ちた
           # (UI テストの前に単体テストを流す job は 2〜25 秒。run 44776580430・44797294988 のログ)。
-          # runner の Simulator では、アプリが起動・終了したことが XCTest に数十〜数百秒遅れて届き、`launch()` と `terminate()` が
-          # 「does not have a process ID」「Failed to get background assertion」「Failed to terminate」などで落ちることがある
-          # (run 44034151500・44492318049・44800826580・49257552132・49330363031)。この失敗はテストをその場で終わらせるため、
-          # テストの中で待って続けることができない (想定した失敗として扱うと、本体を動かさずに通ってしまう。issue #127)。
+          # runner の Simulator では、アプリが起動したことや画面の要素が XCTest に数十〜数百秒遅れて届き、`launch()` と要素の問い合わせが
+          # 「does not have a process ID」「has not loaded accessibility」「Timed out while launching application」
+          # 「Failed to get background assertion」「Failed to get matching snapshots」で落ちることがある (issue #127 の表の run)。
+          # この失敗はテストをその場で終わらせるため、テストの中で待って続けることができない
+          # (想定した失敗 XCTExpectFailure として受けると、本体を動かさずに通ってしまう。手元の Simulator で確かめた。PR #208)。
           # 落ちたテストを始めからやり直す。上の run では落ちたテストの次のテストの起動はほぼ通っていたため、
           # 最初の 1 回に 2 回のやり直しを足した 3 回にする。
           selection=()

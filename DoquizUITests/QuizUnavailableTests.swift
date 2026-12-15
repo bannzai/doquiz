@@ -11,7 +11,7 @@ final class QuizUnavailableTests: XCTestCase {
     /// CI で落ちた 2 回 (https://github.com/bannzai/doquiz/issues/175) では、録画では押した直後からホーム画面が出ていたのに、
     /// 30 秒で終わるはずの背面の状態の待ちが約 49 秒後と約 52 秒後まで終わらず、状態の問い合わせそのものが遅れていた。
     /// 前面の状態の待ちも同じ問い合わせを使うため、同じ上限にする。
-    /// 同じ runner で、アプリが終わったことが XCTest に届くのが約 91 秒遅れた例 (run 44800826580 の attempt 1) があるため、
+    /// 同じ runner で、アプリが終わったことが XCTest に届くのが約 91 秒遅れた例 (`previousAppTerminationWaitTimeout` の根拠) があるため、
     /// その 91 秒に約 30 秒の余りを足して 120 秒にする。届けば待ちはすぐ終わるため、普段の実行は長くならない。
     private let appStateReportWaitTimeout: TimeInterval = 120
 
