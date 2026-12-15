@@ -26,7 +26,7 @@ assert_equal() {
 }
 
 # 偽の App Store Connect の API。呼ばれた METHOD と PATH を calls.log に足し、GET /v1/profiles には
-# 環境変数 FAKE_PROFILE_STATE (none・ACTIVE・INVALID) の状態の profile を、POST /v1/profiles には新しい profile を返す。
+# 環境変数 FAKE_PROFILE_STATE (none・ACTIVE・INVALID) の状態と FAKE_PROFILE_EXPIRATION (既定は先の日付) の期限の profile を、POST /v1/profiles には新しい profile を返す。
 # profile の中身は FAKE_PROFILE_ENTITLEMENT の鍵を含む文字列。
 cat > "$work_directory/fake-asc-api.sh" <<'FAKE'
 #!/usr/bin/env bash
@@ -37,7 +37,7 @@ case "$1 $2" in
     if [ "$FAKE_PROFILE_STATE" = "none" ]; then
       echo '{"data": []}'
     else
-      printf '{"data": [{"id": "OLD", "attributes": {"profileState": "%s", "uuid": "old-uuid", "profileContent": "%s"}}]}\n' "$FAKE_PROFILE_STATE" "$content"
+      printf '{"data": [{"id": "OLD", "attributes": {"profileState": "%s", "expirationDate": "%s", "uuid": "old-uuid", "profileContent": "%s"}}]}\n' "$FAKE_PROFILE_STATE" "${FAKE_PROFILE_EXPIRATION:-2999-01-01T00:00:00.000+00:00}" "$content"
     fi
     ;;
   "GET /v1/bundleIds?"*)
@@ -102,6 +102,10 @@ assert_equal "作り直した profile の UUID を出力に書く" "$(grep -c "U
 run_script ACTIVE com.apple.developer.devicecheck.appattest-environment "$work_directory/no-pcc"
 assert_equal "PCC の entitlement が無い profile では exit 1" "$?" "1"
 assert_equal "PCC の entitlement が無い profile は置かない" "$([ -e "$work_directory/no-pcc/remote" ] && echo exists || echo missing)" "missing"
+
+FAKE_PROFILE_EXPIRATION="2000-01-01T00:00:00.000+00:00" run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/expired"
+assert_equal "期限を過ぎた ACTIVE の profile がある時は exit 0" "$?" "0"
+assert_equal "期限を過ぎた ACTIVE の profile は消して作り直す" "$(grep -E '^(POST|DELETE) ' "$work_directory/expired/calls.log" | tr '\n' ',')" "DELETE /v1/profiles/OLD,POST /v1/profiles,"
 
 echo "PASS: $pass / FAIL: $fail"
 [ "$fail" -eq 0 ]

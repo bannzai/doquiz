@@ -2,8 +2,8 @@
 # 品質チェックの macOS アプリ (DoquizQualityCheck) を QUALITY_CHECK_SIGNING=Development で署名するための
 # Mac の開発用の provisioning profile (Doquiz.QualityCheck.MacDevelopment) を App Store Connect の API で用意し、bannzai-mbp-3 に置く。
 #
-# - 同じ名前の profile が ACTIVE ならそれを取り出す。INVALID (App ID の capability を変えると INVALID になる) か
-#   期限切れなら消して作り直す。無ければ作る
+# - 同じ名前の profile が ACTIVE で期限 (expirationDate) が先ならそれを取り出す。INVALID (App ID の capability を変えると INVALID になる) か
+#   期限を過ぎていれば消して作り直す。無ければ作る
 # - 取り出した profile に PCC の entitlement が無い時は置かずに止まる (App ID の capability が外れている)
 # - 置き場所は向こうの ~/Library/Developer/Xcode/UserData/Provisioning Profiles/Doquiz.QualityCheck.MacDevelopment.provisionprofile。
 #   xcodebuild は中の名前で探し、ファイル名は問わない (2026-12-15 に bannzai-mbp-3 で、この名前のファイルだけを置いて署名できた)。
@@ -22,7 +22,7 @@ bundle_identifier="app.bannzai.doquiz"
 # bannzai-mbp-3 のキーチェーンに秘密鍵がある Apple Development の証明書 (期限 2027-07-11。2026-12-15 に指紋で照合した)。
 # 証明書を替えた時は、向こうの `security find-identity -v -p codesigning` の指紋と App Store Connect の証明書の指紋を照らして書き換える
 certificate_id="ALDDFQ9DPN"
-# bannzai-mbp-3 を Mac の端末として登録した id (Provisioning UDID 00006001-000810263404801E)
+# bannzai-mbp-3 を Mac の端末として App Store Connect に登録した id
 device_id="4AASQD7TT7"
 required_entitlement="com.apple.developer.private-cloud-compute"
 
@@ -38,15 +38,17 @@ asc() { bash "${ASC_API_SCRIPT:-$HOME/.claude/skills/ios-deploy-actions/scripts/
 work_directory="$(mktemp -d)"
 trap 'rm -rf "$work_directory"' EXIT
 
-existing="$(asc GET "/v1/profiles?filter[name]=$profile_name&fields[profiles]=name,profileState,profileContent,uuid")"
+existing="$(asc GET "/v1/profiles?filter[name]=$profile_name&fields[profiles]=name,profileState,profileContent,uuid,expirationDate")"
 profile_json=""
 if [ "$(jq '.data | length' <<< "$existing")" -gt 0 ]; then
   state="$(jq -r '.data[0].attributes.profileState' <<< "$existing")"
-  if [ "$state" = "ACTIVE" ]; then
-    echo "既にある profile を使う (state=$state)"
+  expiration_date="$(jq -r '.data[0].attributes.expirationDate' <<< "$existing")"
+  # 期限は ISO 8601 の UTC (例 2027-12-15T07:04:10.000+00:00)。先頭の日時の部分を文字列で比べる
+  if [ "$state" = "ACTIVE" ] && [[ "${expiration_date:0:19}" > "$(date -u +%Y-%m-%dT%H:%M:%S)" ]]; then
+    echo "既にある profile を使う (state=$state, 期限 $expiration_date)"
     profile_json="$(jq '.data[0]' <<< "$existing")"
   else
-    echo "使えない profile を消して作り直す (state=$state)"
+    echo "使えない profile を消して作り直す (state=$state, 期限 $expiration_date)"
     asc DELETE "/v1/profiles/$(jq -r '.data[0].id' <<< "$existing")" > /dev/null
   fi
 fi
