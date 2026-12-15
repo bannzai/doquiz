@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# scripts/install-quality-check-signing-profile.sh が、App Store Connect の profile の状態 (無い・ACTIVE・INVALID) に応じて
-# 作る・そのまま使う・消して作り直すを選び、PCC の entitlement がある profile だけを向こうの Mac に置くことを確かめる。
+# scripts/install-quality-check-signing-profile.sh が、App Store Connect の profile の状態 (無い・ACTIVE・INVALID・期限切れ) に応じて
+# 作る・そのまま使う・消して作り直すを選び、PCC の entitlement がある profile だけを向こうの Mac に置くことと、
+# API の呼び出しが失敗した時と App ID が無い時は exit 1 で止まり何も置かないことを確かめる。
 # App Store Connect の API と ssh・scp は偽物に差し替え、本物の API と Mac には触れない。
 # Usage: bash scripts/test/test-install-quality-check-signing-profile.sh
 # exit code: 0 = 全件 PASS / 1 = 失敗あり
@@ -27,10 +28,16 @@ assert_equal() {
 
 # 偽の App Store Connect の API。呼ばれた METHOD と PATH を calls.log に足し、GET /v1/profiles には
 # 環境変数 FAKE_PROFILE_STATE (none・ACTIVE・INVALID) の状態と FAKE_PROFILE_EXPIRATION (既定は先の日付) の期限の profile を、POST /v1/profiles には新しい profile を返す。
-# profile の中身は FAKE_PROFILE_ENTITLEMENT の鍵を含む文字列。
+# profile の中身は FAKE_PROFILE_ENTITLEMENT の鍵を含む文字列。METHOD と PATH が FAKE_FAIL_CALL で始まる呼び出しは、exit 3 で失敗する
+# (asc-api.sh が API の失敗で返す exit code が 1 とは限らないため、1 でない値にする)。
+# FAKE_BUNDLE_IDS が no-exact の時は、GET /v1/bundleIds に似た名前の App ID (app.bannzai.doquiz.qualitycheck) だけを返す。
 cat > "$work_directory/fake-asc-api.sh" <<'FAKE'
 #!/usr/bin/env bash
 echo "$1 $2" >> "$FAKE_DIRECTORY/calls.log"
+if [ -n "${FAKE_FAIL_CALL:-}" ] && [[ "$1 $2" == "$FAKE_FAIL_CALL"* ]]; then
+  echo "API の失敗: $1 $2" >&2
+  exit 3
+fi
 content="$(printf '<key>%s</key><true/>' "$FAKE_PROFILE_ENTITLEMENT" | base64 | tr -d '\n')"
 case "$1 $2" in
   "GET /v1/profiles?"*)
@@ -41,7 +48,11 @@ case "$1 $2" in
     fi
     ;;
   "GET /v1/bundleIds?"*)
-    echo '{"data": [{"id": "BUNDLE", "attributes": {"identifier": "app.bannzai.doquiz"}}, {"id": "OTHER", "attributes": {"identifier": "app.bannzai.doquiz.qualitycheck"}}]}'
+    if [ "${FAKE_BUNDLE_IDS:-}" = "no-exact" ]; then
+      echo '{"data": [{"id": "OTHER", "attributes": {"identifier": "app.bannzai.doquiz.qualitycheck"}}]}'
+    else
+      echo '{"data": [{"id": "BUNDLE", "attributes": {"identifier": "app.bannzai.doquiz"}}, {"id": "OTHER", "attributes": {"identifier": "app.bannzai.doquiz.qualitycheck"}}]}'
+    fi
     ;;
   "POST /v1/profiles")
     cp "${3#@}" "$FAKE_DIRECTORY/request.json"
@@ -106,6 +117,20 @@ assert_equal "PCC の entitlement が無い profile は置かない" "$([ -e "$w
 FAKE_PROFILE_EXPIRATION="2000-01-01T00:00:00.000+00:00" run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/expired"
 assert_equal "期限を過ぎた ACTIVE の profile がある時は exit 0" "$?" "0"
 assert_equal "期限を過ぎた ACTIVE の profile は消して作り直す" "$(grep -E '^(POST|DELETE) ' "$work_directory/expired/calls.log" | tr '\n' ',')" "DELETE /v1/profiles/OLD,POST /v1/profiles,"
+
+# API の呼び出しが失敗した時は、呼び出しごとに exit 1 で止まり、profile を置かないことを確かめる (状態は、その呼び出しまで進む状態にする)
+for case in "none|GET /v1/profiles?|profiles-get" "none|GET /v1/bundleIds?|bundle-get" "none|POST /v1/profiles|post" "INVALID|DELETE /v1/profiles/|delete"; do
+  IFS='|' read -r state call name <<< "$case"
+  FAKE_FAIL_CALL="$call" run_script "$state" com.apple.developer.private-cloud-compute "$work_directory/fail-$name"
+  assert_equal "API の $call が失敗した時は exit 1" "$?" "1"
+  assert_equal "API の $call が失敗した時は profile を置かない" "$([ -e "$work_directory/fail-$name/remote" ] && echo exists || echo missing)" "missing"
+done
+assert_equal "GET /v1/bundleIds が失敗した時は profile を作らない" "$(grep -c '^POST ' "$work_directory/fail-bundle-get/calls.log")" "0"
+
+FAKE_BUNDLE_IDS=no-exact run_script none com.apple.developer.private-cloud-compute "$work_directory/no-bundle"
+assert_equal "app.bannzai.doquiz の App ID が無く似た名前だけある時は exit 1" "$?" "1"
+assert_equal "app.bannzai.doquiz の App ID が無い時は似た名前の App ID で profile を作らない" "$(grep -c '^POST ' "$work_directory/no-bundle/calls.log")" "0"
+assert_equal "app.bannzai.doquiz の App ID が無い時は理由を書く" "$(grep -c 'App ID (app.bannzai.doquiz) が App Store Connect にありません' "$work_directory/no-bundle/output.log")" "1"
 
 echo "PASS: $pass / FAIL: $fail"
 [ "$fail" -eq 0 ]
