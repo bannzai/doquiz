@@ -41,18 +41,6 @@ struct FreeReadingTests {
         #expect(remainingFreeReadingStartCount(freeReadingStartCount: freeReadingStartCount) == expectedRemainingCount)
     }
 
-    /// 購入の状態を確かめ直す時は、前に出した購入の画面の境界を、作り方の種類が同じ時だけ使い回し、
-    /// 開発者メニューで偽の購入の動きを変えた後 (種類が違う時) は使い回さない。
-    @Test(arguments: [
-        ("real", "real", true),
-        ("returnsPackages", "returnsPackages", true),
-        ("returnsPackages", "inTrial", false),
-        ("returnsPackages", "real", false),
-    ])
-    func 購入の画面の境界は作り方の種類が同じ時だけ使い回す(purchaseSheetKindID: String, currentKindID: String, expectedReuses: Bool) {
-        #expect(reusesPurchaseSheetPurchaseService(purchaseSheetKindID: purchaseSheetKindID, currentKindID: currentKindID) == expectedReuses)
-    }
-
     /// 購入の画面を閉じて購入の状態を取り直し終えた時は、トライアル中か購入済みで、案内がまだ使い切ったことの案内で、
     /// 次の読書を始めている途中でない時だけ、案内を消す。
     @Test func 購入の後に案内を消すのは使い切ったことの案内が残っていて次の読書を始めていない時だけ() {
