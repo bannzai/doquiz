@@ -24,10 +24,13 @@ let delayedLaunchNotificationWaitTimeout: TimeInterval = 300
 /// - `has not loaded accessibility`: 画面の要素を読めるようになったこと (アクセシビリティの読み込み) が届かなかった
 ///   (run 49257552132 では、アプリの起動から約 100 秒後に届いた)
 /// - `Timed out while launching application`: 起動の要求から起動したことが届くまでが長すぎた (run 44465747452)
+/// - `Failed to get background assertion`: アプリの状態を XCTest に知らせる Simulator の runningboardd の応答が遅れた
+///   (run 44034151500・44451564597・44671089717。手元の Simulator で runningboardd を止めると、`launch()` と要素の問い合わせがこの文言で落ちた)
 let delayedLaunchNotificationIssueDescriptions = [
     "does not have a process ID",
     "has not loaded accessibility",
     "Timed out while launching application",
+    "Failed to get background assertion",
 ]
 
 /// アプリを、端末に書き込まないメモリ内の保存先で起動して返す。
