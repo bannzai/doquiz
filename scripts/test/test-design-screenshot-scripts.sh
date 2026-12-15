@@ -85,7 +85,8 @@ run_motion() {
 }
 
 assert_equal "<幅>,<高さ> の形ならブラウザの起動まで進む" "$(run_motion 1360,900)" "LAUNCHED"
-for value in unset 1360 1360,abc ""; do
+# 高さだけが不正 (unset・1360・1360,abc・空文字・1360,0)、幅だけが不正 (abc,900・0,900・-1,900・1.5,900)。
+for value in unset 1360 1360,abc "" 1360,0 abc,900 0,900 -1,900 1.5,900; do
   output="$(run_motion "$value")"
   status=$?
   assert_equal "DESIGN_DESKTOP_VIEWPORT_SIZE が '$value' だと exit 1" "$status" "1"
