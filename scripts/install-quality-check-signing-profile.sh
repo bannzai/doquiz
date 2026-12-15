@@ -5,7 +5,9 @@
 # - 同じ名前の profile が ACTIVE ならそれを取り出す。INVALID (App ID の capability を変えると INVALID になる) か
 #   期限切れなら消して作り直す。無ければ作る
 # - 取り出した profile に PCC の entitlement が無い時は置かずに止まる (App ID の capability が外れている)
-# - 置き場所は向こうの ~/Library/Developer/Xcode/UserData/Provisioning Profiles/<UUID>.provisionprofile (xcodebuild が名前で探す場所)
+# - 置き場所は向こうの ~/Library/Developer/Xcode/UserData/Provisioning Profiles/Doquiz.QualityCheck.MacDevelopment.provisionprofile。
+#   xcodebuild は中の名前で探し、ファイル名は問わない (2026-12-15 に bannzai-mbp-3 で、この名前のファイルだけを置いて署名できた)。
+#   UUID ではなく profile の名前をファイル名にするのは、作り直した時に前の profile を上書きし、同じ名前の profile を 2 つ残さないため
 #
 # Usage: bash scripts/install-quality-check-signing-profile.sh
 # 環境変数:
@@ -61,8 +63,7 @@ if [ -z "$profile_json" ]; then
   echo "profile を作った"
 fi
 
-uuid="$(jq -r '.attributes.uuid' <<< "$profile_json")"
-profile_path="$work_directory/$uuid.provisionprofile"
+profile_path="$work_directory/$profile_name.provisionprofile"
 jq -r '.attributes.profileContent' <<< "$profile_json" | base64 -d > "$profile_path"
 
 # profile は署名した plist (CMS) で、entitlement の鍵は平文のまま中に入っている
@@ -73,5 +74,5 @@ fi
 
 remote_directory="Library/Developer/Xcode/UserData/Provisioning Profiles"
 ssh "$remote_host" "mkdir -p '$remote_directory'"
-scp -q "$profile_path" "$remote_host:$remote_directory/$uuid.provisionprofile"
-echo "置いた: $remote_host:~/$remote_directory/$uuid.provisionprofile"
+scp -q "$profile_path" "$remote_host:$remote_directory/$profile_name.provisionprofile"
+echo "置いた: $remote_host:~/$remote_directory/$profile_name.provisionprofile (UUID $(jq -r '.attributes.uuid' <<< "$profile_json"))"
