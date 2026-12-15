@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/install-quality-check-signing-profile.sh が、App Store Connect の profile の状態 (無い・ACTIVE・INVALID・期限切れ) に応じて
 # 作る・そのまま使う・消して作り直すを選び、PCC の entitlement がある profile だけを向こうの Mac に置くことと、
-# API の呼び出しが失敗した時と App ID が無い時は exit 1 で止まり何も置かないことを確かめる。
+# API の呼び出しが失敗した時と App ID が無い時は exit 1 で止まり何も置かないことと、名前の一部だけが同じ profile に触れないことを確かめる。
 # App Store Connect の API と ssh・scp は偽物に差し替え、本物の API と Mac には触れない。
 # Usage: bash scripts/test/test-install-quality-check-signing-profile.sh
 # exit code: 0 = 全件 PASS / 1 = 失敗あり
@@ -30,6 +30,8 @@ assert_equal() {
 # 環境変数 FAKE_PROFILE_STATE (none・ACTIVE・INVALID) の状態と FAKE_PROFILE_EXPIRATION (既定は先の日付) の期限の profile を、POST /v1/profiles には新しい profile を返す。
 # profile の中身は FAKE_PROFILE_ENTITLEMENT の鍵を含む文字列。METHOD と PATH が FAKE_FAIL_CALL で始まる呼び出しは、exit 3 で失敗する
 # (asc-api.sh が API の失敗で返す exit code が 1 とは限らないため、1 でない値にする)。
+# FAKE_SIMILAR_PROFILE_STATE がある時は、名前の一部だけが同じ profile (Doquiz.QualityCheck.MacDevelopment.Local) をその状態で先頭に足す
+# (本物の API の filter[name] が名前の一部の一致でも返すため)。
 # FAKE_BUNDLE_IDS が no-exact の時は、GET /v1/bundleIds に似た名前の App ID (app.bannzai.doquiz.qualitycheck) だけを返す。
 cat > "$work_directory/fake-asc-api.sh" <<'FAKE'
 #!/usr/bin/env bash
@@ -44,7 +46,11 @@ case "$1 $2" in
     if [ "$FAKE_PROFILE_STATE" = "none" ]; then
       echo '{"data": []}'
     else
-      printf '{"data": [{"id": "OLD", "attributes": {"profileState": "%s", "expirationDate": "%s", "uuid": "old-uuid", "profileContent": "%s"}}]}\n' "$FAKE_PROFILE_STATE" "${FAKE_PROFILE_EXPIRATION:-2999-01-01T00:00:00.000+00:00}" "$content"
+      printf '{"data": [{"id": "OLD", "attributes": {"name": "Doquiz.QualityCheck.MacDevelopment", "profileState": "%s", "expirationDate": "%s", "uuid": "old-uuid", "profileContent": "%s"}}]}\n' "$FAKE_PROFILE_STATE" "${FAKE_PROFILE_EXPIRATION:-2999-01-01T00:00:00.000+00:00}" "$content"
+    fi | if [ -n "${FAKE_SIMILAR_PROFILE_STATE:-}" ]; then
+      jq -c --arg state "$FAKE_SIMILAR_PROFILE_STATE" --arg content "$content" '.data = [{id: "SIMILAR", attributes: {name: "Doquiz.QualityCheck.MacDevelopment.Local", profileState: $state, expirationDate: "2999-01-01T00:00:00.000+00:00", uuid: "similar-uuid", profileContent: $content}}] + .data'
+    else
+      cat
     fi
     ;;
   "GET /v1/bundleIds?"*)
@@ -131,6 +137,14 @@ FAKE_BUNDLE_IDS=no-exact run_script none com.apple.developer.private-cloud-compu
 assert_equal "app.bannzai.doquiz の App ID が無く似た名前だけある時は exit 1" "$?" "1"
 assert_equal "app.bannzai.doquiz の App ID が無い時は似た名前の App ID で profile を作らない" "$(grep -c '^POST ' "$work_directory/no-bundle/calls.log")" "0"
 assert_equal "app.bannzai.doquiz の App ID が無い時は理由を書く" "$(grep -c 'App ID (app.bannzai.doquiz) が App Store Connect にありません' "$work_directory/no-bundle/output.log")" "1"
+
+# 名前の一部だけが同じ profile は、先頭に返っても使わず、INVALID でも消さないことを確かめる
+FAKE_SIMILAR_PROFILE_STATE=ACTIVE run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/similar-active"
+assert_equal "名前の一部だけが同じ ACTIVE の profile が先にある時は exit 0" "$?" "0"
+assert_equal "名前の一部だけが同じ profile ではなく、名前が同じ profile を置く" "$(grep -c "UUID old-uuid" "$work_directory/similar-active/output.log"),$(grep -c -E '^(POST|DELETE) ' "$work_directory/similar-active/calls.log")" "1,0"
+FAKE_SIMILAR_PROFILE_STATE=INVALID run_script none com.apple.developer.private-cloud-compute "$work_directory/similar-invalid"
+assert_equal "名前の一部だけが同じ INVALID の profile しか無い時は exit 0" "$?" "0"
+assert_equal "名前の一部だけが同じ INVALID の profile は消さずに、名前が同じ profile を作る" "$(grep -E '^(POST|DELETE) ' "$work_directory/similar-invalid/calls.log" | tr '\n' ',')" "POST /v1/profiles,"
 
 echo "PASS: $pass / FAIL: $fail"
 [ "$fail" -eq 0 ]
