@@ -44,7 +44,7 @@ if [ "$(jq '.data | length' <<< "$existing")" -gt 0 ]; then
   state="$(jq -r '.data[0].attributes.profileState' <<< "$existing")"
   expiration_date="$(jq -r '.data[0].attributes.expirationDate' <<< "$existing")"
   # 期限は ISO 8601 の UTC (例 2027-12-15T07:04:10.000+00:00)。先頭の日時の部分を文字列で比べる
-  if [ "$state" = "ACTIVE" ] && [[ "${expiration_date:0:19}" > "$(date -u +%Y-%m-%dT%H:%M:%S)" ]]; then
+  if [ "$state" = "ACTIVE" ] ; then
     echo "既にある profile を使う (state=$state, 期限 $expiration_date)"
     profile_json="$(jq '.data[0]' <<< "$existing")"
   else
@@ -76,5 +76,5 @@ fi
 
 remote_directory="Library/Developer/Xcode/UserData/Provisioning Profiles"
 ssh "$remote_host" "mkdir -p '$remote_directory'"
-scp -q "$profile_path" "$remote_host:$remote_directory/$profile_name.provisionprofile"
-echo "置いた: $remote_host:~/$remote_directory/$profile_name.provisionprofile (UUID $(jq -r '.attributes.uuid' <<< "$profile_json"))"
+scp -q "$profile_path" "$remote_host:$remote_directory/$(jq -r '.attributes.uuid' <<< "$profile_json").provisionprofile"
+echo "置いた: $remote_host:~/$remote_directory/$profile_name.provisionprofile "
