@@ -11,14 +11,13 @@ const { chromium } = require('playwright');
 
 const [url, outputDirectory, prefix] = process.argv.slice(2);
 /** ページを開く画面の大きさ。ほかの PC の幅の画像と同じ大きさで撮るため、workflow が渡す値を使う。 */
-const viewport = (([width, height]) => {
-  if (![width, height].every((length) => Number.isInteger(length) && length > 0)) {
+const viewport = ((match) => {
+  if (!match) {
     console.error(`環境変数 DESIGN_DESKTOP_VIEWPORT_SIZE を <幅>,<高さ> (どちらも 1 以上の整数) の形で渡す (今の値: ${process.env.DESIGN_DESKTOP_VIEWPORT_SIZE})`);
     process.exit(1);
   }
-  return { width, height };
-  // 未設定の時も空文字と同じく上の形の検査で止めるため、空文字にそろえる
-})((process.env.DESIGN_DESKTOP_VIEWPORT_SIZE ?? '').split(',').map(Number));
+  return { width: Number(match[1]), height: Number(match[2]) };
+})(/^([1-9][0-9]*),([1-9][0-9]*)$/.exec(process.env.DESIGN_DESKTOP_VIEWPORT_SIZE));
 
 /** 動きが始まってから途中の見え方を撮るまでの時間 (ミリ秒)。資料の動きの多くは 0.35〜0.5 秒で、その途中 (どれもまだ終わっていない時点) を撮るようにした。 */
 const midMotionMilliseconds = 300;
