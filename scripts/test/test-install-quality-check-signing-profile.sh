@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # scripts/install-quality-check-signing-profile.sh が、App Store Connect の profile の状態 (無い・ACTIVE・INVALID・期限切れ) に応じて
 # 作る・そのまま使う・消して作り直すを選び、PCC の entitlement がある profile だけを向こうの Mac に置くことと、
-# API の呼び出しが失敗した時と App ID が無い時は exit 1 で止まり何も置かないことと、名前の一部だけが同じ profile に触れないことを確かめる。
+# 証明書か端末が違う profile を作り直すことと、API の呼び出しが失敗した時と App ID が無い時は exit 1 で止まり何も置かないことと、
+# 名前の一部だけが同じ profile に触れないことを確かめる。
 # App Store Connect の API と ssh・scp は偽物に差し替え、本物の API と Mac には触れない。
 # Usage: bash scripts/test/test-install-quality-check-signing-profile.sh
 # exit code: 0 = 全件 PASS / 1 = 失敗あり
@@ -27,7 +28,8 @@ assert_equal() {
 }
 
 # 偽の App Store Connect の API。呼ばれた METHOD と PATH を calls.log に足し、GET /v1/profiles には
-# 環境変数 FAKE_PROFILE_STATE (none・ACTIVE・INVALID) の状態と FAKE_PROFILE_EXPIRATION (既定は先の日付) の期限の profile を、POST /v1/profiles には新しい profile を返す。
+# 環境変数 FAKE_PROFILE_STATE (none・ACTIVE・INVALID) の状態と FAKE_PROFILE_EXPIRATION (既定は先の日付) の期限で、
+# FAKE_PROFILE_CERTIFICATE・FAKE_PROFILE_DEVICE (既定はスクリプトの certificate_id・device_id) の証明書と端末を含む profile を、POST /v1/profiles には新しい profile を返す。
 # profile の中身は FAKE_PROFILE_ENTITLEMENT の鍵を含む文字列。METHOD と PATH が FAKE_FAIL_CALL で始まる呼び出しは、exit 3 で失敗する
 # (asc-api.sh が API の失敗で返す exit code が 1 とは限らないため、1 でない値にする)。
 # FAKE_SIMILAR_PROFILE_STATE がある時は、名前の一部だけが同じ profile (Doquiz.QualityCheck.MacDevelopment.Local) をその状態で先頭に足す
@@ -46,7 +48,7 @@ case "$1 $2" in
     if [ "$FAKE_PROFILE_STATE" = "none" ]; then
       echo '{"data": []}'
     else
-      printf '{"data": [{"id": "OLD", "attributes": {"name": "Doquiz.QualityCheck.MacDevelopment", "profileState": "%s", "expirationDate": "%s", "uuid": "old-uuid", "profileContent": "%s"}}]}\n' "$FAKE_PROFILE_STATE" "${FAKE_PROFILE_EXPIRATION:-2999-01-01T00:00:00.000+00:00}" "$content"
+      printf '{"data": [{"id": "OLD", "attributes": {"name": "Doquiz.QualityCheck.MacDevelopment", "profileState": "%s", "expirationDate": "%s", "uuid": "old-uuid", "profileContent": "%s"}, "relationships": {"certificates": {"data": [{"type": "certificates", "id": "%s"}]}, "devices": {"data": [{"type": "devices", "id": "%s"}]}}}]}\n' "$FAKE_PROFILE_STATE" "${FAKE_PROFILE_EXPIRATION:-2999-01-01T00:00:00.000+00:00}" "$content" "${FAKE_PROFILE_CERTIFICATE:-ALDDFQ9DPN}" "${FAKE_PROFILE_DEVICE:-4AASQD7TT7}"
     fi | if [ -n "${FAKE_SIMILAR_PROFILE_STATE:-}" ]; then
       jq -c --arg state "$FAKE_SIMILAR_PROFILE_STATE" --arg content "$content" '.data = [{id: "SIMILAR", attributes: {name: "Doquiz.QualityCheck.MacDevelopment.Local", profileState: $state, expirationDate: "2999-01-01T00:00:00.000+00:00", uuid: "similar-uuid", profileContent: $content}}] + .data'
     else
@@ -123,6 +125,15 @@ assert_equal "PCC の entitlement が無い profile は置かない" "$([ -e "$w
 FAKE_PROFILE_EXPIRATION="2000-01-01T00:00:00.000+00:00" run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/expired"
 assert_equal "期限を過ぎた ACTIVE の profile がある時は exit 0" "$?" "0"
 assert_equal "期限を過ぎた ACTIVE の profile は消して作り直す" "$(grep -E '^(POST|DELETE) ' "$work_directory/expired/calls.log" | tr '\n' ',')" "DELETE /v1/profiles/OLD,POST /v1/profiles,"
+
+# ACTIVE で期限が先でも、スクリプトが指す証明書か端末を含まない profile は消して作り直すことを確かめる (含む時は上の ACTIVE のケースでそのまま使う)
+FAKE_PROFILE_CERTIFICATE="OLDCERT" run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/other-certificate"
+assert_equal "前の証明書の ACTIVE の profile がある時は exit 0" "$?" "0"
+assert_equal "前の証明書の ACTIVE の profile は消して作り直す" "$(grep -E '^(POST|DELETE) ' "$work_directory/other-certificate/calls.log" | tr '\n' ',')" "DELETE /v1/profiles/OLD,POST /v1/profiles,"
+FAKE_PROFILE_DEVICE="OLDDEVICE" run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/other-device"
+assert_equal "別の端末の ACTIVE の profile がある時は exit 0" "$?" "0"
+assert_equal "別の端末の ACTIVE の profile は消して作り直す" "$(grep -E '^(POST|DELETE) ' "$work_directory/other-device/calls.log" | tr '\n' ',')" "DELETE /v1/profiles/OLD,POST /v1/profiles,"
+assert_equal "作り直す profile は今の証明書と端末を指す" "$(jq -r '[.data.relationships.certificates.data[0].id, .data.relationships.devices.data[0].id] | join(",")' "$work_directory/other-device/request.json")" "ALDDFQ9DPN,4AASQD7TT7"
 
 # API の呼び出しが失敗した時は、呼び出しごとに exit 1 で止まり、profile を置かないことを確かめる (状態は、その呼び出しまで進む状態にする)
 for case in "none|GET /v1/profiles?|profiles-get" "none|GET /v1/bundleIds?|bundle-get" "none|POST /v1/profiles|post" "INVALID|DELETE /v1/profiles/|delete"; do

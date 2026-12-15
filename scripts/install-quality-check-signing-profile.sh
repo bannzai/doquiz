@@ -2,8 +2,9 @@
 # 品質チェックの macOS アプリ (DoquizQualityCheck) を QUALITY_CHECK_SIGNING=Development で署名するための
 # Mac の開発用の provisioning profile (Doquiz.QualityCheck.MacDevelopment) を App Store Connect の API で用意し、bannzai-mbp-3 に置く。
 #
-# - 名前が同じ profile (名前の一部だけが同じ profile は別のものとして触れない) が ACTIVE で期限 (expirationDate) が先ならそれを取り出す。INVALID (App ID の capability を変えると INVALID になる) か
-#   期限を過ぎていれば消して作り直す。無ければ作る
+# - 名前が同じ profile (名前の一部だけが同じ profile は別のものとして触れない) が ACTIVE で期限 (expirationDate) が先で、
+#   下の certificate_id の証明書と device_id の端末を含むならそれを取り出す。INVALID (App ID の capability を変えると INVALID になる) か、
+#   期限を過ぎているか、証明書か端末が違えば消して作り直す。無ければ作る
 # - 取り出した profile に PCC の entitlement が無い時は置かずに止まる (App ID の capability が外れている)
 # - 置き場所は向こうの ~/Library/Developer/Xcode/UserData/Provisioning Profiles/Doquiz.QualityCheck.MacDevelopment.provisionprofile。
 #   xcodebuild は中の名前で探し、ファイル名は問わない (2026-12-15 に bannzai-mbp-3 で、この名前のファイルだけを置いて署名できた)。
@@ -41,17 +42,19 @@ trap 'rm -rf "$work_directory"' EXIT
 
 # filter[name] は名前の一部が一致する profile も返す (2026-12-15 に、Doquiz.QualityCheck.MacDevelopment で
 # Doquiz.QualityCheck.MacDevelopment.Local が返った) ため、名前が同じものだけを残す
-existing="$(asc GET "/v1/profiles?filter[name]=$profile_name&fields[profiles]=name,profileState,profileContent,uuid,expirationDate" | jq --arg name "$profile_name" '[.data[] | select(.attributes.name == $name)]')"
+existing="$(asc GET "/v1/profiles?filter[name]=$profile_name&fields[profiles]=name,profileState,profileContent,uuid,expirationDate,certificates,devices&include=certificates,devices&fields[certificates]=serialNumber&fields[devices]=name&limit[certificates]=50&limit[devices]=50" | jq --arg name "$profile_name" '[.data[] | select(.attributes.name == $name)]')"
 profile_json=""
 if [ "$(jq 'length' <<< "$existing")" -gt 0 ]; then
   state="$(jq -r '.[0].attributes.profileState' <<< "$existing")"
   expiration_date="$(jq -r '.[0].attributes.expirationDate' <<< "$existing")"
+  signing="$(jq -r --arg certificate "$certificate_id" --arg device "$device_id" \
+    '.[0].relationships | if ((.certificates.data // []) | any(.id == $certificate)) and ((.devices.data // []) | any(.id == $device)) then "current" else "other" end' <<< "$existing")"
   # 期限は ISO 8601 の UTC (例 2027-12-15T07:04:10.000+00:00)。先頭の日時の部分を文字列で比べる
-  if [ "$state" = "ACTIVE" ] && [[ "${expiration_date:0:19}" > "$(date -u +%Y-%m-%dT%H:%M:%S)" ]]; then
+  if [ "$state" = "ACTIVE" ] && [[ "${expiration_date:0:19}" > "$(date -u +%Y-%m-%dT%H:%M:%S)" ]] && [ "$signing" = "current" ]; then
     echo "既にある profile を使う (state=$state, 期限 $expiration_date)"
     profile_json="$(jq '.[0]' <<< "$existing")"
   else
-    echo "使えない profile を消して作り直す (state=$state, 期限 $expiration_date)"
+    echo "使えない profile を消して作り直す (state=$state, 期限 $expiration_date, 証明書と端末 $signing)"
     asc DELETE "/v1/profiles/$(jq -r '.[0].id' <<< "$existing")" > /dev/null
   fi
 fi
