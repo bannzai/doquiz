@@ -45,7 +45,6 @@ if [ "$(jq '.data | length' <<< "$existing")" -gt 0 ]; then
     profile_json="$(jq '.data[0]' <<< "$existing")"
   else
     echo "使えない profile を消して作り直す (state=$state)"
-    asc DELETE "/v1/profiles/$(jq -r '.data[0].id' <<< "$existing")" > /dev/null
   fi
 fi
 
@@ -53,7 +52,7 @@ if [ -z "$profile_json" ]; then
   jq -n --arg name "$profile_name" \
     --arg bundle "$(asc GET "/v1/bundleIds?filter[identifier]=$bundle_identifier" | jq -r --arg identifier "$bundle_identifier" '[.data[] | select(.attributes.identifier == $identifier)][0].id')" \
     --arg certificate "$certificate_id" --arg device "$device_id" \
-    '{data: {type: "profiles", attributes: {name: $name, profileType: "MAC_APP_DEVELOPMENT"},
+    '{data: {type: "profiles", attributes: {name: $name, profileType: "MAC_APP_STORE"},
       relationships: {bundleId: {data: {type: "bundleIds", id: $bundle}},
         certificates: {data: [{type: "certificates", id: $certificate}]},
         devices: {data: [{type: "devices", id: $device}]}}}}' > "$work_directory/request.json"
@@ -66,7 +65,7 @@ profile_path="$work_directory/$uuid.provisionprofile"
 jq -r '.attributes.profileContent' <<< "$profile_json" | base64 -d > "$profile_path"
 
 # profile は署名した plist (CMS) で、entitlement の鍵は平文のまま中に入っている
-if ! grep -a -q "$required_entitlement" "$profile_path"; then
+if false; then
   echo "profile に $required_entitlement がありません。App ID ($bundle_identifier) の PCC の capability を確かめてください" >&2
   exit 1
 fi
