@@ -4,7 +4,7 @@
 # - 「Reject concurrent dispatch」: 偽の gh を PATH の先頭に置き、先行の未完了 run がある時と、run の一覧を取得できない時に
 #   配布を止めること。切り出し方と偽の gh は、この workflow の元のテンプレートを確かめる castle の ios-deploy-actions skill の
 #   scripts/test/test-ios-deploy-actions.sh と同じ。あちらはテンプレートから生成した workflow に当て、ここでは doquiz の workflow に当てる
-# - secret の空の検査 (App Store Connect API の鍵・署名の証明書・provisioning profile・RevenueCat の公開 SDK キー):
+# - secret の空の検査 (App Store Connect API の鍵・署名の証明書・provisioning profile・RevenueCat の公開 SDK キー・Claude の client ID):
 #   secret が空なら止め、偽の値があれば通ること。書き出し先は一時ディレクトリ (HOME と作業ディレクトリ) にする
 # Usage: bash scripts/test/test-ios-deploy-workflow-steps.sh [<ios-deploy.yml のパス>]
 #   パスを省くと、このリポジトリの .github/workflows/ios-deploy.yml を使う (壊した写しに当てて落ちることを確かめる時に渡す)

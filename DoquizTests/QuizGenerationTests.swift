@@ -91,9 +91,28 @@ import Testing
 
     /// アプリの Info.plist の client ID の値は、ビルド設定で置き換わっている (置き換える前の `$(...)` のままではない。値そのものはテストの出力に出さない)。
     @Test func アプリのInfoPlistのclientIDはビルド設定で置き換わっている() {
-        let value = Bundle.main.object(forInfoDictionaryKey: claudeAppAttestClientIDInfoDictionaryKey) as? String
-        #expect(value != nil)
-        #expect(value?.contains("$") == false)
+        let clientIDInfoDictionaryValue = Bundle.main.object(forInfoDictionaryKey: claudeAppAttestClientIDInfoDictionaryKey) as? String
+        #expect(clientIDInfoDictionaryValue != nil)
+        #expect(clientIDInfoDictionaryValue?.contains("$") == false)
+    }
+
+    /// Info.plist の client ID の鍵は、ビルド設定 `CLAUDE_APP_ATTEST_CLIENT_ID` を参照し、`Doquiz.xcconfig` がその設定を宣言し `Secrets.xcconfig` を読み込む。
+    /// CI のビルドは値が空のため、上の置き換えのテストだけでは、鍵や設定の名前を打ち間違えて配るビルドで Claude を選べなくなっても通る
+    @Test func InfoPlistのclientIDはxcconfigのビルド設定を参照する() throws {
+        let repositoryRootURL = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "..")
+        #expect(
+            try #require(
+                try PropertyListSerialization.propertyList(
+                    from: Data(contentsOf: repositoryRootURL.appending(path: "Doquiz-Info.plist")),
+                    format: nil
+                ) as? [String: Any]
+            )[claudeAppAttestClientIDInfoDictionaryKey] as? String == "$(CLAUDE_APP_ATTEST_CLIENT_ID)"
+        )
+        let xcconfigLines = try String(contentsOf: repositoryRootURL.appending(path: "Doquiz.xcconfig"), encoding: .utf8)
+            .split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        #expect(xcconfigLines.contains("CLAUDE_APP_ATTEST_CLIENT_ID ="))
+        #expect(xcconfigLines.contains("#include? \"Secrets.xcconfig\""))
     }
 
     /// Claude を App Attest で呼べない理由は、client ID・entitlement・端末が App Attest を使えるか、の順に最初に欠けたものを返し、3 つそろった時だけ nil を返す。

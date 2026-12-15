@@ -48,4 +48,4 @@ bash ~/.claude/skills/ios-deploy-actions/scripts/register-secrets.sh --repo bann
 
 environment `ios-deploy` の secret: `ASC_API_KEY_ID`・`ASC_API_KEY_ISSUER_ID`・`ASC_API_KEY_P8_BASE64`・`IOS_P12_CERTIFICATE_BASE64`・`IOS_P12_PASSWORD`・`IOS_PROVISIONING_PROFILE_BASE64`。
 
-リポジトリの secret: `REVENUECAT_PUBLIC_API_KEY_IOS` (ci.yml と共用。配布では空の時に止まる)。
+リポジトリの secret: `REVENUECAT_PUBLIC_API_KEY_IOS` (ci.yml と共用。配布では空の時に止まる)・`CLAUDE_APP_ATTEST_CLIENT_ID` (Claude を App Attest で呼ぶ client ID。owner の指示で secret として扱う。配布では空の時に止まり、ci.yml には渡さない)。どちらも 1Password の vault `doquiz` を正とし、`.env.1password.github-actions` の宣言を onepassword-sync で同期する。
