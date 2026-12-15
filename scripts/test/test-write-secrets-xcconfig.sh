@@ -88,7 +88,7 @@ assert_equal '" を含む値は exit 1' "$?" "1"
 # リポジトリの直下の Secrets.xcconfig に触れないよう、スクリプトを一時ディレクトリの scripts/ に写して実行する。
 mkdir -p "$work_directory/repository/scripts"
 cp "$script" "$work_directory/repository/scripts/write-secrets-xcconfig.sh"
-REVENUECAT_PUBLIC_API_KEY_IOS="appl_DefaultPath" bash "$work_directory/repository/scripts/write-secrets-xcconfig.sh" > "$work_directory/default-path.log" 2>&1
+env -u CLAUDE_APP_ATTEST_CLIENT_ID REVENUECAT_PUBLIC_API_KEY_IOS="appl_DefaultPath" bash "$work_directory/repository/scripts/write-secrets-xcconfig.sh" > "$work_directory/default-path.log" 2>&1
 assert_equal "出力先を省いた時は exit 0" "$?" "0"
 assert_equal "出力先を省いた時は、スクリプトの 1 つ上のディレクトリの Secrets.xcconfig に書く" "$(cat "$work_directory/repository/Secrets.xcconfig")" "$(printf 'REVENUECAT_PUBLIC_API_KEY_IOS = appl_DefaultPath\nCLAUDE_APP_ATTEST_CLIENT_ID = ')"
 assert_equal "出力先を省いた時は、scripts/ の中に書かない" "$([ -e "$work_directory/repository/scripts/Secrets.xcconfig" ] && echo exists || echo missing)" "missing"
