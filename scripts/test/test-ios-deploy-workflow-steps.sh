@@ -4,7 +4,7 @@
 # - 「Reject concurrent dispatch」: 偽の gh を PATH の先頭に置き、先行の未完了 run がある時と、run の一覧を取得できない時に
 #   配布を止めること。切り出し方と偽の gh は、この workflow の元のテンプレートを確かめる castle の ios-deploy-actions skill の
 #   scripts/test/test-ios-deploy-actions.sh と同じ。あちらはテンプレートから生成した workflow に当て、ここでは doquiz の workflow に当てる
-# - secret の空の検査 (App Store Connect API の鍵・署名の証明書・provisioning profile・RevenueCat の公開 SDK キー):
+# - secret の空の検査 (App Store Connect API の鍵・署名の証明書・provisioning profile・RevenueCat の公開 SDK キー・Claude の client ID):
 #   secret が空なら止め、偽の値があれば通ること。書き出し先は一時ディレクトリ (HOME と作業ディレクトリ) にする
 # Usage: bash scripts/test/test-ios-deploy-workflow-steps.sh [<ios-deploy.yml のパス>]
 #   パスを省くと、このリポジトリの .github/workflows/ios-deploy.yml を使う (壊した写しに当てて落ちることを確かめる時に渡す)
@@ -190,13 +190,15 @@ assert_equal "profile を MobileDevice の下に復号して置く" \
 assert_equal "profile を Xcode 16 以降が探す Developer/Xcode/UserData の下にも置く" \
   "$(cat "$step_directory/home/Library/Developer/Xcode/UserData/Provisioning Profiles/Doquiz_AppStore.mobileprovision" 2>/dev/null)" "dummy"
 
-actual=0; run_secret_step "RevenueCat の公開 SDK キーを書き出す" REVENUECAT_PUBLIC_API_KEY_IOS= || actual=$?
+actual=0; run_secret_step "RevenueCat の公開 SDK キーと Claude の client ID を書き出す" REVENUECAT_PUBLIC_API_KEY_IOS= CLAUDE_APP_ATTEST_CLIENT_ID=client_dummy || actual=$?
 assert_exit_code "RevenueCat の公開 SDK キーが空なら、配布では止める" "$actual" 1
+actual=0; run_secret_step "RevenueCat の公開 SDK キーと Claude の client ID を書き出す" REVENUECAT_PUBLIC_API_KEY_IOS=appl_dummy CLAUDE_APP_ATTEST_CLIENT_ID= || actual=$?
+assert_exit_code "Claude の client ID が空なら、配布では止める" "$actual" 1
 step_directory="$(mktemp -d "$work_directory/step.XXXXXX")"
-actual=0; run_step_in "$step_directory" "RevenueCat の公開 SDK キーを書き出す" REVENUECAT_PUBLIC_API_KEY_IOS=appl_dummy || actual=$?
-assert_exit_code "RevenueCat の公開 SDK キーがあれば通す" "$actual" 0
-assert_equal "RevenueCat の公開 SDK キーを Secrets.xcconfig に書き出す" \
-  "$(cat "$step_directory/repository/Secrets.xcconfig" 2>/dev/null)" "REVENUECAT_PUBLIC_API_KEY_IOS = appl_dummy"
+actual=0; run_step_in "$step_directory" "RevenueCat の公開 SDK キーと Claude の client ID を書き出す" REVENUECAT_PUBLIC_API_KEY_IOS=appl_dummy CLAUDE_APP_ATTEST_CLIENT_ID=client_dummy || actual=$?
+assert_exit_code "RevenueCat の公開 SDK キーと Claude の client ID の両方があれば通す" "$actual" 0
+assert_equal "RevenueCat の公開 SDK キーと Claude の client ID を Secrets.xcconfig に書き出す" \
+  "$(cat "$step_directory/repository/Secrets.xcconfig" 2>/dev/null)" "$(printf 'REVENUECAT_PUBLIC_API_KEY_IOS = appl_dummy\nCLAUDE_APP_ATTEST_CLIENT_ID = client_dummy')"
 
 # ビルド番号は run の番号に offset を足した値を GITHUB_ENV に追記する
 step_directory="$(mktemp -d "$work_directory/step.XXXXXX")"
