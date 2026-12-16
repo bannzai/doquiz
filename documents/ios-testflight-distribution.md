@@ -31,6 +31,7 @@ gh run watch "$RUN_ID" --repo bannzai/doquiz
 - provisioning profile の名前は `Doquiz.AppStore`。`Doquiz.xcodeproj/project.pbxproj` の `PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]` と、workflow の ExportOptions の名前を同じにする
 - 手動署名にしているのは Release の実機向け (`[sdk=iphoneos*]`) だけ。Debug と iOS Simulator は自動署名のまま
 - profile の期限は証明書と同じ日に切れる。切れる前に、profile を発行し直して secret `IOS_PROVISIONING_PROFILE_BASE64` を更新する。アプリに App Extension を足した時は、Extension の profile も一緒に発行し直し、対応する secret を全部更新する (workflow は渡した profile を全部必須にする)
+- App ID の capability を変えると、今の profile は `INVALID` になる (2026-12-15 に App Attest を有効にした後、`Doquiz.AppStore` が `INVALID` になったのを App Store Connect の API で確かめた)。capability を変えた時も、下の手順で profile を発行し直して secret を更新する
 
 ```sh
 bash ~/.claude/skills/ios-deploy-actions/scripts/signing-assets.sh create-profile \
@@ -47,4 +48,4 @@ bash ~/.claude/skills/ios-deploy-actions/scripts/register-secrets.sh --repo bann
 
 environment `ios-deploy` の secret: `ASC_API_KEY_ID`・`ASC_API_KEY_ISSUER_ID`・`ASC_API_KEY_P8_BASE64`・`IOS_P12_CERTIFICATE_BASE64`・`IOS_P12_PASSWORD`・`IOS_PROVISIONING_PROFILE_BASE64`。
 
-リポジトリの secret: `REVENUECAT_PUBLIC_API_KEY_IOS` (ci.yml と共用。配布では空の時に止まる)。
+リポジトリの secret: `REVENUECAT_PUBLIC_API_KEY_IOS` (ci.yml と共用。配布では空の時に止まる)・`CLAUDE_APP_ATTEST_CLIENT_ID` (Claude を App Attest で呼ぶ client ID。owner の指示で secret として扱う。配布では空の時に止まり、ci.yml には渡さない)。どちらも 1Password の vault `doquiz` を正とし、`.env.1password.github-actions` の宣言を onepassword-sync で同期する。
