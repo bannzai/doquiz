@@ -214,7 +214,7 @@ import Testing
         /// 判定のモデルが上限に当たると、作り直すモデルで判定した結果を返す。
         @Test func 判定のモデルが上限に当たると作り直すモデルの判定を返す() async throws {
             let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
-            let fallbackLanguageModel = JudgeAnswerTests.FakeJudgementLanguageModel(
+            let fallbackLanguageModel = FakeJudgementLanguageModel(
                 responseJSON: #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
             )
             let question = Question(
@@ -256,7 +256,7 @@ import Testing
     /// 呼ばれると、PCC の 1 日の上限に当たった時と同じ error を投げる偽のモデル。呼ばれた回数を数える。
     nonisolated struct QuotaLimitReachedLanguageModel: LanguageModel {
         /// 呼ばれた回数を数える入れ物。同じ偽のモデルのセッションどうしで共有する。
-        let recorder = JudgeAnswerTests.FakeJudgementLanguageModelRecorder()
+        let recorder = FakeJudgementLanguageModelRecorder()
 
         /// 出力の形の指定だけを受け付けると宣言する (問いと判定の出力の形を指定して呼ばれるため)。
         var capabilities: LanguageModelCapabilities {
