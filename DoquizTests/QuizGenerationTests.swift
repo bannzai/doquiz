@@ -9,27 +9,54 @@ import Testing
 
 /// 問いの作り方 (入力とモデル) の選び方・選べない理由・画像の入力の問いの割り当てと、選んだ組み合わせが問いを作る処理に渡ることを、実物のモデルを呼ばずに確かめる。
 @MainActor struct QuizGenerationTests {
-    /// 配るビルド (開発者メニューが無いビルド) では、開発者メニューのあるビルドで画像の入力と OpenAI を保存した端末でも、本文の文字列と端末内のモデルで作る。
-    @Test func 配るビルドは保存した値を見ずに本文の文字列と端末内のモデルで作る() {
-        let selection = quizGenerationSelection(storedInput: .pageImage, storedModel: .openAI, hasDeveloperMenu: false)
+    /// 配るビルド (開発者メニューが無いビルド) では、開発者メニューのあるビルドで画像の入力と OpenAI を保存した端末でも、
+    /// 本文の文字列と、配るビルドのモデル (PCC を使える時は PCC、使えない時は端末内のモデル) で作る。
+    @Test func 配るビルドは保存した値を見ずに本文の文字列と配るビルドのモデルで作る() {
+        for releasedModel in [QuizGenerationModel.privateCloudCompute, .onDevice] {
+            let selection = quizGenerationSelection(
+                storedInput: .pageImage,
+                storedModel: .openAI,
+                hasDeveloperMenu: false,
+                releasedQuizGenerationModel: releasedModel
+            )
 
-        #expect(selection.input == .pageText)
-        #expect(selection.model == .onDevice)
+            #expect(selection.input == .pageText)
+            #expect(selection.model == releasedModel)
+        }
     }
 
-    /// 配るビルドが作る `FoundationModelsQuizEngine()` の既定は、本文の文字列と端末内のモデルで、ページの画像を持たない。
+    /// 引数を渡さずに作った `FoundationModelsQuizEngine()` の既定は、本文の文字列と端末内のモデルで、作り直すモデルとページの画像を持たない。
     @Test func 引数を渡さずに作った実物のクイズは本文の文字列と端末内のモデルを使う() {
         let quizEngine = FoundationModelsQuizEngine()
 
         #expect(quizEngine.quizGenerationInput == .pageText)
         #expect(quizEngine.quizGenerationModel == .onDevice)
+        #expect(quizEngine.fallbackQuizGenerationModel == nil)
         #expect(quizEngine.currentReadingPageImages.isEmpty)
     }
 
-    /// 開発者メニューのあるビルドでは、保存した値で作り、保存していない値は本文の文字列と端末内のモデルにする。
+    /// 開発者メニューのあるビルドでは、保存した値で作り、保存していない値は本文の文字列と端末内のモデルにする。配るビルドのモデルが PCC でも使わない。
     @Test func 開発者メニューのあるビルドは保存した値で作り保存していない値は既定にする() {
-        let storedSelection = quizGenerationSelection(storedInput: .pageImage, storedModel: .privateCloudCompute, hasDeveloperMenu: true)
-        let partlyStoredSelection = quizGenerationSelection(storedInput: nil, storedModel: .gemini, hasDeveloperMenu: true)
+        let storedSelection = quizGenerationSelection(
+            storedInput: .pageImage,
+            storedModel: .privateCloudCompute,
+            hasDeveloperMenu: true,
+            releasedQuizGenerationModel: .onDevice
+        )
+        let partlyStoredSelection = quizGenerationSelection(
+            storedInput: nil,
+            storedModel: .gemini,
+            hasDeveloperMenu: true,
+            releasedQuizGenerationModel: .privateCloudCompute
+        )
+        let notStoredSelection = quizGenerationSelection(
+            storedInput: nil,
+            storedModel: nil,
+            hasDeveloperMenu: true,
+            releasedQuizGenerationModel: .privateCloudCompute
+        )
+        #expect(notStoredSelection.input == .pageText)
+        #expect(notStoredSelection.model == .onDevice)
 
         #expect(storedSelection.input == .pageImage)
         #expect(storedSelection.model == .privateCloudCompute)

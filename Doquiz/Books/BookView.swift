@@ -278,17 +278,29 @@ struct BookView: View {
                 return DeveloperMenuFakeQuizEngine(behavior: fakeQuizBehavior)
             }
         #endif
+        let readingQuizGenerationSelection = quizGenerationSelectionForReading
         #if DEBUG
             return FoundationModelsQuizEngine(
-                quizGenerationInput: quizGenerationSelectionForReading.input,
-                quizGenerationModel: quizGenerationSelectionForReading.model,
+                quizGenerationInput: readingQuizGenerationSelection.input,
+                quizGenerationModel: readingQuizGenerationSelection.model,
+                fallbackQuizGenerationModel: quizGenerationFallbackModel(
+                    hasDeveloperMenu: hasDeveloperMenu,
+                    quizGenerationModel: readingQuizGenerationSelection.model
+                ),
                 currentReadingPageImages: currentReadingPageImages,
-                apiKey: quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: quizGenerationSelectionForReading.model),
+                apiKey: quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: readingQuizGenerationSelection.model),
                 questionPromptCandidate: promptCandidateSelectionForReading.question,
                 judgementPromptCandidate: promptCandidateSelectionForReading.judgement
             )
         #else
-            return FoundationModelsQuizEngine()
+            return FoundationModelsQuizEngine(
+                quizGenerationInput: readingQuizGenerationSelection.input,
+                quizGenerationModel: readingQuizGenerationSelection.model,
+                fallbackQuizGenerationModel: quizGenerationFallbackModel(
+                    hasDeveloperMenu: hasDeveloperMenu,
+                    quizGenerationModel: readingQuizGenerationSelection.model
+                )
+            )
         #endif
     }
 
@@ -303,16 +315,23 @@ struct BookView: View {
         }
     #endif
 
-    /// 問いを作る時に使う入力とモデル。開発者メニューのあるビルドでは開発者メニューで選んだ値、配るビルドでは本文の文字列と端末内のモデル。
+    /// 問いを作る時に使う入力とモデル。開発者メニューのあるビルドでは開発者メニューで選んだ値、配るビルドでは本文の文字列と、
+    /// PCC を使える時は PCC、使えない時は端末内のモデル (`currentReleasedQuizGenerationModel`)。
     private var quizGenerationSelectionForReading: (input: QuizGenerationInput, model: QuizGenerationModel) {
         #if DEBUG
             quizGenerationSelection(
                 storedInput: storedQuizGenerationInput,
                 storedModel: storedQuizGenerationModel,
-                hasDeveloperMenu: hasDeveloperMenu
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel()
             )
         #else
-            quizGenerationSelection(storedInput: nil, storedModel: nil, hasDeveloperMenu: hasDeveloperMenu)
+            quizGenerationSelection(
+                storedInput: nil,
+                storedModel: nil,
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel()
+            )
         #endif
     }
 

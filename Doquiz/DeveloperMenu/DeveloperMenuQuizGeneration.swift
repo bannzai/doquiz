@@ -133,7 +133,8 @@
             quizGenerationSelection(
                 storedInput: storedQuizGenerationInput,
                 storedModel: storedQuizGenerationModel,
-                hasDeveloperMenu: hasDeveloperMenu
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel()
             )
         }
 

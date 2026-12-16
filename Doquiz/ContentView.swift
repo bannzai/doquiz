@@ -83,22 +83,31 @@ struct ContentView: View {
 
     /// 端末内のモデルが使えるかを確かめる `QuizEngine` を作る。開発者メニューで偽物に切り替えている時は、選んだ値を返す偽物を返す。
     /// 開発者メニューで端末内のモデルのほかを選んでいる時は、そのモデルの `QuizEngine` を返す (端末内のモデルを使わないため、使えると返す)。
+    /// 配るビルドは、PCC を使う時も端末内のモデルが使えるかを返す (PCC が上限・通信で失敗した時に端末内のモデルで作り直すため)。
     private func makeQuizEngineForAvailability() -> any QuizEngine {
         #if DEBUG
             if let availability = developerMenuFakeQuizAvailability(developerMenuQuizAvailability: developerMenuQuizAvailability) {
                 // 使えるかを確かめるだけで、問いを作る処理と判定は呼ばないため、問いは空、判定は false にしている。
                 return FixedQuizEngine(availability: availability, questions: [], modelJudgement: false)
             }
-            return FoundationModelsQuizEngine(
-                quizGenerationModel: quizGenerationSelection(
-                    storedInput: nil,
-                    storedModel: storedQuizGenerationModel,
-                    hasDeveloperMenu: hasDeveloperMenu
-                ).model
-            )
+            let quizGenerationModel = quizGenerationSelection(
+                storedInput: nil,
+                storedModel: storedQuizGenerationModel,
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel()
+            ).model
         #else
-            return FoundationModelsQuizEngine()
+            let quizGenerationModel = quizGenerationSelection(
+                storedInput: nil,
+                storedModel: nil,
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel()
+            ).model
         #endif
+        return FoundationModelsQuizEngine(
+            quizGenerationModel: quizGenerationModel,
+            fallbackQuizGenerationModel: quizGenerationFallbackModel(hasDeveloperMenu: hasDeveloperMenu, quizGenerationModel: quizGenerationModel)
+        )
     }
 
     /// 端末内のモデルが使えるかを確かめ、使えない時の案内の文を入れ直す。何度呼んでも、今の状態の案内になる。
