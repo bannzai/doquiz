@@ -84,6 +84,16 @@ nonisolated struct GeneratedParaphraseAwareJudgement {
     var isCorrect: Bool
 }
 
+/// `FoundationModelsQuizEngine.availability` が返す値。`quizGenerationModel` か `fallbackQuizGenerationModel` が端末内のモデルの時は
+/// `onDeviceAvailability` (端末内のモデルが使えるか) を、ほかの時は `.available` を返す (理由は `FoundationModelsQuizEngine.availability`)。
+nonisolated func quizEngineAvailability(
+    quizGenerationModel: QuizGenerationModel,
+    fallbackQuizGenerationModel: QuizGenerationModel?,
+    onDeviceAvailability: SystemLanguageModel.Availability
+) -> SystemLanguageModel.Availability {
+    quizGenerationModel == .onDevice || fallbackQuizGenerationModel == .onDevice ? onDeviceAvailability : .available
+}
+
 /// Foundation Models のモデルで問いを作り、回答を判定する、実物の `QuizEngine`。
 ///
 /// 配るビルドは、本文の文字列を、PCC を使える時は PCC に、使えない時は端末内のモデルに渡して作り、本文を Apple の外に出さない
@@ -92,7 +102,7 @@ nonisolated struct GeneratedParaphraseAwareJudgement {
 /// PCC では Apple の、OpenAI では OpenAI の、Gemini では Google の、Claude では Anthropic のサーバーへ、本文か画像が送られる。
 /// GitHub Actions の iOS Simulator で実物のモデルが動くかは確かめておらず、自動テストでは動かさない (`documents/adr/0001-verify-on-external-machines.md`)。
 struct FoundationModelsQuizEngine: QuizEngine {
-    /// 問いを作る時にモデルに渡す入力。既定は配るビルドと同じ本文の文字列 (配るビルドは引数を渡さずに作るため)。
+    /// 問いを作る時にモデルに渡す入力。既定は配るビルドと同じ本文の文字列 (品質チェックとテストが入力を選ばずに作る時に、配るビルドと同じ入力にするため)。
     var quizGenerationInput = QuizGenerationInput.pageText
     /// 問いを作り、穴埋めと記述の答えを判定するモデル。既定は端末内のモデル (開発者メニューで選んでいない時の作り方と同じにするため)。
     var quizGenerationModel = QuizGenerationModel.onDevice
@@ -104,13 +114,20 @@ struct FoundationModelsQuizEngine: QuizEngine {
     var currentReadingPageImages: [CGImage] = []
     /// OpenAI か Gemini を選んだ時に使う、保存してある API キー。既定は nil (配るビルドと Claude は API キーを使わないため)。
     var apiKey: String?
-    /// 問いを作るモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドは引数を渡さずに作るため)。
+    /// 問いを作るモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドはこの値を渡さずに作るため)。
     var questionPromptCandidate = releasedQuestionPromptCandidate
-    /// 答えを判定するモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドは引数を渡さずに作るため)。
+    /// 答えを判定するモデルへの指示の文の候補。既定は配るビルドの候補 (配るビルドはこの値を渡さずに作るため)。
     var judgementPromptCandidate = releasedJudgementPromptCandidate
     /// 問い 1 問ごとの結果 (通った・捨てた・失敗した) を受け取る。品質チェックの報告に出すため。
     /// 既定は何もしない (配るビルドと開発者メニューの画面は、問いごとの結果を出さないため)。
     var recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
+    #if compiler(>=6.4)
+        /// モデルの種類と API キーから、問いを作り判定する Foundation Models のモデルを返す。
+        /// 既定は実物のモデル (`quizLanguageModel`)。テストが偽のモデルに差し替え、作り直しの配線をエンジンを通して確かめるために置く。
+        var languageModelForQuizGenerationModel: (QuizGenerationModel, String?) -> any LanguageModel = { quizGenerationModel, apiKey in
+            quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey)
+        }
+    #endif
 
     /// 端末内のモデルを選んでいる時と、作り直すモデルが端末内のモデルの時 (配るビルドで PCC を使う時) は、端末内のモデルが使えるか
     /// ( https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models )。
@@ -118,7 +135,11 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// ほかの時は使えると返す。この値は「読書を始める」を押せるかを決めるためのもので、開発者メニューで選んだほかのモデルは端末内のモデルを使わず、
     /// 使えない時 (API キーが無い・PCC が使えない) は問いを作る時の失敗としてクイズの画面に出すため。
     var availability: SystemLanguageModel.Availability {
-        quizGenerationModel == .onDevice || fallbackQuizGenerationModel == .onDevice ? SystemLanguageModel.default.availability : .available
+        quizEngineAvailability(
+            quizGenerationModel: quizGenerationModel,
+            fallbackQuizGenerationModel: fallbackQuizGenerationModel,
+            onDeviceAvailability: SystemLanguageModel.default.availability
+        )
     }
 
     /// 開発者メニューのあるビルドだけ、問いを作った入力とモデルの組み合わせの文を返す。配るビルドでは nil (選べる組み合わせが 1 つしか無いため)。
@@ -139,11 +160,11 @@ struct FoundationModelsQuizEngine: QuizEngine {
         questionGuidance: String?
     ) async throws -> [Question] {
         #if compiler(>=6.4)
-            let languageModel = quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey)
+            let languageModel = languageModelForQuizGenerationModel(quizGenerationModel, apiKey)
             let makeFallbackLanguageModelSession = fallbackQuizGenerationModel.map { fallbackQuizGenerationModel in
                 {
                     makeLanguageModelSession(
-                        languageModel: quizLanguageModel(quizGenerationModel: fallbackQuizGenerationModel, apiKey: apiKey),
+                        languageModel: languageModelForQuizGenerationModel(fallbackQuizGenerationModel, apiKey),
                         instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
                     )
                 }
@@ -220,14 +241,14 @@ struct FoundationModelsQuizEngine: QuizEngine {
                 try await respondFallingBackOnPrivateCloudComputeServiceFailure(
                     makeLanguageModelSession: {
                         makeLanguageModelSession(
-                            languageModel: quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey),
+                            languageModel: languageModelForQuizGenerationModel(quizGenerationModel, apiKey),
                             instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)
                         )
                     },
                     makeFallbackLanguageModelSession: fallbackQuizGenerationModel.map { fallbackQuizGenerationModel in
                         {
                             makeLanguageModelSession(
-                                languageModel: quizLanguageModel(quizGenerationModel: fallbackQuizGenerationModel, apiKey: apiKey),
+                                languageModel: languageModelForQuizGenerationModel(fallbackQuizGenerationModel, apiKey),
                                 instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)
                             )
                         }

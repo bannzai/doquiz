@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import FoundationModels
 import Synchronization
@@ -50,14 +51,25 @@ import Testing
         }
     }
 
-    /// 配るビルドで PCC を使う実物のクイズは、「読書を始める」を押せるかを端末内のモデルが使えるかで決める (作り直す先が端末内のモデルのため)。
-    /// 開発者メニューで PCC を選んだ実物のクイズは、今までどおり使えると返す。
-    @Test func 配るビルドでPCCを使う実物のクイズは端末内のモデルが使えるかを返す() {
+    /// 「読書を始める」を押せるかは、問いを作るモデルか作り直すモデルが端末内のモデルの時は端末内のモデルが使えるかで決め、ほかの時は使えると返す
+    /// (配るビルドで PCC を使う時は、作り直す先が端末内のモデルのため)。端末内のモデルが使えない値を渡し、どの組で使えない値がそのまま返るかを確かめる。
+    @Test func 端末内のモデルを使い得る時だけ端末内のモデルが使えるかを返す() {
+        let onDeviceAvailability = SystemLanguageModel.Availability.unavailable(.deviceNotEligible)
         #expect(
-            FoundationModelsQuizEngine(quizGenerationModel: .privateCloudCompute, fallbackQuizGenerationModel: .onDevice).availability
-                == SystemLanguageModel.default.availability
+            quizEngineAvailability(quizGenerationModel: .privateCloudCompute, fallbackQuizGenerationModel: .onDevice, onDeviceAvailability: onDeviceAvailability)
+                == onDeviceAvailability
         )
-        #expect(FoundationModelsQuizEngine(quizGenerationModel: .privateCloudCompute).availability == .available)
+        #expect(
+            quizEngineAvailability(quizGenerationModel: .onDevice, fallbackQuizGenerationModel: nil, onDeviceAvailability: onDeviceAvailability)
+                == onDeviceAvailability
+        )
+        #expect(
+            quizEngineAvailability(quizGenerationModel: .privateCloudCompute, fallbackQuizGenerationModel: nil, onDeviceAvailability: onDeviceAvailability)
+                == .available
+        )
+        #expect(
+            quizEngineAvailability(quizGenerationModel: .openAI, fallbackQuizGenerationModel: nil, onDeviceAvailability: onDeviceAvailability) == .available
+        )
     }
 
     #if compiler(>=6.4)
@@ -217,7 +229,103 @@ import Testing
             let fallbackLanguageModel = FakeJudgementLanguageModel(
                 responseJSON: #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
             )
-            let question = Question(
+            #expect(
+                try await respondFallingBackOnPrivateCloudComputeServiceFailure(
+                    makeLanguageModelSession: { makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: "判定する") },
+                    makeFallbackLanguageModelSession: { makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: "判定する") }
+                ) { languageModelSession in
+                    try await judgeAnswer(
+                        languageModelSession: languageModelSession,
+                        question: writtenQuestion,
+                        answerText: "覚えていやすい",
+                        judgementPromptCandidate: releasedJudgementPromptCandidate
+                    )
+                }
+            )
+            #expect(quotaLimitLanguageModel.recorder.requestCount.withLock { $0 } == 1)
+            #expect(fallbackLanguageModel.recorder.requestCount.withLock { $0 } == 1)
+        }
+
+        /// 実物のクイズは、問いを作るモデル (PCC) が上限に当たると、作り直すモデル (端末内のモデル) で問いを作る。
+        /// 本文を分ける文字数が CI の Simulator の端末内のモデルで決まらないため (「openAIのモデルはAPIキーが無いと問いを作れない」と同じ理由)、ページの画像の入力で確かめる。
+        @Test func 実物のクイズは問いを作るモデルが上限に当たると作り直すモデルで問いを作る() async throws {
+            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: true, evidenceQuote: "根拠の文")
+
+            // 理由は「問いを作るモデルが上限に当たると作り直すモデルで問いを作る」と同じ
+            let questions = try await FoundationModelsQuizEngine(
+                quizGenerationInput: .pageImage,
+                quizGenerationModel: .privateCloudCompute,
+                fallbackQuizGenerationModel: .onDevice,
+                currentReadingPageImages: [try makeImage()],
+                languageModelForQuizGenerationModel: { quizGenerationModel, _ in
+                    quizGenerationModel == .onDevice ? fallbackLanguageModel : quotaLimitLanguageModel
+                }
+            ).makeQuestions(currentReadingPageTexts: ["根拠の文"], previousReadingPageTexts: [], questionKinds: [.written], questionGuidance: nil)
+
+            #expect(questions.map(\.evidenceQuote) == ["根拠の文"])
+            #expect(quotaLimitLanguageModel.recorder.requestCount.withLock { $0 } == 1)
+            #expect(fallbackLanguageModel.recordedPromptSegments().count == 1)
+        }
+
+        /// 作り直すモデルを持たない実物のクイズ (開発者メニューで PCC を選んだ時) は、問いを作るモデルが上限に当たると、問いを作れずに失敗する。
+        @Test func 作り直すモデルを持たない実物のクイズは上限に当たると問いを作れない() async throws {
+            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: true, evidenceQuote: "根拠の文")
+            await #expect {
+                // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
+                _ = try await FoundationModelsQuizEngine(
+                    quizGenerationInput: .pageImage,
+                    quizGenerationModel: .privateCloudCompute,
+                    currentReadingPageImages: [try makeImage()],
+                    languageModelForQuizGenerationModel: { quizGenerationModel, _ in
+                        quizGenerationModel == .onDevice ? fallbackLanguageModel : quotaLimitLanguageModel
+                    }
+                ).makeQuestions(
+                    currentReadingPageTexts: ["根拠の文"],
+                    previousReadingPageTexts: [],
+                    questionKinds: [.written],
+                    questionGuidance: nil
+                )
+            } throws: { error in
+                isPrivateCloudComputeServiceFailure(error: error)
+            }
+            #expect(fallbackLanguageModel.recordedPromptSegments().isEmpty)
+        }
+
+        /// 実物のクイズは、判定のモデル (PCC) が上限に当たると、作り直すモデル (端末内のモデル) で判定した結果を返す。
+        /// 作り直すモデルを持たない時は、上限のエラーを投げる。
+        @Test func 実物のクイズは判定のモデルが上限に当たると作り直すモデルで判定する() async throws {
+            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let fallbackLanguageModel = FakeJudgementLanguageModel(
+                responseJSON: #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
+            )
+            let languageModelForQuizGenerationModel: (QuizGenerationModel, String?) -> any LanguageModel = { quizGenerationModel, _ in
+                quizGenerationModel == .onDevice ? fallbackLanguageModel : quotaLimitLanguageModel
+            }
+
+            #expect(
+                try await FoundationModelsQuizEngine(
+                    quizGenerationModel: .privateCloudCompute,
+                    fallbackQuizGenerationModel: .onDevice,
+                    languageModelForQuizGenerationModel: languageModelForQuizGenerationModel
+                ).judgeWithModel(question: writtenQuestion, answerText: "覚えていやすい")
+            )
+            #expect(fallbackLanguageModel.recorder.requestCount.withLock { $0 } == 1)
+            await #expect {
+                try await FoundationModelsQuizEngine(
+                    quizGenerationModel: .privateCloudCompute,
+                    languageModelForQuizGenerationModel: languageModelForQuizGenerationModel
+                ).judgeWithModel(question: writtenQuestion, answerText: "覚えていやすい")
+            } throws: { error in
+                isPrivateCloudComputeServiceFailure(error: error)
+            }
+            #expect(fallbackLanguageModel.recorder.requestCount.withLock { $0 } == 1)
+        }
+
+        /// 判定のテストで使う記述の問い。
+        private var writtenQuestion: Question {
+            Question(
                 id: UUID(),
                 createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
                 kind: .written,
@@ -227,22 +335,21 @@ import Testing
                 evidenceQuote: "中断した作業は記憶に残りやすい。",
                 readingSession: nil
             )
+        }
 
-            let isCorrect = try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                makeLanguageModelSession: { makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: "判定する") },
-                makeFallbackLanguageModelSession: { makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: "判定する") }
-            ) { languageModelSession in
-                try await judgeAnswer(
-                    languageModelSession: languageModelSession,
-                    question: question,
-                    answerText: "覚えていやすい",
-                    judgementPromptCandidate: releasedJudgementPromptCandidate
-                )
-            }
-
-            #expect(isCorrect)
-            #expect(quotaLimitLanguageModel.recorder.requestCount.withLock { $0 } == 1)
-            #expect(fallbackLanguageModel.recorder.requestCount.withLock { $0 } == 1)
+        /// 幅 1・高さ 1 の画像を作る (ページの画像の入力に 1 ページ分の画像を渡すため。中身は使わない)。
+        private func makeImage() throws -> CGImage {
+            try #require(
+                CGContext(
+                    data: nil,
+                    width: 1,
+                    height: 1,
+                    bitsPerComponent: 8,
+                    bytesPerRow: 0,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )?.makeImage()
+            )
         }
 
         /// テストで渡すだけの、呼ばれないセッションを返す (呼び直すかどうかを、セッションの中身でなく作った回数で確かめるため)。
@@ -258,9 +365,9 @@ import Testing
         /// 呼ばれた回数を数える入れ物。同じ偽のモデルのセッションどうしで共有する。
         let recorder = FakeJudgementLanguageModelRecorder()
 
-        /// 出力の形の指定だけを受け付けると宣言する (問いと判定の出力の形を指定して呼ばれるため)。
+        /// 出力の形の指定と画像を受け付けると宣言する (問いと判定の出力の形を指定して呼ばれ、ページの画像の入力でも問いを作るモデルとして使うため)。
         var capabilities: LanguageModelCapabilities {
-            LanguageModelCapabilities([.guidedGeneration])
+            LanguageModelCapabilities([.guidedGeneration, .vision])
         }
 
         /// 実行側を作る時の設定。実行側は設定を使わないため、決まった値を渡す。

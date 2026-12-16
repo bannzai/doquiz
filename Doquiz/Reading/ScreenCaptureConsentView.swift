@@ -3,8 +3,8 @@ import SwiftUI
 /// 画面の取り込みの同意の説明。初めて読書を始める時に 1 回だけ、sheet で出す。
 /// 同意の説明の前に、同じ sheet の中で取り込みの手順の案内 (`ScreenCaptureGuideView`) を出し、「次へ」で同意の説明に進む。
 ///
-/// 何を取り込み、何を保存し、どこへ送らないかを伝える。内容は `documents/adr/0003-allow-private-cloud-compute.md` の決定に合わせる
-/// (画像は保存しない・本文をサーバーへ送らない・本文が利用者自身の端末のバックアップに入ることは妨げない)。
+/// 何を取り込み、何を保存し、本文をどこへ送るかを伝える。内容は `documents/adr/0003-allow-private-cloud-compute.md` の決定に合わせる
+/// (画像は保存しない・本文は Apple のサーバー (PCC) へ送ることがあり Apple の外へは送らない・本文が利用者自身の端末のバックアップに入ることは妨げない)。
 struct ScreenCaptureConsentView: View {
     /// 「同意して始める」を押した時に呼ぶ操作。
     let agree: () -> Void
