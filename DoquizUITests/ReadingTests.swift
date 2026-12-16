@@ -153,7 +153,8 @@ final class ReadingTests: XCTestCase {
             "取り込んだ画像は保存しません。画像から抽出した本文だけを、この iPhone に保存します。",
             "クイズを作る時に、本文を Apple のサーバー (Private Cloud Compute) へ送ることがあります。Apple の外のサーバーには送りません。iPhone のバックアップを使っている場合は、保存した本文がバックアップに入ることがあります。",
         ] {
-            XCTAssertTrue(app.staticTexts[consentExplanation].exists, consentExplanation)
+            // XCUIElementQuery の添字は 128 文字を超える文字列で探せない (CI で NSInternalInconsistencyException になった) ため、label を指定して探す
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", consentExplanation)).firstMatch.exists, consentExplanation)
         }
         XCTAssertFalse(app.staticTexts["screen_capture_guide_title"].exists)
         XCTAssertFalse(app.buttons["reading_end"].exists)
