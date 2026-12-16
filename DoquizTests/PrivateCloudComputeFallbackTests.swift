@@ -66,7 +66,7 @@ import Testing
         var privateCloudComputeServiceFailures: [any Error] {
             [
                 PrivateCloudComputeLanguageModel.Error.quotaLimitReached(.init(debugDescription: "Usage quota reached (userDeviceRateLimit)")),
-                LanguageModelError.rateLimited(.init(debugDescription: "rate limited")),
+                LanguageModelError.rateLimited(.init(resetDate: nil, debugDescription: "rate limited")),
                 LanguageModelSession.GenerationError.rateLimited(.init(debugDescription: "rate limited")),
                 PrivateCloudComputeLanguageModel.Error.networkFailure(.init(debugDescription: "network")),
                 PrivateCloudComputeLanguageModel.Error.serviceUnavailable(.init(debugDescription: "unavailable")),
