@@ -38,7 +38,7 @@ struct ScreenCaptureConsentView: View {
                     explanation(text: "読書アプリを表示している間の画面全体を取り込みます。")
                     explanation(text: "読書中に出た通知や、途中で開いた別のアプリの画面も取り込みに入ります。")
                     explanation(text: "取り込んだ画像は保存しません。画像から抽出した本文だけを、この iPhone に保存します。")
-                    explanation(text: "本文をサーバーに送りません。iPhone のバックアップを使っている場合は、保存した本文がバックアップに入ることがあります。")
+                    explanation(text: "クイズを作る時に、本文を Apple のサーバー (Private Cloud Compute) へ送ることがあります。Apple の外のサーバーには送りません。iPhone のバックアップを使っている場合は、保存した本文がバックアップに入ることがあります。")
                 }
                 Text(verbatim: "次の画面で画面全体を選ぶと取り込みが始まります")
                     .font(.footnote)
