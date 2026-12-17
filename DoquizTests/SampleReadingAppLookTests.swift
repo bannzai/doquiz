@@ -83,6 +83,14 @@ import notify
         #expect(sampleReadingAppFontName(typeface: .gothic, lineKind: .footnote, segmentIndex: 2) == "HiraginoSans-W3")
     }
 
+    /// 読書アプリのメニューは、上のバーに戻る先・読んでいる本の名前・文字の設定・検索を、下のバーに位置・残りの時間・ボタンをこの順に出す。
+    @Test(arguments: sampleReadingAppBooks)
+    func 読書アプリのメニューは上のバーの真ん中に読んでいる本の名前を出す(book: SampleReadingBook) {
+        let lines = sampleReadingReadingAppMenuLines(book: book)
+        #expect(lines.top == ["ライブラリ", book.title, "Aa", "検索"])
+        #expect(lines.bottom == ["位置 No. 412", "本の残り 1 時間 12 分", "目次", "ブックマーク", "表示"])
+    }
+
     /// めくる形の本文 (CoreText) とスクロールの形の本文 (SwiftUI) は、どちらも見出しと「**」で囲んだ区間を太い字・ほかを細い字にし、
     /// 行の種類の倍率 (章の見出しは 1.3 倍・脚注は 0.8 倍) を掛けた大きさで描く。
     @Test func めくる形とスクロールの形は同じ字と大きさで描く() throws {

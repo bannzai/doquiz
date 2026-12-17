@@ -29,8 +29,10 @@
     /// 本の一覧に似た画面の、見本の本 (`sampleReadingAppBooks` の順) ごとの進み具合。
     let sampleReadingLibraryProgressTexts = ["38%", "未読"]
 
-    /// 読書アプリのメニューに出す行 (本の名前を除く)。上のバー (戻る先・文字の設定・検索) と下のバー (位置・残りの時間・ボタン)。
-    let sampleReadingReadingAppMenuLines = ["ライブラリ", "Aa", "検索", "位置 No. 412", "本の残り 1 時間 12 分", "目次", "ブックマーク", "表示"]
+    /// 読書アプリのメニューに出す行。`book` を読んでいる時の、上のバー (戻る先・本の名前・文字の設定・検索) と下のバー (位置・残りの時間・ボタン)。
+    func sampleReadingReadingAppMenuLines(book: SampleReadingBook) -> (top: [String], bottom: [String]) {
+        (top: ["ライブラリ", book.title, "Aa", "検索"], bottom: ["位置 No. 412", "本の残り 1 時間 12 分", "目次", "ブックマーク", "表示"])
+    }
 
     /// 語を長押しした時の辞書の表示に出す行。語の説明は句読点のある文にする (本文のページの判定 `isBodyPageText` が句読点で本文とみなすかを試すため)。
     let sampleReadingDictionaryLines = ["辞書", "目安【めやす】", "おおよその基準。目当て。", "ウェブで調べる"]
@@ -40,15 +42,15 @@
 
     /// iOS の集中モード (おやすみモード) の通知に似た表示に出す行。実物の文言は確かめていない (owner の実機での確認の項目にする)。
     /// 説明は句読点のある文にする (辞書の表示と同じ理由)。
-    let sampleReadingFocusNotificationLines = ["おやすみモード", "通知は消音されています。設定から変更できます。", "オン"]
+    let sampleReadingFocusNotificationLines = ["おやすみモード", "オン", "通知は消音されています。設定から変更できます。"]
 
     /// メッセージのアプリの通知に似た表示に出す行。本文は、見本の本の語 (会議・十分) を含む句読点のある文にする
     /// (本文に似た文が、本文でないのに取り込まれるかを見つけるため)。送った人の名前は架空の人で、見本の本に出ない名前にする
     /// (本文に出る行は、本文と見分けられないため比べる対象から外れる。`sampleReadingScenarioComparison`)。
-    let sampleReadingMessageNotificationLines = ["メッセージ", "森田", "明日の会議、十分だけ早めに始めてもいいですか？", "たった今"]
+    let sampleReadingMessageNotificationLines = ["メッセージ", "たった今", "森田", "明日の会議、十分だけ早めに始めてもいいですか？"]
 
     /// カレンダーの予定の通知に似た表示に出す行。
-    let sampleReadingCalendarNotificationLines = ["カレンダー", "週の振り返り", "15:00〜15:45　第二会議室", "15 分後"]
+    let sampleReadingCalendarNotificationLines = ["カレンダー", "15 分後", "週の振り返り", "15:00〜15:45　第二会議室"]
 
     /// 台本の場面 `scene` に出る、本文でない表示の行のまとまり。`book` は読んでいる本 (本の名前を出す画面に使う)。
     func sampleReadingNonBodyLineGroup(scene: SampleReadingScenarioScene, book: SampleReadingBook) -> SampleReadingNonBodyLineGroup {
@@ -77,7 +79,8 @@
         switch overlay {
         case .readingAppMenu:
             SampleReadingNonBodyLineGroup(
-                name: "読書アプリのメニュー", lines: [book.title] + sampleReadingReadingAppMenuLines, isExcludedByDoquizStateInApp: false
+                name: "読書アプリのメニュー", lines: sampleReadingReadingAppMenuLines(book: book).top + sampleReadingReadingAppMenuLines(book: book).bottom,
+                isExcludedByDoquizStateInApp: false
             )
         case .dictionary:
             SampleReadingNonBodyLineGroup(name: "辞書の表示", lines: sampleReadingDictionaryLines, isExcludedByDoquizStateInApp: false)

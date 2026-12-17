@@ -247,12 +247,8 @@
                         )
                         .accessibilityIdentifier("sample_reading_app_controls")
                     case .systemNotification:
-                        SampleReadingNotificationOverlay(
-                            systemImageName: "calendar",
-                            // 通知の行はアプリの名前・時刻・題・本文の順のため、時刻を末尾に回して、アプリの名前・題・本文・時刻の順で渡す
-                            lines: [sampleReadingSystemNotificationLines[0]] + sampleReadingSystemNotificationLines.dropFirst(2) + [sampleReadingSystemNotificationLines[1]]
-                        )
-                        .accessibilityIdentifier("sample_reading_system_notification")
+                        SampleReadingNotificationOverlay(systemImageName: "calendar", lines: sampleReadingSystemNotificationLines)
+                            .accessibilityIdentifier("sample_reading_system_notification")
                     }
                 }
                 VStack {
@@ -401,7 +397,7 @@
     /// 読書アプリの操作中の画面に似た表示 (上のバー・下のバーと進み具合)。ほかの会社の読書アプリの名前・ロゴ・見た目は写さない。
     /// 見本の読書の画面の操作中の表示と、読書アプリを模倣した見た目の画面のメニューに使う。
     struct SampleReadingAppControlsOverlay: View {
-        /// 上のバーと下のバーに出す行。上のバーは左端・真ん中 (本の名前)・右端の順、下のバーは位置・残り・メニューの順。
+        /// 上のバーと下のバーに出す行。上のバーは左端・真ん中 (本の名前)・右端の順、下のバーは位置・残り・ボタンの順。
         let lines: (top: [String], bottom: [String])
         /// 読み進めた割合 (0 から 1)。
         let progress: Double
@@ -453,7 +449,7 @@
     struct SampleReadingNotificationOverlay: View {
         /// 左に出す SF Symbols の名前。
         let systemImageName: String
-        /// 通知に出す行。アプリの名前 (集中モードは名前)・題・本文・時刻の順。
+        /// 通知に出す行。アプリの名前 (集中モードは名前)・時刻 (集中モードは状態)・題と本文の順で、最初の 2 行を 1 段目の左と右に出す。
         let lines: [String]
 
         var body: some View {
@@ -465,9 +461,9 @@
                         HStack {
                             Text(verbatim: lines[0]).font(.subheadline.bold())
                             Spacer()
-                            Text(verbatim: lines[lines.count - 1]).font(.footnote).foregroundStyle(.secondary)
+                            Text(verbatim: lines[1]).font(.footnote).foregroundStyle(.secondary)
                         }
-                        ForEach(lines.dropFirst().dropLast(), id: \.self) { line in
+                        ForEach(lines.dropFirst(2), id: \.self) { line in
                             Text(verbatim: line).font(.subheadline)
                         }
                     }

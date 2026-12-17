@@ -104,10 +104,7 @@
                 switch overlay {
                 case .readingAppMenu:
                     SampleReadingAppControlsOverlay(
-                        lines: (
-                            top: [sampleReadingReadingAppMenuLines[0], book.title] + sampleReadingReadingAppMenuLines[1...2],
-                            bottom: Array(sampleReadingReadingAppMenuLines.dropFirst(3))
-                        ),
+                        lines: sampleReadingReadingAppMenuLines(book: book),
                         // スクロールの形は送った位置から進み具合を求めず、真ん中の 0.5 に固定する。進み具合の棒は本文でない表示の飾りで、
                         // 比べる行 (`sampleReadingReadingAppMenuLines`) に入れておらず、値が台本の位置と合わなくても比べ方に影響しないため
                         progress: look.layout == .scrolling ? 0.5 : Double(pageIndex + 1) / Double(book.bodyPageMarkups.count),
