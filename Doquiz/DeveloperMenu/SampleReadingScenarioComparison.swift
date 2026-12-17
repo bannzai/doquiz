@@ -51,7 +51,7 @@
     let sampleReadingCalendarNotificationLines = ["カレンダー", "週の振り返り", "15:00〜15:45　第二会議室", "15 分後"]
 
     /// 台本の場面 `scene` に出る、本文でない表示の行のまとまり。`book` は読んでいる本 (本の名前を出す画面に使う)。
-    func sampleReadingNonBodyLineGroup(scene: SampleReadingScenarioScene, book: SampleReadingAppBook) -> SampleReadingNonBodyLineGroup {
+    func sampleReadingNonBodyLineGroup(scene: SampleReadingScenarioScene, book: SampleReadingBook) -> SampleReadingNonBodyLineGroup {
         switch scene {
         case .doquizBook:
             SampleReadingNonBodyLineGroup(name: "doquiz の本の画面", lines: [book.title] + sampleReadingDoquizBookLines, isExcludedByDoquizStateInApp: true)
@@ -73,7 +73,7 @@
     }
 
     /// 台本の場面に重ねる表示 `overlay` に出る、本文でない表示の行のまとまり。`book` は読んでいる本 (メニューに本の名前を出す)。
-    func sampleReadingNonBodyLineGroup(overlay: SampleReadingScenarioOverlay, book: SampleReadingAppBook) -> SampleReadingNonBodyLineGroup {
+    func sampleReadingNonBodyLineGroup(overlay: SampleReadingScenarioOverlay, book: SampleReadingBook) -> SampleReadingNonBodyLineGroup {
         switch overlay {
         case .readingAppMenu:
             SampleReadingNonBodyLineGroup(
@@ -268,7 +268,7 @@
     ) -> SampleReadingScenarioComparison {
         sampleReadingScenarioComparison(
             bodyBlocks: sampleReadingAppBodyBlocks(book: recording.book),
-            openedPageIndices: sampleReadingScenarioOpenedPageIndices(steps: recording.steps, pageCount: recording.book.pageMarkups.count),
+            openedPageIndices: sampleReadingScenarioOpenedPageIndices(steps: recording.steps, pageCount: recording.book.bodyPageMarkups.count),
             briefPageIndices: sampleReadingScenarioBriefPageIndices(steps: recording.steps),
             nonBodyLineGroups: sampleReadingScenarioNonBodyLineGroups(recording: recording),
             capturedPageTexts: capturedPageTexts,

@@ -242,10 +242,17 @@
                     case .readingAppControls:
                         SampleReadingAppControlsOverlay(
                             lines: sampleReadingReadingAppControlsLines(book: book, pageNumber: pageIndex + 1, pageCount: pages.count),
-                            progress: Double(pageIndex + 1) / Double(pages.count)
+                            progress: Double(pageIndex + 1) / Double(pages.count),
+                            close: nil
                         )
+                        .accessibilityIdentifier("sample_reading_app_controls")
                     case .systemNotification:
-                        SampleReadingSystemNotificationOverlay()
+                        SampleReadingNotificationOverlay(
+                            systemImageName: "calendar",
+                            // 通知の行はアプリの名前・時刻・題・本文の順のため、時刻を末尾に回して、アプリの名前・題・本文・時刻の順で渡す
+                            lines: [sampleReadingSystemNotificationLines[0]] + sampleReadingSystemNotificationLines.dropFirst(2) + [sampleReadingSystemNotificationLines[1]]
+                        )
+                        .accessibilityIdentifier("sample_reading_system_notification")
                     }
                 }
                 VStack {
@@ -392,20 +399,32 @@
     }
 
     /// 読書アプリの操作中の画面に似た表示 (上のバー・下のバーと進み具合)。ほかの会社の読書アプリの名前・ロゴ・見た目は写さない。
+    /// 見本の読書の画面の操作中の表示と、読書アプリを模倣した見た目の画面のメニューに使う。
     struct SampleReadingAppControlsOverlay: View {
-        /// 上のバーと下のバーに出す行 (`sampleReadingReadingAppControlsLines`)。
+        /// 上のバーと下のバーに出す行。上のバーは左端・真ん中 (本の名前)・右端の順、下のバーは位置・残り・メニューの順。
         let lines: (top: [String], bottom: [String])
         /// 読み進めた割合 (0 から 1)。
         let progress: Double
+        /// 閉じるボタンを押した時の操作。nil の時は閉じるボタンを出さない。
+        let close: (() -> Void)?
 
         var body: some View {
             VStack(spacing: 0) {
                 HStack {
+                    if let close {
+                        Button(action: close) {
+                            Image(systemName: "xmark")
+                        }
+                        .accessibilityLabel(Text(verbatim: "閉じる"))
+                        .accessibilityIdentifier("sample_reading_look_close")
+                    }
                     Text(verbatim: lines.top[0])
                     Spacer()
                     Text(verbatim: lines.top[1]).font(.headline)
                     Spacer()
-                    Text(verbatim: lines.top[2])
+                    ForEach(lines.top.dropFirst(2), id: \.self) { topLine in
+                        Text(verbatim: topLine)
+                    }
                 }
                 .padding()
                 .background(.bar)
@@ -427,33 +446,39 @@
                 .padding()
                 .background(.bar)
             }
-            .accessibilityIdentifier("sample_reading_app_controls")
         }
     }
 
-    /// iOS の通知に似た表示 (上端に出る角の丸い帯)。
-    struct SampleReadingSystemNotificationOverlay: View {
+    /// iOS の通知に似た表示 (上端に出る角の丸い帯)。集中モード・メッセージ・カレンダーの通知に使う。
+    struct SampleReadingNotificationOverlay: View {
+        /// 左に出す SF Symbols の名前。
+        let systemImageName: String
+        /// 通知に出す行。アプリの名前 (集中モードは名前)・題・本文・時刻の順。
+        let lines: [String]
+
         var body: some View {
             VStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
-                        Text(verbatim: sampleReadingSystemNotificationLines[0]).font(.footnote)
-                        Spacer()
-                        Text(verbatim: sampleReadingSystemNotificationLines[1]).font(.footnote)
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: systemImageName)
+                        .foregroundStyle(.indigo)
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text(verbatim: lines[0]).font(.subheadline.bold())
+                            Spacer()
+                            Text(verbatim: lines[lines.count - 1]).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        ForEach(lines.dropFirst().dropLast(), id: \.self) { line in
+                            Text(verbatim: line).font(.subheadline)
+                        }
                     }
-                    .foregroundStyle(.secondary)
-                    Text(verbatim: sampleReadingSystemNotificationLines[2]).font(.subheadline.bold())
-                    Text(verbatim: sampleReadingSystemNotificationLines[3]).font(.subheadline)
                 }
                 .padding(12)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .padding(.horizontal, 8)
                 Spacer()
             }
-            .accessibilityIdentifier("sample_reading_system_notification")
         }
     }
-
     /// `attributedPage` を、左下を原点にした `size` の枠に、`writingDirection` の向きで組んだ Core Text の frame を返す。
     ///
     /// 画面の描画と、見本の本文が枠に収まるかを確かめるテストが、同じ組み方を使うために 1 か所に置く。
