@@ -125,6 +125,13 @@ for case_name in name-dot tag-dotdot tag-dot; do
   assert_equal "name=$name tag=$tag は形の違いとして止める" "$(grep -c "manifest の行の形が違う" "$work_directory/$case_name.log")" "1"
   assert_equal "name=$name tag=$tag の行は何も置かない" "$(find "$work_directory/out-$case_name" -mindepth 1 -not -path "$work_directory/out-$case_name/inner" | wc -l | tr -d ' ')" "0"
 done
+# タグに「..」を含むが別のタグ (v..1) は取り出す
+mkdir -p "$work_directory/release/v..1"
+printf 'recording-a' > "$work_directory/release/v..1/a.mp4"
+write_manifest "$work_directory/dottag.json" "{\"recordings\":[{\"name\":\"a.mp4\",\"tag\":\"v..1\",\"sha256\":\"$sha_a\"}]}"
+bash "$script" "$work_directory/dottag.json" "$work_directory/out-dottag" > /dev/null 2>&1
+assert_equal "タグに .. を含むが別のタグなら exit 0" "$?" "0"
+assert_equal "タグに .. を含む別のタグの録画は置く" "$(cat "$work_directory/out-dottag/a.mp4")" "recording-a"
 
 # 録画が 1 つも無い manifest と、読めない manifest は exit 1
 write_manifest "$work_directory/empty.json" '{"recordings":[]}'
