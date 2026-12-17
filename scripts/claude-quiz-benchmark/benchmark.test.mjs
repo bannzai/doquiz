@@ -1,9 +1,9 @@
-// benchmark.mjs の、モデルを呼ばない部分 (指示の文のずれの検出・見本の読み取り・問いの検査・判定を頼む文) のテスト。
+// benchmark.mjs の、モデルを呼ばない部分 (指示の文のずれの検出・見本の読み取り・問いの検査・答えの形の検査・判定を頼む文・モデルの呼び出しの結果の扱い) のテスト。
 // 実行: node --test scripts/claude-quiz-benchmark/benchmark.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { findPromptMismatches, readSampleBooks, readJudgementSamples, makeJudgementPrompt, inspectQuestion, callModel, readSentencePunctuationCharacters, answerFormMismatch } from "./benchmark.mjs";
+import { findPromptMismatches, readSampleBooks, readJudgementSamples, makeJudgementPrompt, inspectQuestion, callModel, readSentencePunctuationCharacters, answerFormMismatch, swiftCharactersWithoutWhitespace } from "./benchmark.mjs";
 
 const repositoryRoot = new URL("../../", import.meta.url);
 /** リポジトリの根からの相対パス `path` のファイルを UTF-8 の文字列で読む。 */
@@ -148,6 +148,51 @@ test("答えの形の検査は、空・区切りの記号だけ・同じ 1 文�
   assert.ok(isMismatch("ザイガルニク 効果とは何か？"));
   assert.equal(isMismatch("ザイガルニク効果とは何か"), false);
   assert.equal(isMismatch("。。。", { ...formQuestion, modelAnswer: "。。。" }), false);
+});
+
+test("区切りの記号の宣言に「\"]\"」があっても、行の末尾まで読む", () => {
+  assert.deepEqual([...readSentencePunctuationCharacters('private let sentencePunctuationCharacters: Set<Character> = ["。", "]", "?"]\n')], ["。", "]", "?"]);
+});
+
+/**
+ * アプリのテスト (DoquizTests/QuizPromptTests.swift) の、答えの形の検査の引数の表を読み、問いの文・模範の答え・答え・期待する結果の一覧にする。
+ * Swift の検査の条件を変えるとこの表も変わるため、JS の写しと比べてずれに気づく。
+ */
+function readSwiftAnswerFormTable() {
+  const swiftTestSource = readSwift("DoquizTests/QuizPromptTests.swift");
+  const tableOf = (testName) => swiftTestSource.slice(swiftTestSource.lastIndexOf("@Test(arguments:", swiftTestSource.indexOf(`func ${testName}(`)), swiftTestSource.indexOf(`func ${testName}(`));
+  const literal = String.raw`"((?:[^"\\]|\\.)*)"`;
+  return [
+    ...[...tableOf("答えの形だけで合っていないと決める").matchAll(new RegExp(String.raw`\(\s*${literal}\s*,\s*(true|false)\s*\)`, "g"))].map((match) => ({
+      question: { text: "吾輩は＿＿である。", modelAnswer: "猫" },
+      answerText: JSON.parse(`"${match[1]}"`),
+      isMismatch: match[2] === "true",
+    })),
+    ...[...tableOf("模範の答えと同じ答えは形で決めない").matchAll(new RegExp(String.raw`\(\s*${literal}\s*,\s*${literal}\s*,\s*(true|false)\s*\)`, "g"))].map((match) => ({
+      question: { text: "正解の記号は＿＿である。", modelAnswer: JSON.parse(`"${match[1]}"`) },
+      answerText: JSON.parse(`"${match[2]}"`),
+      isMismatch: match[3] === "true",
+    })),
+  ];
+}
+
+test("答えの形の検査は、アプリのテストの表 (21 件と 10 件) と全部同じ結果を返す", () => {
+  const swiftAnswerFormTable = readSwiftAnswerFormTable();
+  assert.equal(swiftAnswerFormTable.length, 31);
+  assert.deepEqual(
+    swiftAnswerFormTable.filter(({ question, answerText, isMismatch }) => answerFormMismatch({ question, answerText, sentencePunctuationCharacters }) !== isMismatch),
+    [],
+  );
+});
+
+test("文字は Swift と同じく NFC の書記素で数えて比べ、Swift の空白に当たる文字だけを除く", () => {
+  assert.deepEqual(swiftCharactersWithoutWhitespace("か\u3099👍🏽\u3000a\u0085\uFEFF"), ["が", "👍🏽", "a", "\uFEFF"]);
+  const isMismatch = (answerText) => answerFormMismatch({ question: formQuestion, answerText, sentencePunctuationCharacters });
+  assert.ok(isMismatch("か\u3099か\u3099か\u3099"));
+  assert.ok(isMismatch("👍🏽👍🏽👍🏽"));
+  assert.equal(isMismatch("👍👍🏽👍"), false);
+  assert.ok(isMismatch(formQuestion.text.normalize("NFD")));
+  assert.equal(isMismatch("ⒶⒶⒶ"), false);
 });
 
 test("要約の正誤の答えは「正しい」「誤り」だけで、ほかの種類の答えは問わない", () => {

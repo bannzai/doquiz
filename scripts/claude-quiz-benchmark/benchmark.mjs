@@ -231,30 +231,41 @@ export function readJudgementSamples(swiftSource) {
 /**
  * アプリの答えの形の検査 (`answerFormMismatch`) が「意味の無い答え」とする、文の区切りと括弧の記号 (`sentencePunctuationCharacters`) を、
  * `swiftSource` (QuizPrompt.swift) から読んで Set で返す。写さずに読むのは、アプリの記号が変わった時にずれないため。読めなければ throw する。
+ * 宣言は 1 行に書かれている前提で、行の末尾の「]」までを読む (記号の「"]"」で途中で切らないため)。
  */
 export function readSentencePunctuationCharacters(swiftSource) {
-  const declaration = swiftSource.match(/let sentencePunctuationCharacters: Set<Character> = \[([^\]]*)\]/)?.[1];
+  const declaration = swiftSource.match(/let sentencePunctuationCharacters: Set<Character> = \[(.*)\]$/m)?.[1];
   if (!declaration) throw new Error("アプリの sentencePunctuationCharacters を読めませんでした");
   return new Set(swiftStringLiterals(declaration));
 }
 
 /**
+ * `text` を、Swift の String の Character と同じ単位 (NFC にそろえた書記素) に分け、Swift の `isWhitespace` に当たる文字を除いて返す。
+ * Swift は文字を書記素で数えて正準等価で比べるため、JS のコードポイントの数え方と比べ方に合わせる。
+ */
+export function swiftCharactersWithoutWhitespace(text) {
+  return [...new Intl.Segmenter().segment(text.normalize("NFC"))]
+    .map((segment) => segment.segment)
+    .filter((character) => !/^\p{White_Space}/u.test(character));
+}
+
+/**
  * アプリの `answerFormMismatch` と同じく、`question` への答え `answerText` が、モデルを呼ばずに合っていないと決める形 (空・2 文字以上の区切りの記号だけ・
  * 数字でも大文字でもない同じ 1 文字の 3 回以上の並び・問いの文の写し) かを返す。模範の答えと同じ答えは true にしない。
+ * 既知の違い: Swift の `isNumber` は漢数字 (「三」「百」) も数字とするが、JS の `\p{N}` は漢数字を含まないため、「三三三」はアプリではモデルで判定し、ここでは合っていないとする。
  */
 export function answerFormMismatch({ question, answerText, sentencePunctuationCharacters }) {
-  const removeWhitespace = (text) => [...text].filter((character) => !/\s/u.test(character));
   const isSingleCharacterRepetition = (characters) => characters.length >= 3 && new Set(characters).size === 1;
-  const comparedAnswerCharacters = removeWhitespace(answerText);
-  const comparedModelAnswerCharacters = removeWhitespace(question.modelAnswer);
+  const comparedAnswerCharacters = swiftCharactersWithoutWhitespace(answerText);
+  const comparedModelAnswerCharacters = swiftCharactersWithoutWhitespace(question.modelAnswer);
   return (
     comparedAnswerCharacters.join("") !== comparedModelAnswerCharacters.join("") &&
     (comparedAnswerCharacters.length === 0 ||
       (comparedAnswerCharacters.length >= 2 && comparedAnswerCharacters.every((character) => sentencePunctuationCharacters.has(character))) ||
       (isSingleCharacterRepetition(comparedAnswerCharacters) &&
-        !comparedAnswerCharacters.every((character) => /[\p{N}\p{Lu}]/u.test(character)) &&
+        !comparedAnswerCharacters.every((character) => /^[\p{N}\p{Uppercase}]/u.test(character)) &&
         !isSingleCharacterRepetition(comparedModelAnswerCharacters)) ||
-      comparedAnswerCharacters.join("") === removeWhitespace(question.text).join(""))
+      comparedAnswerCharacters.join("") === swiftCharactersWithoutWhitespace(question.text).join(""))
   );
 }
 
@@ -271,8 +282,8 @@ export function inspectQuestion({ questionKind, generated, bodyText }) {
   // アプリの `isVerboseQuestionText` と同じく、仮名を含む文だけを、空白と改行を除いた文字の数で数える
   if (
     ["comprehension", "written", "summaryTrueFalse"].includes(questionKind) &&
-    /[぀-ヿ]/u.test(generated.questionText) &&
-    [...generated.questionText].filter((character) => !/\s/u.test(character)).length > verboseQuestionTextCharacterLimit
+    /[\u3040-\u30FF]/u.test(generated.questionText) &&
+    swiftCharactersWithoutWhitespace(generated.questionText).length > verboseQuestionTextCharacterLimit
   ) {
     problems.push(`questionText が ${verboseQuestionTextCharacterLimit} 文字を超える`);
   }
@@ -460,7 +471,7 @@ async function main() {
       .map((result) =>
         result.error
           ? `- ${result.model} / ${result.sampleID}: 失敗 ${result.error}`
-          : `- ${result.model} / ${result.sampleID} 「${result.answerText}」 → ${result.output.isCorrect} (模範の要点: ${result.output.modelAnswerPoint} / 答えの要点: ${result.output.answerPoint})`,
+          : `- ${result.model} / ${result.sampleID} 「${result.answerText}」 → ${result.output.isCorrect}${result.decidedByAnswerForm ? " (答えの形の検査で決めた)" : ""} (模範の要点: ${result.output.modelAnswerPoint} / 答えの要点: ${result.output.answerPoint})`,
       ),
   ];
   console.log(summaryLines.join("\n"));
