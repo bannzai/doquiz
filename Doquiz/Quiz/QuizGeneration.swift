@@ -86,7 +86,10 @@ func usesAPIKey(quizGenerationModel: QuizGenerationModel) -> Bool {
     }
 }
 
-/// このビルドに開発者メニュー (問いの作り方を選ぶ唯一の場所) があるか。
+/// このビルドに、開発者メニューの全部の切り替え (問いの作り方を選ぶ唯一の場所) があるか。開発用のビルド (DEBUG) だけ true。
+///
+/// TestFlight で配ったビルドにも開発者メニューの入口は出るが、中はフィードバックの切り替えだけで、この値は false
+/// (`showsDeveloperMenu`。`documents/DIRECTION.md`「決めたこと」の 2026-12-13 の行)。
 var hasDeveloperMenu: Bool {
     #if DEBUG
         true
@@ -148,9 +151,7 @@ nonisolated let privateCloudComputeEntitlementName = "com.apple.developer.privat
 
 /// iOS のビルドの署名に入れる entitlement の名前の一覧 (`Doquiz/Doquiz.entitlements` の鍵と同じ。合っていることは `QuizGenerationTests` が確かめる)。
 /// iOS は自分の署名の entitlement を読む公開の API が無いため、ファイルの中身を固定値で持つ。
-/// 空: PCC と App Attest の entitlement をまだ書いていないため (App ID の capability を先に有効にし、provisioning profile を作り直す必要がある。
-/// https://github.com/bannzai/doquiz/issues/195 )
-nonisolated let iOSEntitlementNames: Set<String> = []
+nonisolated let iOSEntitlementNames: Set<String> = [appAttestEntitlementName, privateCloudComputeEntitlementName]
 
 /// このビルドに、`entitlementName` の entitlement が付いているかを返す。
 ///
@@ -177,10 +178,27 @@ nonisolated func privateCloudComputeUnavailableReason(hasEntitlement: Bool) -> S
     hasEntitlement ? "PCC が使えない" : "PCC を使う許可 (entitlement) がこのビルドに付いていない"
 }
 
-/// Claude を App Attest で呼ぶ時の client ID。owner が Claude Console で `app.bannzai.doquiz` の app integration を作ると決まる、公開してよい設定の値
-/// ( https://github.com/anthropics/ClaudeForFoundationModels の README の「`.appAttest` needs three things」)。
-/// nil: まだ owner から届いていないため (https://github.com/bannzai/doquiz/issues/195#issuecomment-7696515688 )。nil の間は Claude を選べない
-nonisolated let claudeAppAttestClientID: String? = nil
+/// Claude を App Attest で呼ぶ時の client ID を入れている、Info.plist のキー。
+///
+/// 値はビルド設定 `CLAUDE_APP_ATTEST_CLIENT_ID` (`Doquiz.xcconfig` と git 管理外の `Secrets.xcconfig`) からビルド時に入る。
+/// owner の指示で secret として扱い、値をリポジトリに置かない ( https://github.com/bannzai/doquiz/issues/195#issuecomment-7718012030 )
+nonisolated let claudeAppAttestClientIDInfoDictionaryKey = "CLAUDE_APP_ATTEST_CLIENT_ID"
+
+/// Info.plist から読んだ値 `infoDictionaryValue` から、Claude を App Attest で呼ぶ時の client ID を返す。
+///
+/// 値が無い時・文字列でない時・空の時 (`Secrets.xcconfig` が無いか、値を入れずに書き出したビルド) は nil を返す。
+nonisolated func claudeAppAttestClientIDFromInfoDictionary(infoDictionaryValue: Any?) -> String? {
+    guard let clientID = infoDictionaryValue as? String, !clientID.isEmpty else {
+        return nil
+    }
+    return clientID
+}
+
+/// このビルドの、Claude を App Attest で呼ぶ時の client ID。owner が Claude Console で `app.bannzai.doquiz` の app integration を作って決まる値
+/// ( https://github.com/anthropics/ClaudeForFoundationModels の README の「`.appAttest` needs three things」)。nil の間は Claude を選べない
+nonisolated let claudeAppAttestClientID: String? = claudeAppAttestClientIDFromInfoDictionary(
+    infoDictionaryValue: Bundle.main.object(forInfoDictionaryKey: claudeAppAttestClientIDInfoDictionaryKey)
+)
 
 /// App Attest を使うために付ける entitlement の名前 ( https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.devicecheck.appattest-environment )
 nonisolated let appAttestEntitlementName = "com.apple.developer.devicecheck.appattest-environment"

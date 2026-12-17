@@ -38,6 +38,7 @@ jobs:
       - run: bash scripts/test/test-ios-deploy-workflow-steps.sh
       - run: bash scripts/test/test-fetch-sample-reading-scenario-recordings.sh
       - run: bash scripts/test/test-install-quality-check-signing-profile.sh
+      - run: bash scripts/test/test-design-screenshot-scripts.sh
 
   # public リポジトリのため macOS runner は無料。
   # iOS 27 の SDK が要るため、Xcode 27 が入っている xcode-27 の image を使う (macos-26 の image は Xcode 26 まで)。
@@ -94,6 +95,7 @@ jobs:
       # RevenueCat の公開 SDK キーを、Doquiz.xcconfig が読み込む Secrets.xcconfig に書き出す。
       # secret が無い時 (登録前・fork からの PR) は空の値になり、アプリは RevenueCat の SDK を初期化しない
       # (テストは偽の購入で動かすため、キーが無くても通る)。
+      # Claude の client ID は渡さない。CI のビルドは client ID が無い時に Claude を選べないことを確かめるため。
       - name: RevenueCat の公開 SDK キーを書き出す
         env:
           REVENUECAT_PUBLIC_API_KEY_IOS: ${{ secrets.REVENUECAT_PUBLIC_API_KEY_IOS }}
@@ -118,6 +120,16 @@ jobs:
           xcodebuild -project Doquiz.xcodeproj -scheme Doquiz \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO build
+      # 配るビルド (Release) は DEBUG の開発者メニューを含まず、TestFlight だけに出す開発者メニューの入口 (Doquiz/DeveloperMenu/DeveloperMenuEntrance.swift) が
+      # DEBUG の定義に頼らずにコンパイルできることを確かめる (issue https://github.com/bannzai/doquiz/issues/187 の完了条件)。
+      # 時間の短い scenario-recordings の台で動かす (ほかの 2 台は 55 分の上限に近いため)。
+      - name: Build (Release・実機向け)
+        if: ${{ matrix.tests == 'scenario-recordings' }}
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -scheme Doquiz -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO build
       - name: Test
         run: |
           set -o pipefail
@@ -125,6 +137,13 @@ jobs:
           # UI テストの最初の起動が 2 回目の起動になる。単体テストを流さないと最初の UI テストがアプリの初めての起動になり、
           # 起動に 8〜47 秒かかって、1 回は約 149 秒で「Timed out while launching application」で落ちた
           # (UI テストの前に単体テストを流す job は 2〜25 秒。run 44776580430・44797294988 のログ)。
+          # runner の Simulator では、アプリが起動したことや画面の要素が XCTest に数十〜数百秒遅れて届き、`launch()` と要素の問い合わせが
+          # 「does not have a process ID」「has not loaded accessibility」「Timed out while launching application」
+          # 「Failed to get background assertion」「Failed to get matching snapshots」で落ちることがある (issue #127 の表の run)。
+          # この失敗はテストをその場で終わらせるため、テストの中で待って続けることができない
+          # (想定した失敗 XCTExpectFailure として受けると、本体を動かさずに通ってしまう。手元の Simulator で確かめた。PR #208)。
+          # 落ちたテストを始めからやり直す。上の run では落ちたテストの次のテストの起動はほぼ通っていたため、
+          # 最初の 1 回に 2 回のやり直しを足した 3 回にする。
           selection=()
           if [ "$TESTS" = scenario-recordings ]; then
             selection+=("-only-testing:DoquizTests/SampleReadingScenarioRecordingTests")
@@ -148,6 +167,7 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             "${selection[@]}" \
             -resultBundlePath tmp/TestResults.xcresult \
+            -retry-tests-on-failure -test-iterations 3 \
             CODE_SIGNING_ALLOWED=NO test
       # UI テストが添付した画面のスクリーンショットを取り出す (AGENTS.md「検証方法」の画面の確認に使う)。
       # Build が失敗した時は Test が動かずテスト結果が無いため、取り出さない
@@ -206,8 +226,7 @@ jobs:
       # 品質チェックが使わず、DoquizTests/SampleReadingScenarioRecordingTests.swift だけが使う。
       - name: 報告を確かめる
         run: |
-          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
-          jq -e --argjson n "$recording_count" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
+          jq -e --argjson n "$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
             tmp/quality-check/report.json
           # 答えの判定の見本を判定する段も、偽のモデルの組み合わせが ok で動き、見本を判定した結果が 1 件以上あることを確かめる (判定の数と合否は偽のモデルの出力で決まるため見ない。
           # PR https://github.com/bannzai/doquiz/pull/184 のレビューで、判定の段が壊れても CI が通ると指摘された)
@@ -219,8 +238,7 @@ jobs:
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --models openAI --output tmp/quality-check-skipped
-          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
-          jq -e --argjson n "$recording_count" '(.runs | length) == 2 * $n and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI") and (.criteriaResults | length) == 0' \
+          jq -e --argjson n "$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)" '(.runs | length) == 2 * $n and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI") and (.criteriaResults | length) == 0' \
             tmp/quality-check-skipped/report.json
       # PCC と Claude を、このビルドで使えない理由つきで skipped にする分岐を通す。ad hoc の署名のアプリは PCC の entitlement を持たない (署名から読む macOS の分岐を通る)。
       # Claude は client ID がまだ無い。どちらも 2 つの入力と見本の本の録画 (台本の録画を除く) の全部の組み合わせが skipped になり、基準の結果に入らない。
@@ -228,8 +246,7 @@ jobs:
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --models privateCloudCompute,claudeHaiku --output tmp/quality-check-unavailable-models
-          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
-          jq -e --argjson n "$recording_count" '
+          jq -e --argjson n "$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)" '
             ([.runs[] | select(.quizGenerationModel == "privateCloudCompute" and .status == "skipped" and .reason == "PCC を使う許可 (entitlement) がこのビルドに付いていない")] | length) == 2 * $n
             and ([.runs[] | select(.quizGenerationModel == "claudeHaiku" and .status == "skipped" and .reason == "Claude を呼ぶ client ID (App Attest) がまだ無い")] | length) == 2 * $n
             and (.runs | length) == 4 * $n and (.criteriaResults | length) == 0' \
@@ -281,6 +298,44 @@ jobs:
           test "$code" -eq 1 || { echo "切れた行のある結果に続けて $code で終わった"; exit 1; }
           code=0; make_questions tmp/no-corpus tmp/quality-check-no-corpus "$GITHUB_SHA" || code=$?
           test "$code" -eq 1 || { echo "本文の一覧が無いのに $code で終わった"; exit 1; }
+      # 実機から送られたフィードバックの zip を渡すと、中の動画から問いを作り直し、フィードバックの本文・問いと並べた報告を書くことを確かめる。
+      # フィードバックは、このために書いた本文 (scripts/sample-feedback/feedback.json) と見本の録画から作る (実機から受け取ったファイルはリポジトリに置かない。issue #187)。
+      # 作り直したページと問いの数は確かめない (上の「報告を確かめる」と同じく、この runner では Vision がページを 0 にするため)。
+      - name: フィードバックから問いを作り直す
+        run: |
+          mkdir -p tmp/sample-feedback/doquiz-feedback-sample
+          cp scripts/sample-feedback/feedback.json tmp/sample-feedback/doquiz-feedback-sample/feedback.json
+          cp DoquizTests/SampleReadingRecordings/sample-reading-misaki-horizontal.mp4 tmp/sample-feedback/doquiz-feedback-sample/reading.mp4
+          ditto -c -k --keepParent tmp/sample-feedback/doquiz-feedback-sample tmp/sample-feedback/doquiz-feedback-sample.zip
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/doquiz-feedback-sample.zip --output tmp/feedback-replay --commit "$GITHUB_SHA"
+          # 報告にフィードバックの中身がそのまま入り、偽のモデルの組み合わせ 1 つが飛ばされずに動いたこと
+          jq -e --slurpfile feedback scripts/sample-feedback/feedback.json \
+            '.feedback.memo == $feedback[0].memo and (.feedback.questions | length) == 1 and (.runs | length) == 1 and .runs[0].skippedReason == null and .runs[0].questionMakingError == null and (.runs[0].questionAttemptErrors | length) == 0 and .runs[0].quizGenerationModelName == "fake"' \
+            tmp/feedback-replay/feedback-report.json
+          grep -q "## フィードバックの問い (1 問)" tmp/feedback-replay/feedback-report.txt
+          # zip を報告の書き出し先の中に置いても (文書の置き場 tmp/feedback と --output tmp のような組み合わせ)、渡した zip が消えない
+          mkdir -p tmp/sample-feedback/same-output/feedback
+          cp tmp/sample-feedback/doquiz-feedback-sample.zip tmp/sample-feedback/same-output/feedback/
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/same-output/feedback/doquiz-feedback-sample.zip --output tmp/sample-feedback/same-output
+          test -f tmp/sample-feedback/same-output/feedback/doquiz-feedback-sample.zip
+          # 展開したディレクトリを渡しても読み、動画が無いフィードバックは問いを作り直さずに理由を書いて飛ばす
+          # (ディレクトリの名前に空白を入れ、同じ名前のファイルを受け取って末尾に「 2」が付いた時のような、空白のあるパスでも読めることも確かめる)
+          mkdir -p "tmp/sample-feedback/without video"
+          cp scripts/sample-feedback/feedback.json "tmp/sample-feedback/without video/feedback.json"
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback "tmp/sample-feedback/without video" --output tmp/feedback-replay-without-video
+          jq -e '(.runs | length) == 1 and .runs[0].skippedReason == "フィードバックに読書の動画が入っていない"' tmp/feedback-replay-without-video/feedback-report.json
+          # フィードバックのファイルが無い時と、zip を展開できない時は 1 で終わる
+          set +e
+          echo "zip でない中身" > tmp/sample-feedback/broken.zip
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/broken.zip --output tmp/feedback-replay-broken
+          test $? -eq 1 || { echo "zip を展開できない時に 1 にならなかった"; exit 1; }
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --fake-model --feedback tmp/sample-feedback/no-such.zip --output tmp/feedback-replay-missing
+          test $? -eq 1 || { echo "フィードバックのファイルが無い時に 1 にならなかった"; exit 1; }
       - name: 報告を残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -289,4 +344,5 @@ jobs:
           path: |
             tmp/quality-check
             tmp/quality-check-corpus
+            tmp/feedback-replay
           if-no-files-found: ignore

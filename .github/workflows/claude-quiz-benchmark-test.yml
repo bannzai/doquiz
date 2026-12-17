@@ -1,0 +1,29 @@
+# scripts/claude-quiz-benchmark のモデルを呼ばないテスト (アプリの指示の文・見本・答えの形の検査とのずれの検出を含む) を、Pull Request で動かす。
+# スクリプトが読むアプリの Swift のファイルと、答えの形の検査の写しを比べるアプリのテストの表 (DoquizTests/QuizPromptTests.swift) を変えた Pull Request でも、ずれに気づけるようにするため。モデルを呼ぶ部分は claude-quiz-benchmark.yml (push) が動かす。
+name: Claude quiz benchmark test
+
+on:
+  pull_request:
+    paths:
+      - "Doquiz/Quiz/**"
+      - "Doquiz/DeveloperMenu/**"
+      - "DoquizTests/QuizPromptTests.swift"
+      - "scripts/claude-quiz-benchmark/**"
+      - ".github/workflows/claude-quiz-benchmark-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # npm ci とテストは 1 分ほどで終わるため、止まった時に runner を使い続けない程度の上限
+    timeout-minutes: 10
+    steps:
+      # Node は ubuntu の runner に入っているものを使う (SDK が求める Node 18 以上を満たす)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci
+        working-directory: scripts/claude-quiz-benchmark
+      - run: node --test scripts/claude-quiz-benchmark/benchmark.test.mjs

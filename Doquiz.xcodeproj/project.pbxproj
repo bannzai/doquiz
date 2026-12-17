@@ -43,6 +43,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				DeveloperMenu/ErrorReportingPageTextExtractor.swift,
+				DeveloperMenu/FeedbackReplay.swift,
 				DeveloperMenu/JudgementSamples.swift,
 				DeveloperMenu/PageQuotingQuizEngine.swift,
 				DeveloperMenu/QualityCheckCorpus.swift,
@@ -53,6 +54,7 @@
 				DeveloperMenu/SampleReadingAozoraBooks.swift,
 				DeveloperMenu/SampleReadingBook.swift,
 				DeveloperMenu/SampleReadingPipeline.swift,
+				Feedback/Feedback.swift,
 				ModelContainerFactory.swift,
 				Models/Answer.swift,
 				Models/Book.swift,

@@ -45,6 +45,9 @@
         var corpusQuizGenerationModel = QuizGenerationModel.onDevice
         /// 本文から問いを作る読書の数の上限 (`qualityCheckCorpusReadings` の並びの先頭から)。nil の時は全部。所要時間を測る試しの実行で使う。
         var corpusReadingLimit: Int?
+        /// 実機から送られたフィードバックのファイル (zip) か、それを展開したディレクトリ。指定した時は、見本の録画と判定の見本を動かさず、
+        /// フィードバックの動画から問いを作り直して `feedback-report.json`・`feedback-report.txt` を書く。既定は nil (指定しない)。
+        var feedbackURL: URL?
     }
 
     /// `arguments` (コマンドの引数。実行ファイルの名前を除く) を読んで返す。読めない引数がある時は、その説明を投げる。
@@ -64,9 +67,10 @@
     /// - `--skip-judgement-samples`: 答えの判定の見本を判定しない (`--skip-recordings` と同時には指定できない)
     /// - `--corpus <ディレクトリ>`: 録画と判定の見本の代わりに、本文の一覧と本文のディレクトリ (例: `QualityCheckCorpus`) から問いを作る。
     ///   外部の LLM を呼ばないため、モデル・採点・入力・録画・判定の見本の引数 (`--models`・`--grader-model`・`--inputs`・`--recordings`・`--skip-recordings`・
-    ///   `--skip-judgement-samples`・`--judgement-prompt-candidates`・`--judgement-repetitions`) とは同時に指定できない
+    ///   `--skip-judgement-samples`・`--judgement-prompt-candidates`・`--judgement-repetitions`) と、フィードバックの動画 (`--feedback`) とは同時に指定できない
     /// - `--corpus-reading-limit <数>`: 本文から問いを作る読書の数の上限 (1 以上。`--corpus` と一緒に指定する)
     /// - `--corpus-model <名前>`: 本文から問いを作るモデルを `QuizGenerationModel` の生の値で選ぶ (`qualityCheckCorpusQuizGenerationModels` のどれか。`--corpus` と一緒に指定する)
+    /// - `--feedback <zip かディレクトリ>`: 実機から送られたフィードバックの動画から問いを作り直す (見本の録画と判定の見本は動かさない)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
         var restArguments = arguments[...]
@@ -81,7 +85,7 @@
             case "--skip-judgement-samples":
                 options.runsJudgementSamples = false
             case "--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds", "--inputs", "--question-prompt-candidates",
-                "--judgement-prompt-candidates", "--judgement-repetitions", "--corpus", "--corpus-reading-limit", "--corpus-model":
+                "--judgement-prompt-candidates", "--judgement-repetitions", "--corpus", "--corpus-reading-limit", "--corpus-model", "--feedback":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -96,6 +100,10 @@
                             throw QualityCheckArgumentError(description: "知らないモデルです: \(name)")
                         }
                         return quizGenerationModel
+                    }
+                    guard !options.quizGenerationModels.isEmpty else {
+                        // 動かす組み合わせが 0 になり、報告を書かないまま成功で終わるため
+                        throw QualityCheckArgumentError(description: "モデルが 1 つもありません")
                     }
                 case "--grader-model":
                     guard let graderModel = QuizGenerationModel(rawValue: value) else {
@@ -139,6 +147,8 @@
                         )
                     }
                     options.corpusQuizGenerationModel = corpusQuizGenerationModel
+                case "--feedback":
+                    options.feedbackURL = URL(filePath: value)
                 default:
                     options.commitHash = value
                 }
@@ -157,7 +167,7 @@
             }
             return options
         }
-        guard options.runsRecordings || options.runsJudgementSamples else {
+        guard options.feedbackURL != nil || options.runsRecordings || options.runsJudgementSamples else {
             // 両方を飛ばすと何も動かさず報告も書かないまま成功で終わり、前の報告が残った出力先を今回の結果と読み違えるため
             throw QualityCheckArgumentError(description: "--skip-recordings と --skip-judgement-samples は同時に指定できません")
         }
@@ -171,7 +181,7 @@
     /// `--corpus` と同時に指定できない引数 (理由は `QualityCheckOptions.corpusDirectoryURL`)。
     nonisolated let qualityCheckArgumentsConflictingWithCorpus: Set<String> = [
         "--models", "--grader-model", "--inputs", "--recordings", "--skip-recordings", "--skip-judgement-samples", "--judgement-prompt-candidates",
-        "--judgement-repetitions",
+        "--judgement-repetitions", "--feedback",
     ]
 
     /// 引数 `argument` の値 `value` (生の値を「,」で区切った文) を、書いた順の値にして返す。知らない値があるか、値が 1 つも無い時は、その説明を投げる。

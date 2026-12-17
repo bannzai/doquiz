@@ -213,10 +213,10 @@ struct QualityCheckCorpusTests {
         #expect(try qualityCheckOptions(arguments: ["--corpus", "c"]).corpusReadingLimit == nil)
     }
 
-    /// `--corpus` は、外部の LLM を呼ぶ引数 (モデル・採点・入力・録画・判定の見本) と同時に指定できないことを確かめる。
+    /// `--corpus` は、外部の LLM を呼ぶ引数 (モデル・採点・入力・録画・判定の見本) と、フィードバックの動画 (`--feedback`。指定しても本文から作る方だけが動き、黙って無視されるため) と同時に指定できないことを確かめる。
     @Test(arguments: [
         ["--models", "onDevice"], ["--grader-model", "openAI"], ["--inputs", "pageText"], ["--recordings", "r"], ["--skip-recordings"],
-        ["--skip-judgement-samples"], ["--judgement-prompt-candidates", "original"], ["--judgement-repetitions", "2"],
+        ["--skip-judgement-samples"], ["--judgement-prompt-candidates", "original"], ["--judgement-repetitions", "2"], ["--feedback", "f"],
     ])
     func 本文の時は外部のLLMを呼ぶ引数を指定できない(arguments: [String]) {
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus", "c"] + arguments) }

@@ -46,6 +46,22 @@ struct QualityCheckOptionsTests {
         }
     }
 
+    /// `--feedback` はフィードバックのファイルの場所を読み、指定しない時は nil のまま。値の無い `--feedback` は読めない。
+    @Test func フィードバックのファイルの場所を読む() throws {
+        #expect(try qualityCheckOptions(arguments: []).feedbackURL == nil)
+        #expect(
+            try qualityCheckOptions(arguments: ["--fake-model", "--feedback", "tmp/feedback/doquiz-feedback.zip"]).feedbackURL
+                == URL(filePath: "tmp/feedback/doquiz-feedback.zip")
+        )
+        // 録画と判定の見本を両方飛ばす指定は読めないが、`--feedback` があれば動かすものがあるため読める。
+        #expect(
+            try qualityCheckOptions(arguments: ["--feedback", "tmp/feedback/doquiz-feedback.zip", "--skip-recordings", "--skip-judgement-samples"]).feedbackURL != nil
+        )
+        #expect(throws: QualityCheckArgumentError.self) {
+            try qualityCheckOptions(arguments: ["--feedback"])
+        }
+    }
+
     /// 知らない候補の名前と、1 より小さい判定の回数は読めない。
     @Test(arguments: [
         ["--question-prompt-candidates", "Original"],
@@ -86,10 +102,11 @@ struct QualityCheckOptionsTests {
         #expect(options.questionKinds == [.written, .summaryTrueFalse])
     }
 
-    /// 知らないモデルの名前は、似た名前 (大文字小文字の違い) でも読めない error にすることを確かめる。
+    /// 知らないモデルの名前は、似た名前 (大文字小文字の違い) でも読めない error にし、モデルが 1 つも無い値も error にすることを確かめる。
     @Test func 知らないモデルの名前は読めない() {
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", "OnDevice"]) }
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", "onDevice,claude"]) }
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--models", ""]) }
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--grader-model", "claude"]) }
     }
 

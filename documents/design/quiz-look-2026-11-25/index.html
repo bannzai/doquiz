@@ -225,6 +225,7 @@ ${'<span class="confetti"></span>'.repeat(7)}
 </div>`;
 }
 
+// 案ごとに並べる 3 枚の画面。キーは phone() に渡す画面の状態、値はその画面の上に出す見出し。
 const captions = { ask: '答える前', right: '答えた後 (合っている)', wrong: '答えた後 (合っていない)' };
 for (const frames of document.querySelectorAll('.frames')) {
   frames.innerHTML = Object.keys(captions).map(state => `<figure><figcaption>${captions[state]}</figcaption>${phone(state)}</figure>`).join('');

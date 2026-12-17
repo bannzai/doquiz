@@ -227,6 +227,25 @@ python3 scripts/quality-check-question-review.py summarize tmp/corpus-attempts.j
 python3 scripts/collect-quality-check-corpus.py tmp/corpus-cache QualityCheckCorpus
 ```
 
+## 実機から送られたフィードバックから問いを作り直す
+
+owner が実機の doquiz (開発用か TestFlight のビルド) で、開発者メニューの「フィードバック」をオンにして読み、おかしな問いのクイズの画面か履歴の読書の画面で「フィードバック」を押すと、`doquiz-feedback-<日時>.zip` ができて共有シートが開く。zip の中は 1 つのディレクトリで、`feedback.json` (メモ・アプリの版とビルド番号・OS の版・ボタンを押した時のビルドが使う問いと判定の指示の文の候補・ボタンを押した時の本の出題の設定・取り込みで抽出した本文・同じ本の前の読書の本文 (問いを作る入力に入るため)・全部の問いと答えと判定・押した問いの番号。形は `Doquiz/Feedback/Feedback.swift` の `Feedback`) と、読書中に取り込んだ画面の動画 `reading.mp4` (残っている時だけ) が入る。
+
+- 受け取った zip は、作業する Mac のリポジトリの `tmp/feedback/` に置く (`tmp/` は git 管理外)。本のページが写るため、リポジトリ・issue・Pull Request に置かず、テストの材料にもしない
+- 品質チェックのアプリに `--feedback` で zip (か、展開したディレクトリ) を渡すと、動画から本文を抽出し直し、選んだ問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに問いを作り直して、フィードバックに入っていた本文・問いと並べた報告を `--output` のディレクトリの `feedback-report.json` と `feedback-report.txt` に書く。見本の録画と判定の見本は動かさない。zip は一時ディレクトリに展開し、終わる時に消す
+- 本文はページごとに、作り直した本文とフィードバックの本文を並べ、同じか違うかを出す (取り込みの間隔や画面の切り替わりで、ページの区切りがずれることがある)
+- 動画が無いフィードバック (動画を消した後の読書から送った時) は、問いを作り直さず、どの組み合わせも理由を書いて飛ばす
+- 出題の設定 (問いの種類・問いの作り方の指示) は、問いを作った後に変えてから履歴で送ると、問いを作った時の設定と違う。報告の問いの種類と見比べて確かめる
+
+```sh
+mkdir -p tmp/feedback
+mv ~/Downloads/doquiz-feedback-*.zip tmp/feedback/
+# 端末内のモデルで、フィードバックを送った時と同じ指示の文の候補で作り直す (候補の名前は feedback.json の questionPromptCandidate)
+DoquizQualityCheck --models onDevice --inputs pageText --question-prompt-candidates original --feedback tmp/feedback/doquiz-feedback-20261213-073500.zip --output tmp/feedback-replay
+```
+
+bannzai-mbp-3 で動かす時は、push 済みのブランチを上の「bannzai-mbp-3 で本物のモデルで動かす」のとおりに渡し、zip は push せずに、向こうの worktree (`remote-mac sync bannzai/doquiz <ブランチか commit>` が出す) に `ssh bannzai-mbp-3 mkdir -p <worktree>/tmp/feedback` で置き場を作って `scp tmp/feedback/<zip> bannzai-mbp-3:<worktree>/tmp/feedback/` で置いてから、`remote-mac run` の最後の行を上のコマンド (`DoquizQualityCheck` は、ビルドした `tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck` にする) に置き換えて動かす。
+
 ## 偽のモデルで動かす (CI と同じ)
 
 ```sh
