@@ -15,6 +15,8 @@ struct ContentView: View {
     @State private var appDistribution = appDistributionBeforeLoading
     /// 開発者メニューで、フィードバックの機能を ON にしているか。既定を false にした理由は `FeedbackButton.isFeedbackEnabled`。
     @AppStorage(feedbackEnabledKey) private var isFeedbackEnabled = false
+    /// 画面の取り込みの同意の説明に同意済みか。配るビルドで、端末内のモデルが使えるかを確かめるモデルを決めるために読む (`quizGenerationSelection`)。
+    @AppStorage(hasAgreedToScreenCaptureKey) private var hasAgreedToScreenCapture = false
     /// フィードバックの動画を置くディレクトリ。
     @Environment(\.feedbackRecordingsDirectoryURL) private var feedbackRecordingsDirectoryURL
     /// 動画を消す時に、残す読書の記録を読む、アプリの保存先の context。
@@ -83,22 +85,33 @@ struct ContentView: View {
 
     /// 端末内のモデルが使えるかを確かめる `QuizEngine` を作る。開発者メニューで偽物に切り替えている時は、選んだ値を返す偽物を返す。
     /// 開発者メニューで端末内のモデルのほかを選んでいる時は、そのモデルの `QuizEngine` を返す (端末内のモデルを使わないため、使えると返す)。
+    /// 配るビルドは、PCC を使う時も端末内のモデルが使えるかを返す (PCC が上限・通信で失敗した時に端末内のモデルで作り直すため)。
     private func makeQuizEngineForAvailability() -> any QuizEngine {
         #if DEBUG
             if let availability = developerMenuFakeQuizAvailability(developerMenuQuizAvailability: developerMenuQuizAvailability) {
                 // 使えるかを確かめるだけで、問いを作る処理と判定は呼ばないため、問いは空、判定は false にしている。
                 return FixedQuizEngine(availability: availability, questions: [], modelJudgement: false)
             }
-            return FoundationModelsQuizEngine(
-                quizGenerationModel: quizGenerationSelection(
-                    storedInput: nil,
-                    storedModel: storedQuizGenerationModel,
-                    hasDeveloperMenu: hasDeveloperMenu
-                ).model
+            let availabilityQuizGenerationSelection = quizGenerationSelection(
+                storedInput: nil,
+                storedModel: storedQuizGenerationModel,
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel(),
+                hasAgreedToScreenCapture: hasAgreedToScreenCapture
             )
         #else
-            return FoundationModelsQuizEngine()
+            let availabilityQuizGenerationSelection = quizGenerationSelection(
+                storedInput: nil,
+                storedModel: nil,
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel(),
+                hasAgreedToScreenCapture: hasAgreedToScreenCapture
+            )
         #endif
+        return FoundationModelsQuizEngine(
+            quizGenerationModel: availabilityQuizGenerationSelection.model,
+            fallbackQuizGenerationModel: availabilityQuizGenerationSelection.fallbackModel
+        )
     }
 
     /// 端末内のモデルが使えるかを確かめ、使えない時の案内の文を入れ直す。何度呼んでも、今の状態の案内になる。
