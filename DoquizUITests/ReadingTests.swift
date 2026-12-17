@@ -151,7 +151,7 @@ final class ReadingTests: XCTestCase {
             "読書アプリを表示している間の画面全体を取り込みます。",
             "読書中に出た通知や、途中で開いた別のアプリの画面も取り込みに入ります。",
             "取り込んだ画像は保存しません。画像から抽出した本文だけを、この iPhone に保存します。",
-            "クイズを作る時に、本文を Apple のサーバー (Private Cloud Compute) へ送ることがあります。Apple の外のサーバーには送りません。iPhone のバックアップを使っている場合は、保存した本文がバックアップに入ることがあります。",
+            "クイズを作る時と、穴埋めと記述の答えを判定する時に、本文と答えを Apple のサーバー (Private Cloud Compute) へ送ることがあります。Apple の外のサーバーには送りません。iPhone のバックアップを使っている場合は、保存した本文がバックアップに入ることがあります。",
         ] {
             // XCUIElementQuery の添字は 128 文字を超える文字列で探せない (CI で NSInternalInconsistencyException になった) ため、label を指定して探す
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", consentExplanation)).firstMatch.exists, consentExplanation)
