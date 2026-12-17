@@ -98,6 +98,45 @@ struct QualityCheckJudgementTests {
         #expect(!reportLines.contains { $0.hasPrefix("- kumo-written-short/paraphrase/1") })
     }
 
+    /// 場合 × 問いの種類 × 問いの文の長さの表の行は、同じ区分の見本の期待どおりの回数と判定の回数を合算し、見本が無い区分は 0 / 0 になる。
+    /// 期待どおりでない回があって失敗が無い見本は、一覧の行に括弧を付けない。
+    @Test func 報告の表は区分ごとに合算し失敗の無い外れた見本に括弧を付けない() {
+        let reportLines = qualityCheckJudgementReportLines(judgementRuns: [
+            QualityCheckJudgementRun(
+                judgementModel: "onDevice",
+                judgementPromptCandidate: .pointsBeforeVerdict,
+                status: .ok,
+                reason: nil,
+                sampleResults: [
+                    QualityCheckJudgementSampleResult(
+                        sampleID: "kumo-written-short/paraphrase/1",
+                        questionKind: .written,
+                        questionLength: .short,
+                        answerCase: .paraphrase,
+                        judgedCount: 3,
+                        correctJudgementCount: 3,
+                        judgementErrors: []
+                    ),
+                    QualityCheckJudgementSampleResult(
+                        sampleID: "kumo-written-short/paraphrase/2",
+                        questionKind: .written,
+                        questionLength: .short,
+                        answerCase: .paraphrase,
+                        judgedCount: 2,
+                        correctJudgementCount: 1,
+                        judgementErrors: []
+                    ),
+                ],
+                judgingSeconds: 5
+            )
+        ])
+        #expect(reportLines.contains("| paraphrase | written | short | 4 / 5 |"))
+        #expect(reportLines.contains("| paraphrase | written | long | 0 / 0 |"))
+        #expect(reportLines.contains("| opposite | fillInTheBlank | short | 0 / 0 |"))
+        #expect(reportLines.contains("- kumo-written-short/paraphrase/2: 期待どおり 1 / 2、失敗 0"))
+        #expect(!reportLines.contains { $0.hasPrefix("- kumo-written-short/paraphrase/1") })
+    }
+
     /// 飛ばした組み合わせの行に、飛ばした理由が表の 1 欄に収まる形 (「|」を「/」に、改行を空白に) で出る
     /// (PR https://github.com/bannzai/doquiz/pull/184 のレビューで、report.txt に理由が出ないと指摘された)。
     @Test func 飛ばした組み合わせの行に理由が出る() {
