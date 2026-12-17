@@ -43,11 +43,65 @@ import Testing
     /// 作り直すモデルは、配るビルドで PCC を使う時だけ端末内のモデルにする。配るビルドで端末内のモデルを使う時と、
     /// 開発者メニューのあるビルドでは、どのモデルを選んでも作り直さない (開発者メニューで選んだ PCC の失敗は、失敗として出すため)。
     @Test func 作り直すのは配るビルドでPCCを使う時だけ() {
-        #expect(quizGenerationFallbackModel(hasDeveloperMenu: false, quizGenerationModel: .privateCloudCompute) == .onDevice)
-        #expect(quizGenerationFallbackModel(hasDeveloperMenu: false, quizGenerationModel: .onDevice) == nil)
+        #expect(
+            quizGenerationSelection(
+                storedInput: nil,
+                storedModel: nil,
+                hasDeveloperMenu: false,
+                releasedQuizGenerationModel: .privateCloudCompute,
+                hasAgreedToScreenCapture: true
+            ).fallbackModel == .onDevice
+        )
+        #expect(
+            quizGenerationSelection(
+                storedInput: nil,
+                storedModel: nil,
+                hasDeveloperMenu: false,
+                releasedQuizGenerationModel: .onDevice,
+                hasAgreedToScreenCapture: true
+            ).fallbackModel == nil
+        )
         for quizGenerationModel in QuizGenerationModel.allCases {
-            #expect(quizGenerationFallbackModel(hasDeveloperMenu: true, quizGenerationModel: quizGenerationModel) == nil)
+            #expect(
+                quizGenerationSelection(
+                    storedInput: nil,
+                    storedModel: quizGenerationModel,
+                    hasDeveloperMenu: true,
+                    releasedQuizGenerationModel: .privateCloudCompute,
+                    hasAgreedToScreenCapture: true
+                ).fallbackModel == nil
+            )
         }
+    }
+
+    /// 配るビルドは、本文を Apple のサーバーへ送ることがあると書いた今の同意の説明に同意していない時は、PCC を使える時も端末内のモデルで作り、作り直さない
+    /// (前の版の「本文をサーバーに送りません」に同意した端末の、履歴の答え直しから本文と回答を送らないため)。同意した後は PCC を使う。
+    @Test func 配るビルドは今の同意の説明に同意するまでPCCを使わない() {
+        let notAgreedSelection = quizGenerationSelection(
+            storedInput: nil,
+            storedModel: nil,
+            hasDeveloperMenu: false,
+            releasedQuizGenerationModel: .privateCloudCompute,
+            hasAgreedToScreenCapture: false
+        )
+
+        #expect(notAgreedSelection.model == .onDevice)
+        #expect(notAgreedSelection.fallbackModel == nil)
+        #expect(
+            quizGenerationSelection(
+                storedInput: nil,
+                storedModel: nil,
+                hasDeveloperMenu: false,
+                releasedQuizGenerationModel: .privateCloudCompute,
+                hasAgreedToScreenCapture: true
+            ).model == .privateCloudCompute
+        )
+    }
+
+    /// 同意を保存するキーは、前の版の「本文をサーバーに送りません」の説明への同意を保存したキー (`hasAgreedToScreenCapture`) と違う
+    /// (前の版で同意した端末にも、本文を Apple のサーバーへ送ることがあると書いた今の説明を一度出すため)。
+    @Test func 同意を保存するキーは前の版の説明への同意のキーと違う() {
+        #expect(hasAgreedToScreenCaptureKey != "hasAgreedToScreenCapture")
     }
 
     /// 「読書を始める」を押せるかは、問いを作るモデルか作り直すモデルが端末内のモデルの時は端末内のモデルが使えるかで決め、ほかの時は使えると返す
@@ -301,6 +355,7 @@ import Testing
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
                 _ = try await FoundationModelsQuizEngine(
                     quizGenerationModel: .privateCloudCompute,
+                    fallbackQuizGenerationModel: nil,
                     onDeviceContextSize: { 2000 },
                     languageModelForQuizGenerationModel: { quizGenerationModel, _ in
                         quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel
@@ -339,6 +394,7 @@ import Testing
             await #expect {
                 try await FoundationModelsQuizEngine(
                     quizGenerationModel: .privateCloudCompute,
+                    fallbackQuizGenerationModel: nil,
                     languageModelForQuizGenerationModel: languageModelForQuizGenerationModel
                 ).judgeWithModel(question: writtenQuestion, answerText: "覚えていやすい")
             } throws: { error in

@@ -98,24 +98,33 @@ var hasDeveloperMenu: Bool {
     #endif
 }
 
-/// 問いを作る時に使う入力とモデルを返す。
+/// 問いを作る時に使う入力とモデルと、PCC が上限・通信で失敗した時 (`isPrivateCloudComputeServiceFailure`) に作り直すモデル (作り直さない時は nil) を返す。
 ///
 /// `storedInput` と `storedModel` は開発者メニューで選んで保存した値 (選んでいない時は nil)。
 /// `releasedQuizGenerationModel` は配るビルドで使うモデル (`releasedQuizGenerationModel(hasEntitlement:isPrivateCloudComputeLanguageModelAvailable:isOnDeviceModelAvailable:)`)。
-/// `hasDeveloperMenu` が false の時 (配るビルド) は、保存した値を見ずに、本文の文字列と `releasedQuizGenerationModel` を返す
+/// `hasAgreedToScreenCapture` は、本文を Apple のサーバーへ送ることがあると書いた今の同意の説明 (`ScreenCaptureConsentView`) に同意済みか。
+///
+/// `hasDeveloperMenu` が false の時 (配るビルド) は、保存した値を見ずに本文の文字列を返す
 /// (開発者メニューのあるビルドで外部のモデルを選んだ端末に、配るビルドを上書きで入れた時に、本文を Apple の外に出さないため。
-/// `documents/adr/0003-allow-private-cloud-compute.md`)。
+/// `documents/adr/0003-allow-private-cloud-compute.md`)。モデルは、同意済みの時は `releasedQuizGenerationModel`、同意していない時は端末内のモデルにする
+/// (前の版の「本文をサーバーに送りません」の説明に同意した端末で、新しい説明に同意する前の履歴の答え直しから本文と回答を送らないため。
+/// `documents/DIRECTION.md` の 2026-12-17 の行)。作り直すのは PCC を使う時だけで、作り直すモデルは端末内のモデル。
+///
 /// 開発者メニューのあるビルドで選んでいない値は、本文の文字列と端末内のモデルにする (選べるようにする前の作り方を変えないため)。
+/// 開発者メニューのあるビルドは作り直さない (開発者メニューで選んだ PCC の失敗は、どの組み合わせで作った問いかが表示と食い違わないよう、
+/// 失敗としてクイズの画面に出すため。`documents/DIRECTION.md` の 2026-11-30 の行)。
 func quizGenerationSelection(
     storedInput: QuizGenerationInput?,
     storedModel: QuizGenerationModel?,
     hasDeveloperMenu: Bool,
-    releasedQuizGenerationModel: QuizGenerationModel
-) -> (input: QuizGenerationInput, model: QuizGenerationModel) {
+    releasedQuizGenerationModel: QuizGenerationModel,
+    hasAgreedToScreenCapture: Bool
+) -> (input: QuizGenerationInput, model: QuizGenerationModel, fallbackModel: QuizGenerationModel?) {
     guard hasDeveloperMenu else {
-        return (input: .pageText, model: releasedQuizGenerationModel)
+        let model = hasAgreedToScreenCapture ? releasedQuizGenerationModel : .onDevice
+        return (input: .pageText, model: model, fallbackModel: model == .privateCloudCompute ? .onDevice : nil)
     }
-    return (input: storedInput ?? .pageText, model: storedModel ?? .onDevice)
+    return (input: storedInput ?? .pageText, model: storedModel ?? .onDevice, fallbackModel: nil)
 }
 
 /// 配るビルドで問いを作り、穴埋めと記述の答えを判定するモデルを返す。PCC を使える時は PCC、使えない時は端末内のモデル
@@ -134,15 +143,6 @@ nonisolated func releasedQuizGenerationModel(
     isOnDeviceModelAvailable
         && isPrivateCloudComputeAvailable(hasEntitlement: hasEntitlement, isLanguageModelAvailable: isPrivateCloudComputeLanguageModelAvailable)
         ? .privateCloudCompute : .onDevice
-}
-
-/// `quizGenerationModel` で問いを作り判定する時に、PCC が上限・通信で失敗した時 (`isPrivateCloudComputeServiceFailure`) に作り直すモデルを返す。
-/// 作り直さない時は nil。
-///
-/// 配るビルド (`hasDeveloperMenu` が false) で PCC を使う時だけ端末内のモデルを返す。開発者メニューで PCC を選んだ時は作り直さず、
-/// 失敗としてクイズの画面に出す (どの組み合わせで作った問いかが表示と食い違わないため。`documents/DIRECTION.md` の 2026-11-30 の行)。
-nonisolated func quizGenerationFallbackModel(hasDeveloperMenu: Bool, quizGenerationModel: QuizGenerationModel) -> QuizGenerationModel? {
-    !hasDeveloperMenu && quizGenerationModel == .privateCloudCompute ? .onDevice : nil
 }
 
 /// 入力 `quizGenerationInput` とモデル `quizGenerationModel` の組み合わせで問いを作れない理由を返す。作れる時は nil。

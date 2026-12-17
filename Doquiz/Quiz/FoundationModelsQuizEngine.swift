@@ -97,7 +97,7 @@ nonisolated func quizEngineAvailability(
 /// Foundation Models のモデルで問いを作り、回答を判定する、実物の `QuizEngine`。
 ///
 /// 配るビルドは、本文の文字列を、PCC を使える時は PCC に、使えない時は端末内のモデルに渡して作り、本文を Apple の外に出さない
-/// (`quizGenerationSelection` と `quizGenerationFallbackModel`。`documents/adr/0003-allow-private-cloud-compute.md`)。
+/// (`quizGenerationSelection`。`documents/adr/0003-allow-private-cloud-compute.md`)。
 /// 開発用のビルドでは、開発者メニューで選んだ入力とモデル (`quizGenerationSelection`) で作る。
 /// PCC では Apple の、OpenAI では OpenAI の、Gemini では Google の、Claude では Anthropic のサーバーへ、本文か画像が送られる。
 /// GitHub Actions の iOS Simulator で実物のモデルが動くかは確かめておらず、自動テストでは動かさない (`documents/adr/0001-verify-on-external-machines.md`)。
@@ -106,9 +106,12 @@ struct FoundationModelsQuizEngine: QuizEngine {
     var quizGenerationInput = QuizGenerationInput.pageText
     /// 問いを作り、穴埋めと記述の答えを判定するモデル。既定は端末内のモデル (開発者メニューで選んでいない時の作り方と同じにするため)。
     var quizGenerationModel = QuizGenerationModel.onDevice
-    /// `quizGenerationModel` が上限・通信で失敗した時 (`isPrivateCloudComputeServiceFailure`) に、問い 1 問・判定 1 回を作り直すモデル (`quizGenerationFallbackModel`)。
-    /// 既定は nil (作り直さない。開発者メニューで選んだモデルの失敗は、失敗としてクイズの画面に出すため)。
-    var fallbackQuizGenerationModel: QuizGenerationModel?
+    /// `quizGenerationModel` が上限・通信で失敗した時 (`isPrivateCloudComputeServiceFailure`) に、問い 1 問・判定 1 回を作り直すモデル
+    /// (`quizGenerationSelection` の `fallbackModel`。作り直さない時は nil)。
+    /// 問いを作り直すのは本文の文字列の入力の時だけ (作り直すモデルを持つのは本文の文字列だけを使う配るビルドのため、ページの画像の入力では使わない)。
+    /// 既定値を置かない (配るビルドの画面が渡し忘れると、PCC が上限・通信で失敗した時に作り直さないビルドになり、テストが DEBUG で動くため気づけないので、
+    /// Release のビルドのコンパイルで落とす)。
+    let fallbackQuizGenerationModel: QuizGenerationModel?
     /// 今回の読書のページの画像。読んだ順で、`makeQuestions` の `currentReadingPageTexts` と同じ数・同じ順にする。
     /// 画像の入力の時だけ使う。メモリの中にだけ置き、保存データに書かない。既定は空 (画像の入力を選ばない配るビルドは画像を持たないため)。
     var currentReadingPageImages: [CGImage] = []
@@ -201,7 +204,6 @@ struct FoundationModelsQuizEngine: QuizEngine {
                             instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
                         )
                     },
-                    makeFallbackLanguageModelSession: makeFallbackLanguageModelSession,
                     acceptsImages: languageModel.capabilities.contains(.vision),
                     currentReadingPageTexts: currentReadingPageTexts,
                     currentReadingPageImages: currentReadingPageImages,
@@ -366,13 +368,10 @@ func makePageTextQuestions(
     ///   `QuizPageImageCountMismatchError` を投げる
     /// - 作った問いの検査 (`questionRejectionReason`) は、モデルに渡した画像のページの本文 (OCR で読み取った文字列) で行う。前の読書は渡さない (前の読書の画像は持っていないため)
     /// - 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ。`recordQuestionAttempt` は同じ関数に渡す
-    /// - `makeFallbackLanguageModelSession` は `makePageTextQuestions` の同じ引数と同じ
     ///
     /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
     func makePageImageQuestions(
         makeLanguageModelSession: () -> LanguageModelSession,
-        // 既定で作り直さない理由は `makePageTextQuestions` の同じ引数と同じ
-        makeFallbackLanguageModelSession: (() -> LanguageModelSession)? = nil,
         acceptsImages: Bool,
         currentReadingPageTexts: [String],
         currentReadingPageImages: [CGImage],
@@ -402,23 +401,18 @@ func makePageTextQuestions(
             },
             selectedQuestionKinds: questionKinds,
             makeQuestion: { questionPlanIndex, questionPlan in
-                try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                    makeLanguageModelSession: makeLanguageModelSession,
-                    makeFallbackLanguageModelSession: makeFallbackLanguageModelSession
-                ) { languageModelSession in
-                    try await makeQuestion(
-                        languageModelSession: languageModelSession,
-                        questionKind: questionPlan.questionKind,
-                        prompt: Prompt {
-                            makePageImageQuestionPrompt(
-                                questionKind: questionPlan.questionKind,
-                                questionGuidance: questionGuidance,
-                                questionPromptCandidate: questionPromptCandidate
-                            )
-                            Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
-                        }
-                    )
-                }
+                try await makeQuestion(
+                    languageModelSession: makeLanguageModelSession(),
+                    questionKind: questionPlan.questionKind,
+                    prompt: Prompt {
+                        makePageImageQuestionPrompt(
+                            questionKind: questionPlan.questionKind,
+                            questionGuidance: questionGuidance,
+                            questionPromptCandidate: questionPromptCandidate
+                        )
+                        Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
+                    }
+                )
             },
             recordQuestionAttempt: recordQuestionAttempt
         )

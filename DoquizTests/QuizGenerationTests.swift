@@ -12,26 +12,26 @@ import Testing
     /// 配るビルド (開発者メニューが無いビルド) では、開発者メニューのあるビルドで画像の入力と OpenAI を保存した端末でも、
     /// 本文の文字列と、配るビルドのモデル (PCC を使える時は PCC、使えない時は端末内のモデル) で作る。
     @Test func 配るビルドは保存した値を見ずに本文の文字列と配るビルドのモデルで作る() {
-        for releasedModel in [QuizGenerationModel.privateCloudCompute, .onDevice] {
+        for releasedQuizGenerationModel in [QuizGenerationModel.privateCloudCompute, .onDevice] {
             let selection = quizGenerationSelection(
                 storedInput: .pageImage,
                 storedModel: .openAI,
                 hasDeveloperMenu: false,
-                releasedQuizGenerationModel: releasedModel
+                releasedQuizGenerationModel: releasedQuizGenerationModel,
+                hasAgreedToScreenCapture: true
             )
 
             #expect(selection.input == .pageText)
-            #expect(selection.model == releasedModel)
+            #expect(selection.model == releasedQuizGenerationModel)
         }
     }
 
-    /// 引数を渡さずに作った `FoundationModelsQuizEngine()` の既定は、本文の文字列と端末内のモデルで、作り直すモデルとページの画像を持たない。
-    @Test func 引数を渡さずに作った実物のクイズは本文の文字列と端末内のモデルを使う() {
-        let quizEngine = FoundationModelsQuizEngine()
+    /// 作り直すモデル (既定値を持たない) だけを渡して作った `FoundationModelsQuizEngine` の既定は、本文の文字列と端末内のモデルで、ページの画像を持たない。
+    @Test func 作り直すモデルだけを渡して作った実物のクイズは本文の文字列と端末内のモデルを使う() {
+        let quizEngine = FoundationModelsQuizEngine(fallbackQuizGenerationModel: nil)
 
         #expect(quizEngine.quizGenerationInput == .pageText)
         #expect(quizEngine.quizGenerationModel == .onDevice)
-        #expect(quizEngine.fallbackQuizGenerationModel == nil)
         #expect(quizEngine.currentReadingPageImages.isEmpty)
     }
 
@@ -41,19 +41,22 @@ import Testing
             storedInput: .pageImage,
             storedModel: .privateCloudCompute,
             hasDeveloperMenu: true,
-            releasedQuizGenerationModel: .onDevice
+            releasedQuizGenerationModel: .onDevice,
+            hasAgreedToScreenCapture: true
         )
         let partlyStoredSelection = quizGenerationSelection(
             storedInput: nil,
             storedModel: .gemini,
             hasDeveloperMenu: true,
-            releasedQuizGenerationModel: .privateCloudCompute
+            releasedQuizGenerationModel: .privateCloudCompute,
+            hasAgreedToScreenCapture: true
         )
         let notStoredSelection = quizGenerationSelection(
             storedInput: nil,
             storedModel: nil,
             hasDeveloperMenu: true,
-            releasedQuizGenerationModel: .privateCloudCompute
+            releasedQuizGenerationModel: .privateCloudCompute,
+            hasAgreedToScreenCapture: true
         )
         #expect(notStoredSelection.input == .pageText)
         #expect(notStoredSelection.model == .onDevice)
@@ -66,9 +69,10 @@ import Testing
 
     /// テストは開発用のビルド (DEBUG) で動くため、実物のクイズは問いを作った組み合わせの文を返す。
     @Test func 開発用のビルドの実物のクイズは組み合わせの文を返す() {
-        #expect(FoundationModelsQuizEngine().quizGenerationLabelText == "本文の文字列 × 端末内のモデル")
+        #expect(FoundationModelsQuizEngine(fallbackQuizGenerationModel: nil).quizGenerationLabelText == "本文の文字列 × 端末内のモデル")
         #expect(
-            FoundationModelsQuizEngine(quizGenerationInput: .pageImage, quizGenerationModel: .privateCloudCompute).quizGenerationLabelText
+            FoundationModelsQuizEngine(quizGenerationInput: .pageImage, quizGenerationModel: .privateCloudCompute, fallbackQuizGenerationModel: nil)
+                .quizGenerationLabelText
                 == "ページの画像 × PCC"
         )
     }
@@ -520,7 +524,7 @@ import Testing
         @Test func 実物のクイズは選んだ入力の処理に進む() async throws {
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
-                _ = try await FoundationModelsQuizEngine(quizGenerationInput: .pageImage, quizGenerationModel: .openAI, apiKey: "key")
+                _ = try await FoundationModelsQuizEngine(quizGenerationInput: .pageImage, quizGenerationModel: .openAI, fallbackQuizGenerationModel: nil, apiKey: "key")
                     .makeQuestions(currentReadingPageTexts: ["本文"], previousReadingPageTexts: [], questionKinds: [.written], questionGuidance: nil)
             } throws: { error in
                 (error as? QuizGenerationUnavailableError)?.reason == "このモデルは画像を受け付けない"
@@ -528,7 +532,7 @@ import Testing
             // OpenAI の本文の文字列の処理に進むと、API キーが無いか、CI の Simulator では本文を分ける文字数が決まらずに投げる。どちらも画像の理由ではない
             await #expect {
                 // 理由は上と同じ
-                _ = try await FoundationModelsQuizEngine(quizGenerationInput: .pageText, quizGenerationModel: .openAI, apiKey: nil)
+                _ = try await FoundationModelsQuizEngine(quizGenerationInput: .pageText, quizGenerationModel: .openAI, fallbackQuizGenerationModel: nil, apiKey: nil)
                     .makeQuestions(currentReadingPageTexts: ["本文"], previousReadingPageTexts: [], questionKinds: [.written], questionGuidance: nil)
             } throws: { error in
                 (error as? QuizGenerationUnavailableError)?.reason != "このモデルは画像を受け付けない"
@@ -538,7 +542,7 @@ import Testing
         /// 実物のクイズの答えの判定は、選んだモデルで行う。OpenAI を選び API キーが無い時は、要求を送らずに失敗する。
         @Test func 実物のクイズは選んだモデルで答えを判定する() async throws {
             await #expect {
-                try await FoundationModelsQuizEngine(quizGenerationModel: .openAI, apiKey: nil).judgeWithModel(
+                try await FoundationModelsQuizEngine(quizGenerationModel: .openAI, fallbackQuizGenerationModel: nil, apiKey: nil).judgeWithModel(
                     question: Question(
                         id: UUID(),
                         createdDateTime: Date(),
@@ -560,7 +564,7 @@ import Testing
         /// 端末内のモデルのほかを選んだ実物のクイズは、端末内のモデルが使えるかに関わらず、使えると返す (「読書を始める」を止めないため)。
         @Test func 端末内のモデルのほかを選んだクイズは使えると返す() {
             for quizGenerationModel in QuizGenerationModel.allCases where quizGenerationModel != .onDevice {
-                guard case .available = FoundationModelsQuizEngine(quizGenerationModel: quizGenerationModel).availability else {
+                guard case .available = FoundationModelsQuizEngine(quizGenerationModel: quizGenerationModel, fallbackQuizGenerationModel: nil).availability else {
                     Issue.record("\(quizGenerationModel) が使えると返さなかった")
                     continue
                 }

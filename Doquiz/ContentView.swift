@@ -15,6 +15,8 @@ struct ContentView: View {
     @State private var appDistribution = appDistributionBeforeLoading
     /// 開発者メニューで、フィードバックの機能を ON にしているか。既定を false にした理由は `FeedbackButton.isFeedbackEnabled`。
     @AppStorage(feedbackEnabledKey) private var isFeedbackEnabled = false
+    /// 画面の取り込みの同意の説明に同意済みか。配るビルドで、端末内のモデルが使えるかを確かめるモデルを決めるために読む (`quizGenerationSelection`)。
+    @AppStorage(hasAgreedToScreenCaptureKey) private var hasAgreedToScreenCapture = false
     /// フィードバックの動画を置くディレクトリ。
     @Environment(\.feedbackRecordingsDirectoryURL) private var feedbackRecordingsDirectoryURL
     /// 動画を消す時に、残す読書の記録を読む、アプリの保存先の context。
@@ -90,23 +92,25 @@ struct ContentView: View {
                 // 使えるかを確かめるだけで、問いを作る処理と判定は呼ばないため、問いは空、判定は false にしている。
                 return FixedQuizEngine(availability: availability, questions: [], modelJudgement: false)
             }
-            let quizGenerationModel = quizGenerationSelection(
+            let availabilityQuizGenerationSelection = quizGenerationSelection(
                 storedInput: nil,
                 storedModel: storedQuizGenerationModel,
                 hasDeveloperMenu: hasDeveloperMenu,
-                releasedQuizGenerationModel: currentReleasedQuizGenerationModel()
-            ).model
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel(),
+                hasAgreedToScreenCapture: hasAgreedToScreenCapture
+            )
         #else
-            let quizGenerationModel = quizGenerationSelection(
+            let availabilityQuizGenerationSelection = quizGenerationSelection(
                 storedInput: nil,
                 storedModel: nil,
                 hasDeveloperMenu: hasDeveloperMenu,
-                releasedQuizGenerationModel: currentReleasedQuizGenerationModel()
-            ).model
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel(),
+                hasAgreedToScreenCapture: hasAgreedToScreenCapture
+            )
         #endif
         return FoundationModelsQuizEngine(
-            quizGenerationModel: quizGenerationModel,
-            fallbackQuizGenerationModel: quizGenerationFallbackModel(hasDeveloperMenu: hasDeveloperMenu, quizGenerationModel: quizGenerationModel)
+            quizGenerationModel: availabilityQuizGenerationSelection.model,
+            fallbackQuizGenerationModel: availabilityQuizGenerationSelection.fallbackModel
         )
     }
 
