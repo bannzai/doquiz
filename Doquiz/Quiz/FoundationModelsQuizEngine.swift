@@ -469,7 +469,7 @@ func respondFallingBackOnPrivateCloudComputeServiceFailure<Response>(
 /// `error` が、PCC の利用の上限 (1 日の上限か、呼ぶ頻度の上限) か、PCC への通信・PCC のサービスの失敗かを返す。
 ///
 /// 上限の見分け方は、品質チェックで PCC の上限に当たった時の error (bannzai-mbp-3 で `PrivateCloudComputeLanguageModel.Error.quotaLimitReached`。
-/// https://github.com/bannzai/doquiz/pull/194 の commit 4618a3b) と同じ。通信・サービスの失敗 (`networkFailure`・`serviceUnavailable`) は、
+/// https://github.com/bannzai/doquiz/pull/194 の commit 4618a3b) と同じ。通信・サービスの失敗 (`networkFailure`・`serviceUnavailable`・`LanguageModelError.timeout`) は、
 /// 本文と関係なく PCC だけが使えない失敗のため、同じく端末内のモデルで作り直す対象にする。安全の検査・拒否など本文に関わる失敗は含めない。
 nonisolated func isPrivateCloudComputeServiceFailure(error: any Error) -> Bool {
     #if compiler(>=6.4)
@@ -477,6 +477,10 @@ nonisolated func isPrivateCloudComputeServiceFailure(error: any Error) -> Bool {
             return true
         }
         if case .rateLimited? = error as? LanguageModelError {
+            return true
+        }
+        // PCC の Error には時間切れの case が無く、PCC の時間切れが networkFailure とこの形のどちらで届くかは SDK の宣言から分からないため、こちらも見る
+        if case .timeout? = error as? LanguageModelError {
             return true
         }
         // LanguageModelSession がモデルの error を包んで投げる時の、呼ぶ頻度の上限の形 (実物の PCC がどちらの形で投げるかは未確認のため両方を見る)

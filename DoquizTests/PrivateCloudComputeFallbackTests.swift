@@ -126,7 +126,7 @@ import Testing
     }
 
     #if compiler(>=6.4)
-        /// 作り直す対象の失敗 (PCC の 1 日の上限・呼ぶ頻度の上限・PCC への通信の失敗・PCC のサービスの失敗)。
+        /// 作り直す対象の失敗 (PCC の 1 日の上限・呼ぶ頻度の上限・PCC への通信の失敗・PCC のサービスの失敗・応答の前の時間切れ)。
         var privateCloudComputeServiceFailures: [any Error] {
             [
                 PrivateCloudComputeLanguageModel.Error.quotaLimitReached(.init(debugDescription: privateCloudComputeQuotaLimitReachedDebugDescription)),
@@ -134,6 +134,7 @@ import Testing
                 LanguageModelSession.GenerationError.rateLimited(.init(debugDescription: "rate limited")),
                 PrivateCloudComputeLanguageModel.Error.networkFailure(.init(debugDescription: "network")),
                 PrivateCloudComputeLanguageModel.Error.serviceUnavailable(.init(debugDescription: "unavailable")),
+                LanguageModelError.timeout(.init(debugDescription: "timeout")),
             ]
         }
 
