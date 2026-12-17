@@ -28,6 +28,9 @@ struct BookView: View {
         /// 開発者メニューで、偽の取り込みを途中で止めるようにしているか。
         /// 既定を false にしているのは、切り替えていない時の偽の取り込みを「読書を終える」まで続けるため。
         @AppStorage(developerMenuInterruptsFakeReadingKey) private var interruptsFakeReading = false
+        /// 開発者メニューで、偽の取り込みを始めるのを遅らせるようにしているか。
+        /// 既定を false にしているのは、切り替えていない時の偽の取り込みをすぐに始めるため。
+        @AppStorage(developerMenuDelaysFakeReadingStartKey) private var delaysFakeReadingStart = false
         /// 開発者メニューで、読書を終えた後のクイズを偽のクイズに切り替えている時の動き。値が無い時は実物でクイズを作る。
         @AppStorage(developerMenuFakeQuizBehaviorKey) private var fakeQuizBehavior: DeveloperMenuFakeQuizBehavior?
         /// 開発者メニューで選んだ、問いを作る時の入力。値が無い時の扱いは `quizGenerationSelection`。
@@ -63,22 +66,8 @@ struct BookView: View {
     @State private var isBookDeleted = false
     /// 同意の説明を出しているか。
     @State private var isShowingScreenCaptureConsent = false
-    /// 取り込みを始めている途中か (画面共有の選択画面を出している間など)。
-    @State private var isStartingReading = false
-    /// 読書を終えている途中か。
-    @State private var isFinishingReading = false
-    /// 続いている読書の記録か、クイズを出している読書の記録。読書中でもクイズ中でもなければ nil。
-    /// nil でない間、読書中の画面かクイズの画面を、この画面の上に出す。
-    @State private var readingSession: ReadingSession?
-    /// 上に出す画面を、読書中の画面からクイズの画面に切り替えたか。「読書を終える」で読書を終えられた時に true にし、次の読書を始める時に false に戻す
-    /// (クイズを終えた時に戻すと、閉じている途中の画面が読書中の画面に変わって見えるため)。
-    @State private var isShowingQuiz = false
-    /// 続いている読書の取り込み。読書中でなければ nil。
-    @State private var screenCapture: (any ScreenCapture)?
-    /// 続いている読書の、ページを足す処理を動かしているタスク。読書中でなければ nil。
-    @State private var pageSaving: Task<Void, any Error>?
-    /// 続いている読書の画面を動画に残す書き手。フィードバックの動画を残さない読書 (`recordsFeedbackVideo` が false) と、読書中でない時は nil。
-    @State private var feedbackVideoRecorder: FeedbackVideoRecorder?
+    /// 続いている読書の状態と、読書を始める・終える操作。
+    @State private var bookReading = BookReading()
     /// 開発者メニューで、フィードバックの機能を ON にしているか。読書を始める時に読み、読書の途中で切り替えても、その読書の動画は始めた時の値で決める。
     /// 既定を false にした理由は `FeedbackButton.isFeedbackEnabled`。
     @AppStorage(feedbackEnabledKey) private var isFeedbackEnabled = false
@@ -91,8 +80,6 @@ struct BookView: View {
     /// 画面共有の選択画面や iOS の案内が doquiz の上に出ている間に inactive のまま background にならないことと、読書アプリへ切り替えた時に background になる時刻は、実機で確かめていない。
     /// false で始めるのは、読書を始める時は doquiz が前面にあるため。
     @State private var isDoquizInBackground = false
-    /// 読書を始められなかった時・途中で止まった時・終える時に保存できなかった時の案内。案内することが無ければ nil。
-    @State private var readingGuide: String?
 
     var body: some View {
         ScrollView {
@@ -127,7 +114,7 @@ struct BookView: View {
                             .frame(minHeight: doquizTextButtonMinHeight)
                     }
                     // 読書を始めている途中に履歴で本を消すと、消した本の読書が始まるため、その間は押せなくする。
-                    .disabled(isStartingReading)
+                    .disabled(bookReading.isStartingReading)
                     .accessibilityIdentifier("history_entrance")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -136,7 +123,7 @@ struct BookView: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(alignment: .leading, spacing: 10) {
-                if let readingGuide {
+                if let readingGuide = bookReading.readingGuide {
                     Text(verbatim: readingGuide)
                         .font(.footnote)
                         .foregroundStyle(doquizCapturingColor)
@@ -164,7 +151,7 @@ struct BookView: View {
                         .background(doquizAccentColor, in: RoundedRectangle(cornerRadius: 12))
                 }
                 // 履歴で本を消した後は、この画面が閉じ終わるまでの間に、消した本の読書を始めないようにする。
-                .disabled(isStartingReading || isBookDeleted || quizUnavailableGuide != nil)
+                .disabled(bookReading.isStartingReading || isBookDeleted || quizUnavailableGuide != nil)
                 // 押せないことが色でも分かるよう、端末内のモデルが使えない間はボタンを薄くする。
                 .opacity(quizUnavailableGuide == nil ? 1 : 0.4)
                 .accessibilityIdentifier("reading_start")
@@ -176,7 +163,7 @@ struct BookView: View {
         .background(doquizBackgroundColor)
         .navigationBarTitleDisplayMode(.inline)
         // 取り込みを始めている途中にこの画面を離れると、始まった取り込みを止める画面が無くなるため、始まるか始められないと分かるまで戻れなくする。
-        .navigationBarBackButtonHidden(isStartingReading)
+        .navigationBarBackButtonHidden(bookReading.isStartingReading)
         .sheet(isPresented: $isEditingQuestionSettings) {
             QuestionSettingsView(book: book)
         }
@@ -246,26 +233,26 @@ struct BookView: View {
             isDoquizInBackground = scenePhase == .background
         }
         // 読書中の画面とクイズの画面を閉じた時 (クイズを終えた・取り込みが途中で止まった・読書を終える保存に失敗した) に、ページの画像を捨てる。
-        .onChange(of: readingSession == nil) {
-            if readingSession == nil {
+        .onChange(of: bookReading.readingSession == nil) {
+            if bookReading.readingSession == nil {
                 currentReadingPageImages = []
             }
         }
         // 読書中の画面とクイズの画面を同じ覆いの中で切り替える (覆いを閉じてから別の覆いを出すと、間に本の画面が見えるため)。
-        .fullScreenCover(item: $readingSession) { readingSession in
+        .fullScreenCover(item: $bookReading.readingSession) { readingSession in
             ReadingAndQuizView(
                 book: book,
                 readingSession: readingSession,
-                isShowingQuiz: $isShowingQuiz,
+                isShowingQuiz: $bookReading.isShowingQuiz,
                 makeQuizEngine: makeQuizEngineForReading,
-                isRecordingFeedbackVideo: showsFeedbackRecordingNotice(feedbackVideoRecorder: feedbackVideoRecorder),
+                isRecordingFeedbackVideo: showsFeedbackRecordingNotice(feedbackVideoRecorder: bookReading.feedbackVideoRecorder),
                 endReading: {
                     Task {
-                        await finishReading()
+                        await bookReading.finishReading(save: modelContext.save)
                     }
                 },
                 endQuiz: {
-                    self.readingSession = nil
+                    bookReading.readingSession = nil
                 }
             )
         }
@@ -335,7 +322,7 @@ struct BookView: View {
     private func makeScreenCaptureForReading() -> any ScreenCapture {
         #if DEBUG
             if usesFakeReading {
-                return makeDeveloperMenuFakeScreenCapture(interrupts: interruptsFakeReading)
+                return makeDeveloperMenuFakeScreenCapture(interrupts: interruptsFakeReading, delaysStart: delaysFakeReadingStart)
             }
         #endif
         return makeScreenCapture()
@@ -388,30 +375,27 @@ struct BookView: View {
             guard let purchaseState = try? await fetchPurchaseStateRetrying(purchaseService: purchaseServiceSource.makePurchaseService()) else {
                 return
             }
-            if clearsFreeReadingsUsedUpGuide(purchaseState: purchaseState, readingGuide: readingGuide, isStartingReading: isStartingReading) {
-                readingGuide = nil
+            if clearsFreeReadingsUsedUpGuide(
+                purchaseState: purchaseState,
+                readingGuide: bookReading.readingGuide,
+                isStartingReading: bookReading.isStartingReading
+            ) {
+                bookReading.readingGuide = nil
             }
         }
     }
 
-    /// 読書を始める。取り込みが始まったら読書中の画面を出し、ページを足す処理を動かす。
+    /// 読書を始める (`BookReading.beginReading`)。取り込みを始め、ページを足す処理を動かし、フィードバックの動画を残す読書では書き手を作る。
     ///
-    /// 始められなかった時は、読書の記録を残さず、この画面に案内を出す。取り込みが途中で止まった時は、読書を終えて案内を出す。
     /// 無料の回数を使い切っていてトライアル中でも購入済みでもない時は、取り込みを始めずに購入の画面を出す。
-    /// 始めている途中にもう一度呼ばれた時は何もしない。
     private func beginReading() {
-        guard !isStartingReading else {
-            return
-        }
-        isStartingReading = true
-        readingGuide = nil
-        currentReadingPageImages = []
-        // 読書を始めた時の入力で決め、読書の途中で開発者メニューの選択を変えても、画像の数と保存したページの数をずらさないようにする。
-        let quizGenerationInputAtReadingStart = quizGenerationSelectionForReading.input
-        let screenCapture = makeScreenCaptureForReading()
         let purchaseService = purchaseServiceSource.makePurchaseService()
-        Task {
-            do {
+        bookReading.beginReading(
+            start: {
+                currentReadingPageImages = []
+                // 読書を始めた時の入力で決め、読書の途中で開発者メニューの選択を変えても、画像の数と保存したページの数をずらさないようにする。
+                let quizGenerationInputAtReadingStart = quizGenerationSelectionForReading.input
+                let screenCapture = makeScreenCaptureForReading()
                 let startedReading = try await startReading(
                     book: book,
                     purchaseService: purchaseService,
@@ -429,86 +413,43 @@ struct BookView: View {
                     readingSessions: try? modelContext.fetch(FetchDescriptor<ReadingSession>()),
                     directoryURL: feedbackRecordingsDirectoryURL
                 )
-                let pageSaving = Task {
-                    try await saveCapturedPages(
-                        capturedImages: capturedImagesShownOutsideDoquiz(capturedImages: startedReading.capturedImages),
-                        readingSession: startedReading.readingSession,
-                        pageTextExtractor: makePageTextExtractorForReading(),
-                        modelContext: modelContext,
-                        currentDateTime: { Date() },
-                        // 除いた画面は品質チェックの報告にだけ出し、アプリでは残さない (本文でない画面の文を保存しないため)。
-                        recordExcludedScreen: { _ in },
-                        pauseAfterEachImage: readingPauseAfterEachImage,
-                        recordCapturedImage: { capturedImage in
-                            feedbackVideoRecorder?.append(image: capturedImage, capturedDateTime: Date())
-                        },
-                        keepPageImage: { capturedImage in
-                            currentReadingPageImages = keptPageImages(
-                                currentReadingPageImages: currentReadingPageImages,
-                                capturedImage: capturedImage,
-                                quizGenerationInputAtReadingStart: quizGenerationInputAtReadingStart
-                            )
-                        },
-                        save: modelContext.save
-                    )
-                }
-                self.screenCapture = screenCapture
-                self.pageSaving = pageSaving
-                self.feedbackVideoRecorder = feedbackVideoRecorder
-                isShowingQuiz = false
-                readingSession = startedReading.readingSession
-                isStartingReading = false
-                do {
-                    try await pageSaving.value
-                } catch {
-                    await finishReading()
-                }
-            } catch {
-                readingGuide = readingStartFailureGuide(error: error)
-                isStartingReading = false
+                return (
+                    readingSession: startedReading.readingSession,
+                    screenCapture: screenCapture,
+                    pageSaving: Task {
+                        try await saveCapturedPages(
+                            capturedImages: capturedImagesShownOutsideDoquiz(capturedImages: startedReading.capturedImages),
+                            readingSession: startedReading.readingSession,
+                            pageTextExtractor: makePageTextExtractorForReading(),
+                            modelContext: modelContext,
+                            currentDateTime: { Date() },
+                            // 除いた画面は品質チェックの報告にだけ出し、アプリでは残さない (本文でない画面の文を保存しないため)。
+                            recordExcludedScreen: { _ in },
+                            pauseAfterEachImage: readingPauseAfterEachImage,
+                            recordCapturedImage: { capturedImage in
+                                feedbackVideoRecorder?.append(image: capturedImage, capturedDateTime: Date())
+                            },
+                            keepPageImage: { capturedImage in
+                                currentReadingPageImages = keptPageImages(
+                                    currentReadingPageImages: currentReadingPageImages,
+                                    capturedImage: capturedImage,
+                                    quizGenerationInputAtReadingStart: quizGenerationInputAtReadingStart
+                                )
+                            },
+                            save: modelContext.save
+                        )
+                    },
+                    feedbackVideoRecorder: feedbackVideoRecorder
+                )
+            },
+            handleStartFailure: { error in
                 if error is FreeReadingsUsedUpError {
                     isCheckingPurchaseAfterPurchaseSheet = true
                     presentedPurchase = PresentedPurchase(id: UUID(), purchaseService: purchaseService)
                 }
-            }
-        }
-    }
-
-    /// 続いている読書を終えて、読書中の画面をクイズの画面に切り替える。読書中でなければ何もしない。
-    ///
-    /// 取り込みが途中で止まっていた時は、クイズを出さずに読書中の画面を閉じて、この画面にその案内を出す。
-    /// 読書の記録を保存できなかった時も、クイズを出さずに読書中の画面を閉じて、この画面にエラーの内容を出す
-    /// (取り込みは既に止まっていて、読書中の画面の「取り込み中」が事実と違う表示になるため)。
-    /// 終えている途中にもう一度呼ばれた時は何もしない (後から終わった方が、先の保存の失敗の案内を消さないようにするため)。
-    private func finishReading() async {
-        guard !isFinishingReading, let readingSession, let screenCapture, let pageSaving else {
-            return
-        }
-        isFinishingReading = true
-        defer { isFinishingReading = false }
-        do {
-            readingGuide = readingEndGuide(
-                pageSavingError: try await endReading(
-                    readingSession: readingSession,
-                    screenCapture: screenCapture,
-                    pageSaving: pageSaving,
-                    currentDateTime: { Date() },
-                    save: modelContext.save
-                )
-            )
-        } catch {
-            readingGuide = readingEndSaveFailureGuide(error: error)
-        }
-        self.screenCapture = nil
-        self.pageSaving = nil
-        // 取り込みを止めた後に書き終える (止めるまでに届いた画面を動画に入れるため)。
-        await feedbackVideoRecorder?.finish(finishedDateTime: Date())
-        feedbackVideoRecorder = nil
-        if readingGuide == nil {
-            isShowingQuiz = true
-        } else {
-            self.readingSession = nil
-        }
+            },
+            save: modelContext.save
+        )
     }
 }
 

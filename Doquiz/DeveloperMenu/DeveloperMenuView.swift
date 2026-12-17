@@ -29,6 +29,9 @@
         /// 偽の取り込みを、画像を流し切った後に途中で止めるか。本の画面が読書を始める時に同じ値を読む。
         /// 既定を false にしているのは、切り替えていない時の偽の取り込みを「読書を終える」まで続けるため。
         @AppStorage(developerMenuInterruptsFakeReadingKey) private var interruptsFakeReading = false
+        /// 偽の取り込みを、始めるのを遅らせるか。本の画面が読書を始める時に同じ値を読む。
+        /// 既定を false にしているのは、切り替えていない時の偽の取り込みをすぐに始めるため。
+        @AppStorage(developerMenuDelaysFakeReadingStartKey) private var delaysFakeReadingStart = false
         /// 読書を終えた後のクイズを、偽のクイズに切り替えている時の動き。本の画面がクイズを出す時に同じ値を読む。
         /// 値が無い時 (切り替えていない時) は、実物 (端末内のモデル) でクイズを作る。
         @AppStorage(developerMenuFakeQuizBehaviorKey) private var fakeQuizBehavior: DeveloperMenuFakeQuizBehavior?
@@ -108,6 +111,18 @@
                         Spacer()
                         Text(verbatim: interruptsFakeReading ? "オン" : "オフ")
                             .accessibilityIdentifier("developer_menu_interrupts_fake_reading_state")
+                    }
+                    Button {
+                        delaysFakeReadingStart.toggle()
+                    } label: {
+                        Text(verbatim: "偽の取り込みを 始めるのを遅らせるかを切り替える")
+                    }
+                    .accessibilityIdentifier("developer_menu_toggle_delays_fake_reading_start")
+                    HStack {
+                        Text(verbatim: "偽の取り込みを10秒遅らせて始める")
+                        Spacer()
+                        Text(verbatim: delaysFakeReadingStart ? "オン" : "オフ")
+                            .accessibilityIdentifier("developer_menu_delays_fake_reading_start_state")
                     }
                 } header: {
                     Text(verbatim: "読書")
