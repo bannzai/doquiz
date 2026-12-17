@@ -42,7 +42,7 @@
 
     /// 品質チェックで判定の見本 1 件を判定する回数の既定。
     ///
-    /// 5 にした理由: 判定するモデルの出力は呼ぶたびに変わり、1 回では候補の違いとぶれを見分けられない。99 件 × 5 回 = 495 回は、
+    /// 5 にした理由: 判定するモデルの出力は呼ぶたびに変わり、1 回では候補の違いとぶれを見分けられない。5 回にした時点の見本の件数 (`judgementSamples`) では、
     /// 端末内のモデルの判定 1 回を 1〜3 秒として 1 つの候補で 10〜25 分に収まり、候補 4 つを 1 回の実行で比べられるため (秒数は報告の `judgingSeconds` で確かめる)。
     nonisolated let qualityCheckDefaultJudgementRepetitions = 5
 
@@ -141,26 +141,44 @@
         for answerCase in JudgementSampleAnswerCase.allCases {
             for questionKind in [QuestionKind.fillInTheBlank, .written] {
                 for questionLength in JudgementSampleQuestionLength.allCases {
-                    let cellSampleResults = judgementRun.sampleResults.filter {
-                        $0.answerCase == answerCase && $0.questionKind == questionKind && $0.questionLength == questionLength
-                    }
                     detailLines.append(
-                        "| \(answerCase.rawValue) | \(questionKind.rawValue) | \(questionLength.rawValue) | "
-                            + qualityCheckJudgementCountText(sampleResults: cellSampleResults) + " |"
+                        qualityCheckJudgementCellLine(
+                            judgementRun: judgementRun,
+                            answerCase: answerCase,
+                            questionKind: questionKind,
+                            questionLength: questionLength
+                        )
                     )
                 }
             }
         }
         detailLines += ["", "期待どおりでない回があった見本:", ""]
         for sampleResult in judgementRun.sampleResults where sampleResult.expectedJudgementCount < sampleResult.judgedCount || !sampleResult.judgementErrors.isEmpty {
-            // 失敗が無い見本は括弧ごと書かない (空の括弧を、失敗の説明が空だったと読み違えないため)
-            let errorText: String = sampleResult.judgementErrors.first.map { " (\($0.replacing("\n", with: " ")))" } ?? ""
-            detailLines.append(
-                "- \(sampleResult.sampleID): 期待どおり \(sampleResult.expectedJudgementCount) / \(sampleResult.judgedCount)、失敗 \(sampleResult.judgementErrors.count)"
-                    + errorText
-            )
+            detailLines.append(qualityCheckJudgementUnexpectedSampleLine(sampleResult: sampleResult))
         }
         return detailLines
+    }
+
+    /// 判定の組み合わせ `judgementRun` のうち、場合 `answerCase`・問いの種類 `questionKind`・問いの文の長さ `questionLength` の見本を合算した、表の 1 行を返す。
+    private func qualityCheckJudgementCellLine(
+        judgementRun: QualityCheckJudgementRun,
+        answerCase: JudgementSampleAnswerCase,
+        questionKind: QuestionKind,
+        questionLength: JudgementSampleQuestionLength
+    ) -> String {
+        "| \(answerCase.rawValue) | \(questionKind.rawValue) | \(questionLength.rawValue) | "
+            + qualityCheckJudgementCountText(
+                sampleResults: judgementRun.sampleResults.filter {
+                    $0.answerCase == answerCase && $0.questionKind == questionKind && $0.questionLength == questionLength
+                }
+            ) + " |"
+    }
+
+    /// 期待どおりでない回か失敗があった見本 `sampleResult` の、一覧の 1 行を返す。失敗があった時は、最初の失敗の説明を括弧で後ろに付ける。
+    private func qualityCheckJudgementUnexpectedSampleLine(sampleResult: QualityCheckJudgementSampleResult) -> String {
+        "- \(sampleResult.sampleID): 期待どおり \(sampleResult.expectedJudgementCount) / \(sampleResult.judgedCount)、失敗 \(sampleResult.judgementErrors.count)"
+            // 失敗が無い見本は括弧ごと書かない (空の括弧を、失敗の説明が空だったと読み違えないため)
+            + (sampleResult.judgementErrors.first.map { " (\($0.replacing("\n", with: " ")))" } ?? "")
     }
 
     /// `sampleResults` の期待どおりの回数と判定した回数を合算して「期待どおり / 判定」の文にして返す。
