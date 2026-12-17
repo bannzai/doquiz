@@ -202,7 +202,8 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// 選んだモデルの新しいセッションで、`answerText` が `question` の模範の答えと同じ意味かを判定して返す。
     ///
     /// 問いを作ったのと同じ組み合わせのモデルで判定する (作り方を比べる時に、判定のモデルの違いを混ぜないため)。入力は選んだ入力に関わらず文字列にする (答えは文のため)。
-    /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
+    /// 判定のしかたは `judgeFallingBackOnGuardrailViolation` と `judgeAnswer` に従う (安全の検査で判定を返せなかった時に別の候補で判定し直す場合と、答えの形が合わずにモデルを呼ばず合っていないとする場合がある)。
+    /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。判定し直さずにモデルが判定を返せなかった時と、判定し直しでも返せなかった時は、そのエラーを投げる。
     func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
         #if compiler(>=6.4)
             try await judgeFallingBackOnGuardrailViolation(judgementPromptCandidate: judgementPromptCandidate) { judgedPromptCandidate in
@@ -424,8 +425,10 @@ func isGuardrailViolation(error: any Error) -> Bool {
     #endif
 }
 
-/// `languageModelSession` でモデルを 1 回呼び、`answerText` が `question` の模範の答えと同じ意味かを、候補 `judgementPromptCandidate` の形で判定して返す。
+/// `answerText` が `question` の模範の答えと同じ意味かを、候補 `judgementPromptCandidate` の形で判定して返す。
 ///
+/// 候補が答えの形を先に確かめる (`checksAnswerFormBeforeModel`) 時に、答えの形が問いと合わない (`answerFormMismatch`) なら、モデルを呼ばずに false を返す。
+/// それ以外は `languageModelSession` でモデルを 1 回呼んで判定する。
 /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
 func judgeAnswer(
     languageModelSession: LanguageModelSession,

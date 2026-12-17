@@ -2,9 +2,11 @@
     import FoundationModels
     import SwiftUI
 
-    /// 開発者メニューの、問いの作り方 (入力とモデル) を選ぶ section と、OpenAI と Gemini の API キーを保存する section。
+    /// 開発者メニューの、問いの作り方 (入力とモデル) を選ぶ section と、問いを作る指示の文の候補と答えを判定する指示の文の候補を選ぶ section と、
+    /// OpenAI と Gemini の API キーを保存する section。
     ///
     /// 選んだ組み合わせは UserDefaults に保存し、本の画面が読書を終えた後のクイズを作る時に同じ値を読む (`quizGenerationSelection`)。
+    /// 選んだ指示の文の候補も UserDefaults に保存し、問いを作る時と答えを判定する時に読む (`promptCandidateSelection`)。
     /// 選べない組み合わせ (`quizGenerationUnavailableReason` が理由を返す組み合わせ) の行は、理由を出して押せなくする。
     struct DeveloperMenuQuizGenerationSections: View {
         /// 開発者メニューで最後に実行した操作が失敗した時のエラーの内容。API キーの保存と削除の失敗を入れる。

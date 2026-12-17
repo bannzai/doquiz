@@ -147,7 +147,7 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         attachScreenshot(app: app, name: "quiz-generation-api-key-fields-without-claude")
     }
 
-    /// 指示の文の候補は、選んでいない時は配るビルドの候補 (問いは readableQuestion、判定は pointsBeforeVerdictWithParaphraseExamples) が選ばれていて、
+    /// 指示の文の候補は、選んでいない時は配るビルドの候補 (`releasedQuestionPromptCandidate` と `releasedJudgementPromptCandidate`) が選ばれていて、
     /// main の文 (original) を押すとそれが選ばれる。押した後は、ほかの UI テストに残さないため配るビルドの候補に戻す。
     @MainActor
     func test開発者メニューで指示の文の候補を選べる() {
