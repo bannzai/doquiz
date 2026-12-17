@@ -132,7 +132,9 @@ struct QualityCheckJudgementTests {
         ])
         #expect(reportLines.contains("| paraphrase | written | short | 4 / 5 |"))
         #expect(reportLines.contains("| paraphrase | written | long | 0 / 0 |"))
-        #expect(reportLines.contains("| opposite | fillInTheBlank | short | 0 / 0 |"))
+        // 見本のある区分と、場合・問いの種類・問いの文の長さのどれか 1 つだけが違う区分は、絞り込みの条件を 1 つでも落とすと 0 / 0 でなくなる
+        #expect(reportLines.contains("| opposite | written | short | 0 / 0 |"))
+        #expect(reportLines.contains("| paraphrase | fillInTheBlank | short | 0 / 0 |"))
         #expect(reportLines.contains("- kumo-written-short/paraphrase/2: 期待どおり 1 / 2、失敗 0"))
         #expect(!reportLines.contains { $0.hasPrefix("- kumo-written-short/paraphrase/1") })
     }
