@@ -108,6 +108,24 @@ bash "$script" "$work_directory/dotname.json" "$work_directory/out-dotname" > /d
 assert_equal "名前に .. を含むが別の名前なら exit 0" "$?" "0"
 assert_equal "名前に .. を含む別の名前は置く" "$(cat "$work_directory/out-dotname/a..mp4")" "recording-a"
 
+# ファイル名が「.」の行と、タグが「..」「.」の行も、取り出しを試みずに形の違いとして exit 1。
+# タグが「..」「.」の時の URL (<前の部分>/../a.mp4・<前の部分>/./a.mp4) が指す場所に、ハッシュの合う録画を置いておく
+# (判定が無ければ取り出せてしまい exit 0 になるため、判定が止めていることを確かめられる)
+printf 'recording-a' > "$work_directory/a.mp4"
+printf 'recording-a' > "$work_directory/release/a.mp4"
+for case_name in name-dot tag-dotdot tag-dot; do
+  case "$case_name" in
+    name-dot) name="." tag="tag-1" ;;
+    tag-dotdot) name="a.mp4" tag=".." ;;
+    tag-dot) name="a.mp4" tag="." ;;
+  esac
+  write_manifest "$work_directory/$case_name.json" "{\"recordings\":[{\"name\":\"$name\",\"tag\":\"$tag\",\"sha256\":\"$sha_a\"}]}"
+  bash "$script" "$work_directory/$case_name.json" "$work_directory/out-$case_name/inner" > "$work_directory/$case_name.log" 2>&1
+  assert_equal "name=$name tag=$tag なら exit 1" "$?" "1"
+  assert_equal "name=$name tag=$tag は形の違いとして止める" "$(grep -c "manifest の行の形が違う" "$work_directory/$case_name.log")" "1"
+  assert_equal "name=$name tag=$tag の行は何も置かない" "$(find "$work_directory/out-$case_name" -mindepth 1 -not -path "$work_directory/out-$case_name/inner" | wc -l | tr -d ' ')" "0"
+done
+
 # 録画が 1 つも無い manifest と、読めない manifest は exit 1
 write_manifest "$work_directory/empty.json" '{"recordings":[]}'
 bash "$script" "$work_directory/empty.json" "$work_directory/out-empty" > /dev/null 2>&1
