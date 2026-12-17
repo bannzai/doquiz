@@ -164,10 +164,14 @@ export function findPromptMismatches(swiftSource) {
     "要約は 2 文まで、",
     ...summaryTrueFalseChoices.map((choice) => `「${choice}」`),
   ];
-  const schemaDescriptions = [generatedQuestionSchema, generatedChoiceQuestionSchema, generatedParaphraseAwareJudgementSchema].flatMap((schema) =>
-    Object.values(schema.properties).map((property) => property.description),
-  );
-  return [questionInstructions, ...Object.values(questionKindRequests), judgementInstructions, ...schemaDescriptions]
+  return [
+    questionInstructions,
+    ...Object.values(questionKindRequests),
+    judgementInstructions,
+    ...[generatedQuestionSchema, generatedChoiceQuestionSchema, generatedParaphraseAwareJudgementSchema].flatMap((schema) =>
+      Object.values(schema.properties).map((property) => property.description),
+    ),
+  ]
     .flatMap((text) => interpolatedValues.reduce((parts, value) => parts.flatMap((part) => part.split(value)), [text]))
     .flatMap((text) => text.split(/\n|。/))
     // 8 文字未満の断片は補間で切れた端で、どこにでも現れて確かめる意味が無いため除く
@@ -200,9 +204,8 @@ export function readJudgementSamples(swiftSource) {
     .split("JudgementSampleQuestion(\n")
     .slice(1)
     .flatMap((block) => {
-      const idMatch = block.match(/id: (?:"([^"]+)"|ownerReportedJudgementSampleQuestionID)/);
       const question = {
-        id: idMatch[1] ?? ownerReportedID,
+        id: block.match(/id: (?:"([^"]+)"|ownerReportedJudgementSampleQuestionID)/)[1] ?? ownerReportedID,
         kind: block.match(/kind: \.(\w+)/)[1],
         text: swiftStringLiterals(block.slice(block.indexOf("text:"), block.indexOf("modelAnswer:"))).join(""),
         modelAnswer: swiftStringLiterals(block.slice(block.indexOf("modelAnswer:"), block.indexOf("evidenceQuote:")))[0],
@@ -264,7 +267,7 @@ async function fetchGitHubIdentityToken() {
  * モデル `model` を 1 回呼び、出力の形 `schema` の JSON を受け取る。返す値は、時間・トークン・費用と、読めた出力 `output` か失敗の理由 `error`。
  * 応答が届いた呼び出しは、出力の JSON を読めなかった時も、使ったトークンと費用を返す (費用を少なく数えないため)。
  */
-async function callModel({ client, model, system, user, schema, maxTokens }) {
+export async function callModel({ client, model, system, user, schema, maxTokens }) {
   const startedAt = performance.now();
   let message;
   try {
@@ -314,6 +317,11 @@ function usageTableRows(results) {
   })];
 }
 
+/**
+ * アプリの指示の文とのずれを確かめた後、問いの作成と判定の見本の判定を全モデルで行い、結果を tmp/claude-quiz-benchmark/results.json と、
+ * 標準出力と GitHub Actions の step summary (表と一覧) に書く。ずれがある時と見本を読めない時は、モデルを呼ぶ前に throw する。
+ * 呼び出しが 1 件でも失敗した時は、全部を書いた後に exit code を 1 にする。
+ */
 async function main() {
   const promptMismatches = findPromptMismatches(
     readFileSync(new URL("Doquiz/Quiz/QuizPrompt.swift", repositoryRoot), "utf8") +

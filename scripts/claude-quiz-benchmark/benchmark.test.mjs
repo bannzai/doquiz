@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { findPromptMismatches, readSampleBooks, readJudgementSamples, makeJudgementPrompt, inspectQuestion } from "./benchmark.mjs";
+import { findPromptMismatches, readSampleBooks, readJudgementSamples, makeJudgementPrompt, inspectQuestion, callModel } from "./benchmark.mjs";
 
 const repositoryRoot = new URL("../../", import.meta.url);
 /** リポジトリの根からの相対パス `path` のファイルを UTF-8 の文字列で読む。 */
@@ -71,13 +71,15 @@ test("判定を頼む文は、問い・模範の答え・根拠・利用者の�
 
 /** 問題の無い問いを種類ごとに作る。`overrides` で 1 項目だけ変えて、検査の片側を確かめる。 */
 function makeGenerated(questionKind, overrides = {}) {
-  const base = {
+  return {
+    ...{
     comprehension: { evidenceQuote: "空は青い。", questionText: "空は何色か。", modelAnswer: "青", wrongChoices: ["赤", "緑", "黄"] },
     written: { evidenceQuote: "空は青い。", questionText: "空は何色か。", modelAnswer: "空は青い。" },
     summaryTrueFalse: { evidenceQuote: "空は青い。", questionText: "空は青いと書かれている。", modelAnswer: "正しい" },
     fillInTheBlank: { evidenceQuote: "空は青い。", questionText: "空は＿＿。", modelAnswer: "青い" },
-  }[questionKind];
-  return { ...base, ...overrides };
+  }[questionKind],
+    ...overrides,
+  };
 }
 const bodyText = "空は青い。海は広い。";
 
@@ -151,4 +153,62 @@ test("四択と記述は疑問文 (「か」「？」で終わる) でなけれ�
     "疑問文で終わっていない",
   ]);
   assert.deepEqual(inspectQuestion({ questionKind: "summaryTrueFalse", generated: makeGenerated("summaryTrueFalse"), bodyText }), []);
+});
+
+test("Swift のソースが空の時は、8 文字以上の断片だけをずれとして返し、補間で切れた短い端 (「と書く」) は返さない", () => {
+  const mismatches = findPromptMismatches("");
+  assert.ok(mismatches.includes("、合っていなければ"));
+  assert.ok(!mismatches.includes("と書く"));
+  assert.ok(mismatches.every((fragment) => fragment.length >= 8));
+});
+
+/** `messages.create` の振る舞いだけを差し替えた client を作る。 */
+function makeFakeClient(create) {
+  return { messages: { create } };
+}
+const fakeModel = { name: "fake", inputDollarsPerMillion: 1, outputDollarsPerMillion: 10 };
+
+test("呼び出しが成功した時は、出力の JSON とトークンと費用を返す", async () => {
+  const result = await callModel({
+    client: makeFakeClient(async () => ({ content: [{ type: "text", text: '{"isCorrect":true}' }], usage: { input_tokens: 1000, output_tokens: 100 }, stop_reason: "end_turn" })),
+    model: fakeModel,
+    system: "s",
+    user: "u",
+    schema: {},
+    maxTokens: 10,
+  });
+  assert.deepEqual(result.output, { isCorrect: true });
+  assert.equal(result.inputTokens, 1000);
+  assert.equal(result.outputTokens, 100);
+  assert.equal(result.dollars, (1000 * 1 + 100 * 10) / 1e6);
+  assert.equal(result.error, undefined);
+});
+
+test("応答が届いて出力の JSON を読めなかった時は、トークンと費用を残して error を返す", async () => {
+  const result = await callModel({
+    client: makeFakeClient(async () => ({ content: [{ type: "text", text: '{"isCorrect":' }], usage: { input_tokens: 1000, output_tokens: 100 }, stop_reason: "max_tokens" })),
+    model: fakeModel,
+    system: "s",
+    user: "u",
+    schema: {},
+    maxTokens: 10,
+  });
+  assert.equal(result.output, undefined);
+  assert.equal(result.dollars, (1000 * 1 + 100 * 10) / 1e6);
+  assert.match(result.error, /出力の JSON を読めませんでした \(stop_reason max_tokens\)/);
+});
+
+test("呼び出しが失敗した時は、費用 0 と error を返す", async () => {
+  const result = await callModel({
+    client: makeFakeClient(async () => {
+      throw new Error("authentication_error");
+    }),
+    model: fakeModel,
+    system: "s",
+    user: "u",
+    schema: {},
+    maxTokens: 10,
+  });
+  assert.equal(result.dollars, 0);
+  assert.match(result.error, /authentication_error/);
 });
