@@ -165,8 +165,7 @@ func quizGenerationUnavailableReason(
         case .openAI, .gemini:
             return "API キーが保存されていない"
         case .claudeHaiku, .claudeOpus:
-            // 呼ぶための条件がそろっていても使えないと渡された時 (呼び出し側が別の理由で使えないと決めた時) は、理由を特定できないため一般の文にする
-            return currentClaudeUnavailableReason() ?? "Claude が使えない"
+            return claudeModelUnavailableReason(claudeUnavailableReason: currentClaudeUnavailableReason())
         }
     }
     guard quizGenerationInput == .pageText || acceptsImages else {
@@ -184,15 +183,23 @@ nonisolated let iOSEntitlementNames: Set<String> = [appAttestEntitlementName, pr
 
 /// このビルドに、`entitlementName` の entitlement が付いているかを返す。
 ///
-/// macOS は動いているアプリの署名から読み、値が false の時は付いていないとする (PCC は Bool、App Attest は環境の名前の文字列を値に持つため、有無と false でないことを見る)。
+/// macOS は動いているアプリの署名から読んだ値を `hasEntitlement(entitlementValue:)` で判定する。
 /// iOS は `iOSEntitlementNames` に入っているかを返す。
 nonisolated func hasEntitlement(entitlementName: String) -> Bool {
     #if os(macOS)
-        // 署名を読めない時と、署名にその鍵が無い時 (nil) は、付いていないとする (付いていない entitlement で問いを作ると失敗するため)
-        return SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, entitlementName as CFString, nil) }.map { $0 as? Bool != false } ?? false
+        // 署名を読めない時は、署名にその鍵が無い時 (nil) と同じく付いていないとする
+        return hasEntitlement(entitlementValue: SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, entitlementName as CFString, nil) })
     #else
         return iOSEntitlementNames.contains(entitlementName)
     #endif
+}
+
+/// 署名から読んだ entitlement の値 `entitlementValue` (`SecTaskCopyValueForEntitlement` の戻り値) から、その entitlement が付いているかを返す。
+///
+/// 鍵が無い時 (nil) と値が false の時は付いていないとし、それ以外 (true と、Bool でない値) は付いているとする
+/// (PCC は Bool、App Attest は環境の名前の文字列を値に持つため。付いていない entitlement で問いを作ると失敗する)。
+nonisolated func hasEntitlement(entitlementValue: Any?) -> Bool {
+    entitlementValue.map { $0 as? Bool != false } ?? false
 }
 
 /// PCC で問いを作れるかを返す。`hasEntitlement` はこのビルドに PCC の entitlement が付いているか、`isLanguageModelAvailable` は `PrivateCloudComputeLanguageModel` の `isAvailable`。
@@ -248,6 +255,13 @@ nonisolated func claudeUnavailableReason(clientID: String?, hasEntitlement: Bool
         return "この端末は App Attest を使えない"
     }
     return nil
+}
+
+/// Claude のモデルが使えないと渡された時に出す理由を返す。`claudeUnavailableReason` は App Attest で呼べない理由 (呼べる時は nil)。
+///
+/// 呼ぶための条件がそろっていても使えないと渡された時 (呼び出し側が別の理由で使えないと決めた時) は、理由を特定できないため一般の文にする
+nonisolated func claudeModelUnavailableReason(claudeUnavailableReason: String?) -> String {
+    claudeUnavailableReason ?? "Claude が使えない"
 }
 
 /// このビルドとこの端末で、Claude を App Attest で呼べない理由を返す。呼べる時は nil。
