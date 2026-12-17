@@ -158,6 +158,26 @@ import Testing
         #expect(claudeUnavailableReason(clientID: "clid_test", hasEntitlement: true, isAppAttestSupported: true) == nil)
     }
 
+    /// Claude のモデルが使えないと渡された時は、App Attest で呼べない理由があればその理由を返し、呼ぶための条件がそろっている時は一般の文を返す。
+    @Test func claudeが使えない理由は条件がそろっている時に一般の文を返す() {
+        #expect(claudeModelUnavailableReason(claudeUnavailableReason: nil) == "Claude が使えない")
+        #expect(
+            claudeModelUnavailableReason(claudeUnavailableReason: "この端末は App Attest を使えない") == "この端末は App Attest を使えない"
+        )
+    }
+
+    /// 署名から読んだ entitlement の値は、鍵が無い (nil) 時と false の時は付いていない、true の時と Bool でない値 (App Attest の環境の名前の文字列) の時は付いているとする。
+    @Test func entitlementの値はnilとfalseだけを付いていないとする() {
+        #expect(!hasEntitlement(entitlementValue: nil))
+        #expect(!hasEntitlement(entitlementValue: false))
+        #expect(hasEntitlement(entitlementValue: true))
+        #expect(hasEntitlement(entitlementValue: "production"))
+        #expect(hasEntitlement(entitlementValue: "development"))
+        // SecTaskCopyValueForEntitlement が返す CoreFoundation の Bool の値でも、Swift の Bool と同じに読む
+        #expect(!hasEntitlement(entitlementValue: kCFBooleanFalse as Any))
+        #expect(hasEntitlement(entitlementValue: kCFBooleanTrue as Any))
+    }
+
     /// Claude は API キーを使わないため、API キーを渡しても、client ID が無い間 (今のビルド) は使えない。
     @Test func claudeはAPIキーがあってもclientIDが無い間は使えない() {
         // client ID を足した時は、テストを動かす端末で App Attest を使えるかで結果が変わるため、無い間だけを確かめる
