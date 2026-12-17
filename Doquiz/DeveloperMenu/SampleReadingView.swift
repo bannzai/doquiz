@@ -475,6 +475,7 @@
             }
         }
     }
+
     /// `attributedPage` を、左下を原点にした `size` の枠に、`writingDirection` の向きで組んだ Core Text の frame を返す。
     ///
     /// 画面の描画と、見本の本文が枠に収まるかを確かめるテストが、同じ組み方を使うために 1 か所に置く。
