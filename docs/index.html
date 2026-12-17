@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>doquiz - 読んだ直後に理解を確かめる読書クイズ</title>
-<meta name="description" content="doquiz は、電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリです。読書中の画面から本文を取り込み、クイズは端末の中で作ります。本文をサーバーに送りません。" />
+<meta name="description" content="doquiz は、電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリです。読書中の画面から本文を取り込み、Apple のモデルでクイズを作ります。本文を Apple の外のサーバーに送りません。" />
 <link rel="canonical" href="https://bannzai.github.io/doquiz/" />
 <meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="doquiz" />
 <meta property="og:title" content="doquiz - 読んだ直後に理解を確かめる読書クイズ" />
-<meta property="og:description" content="電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリ。クイズは端末の中で作り、本文をサーバーに送りません。" />
+<meta property="og:description" content="電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリ。Apple のモデルでクイズを作り、本文を Apple の外のサーバーに送りません。" />
 <meta property="og:url" content="https://bannzai.github.io/doquiz/" />
 <meta property="og:image" content="https://bannzai.github.io/doquiz/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -25,7 +25,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "doquiz",
-  "description": "電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリ。読書中の画面から本文を取り込み、クイズは端末の中で作る。",
+  "description": "電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリ。読書中の画面から本文を取り込み、Apple のモデルでクイズを作る。",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "iOS 27",
   "url": "https://bannzai.github.io/doquiz/",
@@ -202,22 +202,22 @@
             <p>自分の言葉で、文で答えます。</p>
           </li>
         </ul>
-        <p class="note">問いの作成と、穴埋め・記述の判定は端末内のモデルが行うため、誤りを含むことがあります。どの問いにも根拠にした本文の引用を添えるので、本文と見比べて確かめられます。</p>
+        <p class="note">問いの作成と、穴埋め・記述の判定はモデルが行うため、誤りを含むことがあります。どの問いにも根拠にした本文の引用を添えるので、本文と見比べて確かめられます。</p>
       </div>
     </section>
 
     <section id="privacy">
       <div class="container">
-        <h2>本文をサーバーに送りません</h2>
-        <p class="lead">読んでいる本の中身を、サーバーに送りません。</p>
+        <h2>本文を Apple の外に送りません</h2>
+        <p class="lead">読んでいる本の中身を、Apple の外のサーバーに送りません。</p>
         <ul class="cards">
           <li class="card">
             <h3>画面の画像は保存しません</h3>
             <p>取り込んだ画面は本文の抽出にだけ使い、保存するのは抽出した本文だけです。</p>
           </li>
           <li class="card">
-            <h3>クイズは端末の中で作ります</h3>
-            <p>問いの作成と判定は端末内のモデルで行い、本文を外部の AI サービスに送りません。</p>
+            <h3>クイズは Apple のモデルで作ります</h3>
+            <p>問いの作成と判定は、Apple のサーバーで動く Apple のモデル (Private Cloud Compute) を使える時はそれで行い、その時は本文を Apple のサーバーへ送ります。使えない時は端末内のモデルで行います。Apple 以外の AI サービスには送りません。</p>
           </li>
           <li class="card">
             <h3>アカウントは要りません</h3>
