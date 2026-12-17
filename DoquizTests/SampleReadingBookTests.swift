@@ -148,10 +148,13 @@ import Testing
 
     /// 見本の読書の画面の本の正解の本文は、本文のページからルビの記法だけを除いた文であることを確かめる
     /// (読書アプリを模倣した見た目の本の見出しと太字の記法を除く処理が、ルビの記法で書いた本の正解を変えないことの確認)。
-    @Test(arguments: sampleReadingBooks.map(\.id))
-    func 見本の本の正解の本文はルビの記法だけを除いた文(bookID: String) throws {
-        let book = try #require(sampleReadingBooks.first { $0.id == bookID })
-        #expect(sampleReadingCorrectBodyPageTexts(book: book) == book.bodyPageMarkups.map { $0.replacing(sampleReadingRubyPattern()) { String($0.output.1) } })
+    @Test func 見本の本の正解の本文はルビの記法だけを除いた文() {
+        for book in sampleReadingBooks {
+            #expect(
+                sampleReadingCorrectBodyPageTexts(book: book) == book.bodyPageMarkups.map { $0.replacing(sampleReadingRubyPattern()) { String($0.output.1) } },
+                "\(book.id)"
+            )
+        }
     }
 
     /// 通知の表示の文と読書アプリの操作中の表示の決まった語は、どの見本の本の本文にも出ないことを確かめる
