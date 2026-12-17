@@ -167,14 +167,6 @@ struct FoundationModelsQuizEngine: QuizEngine {
     ) async throws -> [Question] {
         #if compiler(>=6.4)
             let languageModel = languageModelForQuizGenerationModel(quizGenerationModel, apiKey)
-            let makeFallbackLanguageModelSession = fallbackQuizGenerationModel.map { fallbackQuizGenerationModel in
-                {
-                    makeLanguageModelSession(
-                        languageModel: languageModelForQuizGenerationModel(fallbackQuizGenerationModel, apiKey),
-                        instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
-                    )
-                }
-            }
             switch quizGenerationInput {
             case .pageText:
                 return try await makePageTextQuestions(
@@ -184,7 +176,14 @@ struct FoundationModelsQuizEngine: QuizEngine {
                             instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
                         )
                     },
-                    makeFallbackLanguageModelSession: makeFallbackLanguageModelSession,
+                    makeFallbackLanguageModelSession: fallbackQuizGenerationModel.map { fallbackQuizGenerationModel in
+                        {
+                            makeLanguageModelSession(
+                                languageModel: languageModelForQuizGenerationModel(fallbackQuizGenerationModel, apiKey),
+                                instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
+                            )
+                        }
+                    },
                     currentReadingPageTexts: currentReadingPageTexts,
                     previousReadingPageTexts: previousReadingPageTexts,
                     questionKinds: questionKinds,
