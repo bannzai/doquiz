@@ -44,6 +44,20 @@ func quizGenerationModelState(
     #endif
 }
 
+/// このビルドとこの端末で、配るビルドが問いを作るモデル (`releasedQuizGenerationModel(hasEntitlement:isPrivateCloudComputeLanguageModelAvailable:isOnDeviceModelAvailable:)`) を返す。
+func currentReleasedQuizGenerationModel() -> QuizGenerationModel {
+    #if compiler(>=6.4)
+        releasedQuizGenerationModel(
+            hasEntitlement: hasEntitlement(entitlementName: privateCloudComputeEntitlementName),
+            isPrivateCloudComputeLanguageModelAvailable: PrivateCloudComputeLanguageModel().isAvailable,
+            isOnDeviceModelAvailable: SystemLanguageModel.default.availability == .available
+        )
+    #else
+        // この SDK (iOS 26) には PrivateCloudComputeLanguageModel が無いため、端末内のモデルだけを使う
+        .onDevice
+    #endif
+}
+
 // Foundation Models の LanguageModel プロトコル・PrivateCloudComputeLanguageModel・画像を渡す Attachment は iOS 27 の SDK (Xcode 27。Swift 6.4 以降) にしか無い。
 // CodeQL の Swift の解析 (.github/workflows/codeql.yml) は macos-26 の runner の Xcode 26 でアプリをビルドするため、コンパイラの版で分ける
 // (bannzai/poppo の Xcode 26.6 のビルドの実測: 「cannot find type 'LanguageModel' in scope」 https://github.com/bannzai/poppo/actions/runs/44748277599 )。

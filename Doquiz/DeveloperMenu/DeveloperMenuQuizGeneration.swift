@@ -131,11 +131,14 @@
         }
 
         /// 今選んでいる入力とモデル (開発者メニューのあるビルドの `quizGenerationSelection`)。
-        private var currentQuizGenerationSelection: (input: QuizGenerationInput, model: QuizGenerationModel) {
+        private var currentQuizGenerationSelection: (input: QuizGenerationInput, model: QuizGenerationModel, fallbackModel: QuizGenerationModel?) {
             quizGenerationSelection(
                 storedInput: storedQuizGenerationInput,
                 storedModel: storedQuizGenerationModel,
-                hasDeveloperMenu: hasDeveloperMenu
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel(),
+                // 開発者メニューのあるビルドは同意を見ずに保存した値で選ぶため、どちらを渡しても同じ
+                hasAgreedToScreenCapture: true
             )
         }
 
