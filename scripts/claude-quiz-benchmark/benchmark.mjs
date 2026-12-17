@@ -177,7 +177,7 @@ function inspectQuestion({ questionKind, generated, bodyText }) {
 
 assertPromptsMatchApp();
 const client = new Anthropic({
-  credentials: oidcFederationProvider({ identityTokenProvider: fetchGitHubIdentityToken, ...federation, baseURL: "https://api.anthropic.com" }),
+  credentials: oidcFederationProvider({ identityTokenProvider: fetchGitHubIdentityToken, ...federation, baseURL: "https://api.anthropic.com", fetch }),
   // 0: 失敗した呼び出しを数え、再試行で費用を増やさないため
   maxRetries: 0,
 });
