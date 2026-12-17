@@ -1,0 +1,31 @@
+# 見本の本の本文を Claude (Haiku と Opus) に渡して問いを作らせ、形の検査・時間・費用を報告する (scripts/claude-quiz-benchmark/benchmark.mjs)。
+# 認証は Claude Console の Workload Identity Federation の rule で、rule が push の event だけを受け入れるため push で動かす。
+# スクリプトかこのファイルを変えた push の時だけ動き、呼び出しは 1 回の実行で 32 回 (2 モデル × 見本の本 4 冊 × 問いの種類 4 つ)。
+name: Claude quiz benchmark
+
+on:
+  push:
+    paths:
+      - "scripts/claude-quiz-benchmark/**"
+      - ".github/workflows/claude-quiz-benchmark.yml"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    # 32 回の呼び出しに Opus の 1 回 1 分程度を見込んだ上限。止まった時に runner を使い続けないため
+    timeout-minutes: 30
+    steps:
+      # Node は ubuntu の runner に入っているものを使う (SDK が求める Node 18 以上を満たす)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci
+        working-directory: scripts/claude-quiz-benchmark
+      - run: node scripts/claude-quiz-benchmark/benchmark.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: claude-quiz-benchmark
+          path: tmp/claude-quiz-benchmark/results.json
