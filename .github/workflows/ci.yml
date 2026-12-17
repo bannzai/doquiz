@@ -226,8 +226,7 @@ jobs:
       # 品質チェックが使わず、DoquizTests/SampleReadingScenarioRecordingTests.swift だけが使う。
       - name: 報告を確かめる
         run: |
-          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
-          jq -e --argjson n "$recording_count" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
+          jq -e --argjson n "$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)" '(.runs | length) == $n and all(.runs[]; .status == "ok") and (.criteriaResults | length) == 1 and .criteriaResults[0].recordingCount == $n' \
             tmp/quality-check/report.json
           # 答えの判定の見本を判定する段も、偽のモデルの組み合わせが ok で動き、見本を判定した結果が 1 件以上あることを確かめる (判定の数と合否は偽のモデルの出力で決まるため見ない。
           # PR https://github.com/bannzai/doquiz/pull/184 のレビューで、判定の段が壊れても CI が通ると指摘された)
@@ -239,8 +238,7 @@ jobs:
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --models openAI --output tmp/quality-check-skipped
-          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
-          jq -e --argjson n "$recording_count" '(.runs | length) == 2 * $n and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI") and (.criteriaResults | length) == 0' \
+          jq -e --argjson n "$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)" '(.runs | length) == 2 * $n and all(.runs[]; .status == "skipped" and .reason == "API キーが保存されていない" and .quizGenerationModel == "openAI") and (.criteriaResults | length) == 0' \
             tmp/quality-check-skipped/report.json
       # PCC と Claude を、このビルドで使えない理由つきで skipped にする分岐を通す。ad hoc の署名のアプリは PCC の entitlement を持たない (署名から読む macOS の分岐を通る)。
       # Claude は client ID がまだ無い。どちらも 2 つの入力と見本の本の録画 (台本の録画を除く) の全部の組み合わせが skipped になり、基準の結果に入らない。
@@ -248,8 +246,7 @@ jobs:
         run: |
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --models privateCloudCompute,claudeHaiku --output tmp/quality-check-unavailable-models
-          recording_count=$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)
-          jq -e --argjson n "$recording_count" '
+          jq -e --argjson n "$(find DoquizTests/SampleReadingRecordings -name '*.mp4' ! -name 'sample-reading-scenario-*' | wc -l)" '
             ([.runs[] | select(.quizGenerationModel == "privateCloudCompute" and .status == "skipped" and .reason == "PCC を使う許可 (entitlement) がこのビルドに付いていない")] | length) == 2 * $n
             and ([.runs[] | select(.quizGenerationModel == "claudeHaiku" and .status == "skipped" and .reason == "Claude を呼ぶ client ID (App Attest) がまだ無い")] | length) == 2 * $n
             and (.runs | length) == 4 * $n and (.criteriaResults | length) == 0' \
