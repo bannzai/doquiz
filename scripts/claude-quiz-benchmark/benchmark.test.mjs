@@ -21,9 +21,9 @@ test("アプリの指示の文の 1 文が変わると、その文をずれと�
   );
 });
 
-test("アプリの判定の指示の文の 1 行が変わると、その行をずれとして返す", () => {
+test("アプリの判定の指示の文の 1 行が変わると (同じ行を持つ別の候補の文も変わると)、その行をずれとして返す", () => {
   assert.ok(
-    findPromptMismatches(promptSwiftSource.replace("- 問いと関係の無いことを述べている\n        - 空か", "- 問いと無関係なことを述べている\n        - 空か")).includes(
+    findPromptMismatches(promptSwiftSource.replaceAll("- 問いと関係の無いことを述べている", "- 問いと無関係なことを述べている")).includes(
       "- 問いと関係の無いことを述べている",
     ),
   );
