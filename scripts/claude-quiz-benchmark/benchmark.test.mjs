@@ -95,6 +95,13 @@ test("根拠の引用が本文にそのまま無い時は問題にする", () =>
   ]);
 });
 
+test("根拠の引用が空か空白だけの時は、本文に含まれていても問題にし、1 文字の引用は本文にあれば通す", () => {
+  for (const evidenceQuote of ["", " 　"]) {
+    assert.deepEqual(inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { evidenceQuote }), bodyText }), ["evidenceQuote が空"]);
+  }
+  assert.deepEqual(inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { evidenceQuote: "空" }), bodyText }), []);
+});
+
 test("空欄は穴埋めにだけあり、ほかの種類にあれば、穴埋めに無ければ問題にする", () => {
   assert.ok(
     inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { questionText: "空は＿＿か。" }), bodyText }).includes("空欄「＿＿」の有無が種類と合わない"),

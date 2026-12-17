@@ -277,7 +277,9 @@ export function makeJudgementPrompt({ question, answerText }) {
 /** 生成した問い 1 問に、アプリの採否の検査の一部 (形・根拠の引用・長さ) を当て、見つかった問題の一覧を返す。空なら問題なし。 */
 export function inspectQuestion({ questionKind, generated, bodyText }) {
   const problems = [];
-  if (!bodyText.includes(generated.evidenceQuote)) problems.push("evidenceQuote が本文にそのまま無い");
+  // アプリの `evidenceQuoteEmpty` と同じく、空白だけの引用は本文に含まれていても問題にする (空の文字列はどの本文にも含まれるため)
+  if (swiftCharactersWithoutWhitespace(generated.evidenceQuote).length === 0) problems.push("evidenceQuote が空");
+  else if (!bodyText.includes(generated.evidenceQuote)) problems.push("evidenceQuote が本文にそのまま無い");
   if (generated.questionText.includes("＿＿") !== (questionKind === "fillInTheBlank")) problems.push("空欄「＿＿」の有無が種類と合わない");
   // アプリの `isVerboseQuestionText` と同じく、仮名を含む文だけを、空白と改行を除いた文字の数で数える
   if (
