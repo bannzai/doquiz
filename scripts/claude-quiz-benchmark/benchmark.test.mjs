@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { findPromptMismatches, readSampleBooks, readJudgementSamples, makeJudgementPrompt, inspectQuestion, callModel } from "./benchmark.mjs";
+import { findPromptMismatches, readSampleBooks, readJudgementSamples, makeJudgementPrompt, inspectQuestion, callModel, readSentencePunctuationCharacters, answerFormMismatch } from "./benchmark.mjs";
 
 const repositoryRoot = new URL("../../", import.meta.url);
 /** リポジトリの根からの相対パス `path` のファイルを UTF-8 の文字列で読む。 */
@@ -119,6 +119,35 @@ test("問いの文は 80 文字までで、81 文字は問題にし、穴埋め�
     }),
     [],
   );
+});
+
+test("問いの文の長さは空白を除いて数え、仮名を含まない文 (英語) は数えない", () => {
+  assert.deepEqual(inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { questionText: `${"あ ".repeat(78)}か。` }), bodyText }), []);
+  assert.deepEqual(inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { questionText: `${"Why ".repeat(30)}?` }), bodyText }), []);
+});
+
+const sentencePunctuationCharacters = readSentencePunctuationCharacters(readSwift("Doquiz/Quiz/QuizPrompt.swift"));
+const formQuestion = { text: "ザイガルニク効果とは何か？", modelAnswer: "途中の作業ほど覚えている" };
+
+test("アプリの文の区切りと括弧の記号を読み、読めない時は throw する", () => {
+  assert.ok(["。", "？", "「", ")"].every((character) => sentencePunctuationCharacters.has(character)));
+  assert.throws(() => readSentencePunctuationCharacters(""), /sentencePunctuationCharacters/);
+});
+
+test("答えの形の検査は、空・区切りの記号だけ・同じ 1 文字の並び・問いの写しを弾き、似ているが意味を持ち得る答えは通す", () => {
+  const isMismatch = (answerText, question = formQuestion) => answerFormMismatch({ question, answerText, sentencePunctuationCharacters });
+  assert.ok(isMismatch(" "));
+  assert.ok(isMismatch("。。。"));
+  assert.equal(isMismatch("。"), false);
+  assert.equal(isMismatch("+-"), false);
+  assert.ok(isMismatch("あああ"));
+  assert.equal(isMismatch("ああ"), false);
+  assert.equal(isMismatch("111"), false);
+  assert.equal(isMismatch("DDD"), false);
+  assert.equal(isMismatch("ははは", { ...formQuestion, modelAnswer: "ハハハ" }), false);
+  assert.ok(isMismatch("ザイガルニク 効果とは何か？"));
+  assert.equal(isMismatch("ザイガルニク効果とは何か"), false);
+  assert.equal(isMismatch("。。。", { ...formQuestion, modelAnswer: "。。。" }), false);
 });
 
 test("要約の正誤の答えは「正しい」「誤り」だけで、ほかの種類の答えは問わない", () => {

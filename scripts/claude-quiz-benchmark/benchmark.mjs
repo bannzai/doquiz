@@ -1,5 +1,6 @@
 // 見本の本の本文を Claude (Haiku と Opus) に渡して、アプリと同じ指示の文で問いを作らせ、形の検査と時間・費用を報告するスクリプト。
 // 判定の見本 (Doquiz/DeveloperMenu/JudgementSamples.swift) の答えも、アプリと同じ指示の文で Claude に判定させ、期待どおりの数を報告する。
+// 判定はアプリと同じく、答えの形の検査 (`answerFormMismatch`) に当たる答えはモデルを呼ばずに合っていないとする。
 // GitHub Actions の push で動かす (.github/workflows/claude-quiz-benchmark.yml)。認証は Workload Identity Federation で、API キーを持たない。
 // 指示の文はアプリ (Doquiz/Quiz/QuizPrompt.swift) から写し、写した文の断片がアプリの文から消えたら起動時に落ちる。
 // アプリ側に文が足された時と、別の候補の文と一致した時には気づけない。
@@ -227,6 +228,36 @@ export function readJudgementSamples(swiftSource) {
   return judgementSamples;
 }
 
+/**
+ * アプリの答えの形の検査 (`answerFormMismatch`) が「意味の無い答え」とする、文の区切りと括弧の記号 (`sentencePunctuationCharacters`) を、
+ * `swiftSource` (QuizPrompt.swift) から読んで Set で返す。写さずに読むのは、アプリの記号が変わった時にずれないため。読めなければ throw する。
+ */
+export function readSentencePunctuationCharacters(swiftSource) {
+  const declaration = swiftSource.match(/let sentencePunctuationCharacters: Set<Character> = \[([^\]]*)\]/)?.[1];
+  if (!declaration) throw new Error("アプリの sentencePunctuationCharacters を読めませんでした");
+  return new Set(swiftStringLiterals(declaration));
+}
+
+/**
+ * アプリの `answerFormMismatch` と同じく、`question` への答え `answerText` が、モデルを呼ばずに合っていないと決める形 (空・2 文字以上の区切りの記号だけ・
+ * 数字でも大文字でもない同じ 1 文字の 3 回以上の並び・問いの文の写し) かを返す。模範の答えと同じ答えは true にしない。
+ */
+export function answerFormMismatch({ question, answerText, sentencePunctuationCharacters }) {
+  const removeWhitespace = (text) => [...text].filter((character) => !/\s/u.test(character));
+  const isSingleCharacterRepetition = (characters) => characters.length >= 3 && new Set(characters).size === 1;
+  const comparedAnswerCharacters = removeWhitespace(answerText);
+  const comparedModelAnswerCharacters = removeWhitespace(question.modelAnswer);
+  return (
+    comparedAnswerCharacters.join("") !== comparedModelAnswerCharacters.join("") &&
+    (comparedAnswerCharacters.length === 0 ||
+      (comparedAnswerCharacters.length >= 2 && comparedAnswerCharacters.every((character) => sentencePunctuationCharacters.has(character))) ||
+      (isSingleCharacterRepetition(comparedAnswerCharacters) &&
+        !comparedAnswerCharacters.every((character) => /[\p{N}\p{Lu}]/u.test(character)) &&
+        !isSingleCharacterRepetition(comparedModelAnswerCharacters)) ||
+      comparedAnswerCharacters.join("") === removeWhitespace(question.text).join(""))
+  );
+}
+
 /** 判定を頼む文 (アプリの `makeJudgementPrompt`)。問いの文・模範の答え・根拠の引用・利用者の答えを、この順に 1 行ずつ入れる。 */
 export function makeJudgementPrompt({ question, answerText }) {
   return [`問い: ${question.text}`, `模範の答え: ${question.modelAnswer}`, `根拠の本文: ${question.evidenceQuote}`, `利用者の答え: ${answerText}`].join("\n");
@@ -237,7 +268,12 @@ export function inspectQuestion({ questionKind, generated, bodyText }) {
   const problems = [];
   if (!bodyText.includes(generated.evidenceQuote)) problems.push("evidenceQuote が本文にそのまま無い");
   if (generated.questionText.includes("＿＿") !== (questionKind === "fillInTheBlank")) problems.push("空欄「＿＿」の有無が種類と合わない");
-  if (["comprehension", "written", "summaryTrueFalse"].includes(questionKind) && [...generated.questionText].length > verboseQuestionTextCharacterLimit) {
+  // アプリの `isVerboseQuestionText` と同じく、仮名を含む文だけを、空白と改行を除いた文字の数で数える
+  if (
+    ["comprehension", "written", "summaryTrueFalse"].includes(questionKind) &&
+    /[぀-ヿ]/u.test(generated.questionText) &&
+    [...generated.questionText].filter((character) => !/\s/u.test(character)).length > verboseQuestionTextCharacterLimit
+  ) {
     problems.push(`questionText が ${verboseQuestionTextCharacterLimit} 文字を超える`);
   }
   if (questionKind === "summaryTrueFalse" && !summaryTrueFalseChoices.includes(generated.modelAnswer)) problems.push("modelAnswer が「正しい」「誤り」でない");
@@ -323,10 +359,9 @@ function usageTableRows(results) {
  * 呼び出しが 1 件でも失敗した時は、全部を書いた後に exit code を 1 にする。
  */
 async function main() {
-  const promptMismatches = findPromptMismatches(
-    readFileSync(new URL("Doquiz/Quiz/QuizPrompt.swift", repositoryRoot), "utf8") +
-      readFileSync(new URL("Doquiz/Quiz/FoundationModelsQuizEngine.swift", repositoryRoot), "utf8"),
-  );
+  const quizPromptSwiftSource = readFileSync(new URL("Doquiz/Quiz/QuizPrompt.swift", repositoryRoot), "utf8");
+  const promptMismatches = findPromptMismatches(quizPromptSwiftSource + readFileSync(new URL("Doquiz/Quiz/FoundationModelsQuizEngine.swift", repositoryRoot), "utf8"));
+  const sentencePunctuationCharacters = readSentencePunctuationCharacters(quizPromptSwiftSource);
   if (promptMismatches.length > 0) throw new Error(`アプリの指示の文と食い違う断片があります:\n${promptMismatches.join("\n")}`);
   const sampleBooks = readSampleBooks(readFileSync(new URL("Doquiz/DeveloperMenu/SampleReadingAozoraBooks.swift", repositoryRoot), "utf8"));
   const judgementSamples = readJudgementSamples(readFileSync(new URL("Doquiz/DeveloperMenu/JudgementSamples.swift", repositoryRoot), "utf8"));
@@ -364,15 +399,18 @@ async function main() {
   const judgementResults = await runConcurrently(
     models.flatMap((model) =>
       judgementSamples.map((judgementSample) => async () => {
-        const call = await callModel({
-          client,
-          model,
-          system: judgementInstructions,
-          user: makeJudgementPrompt(judgementSample),
-          schema: generatedParaphraseAwareJudgementSchema,
-          // 要点 2 つと真偽の JSON に足りる量。費用の上限を決めるため
-          maxTokens: 2000,
-        });
+        // 配るビルドの判定の候補 (pointsBeforeVerdictWithParaphraseExamples) は、モデルを呼ぶ前にこの検査で合っていないと決めるため、アプリと同じくモデルを呼ばない
+        const call = answerFormMismatch({ ...judgementSample, sentencePunctuationCharacters })
+          ? { decidedByAnswerForm: true, seconds: 0, inputTokens: 0, outputTokens: 0, dollars: 0, output: { modelAnswerPoint: "", answerPoint: "", isCorrect: false } }
+          : await callModel({
+              client,
+              model,
+              system: judgementInstructions,
+              user: makeJudgementPrompt(judgementSample),
+              schema: generatedParaphraseAwareJudgementSchema,
+              // 要点 2 つと真偽の JSON に足りる量。費用の上限を決めるため
+              maxTokens: 2000,
+            });
         return {
           model: model.name,
           sampleID: judgementSample.id,
@@ -400,7 +438,9 @@ async function main() {
     "",
     "## Claude の判定",
     "",
-    ...usageTableRows(judgementResults),
+    ...usageTableRows(judgementResults.filter((result) => !result.decidedByAnswerForm)),
+    "",
+    `アプリと同じく答えの形の検査でモデルを呼ばずに合っていないとした答え: ${judgementResults.filter((result) => result.decidedByAnswerForm).length / models.length} 件 (モデルごと。下の表の数に含む)`,
     "",
     `| モデル | ${judgementSampleAnswerCases.join(" | ")} |`,
     `|---|${judgementSampleAnswerCases.map(() => "---").join("|")}|`,
