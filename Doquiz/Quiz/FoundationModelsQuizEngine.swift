@@ -121,6 +121,9 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// 問い 1 問ごとの結果 (通った・捨てた・失敗した) を受け取る。品質チェックの報告に出すため。
     /// 既定は何もしない (配るビルドと開発者メニューの画面は、問いごとの結果を出さないため)。
     var recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
+    /// 端末内のモデルが 1 回に受け取れる量 (本文を分ける文字数を決める `pageTextCharacterLimit` に渡す)。
+    /// 既定は実物の端末内のモデルの値。CI の Simulator では値が決まらないため、テストが本文の文字列の入力をエンジンを通して確かめる時に差し替える。
+    var onDeviceContextSize: () -> Int = { SystemLanguageModel.default.contextSize }
     #if compiler(>=6.4)
         /// モデルの種類と API キーから、問いを作り判定する Foundation Models のモデルを返す。
         /// 既定は実物のモデル (`quizLanguageModel`)。テストが偽のモデルに差し替え、作り直しの配線をエンジンを通して確かめるために置く。
@@ -185,7 +188,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
                     questionGuidance: questionGuidance,
                     questionPromptCandidate: questionPromptCandidate,
                     characterLimit: try pageTextCharacterLimit(
-                        onDeviceContextSize: SystemLanguageModel.default.contextSize,
+                        onDeviceContextSize: onDeviceContextSize(),
                         quizGenerationModel: quizGenerationModel
                     ),
                     recordQuestionAttempt: recordQuestionAttempt
@@ -222,7 +225,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
                 questionGuidance: questionGuidance,
                 questionPromptCandidate: questionPromptCandidate,
                 characterLimit: try pageTextCharacterLimit(
-                    onDeviceContextSize: SystemLanguageModel.default.contextSize,
+                    onDeviceContextSize: onDeviceContextSize(),
                     quizGenerationModel: quizGenerationModel
                 ),
                 recordQuestionAttempt: recordQuestionAttempt
@@ -232,7 +235,9 @@ struct FoundationModelsQuizEngine: QuizEngine {
 
     /// 選んだモデルの新しいセッションで、`answerText` が `question` の模範の答えと同じ意味かを判定して返す。
     ///
-    /// 問いを作ったのと同じ組み合わせのモデルで判定する (作り方を比べる時に、判定のモデルの違いを混ぜないため)。入力は選んだ入力に関わらず文字列にする (答えは文のため)。
+    /// 判定する時の `quizGenerationModel` で判定する。開発者メニューと品質チェックでは問いを作ったのと同じ組み合わせになる (作り方を比べる時に、判定のモデルの違いを混ぜないため)。
+    /// 配るビルドでは、問いを作り直したモデルを保存しないため、作り直した問いも判定する時のモデルで判定する (`documents/DIRECTION.md` の 2026-12-16 の行)。
+    /// 入力は選んだ入力に関わらず文字列にする (答えは文のため)。
     /// `quizGenerationModel` が上限・通信で失敗した時は、`fallbackQuizGenerationModel` があればそのモデルで判定し直す。
     /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
     func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
@@ -460,7 +465,7 @@ func respondFallingBackOnPrivateCloudComputeServiceFailure<Response>(
 ) async throws -> Response {
     do {
         return try await respond(makeLanguageModelSession())
-    } catch where isPrivateCloudComputeServiceFailure(error: error) {
+    } catch let error where isPrivateCloudComputeServiceFailure(error: error) {
         guard let makeFallbackLanguageModelSession else {
             throw error
         }
