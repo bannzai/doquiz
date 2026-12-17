@@ -1,6 +1,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
+import SwiftUI
 import Testing
 import notify
 
@@ -80,6 +81,38 @@ import notify
         #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .body, segmentIndex: 1) == "HiraMinProN-W6")
         #expect(sampleReadingAppFontName(typeface: .mincho, lineKind: .body, segmentIndex: 0) == "HiraMinProN-W3")
         #expect(sampleReadingAppFontName(typeface: .gothic, lineKind: .footnote, segmentIndex: 2) == "HiraginoSans-W3")
+    }
+
+    /// めくる形の本文 (CoreText) とスクロールの形の本文 (SwiftUI) は、どちらも見出しと「**」で囲んだ区間を太い字・ほかを細い字にし、
+    /// 行の種類の倍率 (章の見出しは 1.3 倍・脚注は 0.8 倍) を掛けた大きさで描く。
+    @Test func めくる形とスクロールの形は同じ字と大きさで描く() throws {
+        let look = try #require(sampleReadingAppLooks.first { $0.typeface == .mincho })
+        let expected: [(text: String, fontName: String, fontSize: CGFloat)] = [
+            (text: "見出し", fontName: "HiraMinProN-W6", fontSize: look.fontSize * 1.3),
+            (text: "　", fontName: "HiraMinProN-W3", fontSize: look.fontSize),
+            (text: "太字", fontName: "HiraMinProN-W6", fontSize: look.fontSize),
+            (text: "の文", fontName: "HiraMinProN-W3", fontSize: look.fontSize),
+            (text: "※1　脚注", fontName: "HiraMinProN-W3", fontSize: look.fontSize * 0.8),
+        ]
+        let attributedPage = sampleReadingAppAttributedPage(pageMarkup: "# 見出し\n　**太字**の文\n※1　脚注", look: look)
+        var attributedPageFonts: [(text: String, fontName: String, fontSize: CGFloat)] = []
+        attributedPage.enumerateAttribute(
+            NSAttributedString.Key(kCTFontAttributeName as String), in: NSRange(location: 0, length: attributedPage.length)
+        ) { value, range, _ in
+            // 行の間の改行は字を付けずにつなぐため、字の無い範囲は数えない
+            guard let value else { return }
+            let font = value as! CTFont
+            attributedPageFonts.append(
+                (text: attributedPage.attributedSubstring(from: range).string, fontName: CTFontCopyPostScriptName(font) as String, fontSize: CTFontGetSize(font))
+            )
+        }
+        #expect(attributedPageFonts.map(\.text) == expected.map(\.text))
+        #expect(attributedPageFonts.map(\.fontName) == expected.map(\.fontName))
+        #expect(attributedPageFonts.map(\.fontSize) == expected.map(\.fontSize))
+
+        let displayRuns = ["# 見出し", "　**太字**の文", "※1　脚注"].map { sampleReadingAppDisplayLine(markupLine: $0, look: look) }.flatMap { displayLine in displayLine.runs.map { (text: String(displayLine[$0.range].characters), font: $0.font) } }
+        #expect(displayRuns.map(\.text) == expected.map(\.text))
+        #expect(displayRuns.map(\.font) == expected.map { Optional(Font.custom($0.fontName, fixedSize: $0.fontSize)) })
     }
 
     /// 記法の 1 行の種類: 「# 」は章の見出し、「## 」は小見出し、「※」で始まる行は脚注、ほかは本文。記号だけで始まる行・空の行は本文。
