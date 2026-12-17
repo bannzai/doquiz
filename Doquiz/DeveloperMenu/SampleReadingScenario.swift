@@ -295,7 +295,7 @@
         /// 見た目。
         let look: SampleReadingAppLook
         /// 読む本。
-        let book: SampleReadingAppBook
+        let book: SampleReadingBook
         /// 読み方。
         let behavior: SampleReadingScenarioBehavior
 
@@ -312,7 +312,7 @@
 
         /// 台本の歩。
         var steps: [SampleReadingScenarioStep] {
-            sampleReadingScenarioSteps(layout: look.layout, pageCount: book.pageMarkups.count, behavior: behavior)
+            sampleReadingScenarioSteps(layout: look.layout, pageCount: book.bodyPageMarkups.count, behavior: behavior)
         }
     }
 

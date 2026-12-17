@@ -13,7 +13,7 @@
     /// 本文のページ (`bodyPageMarkups`) は正解の本文が分かっている文で、録画から抽出した本文と比べる (`runSampleReadingPipeline`)。
     /// 出典のある本 (青空文庫の作品から抜き出した本。`sampleReadingAozoraBooks`) は、実際の本のように表紙・目次・索引・奥付のページと、
     /// 読書アプリの操作中の表示・iOS の通知に似た表示を本文のページの間に出す (`sampleReadingPages`)。
-    nonisolated struct SampleReadingBook: Identifiable {
+    nonisolated struct SampleReadingBook: Identifiable, Hashable {
         /// 本を見分ける名前。録画のファイルの名前 (`sampleReadingRecordingFileName`) と、品質チェックの報告に使う。
         let id: String
         /// 本の名前。
@@ -33,6 +33,7 @@
         /// 索引のページに並べる語。どれも本文に出る語。空の時は索引のページを出さない。
         let indexTerms: [String]
         /// 本文のページごとの文。読む順。ルビは「｜親文字《ルビ》」の形で書く (`sampleReadingRubyPattern`)。
+        /// 読書アプリを模倣した見た目で読む本 (`sampleReadingAppBooks`) は、見出しと太字の記法で書く (`sampleReadingBookLine`)。
         /// 1 ページの文字数は、iPhone 17 の画面に 20pt の文字で横書きと縦書きのどちらでも 1 画面に収まる量にしている
         /// (収まらないと、画面に出ない文が正解に入り、一致の度合いが本文の抽出の良し悪しと関係なく下がるため。`SampleReadingBookTests`)。
         let bodyPageMarkups: [String]
@@ -40,7 +41,7 @@
 
     /// 青空文庫の作品から抜き出した見本の本の出典。青空文庫収録ファイルの取り扱い規準 ( https://www.aozora.gr.jp/guide/kijyunn.html ) が
     /// 削除しないよう希望している情報 (底本・入力者・校正者・日付) を、ファイルの末尾の記載のまま持ち、奥付のページに出す。
-    nonisolated struct SampleReadingBookSource {
+    nonisolated struct SampleReadingBookSource: Hashable {
         /// 作品の図書カードの URL。
         let cardURL: URL
         /// 取得したファイル (ルビ付きのテキストの zip) の URL。
@@ -238,9 +239,36 @@
         /｜([^｜《》]+)《([^｜《》]+)》/
     }
 
-    /// ルビの記法を含む `pageMarkup` から、ルビを除いて親文字だけを残した本文を返す。見本の録画と比べる正解の本文に使う。
+    /// `pageMarkup` から、ルビ・見出し・太字の記法を除いた本文を返す。ルビは親文字だけを残し、脚注と字下げはそのまま残す。見本の録画と比べる正解の本文に使う。
     nonisolated func sampleReadingCorrectPageText(pageMarkup: String) -> String {
-        pageMarkup.replacing(sampleReadingRubyPattern()) { String($0.output.1) }
+        pageMarkup.split(separator: "\n", omittingEmptySubsequences: false)
+            .map { sampleReadingBookLine(markupLine: String($0)).text.replacing("**", with: "") }
+            .joined(separator: "\n")
+            .replacing(sampleReadingRubyPattern()) { String($0.output.1) }
+    }
+
+    /// 見本の本の 1 行の種類。
+    nonisolated enum SampleReadingBookLineKind {
+        /// 章の見出し。
+        case chapterHeading
+        /// 小見出し。
+        case sectionHeading
+        /// 脚注。
+        case footnote
+        /// 本文 (段落・箇条書き・手順・図と表の説明)。
+        case body
+    }
+
+    /// 記法の 1 行 `markupLine` の種類と、見出しの記法を除いた文 (太字の記法は残す) を返す。
+    /// 記法: 行頭の「# 」は章の見出し、「## 」は小見出し、「※」で始まる行は脚注、「**」で囲んだ所は太字。
+    nonisolated func sampleReadingBookLine(markupLine: String) -> (kind: SampleReadingBookLineKind, text: String) {
+        if markupLine.hasPrefix("# ") {
+            return (kind: .chapterHeading, text: String(markupLine.dropFirst(2)))
+        }
+        if markupLine.hasPrefix("## ") {
+            return (kind: .sectionHeading, text: String(markupLine.dropFirst(3)))
+        }
+        return (kind: markupLine.hasPrefix("※") ? .footnote : .body, text: markupLine)
     }
 
     /// 見本の読書の画面の書き方の向き。
