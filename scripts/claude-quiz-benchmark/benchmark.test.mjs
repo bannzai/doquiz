@@ -1,0 +1,154 @@
+// benchmark.mjs の、モデルを呼ばない部分 (指示の文のずれの検出・見本の読み取り・問いの検査・判定を頼む文) のテスト。
+// 実行: node --test scripts/claude-quiz-benchmark/benchmark.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { findPromptMismatches, readSampleBooks, readJudgementSamples, makeJudgementPrompt, inspectQuestion } from "./benchmark.mjs";
+
+const repositoryRoot = new URL("../../", import.meta.url);
+/** リポジトリの根からの相対パス `path` のファイルを UTF-8 の文字列で読む。 */
+const readSwift = (path) => readFileSync(new URL(path, repositoryRoot), "utf8");
+const promptSwiftSource = readSwift("Doquiz/Quiz/QuizPrompt.swift") + readSwift("Doquiz/Quiz/FoundationModelsQuizEngine.swift");
+
+test("写した指示の文と出力の形の説明は、アプリの Swift のファイルとずれていない", () => {
+  assert.deepEqual(findPromptMismatches(promptSwiftSource), []);
+});
+
+test("アプリの指示の文の 1 文が変わると、その文をずれとして返す", () => {
+  assert.deepEqual(
+    findPromptMismatches(promptSwiftSource.replace("選択肢の先頭に「A.」「1)」のような記号を付けない", "選択肢の頭に「A.」「1)」のような記号を付けない")),
+    ["選択肢の先頭に「A.」「1)」のような記号を付けない"],
+  );
+});
+
+test("アプリの判定の指示の文の 1 行が変わると、その行をずれとして返す", () => {
+  assert.ok(
+    findPromptMismatches(promptSwiftSource.replace("- 問いと関係の無いことを述べている\n        - 空か", "- 問いと無関係なことを述べている\n        - 空か")).includes(
+      "- 問いと関係の無いことを述べている",
+    ),
+  );
+});
+
+test("見本の本を 4 冊読み、ルビは親文字だけを残す", () => {
+  const sampleBooks = readSampleBooks(readSwift("Doquiz/DeveloperMenu/SampleReadingAozoraBooks.swift"));
+  assert.deepEqual(
+    sampleBooks.map((sampleBook) => sampleBook.id),
+    ["gakumon", "kagakusha", "kojinshugi", "kumonoito"],
+  );
+  assert.ok(sampleBooks.every((sampleBook) => sampleBook.bodyText.length > 800 && !/[｜《》]/.test(sampleBook.bodyText)));
+});
+
+test("ルビは「｜親文字《ルビ》」を親文字にする", () => {
+  const [sampleBook] = readSampleBooks('id: "x",\n title: "題",\n bodyPageMarkups: [\n "｜御釈迦様《おしゃかさま》は",\n ]');
+  assert.equal(sampleBook.bodyText, "御釈迦様は");
+});
+
+test("見本の本を 1 冊も読めない時は throw する", () => {
+  assert.throws(() => readSampleBooks("let sampleReadingAozoraBooks = []"), /1 冊も読めません/);
+});
+
+test("判定の見本を、問い 13 個と答え 99 件 (問いの文を写した答え 13 件を含む) で読む", () => {
+  const judgementSamples = readJudgementSamples(readSwift("Doquiz/DeveloperMenu/JudgementSamples.swift"));
+  assert.equal(new Set(judgementSamples.map((judgementSample) => judgementSample.question.id)).size, 13);
+  assert.equal(judgementSamples.length, 99);
+  assert.equal(judgementSamples.filter((judgementSample) => judgementSample.answerCase === "copiedQuestion").length, 13);
+  const ownerReported = judgementSamples.find((judgementSample) => judgementSample.id === "zeigarnik-written-long/opposite/1");
+  assert.equal(ownerReported.answerText, "途中で終わらせた方が記憶に残らない");
+  assert.ok(ownerReported.question.text.endsWith("と質問しました。"));
+  assert.equal(judgementSamples.find((judgementSample) => judgementSample.id === "gakumon-written-short/meaningless/1").answerText, "");
+});
+
+test("判定の見本を 1 件も読めない時は throw する", () => {
+  assert.throws(() => readJudgementSamples("let judgementSampleQuestions: [JudgementSampleQuestion] = []"), /1 件も読めません/);
+});
+
+test("判定を頼む文は、問い・模範の答え・根拠・利用者の答えを 1 行ずつ並べる", () => {
+  assert.equal(
+    makeJudgementPrompt({ question: { text: "問", modelAnswer: "模", evidenceQuote: "根" }, answerText: "答" }),
+    "問い: 問\n模範の答え: 模\n根拠の本文: 根\n利用者の答え: 答",
+  );
+});
+
+/** 問題の無い問いを種類ごとに作る。`overrides` で 1 項目だけ変えて、検査の片側を確かめる。 */
+function makeGenerated(questionKind, overrides = {}) {
+  const base = {
+    comprehension: { evidenceQuote: "空は青い。", questionText: "空は何色か。", modelAnswer: "青", wrongChoices: ["赤", "緑", "黄"] },
+    written: { evidenceQuote: "空は青い。", questionText: "空は何色か。", modelAnswer: "空は青い。" },
+    summaryTrueFalse: { evidenceQuote: "空は青い。", questionText: "空は青いと書かれている。", modelAnswer: "正しい" },
+    fillInTheBlank: { evidenceQuote: "空は青い。", questionText: "空は＿＿。", modelAnswer: "青い" },
+  }[questionKind];
+  return { ...base, ...overrides };
+}
+const bodyText = "空は青い。海は広い。";
+
+test("問題の無い問いは、どの種類も問題を返さない", () => {
+  for (const questionKind of ["comprehension", "written", "summaryTrueFalse", "fillInTheBlank"]) {
+    assert.deepEqual(inspectQuestion({ questionKind, generated: makeGenerated(questionKind), bodyText }), [], questionKind);
+  }
+});
+
+test("根拠の引用が本文にそのまま無い時は問題にする", () => {
+  assert.deepEqual(inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { evidenceQuote: "空は蒼い。" }), bodyText }), [
+    "evidenceQuote が本文にそのまま無い",
+  ]);
+});
+
+test("空欄は穴埋めにだけあり、ほかの種類にあれば、穴埋めに無ければ問題にする", () => {
+  assert.ok(
+    inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { questionText: "空は＿＿か。" }), bodyText }).includes("空欄「＿＿」の有無が種類と合わない"),
+  );
+  assert.ok(
+    inspectQuestion({ questionKind: "fillInTheBlank", generated: makeGenerated("fillInTheBlank", { questionText: "空は青い。" }), bodyText }).includes(
+      "空欄「＿＿」の有無が種類と合わない",
+    ),
+  );
+});
+
+test("問いの文は 80 文字までで、81 文字は問題にし、穴埋めは長さを問わない", () => {
+  assert.deepEqual(inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { questionText: `${"あ".repeat(78)}か。` }), bodyText }), []);
+  assert.deepEqual(inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { questionText: `${"あ".repeat(79)}か。` }), bodyText }), [
+    "questionText が 80 文字を超える",
+  ]);
+  assert.deepEqual(
+    inspectQuestion({
+      questionKind: "fillInTheBlank",
+      generated: { evidenceQuote: "空。", questionText: `${"い".repeat(90)}＿＿。`, modelAnswer: "空" },
+      bodyText: `${"い".repeat(90)}空。`,
+    }),
+    [],
+  );
+});
+
+test("要約の正誤の答えは「正しい」「誤り」だけで、ほかの種類の答えは問わない", () => {
+  assert.deepEqual(inspectQuestion({ questionKind: "summaryTrueFalse", generated: makeGenerated("summaryTrueFalse", { modelAnswer: "誤り" }), bodyText }), []);
+  assert.deepEqual(inspectQuestion({ questionKind: "summaryTrueFalse", generated: makeGenerated("summaryTrueFalse", { modelAnswer: "正" }), bodyText }), [
+    "modelAnswer が「正しい」「誤り」でない",
+  ]);
+});
+
+test("穴埋めは、空欄を答えで埋めた文が本文に無ければ問題にする", () => {
+  assert.deepEqual(inspectQuestion({ questionKind: "fillInTheBlank", generated: makeGenerated("fillInTheBlank", { modelAnswer: "蒼い" }), bodyText }), [
+    "空欄を答えで埋めた文が本文に無い",
+  ]);
+});
+
+test("四択は、誤りの選択肢が 3 つでない時と、選択肢が重なる時を問題にする", () => {
+  for (const wrongChoices of [[], ["赤", "緑"], ["赤", "緑", "黄", "白"]]) {
+    assert.deepEqual(inspectQuestion({ questionKind: "comprehension", generated: makeGenerated("comprehension", { wrongChoices }), bodyText }), [
+      "誤りの選択肢が 3 つでない",
+    ]);
+  }
+  assert.deepEqual(inspectQuestion({ questionKind: "comprehension", generated: makeGenerated("comprehension", { wrongChoices: ["青", "緑", "黄"] }), bodyText }), [
+    "選択肢が重なる",
+  ]);
+});
+
+test("四択と記述は疑問文 (「か」「？」で終わる) でなければ問題にし、要約の正誤は平叙文でよい", () => {
+  for (const questionText of ["空は何色か。", "空は何色か", "空は何色？", "空は何色?"]) {
+    assert.deepEqual(inspectQuestion({ questionKind: "written", generated: makeGenerated("written", { questionText }), bodyText }), [], questionText);
+  }
+  assert.deepEqual(inspectQuestion({ questionKind: "comprehension", generated: makeGenerated("comprehension", { questionText: "空の色を答えよ。" }), bodyText }), [
+    "疑問文で終わっていない",
+  ]);
+  assert.deepEqual(inspectQuestion({ questionKind: "summaryTrueFalse", generated: makeGenerated("summaryTrueFalse"), bodyText }), []);
+});

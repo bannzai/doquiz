@@ -1,10 +1,14 @@
 // 見本の本の本文を Claude (Haiku と Opus) に渡して、アプリと同じ指示の文で問いを作らせ、形の検査と時間・費用を報告するスクリプト。
+// 判定の見本 (Doquiz/DeveloperMenu/JudgementSamples.swift) の答えも、アプリと同じ指示の文で Claude に判定させ、期待どおりの数を報告する。
 // GitHub Actions の push で動かす (.github/workflows/claude-quiz-benchmark.yml)。認証は Workload Identity Federation で、API キーを持たない。
-// 指示の文はアプリ (Doquiz/Quiz/QuizPrompt.swift) から写し、写した文がアプリの文に残っているかを起動時に確かめる (アプリの文が変わったら落ちる)。
+// 指示の文はアプリ (Doquiz/Quiz/QuizPrompt.swift) から写し、写した文の断片がアプリの文から消えたら起動時に落ちる。
+// アプリ側に文が足された時と、別の候補の文と一致した時には気づけない。
 import Anthropic from "@anthropic-ai/sdk";
 import { oidcFederationProvider } from "@anthropic-ai/sdk/lib/credentials/oidc-federation";
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
+/** リポジトリの根の URL。アプリの Swift のファイルを読むのに使う。 */
 const repositoryRoot = new URL("../../", import.meta.url);
 
 /**
@@ -46,6 +50,7 @@ const questionInstructions = [
   "問いの文は、本文を読んだ人が何を聞かれているか一度読んで分かるように、主語や対象を省かずに書く。",
 ].join("\n");
 
+/** 古い言葉づかいの本文でも今の言葉で書かせる依頼の文 (アプリの `readableQuestionWordingRequest`)。種類ごとの依頼の文の後ろに足す。 */
 const readableQuestionWordingRequest =
   "本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、questionText・選択肢・modelAnswer は今の話し言葉に近い言葉で書く。" +
   "questionText に空欄「＿＿」を入れない。";
@@ -78,19 +83,22 @@ const questionKindRequests = {
     readableQuestionWordingRequest,
 };
 
-/** モデルの出力の形 (アプリの `GeneratedChoiceQuestion` と `GeneratedQuestion`)。説明の文はアプリの `@Guide` と同じ。 */
+/** 問いの出力の形で共通の、根拠の引用の項目。説明の文はアプリの `@Guide` と同じ。 */
 const evidenceQuoteProperty = { type: "string", description: "答えの根拠になる部分を、本文から一字も変えずに抜き出した文" };
+/** 四択の問いの出力の形 (アプリの `GeneratedChoiceQuestion`)。 */
 const generatedChoiceQuestionSchema = {
   type: "object",
   properties: {
     evidenceQuote: evidenceQuoteProperty,
     questionText: { type: "string", description: "問いの文" },
     modelAnswer: { type: "string", description: "正しい選択肢" },
-    wrongChoices: { type: "array", items: { type: "string" }, description: "誤りの選択肢 (3 つ)" },
+    // アプリの `.count(3)` は JSON Schema で強制しない (数は依頼の文で頼み、`inspectQuestion` で確かめる)
+    wrongChoices: { type: "array", items: { type: "string" }, description: "誤りの選択肢" },
   },
   required: ["evidenceQuote", "questionText", "modelAnswer", "wrongChoices"],
   additionalProperties: false,
 };
+/** 四択でない問いの出力の形 (アプリの `GeneratedQuestion`)。 */
 const generatedQuestionSchema = {
   type: "object",
   properties: {
@@ -105,58 +113,124 @@ const generatedQuestionSchema = {
   additionalProperties: false,
 };
 
+
+/** 答えを判定するモデルへの指示の文 (アプリが公開している判定の候補 `pointsBeforeVerdictWithParaphraseExamples` の `judgementInstructions`)。 */
+const judgementInstructions = [
+  "あなたは、読書の理解を確かめる問いへの利用者の答えを判定する。",
+  "利用者の答えが、模範の答えと同じ内容を述べていれば true を返す。言葉や表記が違うだけなら true を返す。",
+  "次のような違いは、同じ内容として true を返す。",
+  "- 表記・活用・丁寧さの違い (例: 「きれい」と「綺麗」と「キレイ」、「読みました」と「読んだ」、「話しました」と「はなした」)",
+  "- 同じ意味の別の語や言い回し (例: 「重さ」と「重量」、「始める」と「開始する」、「誤解する」と「思い違いをする」)",
+  "- 数字の書き方の違い (例: 「三十人」と「30人」)",
+  "次のどれかに当たる時は false を返す。",
+  "- 模範の答えと逆のことや、否定したことを述べている (例: 「増える」に対して「減る」「増えない」、「速い」に対して「遅い」、「AのほうがB」に対して「AではないほうがB」)",
+  "- 問いと関係の無いことを述べている",
+  "- 空か、意味の無い文字の並び",
+].join("\n");
+
+/** 判定の出力の形 (アプリの `GeneratedParaphraseAwareJudgement`)。説明の文はアプリの `@Guide` と同じ。要点を先に書かせるため `isCorrect` を最後に置く。 */
+const generatedParaphraseAwareJudgementSchema = {
+  type: "object",
+  properties: {
+    modelAnswerPoint: { type: "string", description: "模範の答えが述べている要点を、短く書いた文" },
+    answerPoint: { type: "string", description: "利用者の答えが述べている要点を、短く書いた文。答えが空か意味の無い文字の並びなら「なし」" },
+    isCorrect: {
+      type: "boolean",
+      description: "利用者の答えの要点が模範の答えの要点と同じ内容で、向き (肯定と否定・増減・大小) が反対でなければ true。言葉が違うだけなら true",
+    },
+  },
+  required: ["modelAnswerPoint", "answerPoint", "isCorrect"],
+  additionalProperties: false,
+};
+
+/** 判定の見本の答えの場合の並び (アプリの `JudgementSampleAnswerCase.allCases`)。合っていると判定するのが期待どおりなのは `paraphrase` だけ。 */
+const judgementSampleAnswerCases = ["opposite", "partial", "paraphrase", "unrelated", "meaningless", "copiedQuestion"];
+
+/** 同時に呼ぶ数。1 回 3〜4 秒の呼び出しを約 250 回する実行を workflow の上限の時間に収めるため。 */
+const concurrentRequestCount = 4;
+
+/** Swift の文字列リテラル (`"..."`) の中身を、`\"` などのエスケープを戻した文字列の配列にして返す。 */
+function swiftStringLiterals(swiftSourcePart) {
+  return [...swiftSourcePart.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((literal) => JSON.parse(`"${literal[1]}"`));
+}
+
 /**
- * 写した指示の文の断片が、アプリの Swift のファイルに残っているかを確かめる。残っていない断片があれば throw する。
- * Swift の側は文を `+` でつないで書くため、文 (「。」) ごとに分け、文字列の補間 (`\(...)`) を含む文は補間の前後で分けて確かめる。
+ * 写した指示の文と出力の形の説明を、文 (「。」と改行) ごとと文字列の補間 (`\(...)`) の前後で分けた断片のうち、`swiftSource` に無いものを返す。空ならずれは見つからない。
+ * Swift の側は文を `+` でつないで書くため、文ごとに分けて確かめる。
  */
-function assertPromptsMatchApp() {
-  const swiftSource =
-    readFileSync(new URL("Doquiz/Quiz/QuizPrompt.swift", repositoryRoot), "utf8") +
-    readFileSync(new URL("Doquiz/Quiz/FoundationModelsQuizEngine.swift", repositoryRoot), "utf8");
+export function findPromptMismatches(swiftSource) {
   const interpolatedValues = [
     `${verboseQuestionTextCharacterLimit} 文字`,
     "要約は 2 文まで、",
     ...summaryTrueFalseChoices.map((choice) => `「${choice}」`),
   ];
-  const missingFragments = [questionInstructions, ...Object.values(questionKindRequests), generatedQuestionSchema.properties.questionText.description, evidenceQuoteProperty.description]
+  const schemaDescriptions = [generatedQuestionSchema, generatedChoiceQuestionSchema, generatedParaphraseAwareJudgementSchema].flatMap((schema) =>
+    Object.values(schema.properties).map((property) => property.description),
+  );
+  return [questionInstructions, ...Object.values(questionKindRequests), judgementInstructions, ...schemaDescriptions]
     .flatMap((text) => interpolatedValues.reduce((parts, value) => parts.flatMap((part) => part.split(value)), [text]))
     .flatMap((text) => text.split(/\n|。/))
     // 8 文字未満の断片は補間で切れた端で、どこにでも現れて確かめる意味が無いため除く
     .filter((fragment) => fragment.length >= 8 && !swiftSource.includes(fragment));
-  if (missingFragments.length > 0) {
-    throw new Error(`アプリの指示の文と食い違う断片があります:\n${missingFragments.join("\n")}`);
-  }
 }
 
 /**
- * 見本の本 (青空文庫の作品) を Swift のファイルから読み、本ごとに id・名前・ルビを外した本文を返す。
+ * 見本の本 (青空文庫の作品) の Swift のソースから、本ごとに id・名前・ルビを外した本文を返す。本が 1 冊も読めなければ throw する。
  * ルビは「｜親文字《ルビ》」の形で、アプリが画面に出す時と同じく親文字だけを残す。
  */
-function readSampleBooks() {
-  const swiftSource = readFileSync(new URL("Doquiz/DeveloperMenu/SampleReadingAozoraBooks.swift", repositoryRoot), "utf8");
-  return [...swiftSource.matchAll(/id: "([^"]+)",\s*title: "([^"]+)"[\s\S]*?bodyPageMarkups: \[([\s\S]*?)\n\s*\]/g)].map((match) => ({
+export function readSampleBooks(swiftSource) {
+  const sampleBooks = [...swiftSource.matchAll(/id: "([^"]+)",\s*title: "([^"]+)"[\s\S]*?bodyPageMarkups: \[([\s\S]*?)\n\s*\]/g)].map((match) => ({
     id: match[1],
     title: match[2],
-    bodyText: [...match[3].matchAll(/"((?:[^"\\]|\\.)*)"/g)]
-      .map((literal) => JSON.parse(`"${literal[1]}"`))
+    bodyText: swiftStringLiterals(match[3])
       .join("\n")
       .replace(/｜([^《]+)《[^》]+》/g, "$1"),
   }));
+  if (sampleBooks.length === 0) throw new Error("見本の本を 1 冊も読めませんでした");
+  return sampleBooks;
 }
 
-/** GitHub Actions の OIDC の ID トークン (audience は Anthropic の API) を取得する。応答が 2xx でなければ throw する。 */
-async function fetchGitHubIdentityToken() {
-  const response = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://api.anthropic.com`, {
-    headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
-  });
-  if (!response.ok) {
-    throw new Error(`GitHub の OIDC の ID トークンを取得できませんでした (status ${response.status})`);
-  }
-  return (await response.json()).value;
+/**
+ * 判定の見本 (アプリの `judgementSamples`) の Swift のソースから、見本の全部を、問いの順・場合の順・答えの順に返す。見本が 1 件も読めなければ throw する。
+ * 問いの文を写した答え (`copiedQuestion`) は、アプリと同じく問いごとに問いの文から 1 件作る。
+ */
+export function readJudgementSamples(swiftSource) {
+  const ownerReportedID = swiftSource.match(/ownerReportedJudgementSampleQuestionID = "([^"]+)"/)?.[1];
+  const judgementSamples = swiftSource
+    .split("JudgementSampleQuestion(\n")
+    .slice(1)
+    .flatMap((block) => {
+      const idMatch = block.match(/id: (?:"([^"]+)"|ownerReportedJudgementSampleQuestionID)/);
+      const question = {
+        id: idMatch[1] ?? ownerReportedID,
+        kind: block.match(/kind: \.(\w+)/)[1],
+        text: swiftStringLiterals(block.slice(block.indexOf("text:"), block.indexOf("modelAnswer:"))).join(""),
+        modelAnswer: swiftStringLiterals(block.slice(block.indexOf("modelAnswer:"), block.indexOf("evidenceQuote:")))[0],
+        evidenceQuote: swiftStringLiterals(block.slice(block.indexOf("evidenceQuote:"), block.indexOf("answerTexts:")))[0],
+      };
+      const answerTexts = Object.fromEntries(
+        [...block.matchAll(/\.(\w+):\s*\[((?:\s*"(?:[^"\\]|\\.)*"\s*,?)*)\s*\]/g)].map((match) => [match[1], swiftStringLiterals(match[2])]),
+      );
+      return judgementSampleAnswerCases.flatMap((answerCase) =>
+        (answerCase === "copiedQuestion" ? [question.text] : (answerTexts[answerCase] ?? [])).map((answerText, index) => ({
+          id: `${question.id}/${answerCase}/${index + 1}`,
+          question,
+          answerCase,
+          answerText,
+        })),
+      );
+    });
+  if (judgementSamples.length === 0) throw new Error("判定の見本を 1 件も読めませんでした");
+  return judgementSamples;
+}
+
+/** 判定を頼む文 (アプリの `makeJudgementPrompt`)。問いの文・模範の答え・根拠の引用・利用者の答えを、この順に 1 行ずつ入れる。 */
+export function makeJudgementPrompt({ question, answerText }) {
+  return [`問い: ${question.text}`, `模範の答え: ${question.modelAnswer}`, `根拠の本文: ${question.evidenceQuote}`, `利用者の答え: ${answerText}`].join("\n");
 }
 
 /** 生成した問い 1 問に、アプリの採否の検査の一部 (形・根拠の引用・長さ) を当て、見つかった問題の一覧を返す。空なら問題なし。 */
-function inspectQuestion({ questionKind, generated, bodyText }) {
+export function inspectQuestion({ questionKind, generated, bodyText }) {
   const problems = [];
   if (!bodyText.includes(generated.evidenceQuote)) problems.push("evidenceQuote が本文にそのまま無い");
   if (generated.questionText.includes("＿＿") !== (questionKind === "fillInTheBlank")) problems.push("空欄「＿＿」の有無が種類と合わない");
@@ -175,69 +249,175 @@ function inspectQuestion({ questionKind, generated, bodyText }) {
   return problems;
 }
 
-assertPromptsMatchApp();
-const client = new Anthropic({
-  credentials: oidcFederationProvider({ identityTokenProvider: fetchGitHubIdentityToken, ...federation, baseURL: "https://api.anthropic.com", fetch }),
-  // 0: 失敗した呼び出しを数え、再試行で費用を増やさないため
-  maxRetries: 0,
-});
-const sampleBooks = readSampleBooks();
-const results = [];
-for (const model of models) {
-  for (const sampleBook of sampleBooks) {
-    const currentReadingText = sampleBook.bodyText.slice(0, characterCountPerQuestion);
-    for (const [questionKind, questionKindRequest] of Object.entries(questionKindRequests)) {
-      const startedAt = performance.now();
-      try {
-        const message = await client.messages.create({
-          model: model.name,
-          // 問い 1 問の JSON と考える分に足りる量。費用の上限を決めるため
-          max_tokens: 8000,
-          system: questionInstructions,
-          messages: [{ role: "user", content: `${questionKindRequest}\n\n今回読んだ本文:\n${currentReadingText}` }],
-          output_config: {
-            format: { type: "json_schema", schema: questionKind === "comprehension" ? generatedChoiceQuestionSchema : generatedQuestionSchema },
-          },
-        });
-        const generated = JSON.parse(message.content.find((block) => block.type === "text").text);
-        results.push({
-          model: model.name,
-          bookID: sampleBook.id,
-          questionKind,
-          seconds: (performance.now() - startedAt) / 1000,
-          inputTokens: message.usage.input_tokens,
-          outputTokens: message.usage.output_tokens,
-          dollars: (message.usage.input_tokens * model.inputDollarsPerMillion + message.usage.output_tokens * model.outputDollarsPerMillion) / 1e6,
-          generated,
-          problems: inspectQuestion({ questionKind, generated, bodyText: currentReadingText }),
-        });
-      } catch (error) {
-        results.push({ model: model.name, bookID: sampleBook.id, questionKind, seconds: (performance.now() - startedAt) / 1000, error: String(error) });
-      }
-    }
+/** GitHub Actions の OIDC の ID トークン (audience は Anthropic の API) を取得する。応答が 2xx でなければ throw する。 */
+async function fetchGitHubIdentityToken() {
+  const response = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://api.anthropic.com`, {
+    headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+  });
+  if (!response.ok) {
+    throw new Error(`GitHub の OIDC の ID トークンを取得できませんでした (status ${response.status})`);
+  }
+  return (await response.json()).value;
+}
+
+/**
+ * モデル `model` を 1 回呼び、出力の形 `schema` の JSON を受け取る。返す値は、時間・トークン・費用と、読めた出力 `output` か失敗の理由 `error`。
+ * 応答が届いた呼び出しは、出力の JSON を読めなかった時も、使ったトークンと費用を返す (費用を少なく数えないため)。
+ */
+async function callModel({ client, model, system, user, schema, maxTokens }) {
+  const startedAt = performance.now();
+  let message;
+  try {
+    message = await client.messages.create({
+      model: model.name,
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role: "user", content: user }],
+      output_config: { format: { type: "json_schema", schema } },
+    });
+  } catch (error) {
+    return { seconds: (performance.now() - startedAt) / 1000, inputTokens: 0, outputTokens: 0, dollars: 0, error: String(error) };
+  }
+  const usage = {
+    seconds: (performance.now() - startedAt) / 1000,
+    inputTokens: message.usage.input_tokens,
+    outputTokens: message.usage.output_tokens,
+    dollars: (message.usage.input_tokens * model.inputDollarsPerMillion + message.usage.output_tokens * model.outputDollarsPerMillion) / 1e6,
+  };
+  try {
+    return { ...usage, output: JSON.parse(message.content.find((block) => block.type === "text").text) };
+  } catch (error) {
+    return { ...usage, error: `出力の JSON を読めませんでした (stop_reason ${message.stop_reason}): ${error}` };
   }
 }
 
-mkdirSync("tmp/claude-quiz-benchmark", { recursive: true });
-writeFileSync("tmp/claude-quiz-benchmark/results.json", JSON.stringify(results, null, 2));
-const summaryLines = [
-  "## Claude で作った問い",
-  "",
-  "| モデル | 呼び出し | 失敗 | 問題のある問い | 平均秒 | 費用 (ドル) |",
-  "|---|---|---|---|---|---|",
-  ...models.map((model) => {
-    const modelResults = results.filter((result) => result.model === model.name);
-    const succeeded = modelResults.filter((result) => !result.error);
-    return `| ${model.name} | ${modelResults.length} | ${modelResults.length - succeeded.length} | ${succeeded.filter((result) => result.problems.length > 0).length} | ${(modelResults.reduce((sum, result) => sum + result.seconds, 0) / modelResults.length).toFixed(1)} | ${succeeded.reduce((sum, result) => sum + result.dollars, 0).toFixed(4)} |`;
-  }),
-  "",
-  ...results.map((result) =>
-    result.error
-      ? `- ${result.model} / ${result.bookID} / ${result.questionKind}: 失敗 ${result.error}`
-      : `- ${result.model} / ${result.bookID} / ${result.questionKind} (${result.seconds.toFixed(1)} 秒): ${result.generated.questionText} → ${result.generated.modelAnswer}${result.generated.wrongChoices ? ` (誤り: ${result.generated.wrongChoices.join(" / ")})` : ""}${result.problems.length > 0 ? ` **${result.problems.join("・")}**` : ""}`,
-  ),
-];
-console.log(summaryLines.join("\n"));
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summaryLines.join("\n") + "\n");
-if (results.some((result) => result.error)) process.exitCode = 1;
+/** `tasks` (引数なしで呼ぶと Promise を返す関数の配列) を、同時に `concurrentRequestCount` 個まで動かし、結果を `tasks` の順に返す。 */
+async function runConcurrently(tasks) {
+  const results = new Array(tasks.length);
+  let nextIndex = 0;
+  await Promise.all(
+    Array.from({ length: concurrentRequestCount }, async () => {
+      while (nextIndex < tasks.length) {
+        const index = nextIndex++;
+        results[index] = await tasks[index]();
+      }
+    }),
+  );
+  return results;
+}
 
+/** モデルごとの、呼び出しの数・失敗の数・平均秒・費用の表 (見出しの行を含む) の行。 */
+function usageTableRows(results) {
+  return ["| モデル | 呼び出し | 失敗 | 平均秒 | 費用 (ドル) |", "|---|---|---|---|---|", ...models.map((model) => {
+    const modelResults = results.filter((result) => result.model === model.name);
+    return `| ${model.name} | ${modelResults.length} | ${modelResults.filter((result) => result.error).length} | ${(modelResults.reduce((sum, result) => sum + result.seconds, 0) / modelResults.length).toFixed(1)} | ${modelResults.reduce((sum, result) => sum + result.dollars, 0).toFixed(4)} |`;
+  })];
+}
+
+async function main() {
+  const promptMismatches = findPromptMismatches(
+    readFileSync(new URL("Doquiz/Quiz/QuizPrompt.swift", repositoryRoot), "utf8") +
+      readFileSync(new URL("Doquiz/Quiz/FoundationModelsQuizEngine.swift", repositoryRoot), "utf8"),
+  );
+  if (promptMismatches.length > 0) throw new Error(`アプリの指示の文と食い違う断片があります:\n${promptMismatches.join("\n")}`);
+  const sampleBooks = readSampleBooks(readFileSync(new URL("Doquiz/DeveloperMenu/SampleReadingAozoraBooks.swift", repositoryRoot), "utf8"));
+  const judgementSamples = readJudgementSamples(readFileSync(new URL("Doquiz/DeveloperMenu/JudgementSamples.swift", repositoryRoot), "utf8"));
+  const client = new Anthropic({
+    credentials: oidcFederationProvider({ identityTokenProvider: fetchGitHubIdentityToken, ...federation, baseURL: "https://api.anthropic.com", fetch }),
+    // 0: 失敗した呼び出しを数え、再試行で費用を増やさないため
+    maxRetries: 0,
+  });
+
+  const questionResults = await runConcurrently(
+    models.flatMap((model) =>
+      sampleBooks.flatMap((sampleBook) =>
+        Object.entries(questionKindRequests).map(([questionKind, questionKindRequest]) => async () => {
+          const currentReadingText = sampleBook.bodyText.slice(0, characterCountPerQuestion);
+          const call = await callModel({
+            client,
+            model,
+            system: questionInstructions,
+            user: `${questionKindRequest}\n\n今回読んだ本文:\n${currentReadingText}`,
+            schema: questionKind === "comprehension" ? generatedChoiceQuestionSchema : generatedQuestionSchema,
+            // 問い 1 問の JSON に足りる量。費用の上限を決めるため
+            maxTokens: 8000,
+          });
+          return {
+            model: model.name,
+            bookID: sampleBook.id,
+            questionKind,
+            ...call,
+            problems: call.output ? inspectQuestion({ questionKind, generated: call.output, bodyText: currentReadingText }) : [],
+          };
+        }),
+      ),
+    ),
+  );
+  const judgementResults = await runConcurrently(
+    models.flatMap((model) =>
+      judgementSamples.map((judgementSample) => async () => {
+        const call = await callModel({
+          client,
+          model,
+          system: judgementInstructions,
+          user: makeJudgementPrompt(judgementSample),
+          schema: generatedParaphraseAwareJudgementSchema,
+          // 要点 2 つと真偽の JSON に足りる量。費用の上限を決めるため
+          maxTokens: 2000,
+        });
+        return {
+          model: model.name,
+          sampleID: judgementSample.id,
+          answerCase: judgementSample.answerCase,
+          answerText: judgementSample.answerText,
+          ...call,
+          isExpected: call.output ? call.output.isCorrect === (judgementSample.answerCase === "paraphrase") : undefined,
+        };
+      }),
+    ),
+  );
+
+  mkdirSync("tmp/claude-quiz-benchmark", { recursive: true });
+  writeFileSync("tmp/claude-quiz-benchmark/results.json", JSON.stringify({ questionResults, judgementResults }, null, 2));
+  const summaryLines = [
+    "## Claude で作った問い",
+    "",
+    ...usageTableRows(questionResults),
+    "",
+    ...questionResults.map((result) =>
+      result.error
+        ? `- ${result.model} / ${result.bookID} / ${result.questionKind}: 失敗 ${result.error}`
+        : `- ${result.model} / ${result.bookID} / ${result.questionKind} (${result.seconds.toFixed(1)} 秒): ${result.output.questionText} → ${result.output.modelAnswer}${result.output.wrongChoices ? ` (誤り: ${result.output.wrongChoices.join(" / ")})` : ""}${result.problems.length > 0 ? ` **${result.problems.join("・")}**` : ""}`,
+    ),
+    "",
+    "## Claude の判定",
+    "",
+    ...usageTableRows(judgementResults),
+    "",
+    `| モデル | ${judgementSampleAnswerCases.join(" | ")} |`,
+    `|---|${judgementSampleAnswerCases.map(() => "---").join("|")}|`,
+    ...models.map(
+      (model) =>
+        `| ${model.name} | ${judgementSampleAnswerCases
+          .map((answerCase) => {
+            const caseResults = judgementResults.filter((result) => result.model === model.name && result.answerCase === answerCase);
+            return `${caseResults.filter((result) => result.isExpected).length}/${caseResults.length}`;
+          })
+          .join(" | ")} |`,
+    ),
+    "",
+    "期待どおりでなかった判定と失敗:",
+    ...judgementResults
+      .filter((result) => !result.isExpected)
+      .map((result) =>
+        result.error
+          ? `- ${result.model} / ${result.sampleID}: 失敗 ${result.error}`
+          : `- ${result.model} / ${result.sampleID} 「${result.answerText}」 → ${result.output.isCorrect} (模範の要点: ${result.output.modelAnswerPoint} / 答えの要点: ${result.output.answerPoint})`,
+      ),
+  ];
+  console.log(summaryLines.join("\n"));
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summaryLines.join("\n") + "\n");
+  if ([...questionResults, ...judgementResults].some((result) => result.error)) process.exitCode = 1;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
