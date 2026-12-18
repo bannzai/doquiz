@@ -38,12 +38,13 @@ final class BookReading {
     /// - Returns: 始める処理を動かしているタスク。ページを足す処理が終わるまで (途中で止まった時は読書を終えるまで) 続く。何もしなかった時は nil
     @discardableResult
     func beginReading(
-        start: @escaping () async throws -> (
-            readingSession: ReadingSession,
-            screenCapture: any ScreenCapture,
-            pageSaving: Task<Void, any Error>,
-            feedbackVideoRecorder: FeedbackVideoRecorder?
-        ),
+        start:
+            @escaping () async throws -> (
+                readingSession: ReadingSession,
+                screenCapture: any ScreenCapture,
+                pageSaving: Task<Void, any Error>,
+                feedbackVideoRecorder: FeedbackVideoRecorder?
+            ),
         handleStartFailure: @escaping (any Error) -> Void,
         save: @escaping () throws -> Void
     ) -> Task<Void, Never>? {

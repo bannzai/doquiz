@@ -94,24 +94,24 @@ final class ReadingTests: XCTestCase {
     }
 
     /// 起動直後の一覧から、読書を偽の取り込みに、読書を終えた後のクイズを問いを返さない偽のクイズに切り替え (`switchToFakeReading`)、
-    /// もう一度開発者メニューを開いて偽の取り込みを始めるのを遅らせるようにして、一覧に戻る。
+    /// もう一度開発者メニューを開いて偽の取り込みを始める前に止めるようにして、一覧に戻る。
     @MainActor
-    private func switchToDelayedStartFakeReading(app: XCUIApplication) {
+    private func switchToHeldStartFakeReading(app: XCUIApplication) {
         switchToFakeReading(app: app)
         XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["developer_menu_entrance"].tap()
-        let delayToggleButton = app.buttons["developer_menu_toggle_delays_fake_reading_start"]
-        let delayState = app.staticTexts["developer_menu_delays_fake_reading_start_state"]
+        let holdToggleButton = app.buttons["developer_menu_toggle_holds_fake_reading_start"]
+        let holdState = app.staticTexts["developer_menu_holds_fake_reading_start_state"]
         XCTAssertTrue(app.buttons["developer_menu_toggle_fake_reading"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         // 押せる位置に無い時だけ上へ送る。押せる位置にある時にも送ると押しても切り替わらない回があること、上限の 5 回の理由は `switchToInterruptedFakeReading` と同じ。
         // 切り替えの下の行 (今の値) も出るまで送るのは、ボタンが画面の下の端にある時、その下の行がまだ作られておらず値を読めないため
         // (CI で、ボタンを押した後に値の行が見つからないまま待ちの上限を過ぎた。https://github.com/bannzai/doquiz/actions/runs/50122645655 )。
-        for _ in 0..<5 where !(delayToggleButton.exists && delayToggleButton.isHittable && delayState.exists) {
+        for _ in 0..<5 where !(holdToggleButton.exists && holdToggleButton.isHittable && holdState.exists) {
             app.swipeUp()
         }
-        XCTAssertTrue(delayToggleButton.waitForExistence(timeout: sameScreenChangeWaitTimeout))
-        delayToggleButton.tap()
-        assertEventually(element: delayState, predicateFormat: "label == %@", argument: "オン")
+        XCTAssertTrue(holdToggleButton.waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        holdToggleButton.tap()
+        assertEventually(element: holdState, predicateFormat: "label == %@", argument: "オン")
         app.navigationBars.buttons.firstMatch.tap()
     }
 
@@ -299,14 +299,14 @@ final class ReadingTests: XCTestCase {
         assertSavedReadingSessionCount(app: app, expectedCount: "0")
     }
 
-    /// 取り込みを始めている途中 (偽の取り込みを 10 秒遅らせて始める間) は、本の画面の戻るボタンが無く、「読書を始める」と履歴への入口を押せない
+    /// 取り込みを始めている途中 (偽の取り込みを始める前に止めている間) は、本の画面の戻るボタンが無く、「読書を始める」と履歴への入口を押せない
     /// (始まった取り込みを止める画面が無くなるのと、消した本の読書が始まるのを防ぐため)。取り込みが始まると読書中の画面が出て、
     /// 読書を終えて本の画面に戻ると、戻るボタンが出て「読書を始める」と履歴への入口を押せる。
     /// 取り込みを始めている途中の本の画面を `book-reading-starting` の名前で添付する。
     @MainActor
     func test取り込みを始めている途中は戻れず読書を始めると履歴を押せない() {
         let app = launchAppWithInMemoryStore()
-        switchToDelayedStartFakeReading(app: app)
+        switchToHeldStartFakeReading(app: app)
         registerBookAndOpen(app: app, title: "潮見町の灯台日誌")
         XCTAssertTrue(app.navigationBars.buttons.firstMatch.exists)
         XCTAssertTrue(app.buttons["reading_start"].isEnabled)
@@ -326,10 +326,12 @@ final class ReadingTests: XCTestCase {
         )
         XCTAssertFalse(app.navigationBars.buttons.firstMatch.exists)
         XCTAssertFalse(app.buttons["history_entrance"].isEnabled)
-        // 上の確かめが、取り込みが始まる前 (読書中の画面が出る前) に済んだことを確かめる。
+        // 偽の取り込みは門を開くまで始まらないため、読書中の画面はまだ出ていない。
         XCTAssertFalse(app.buttons["reading_end"].exists)
         attachScreenshot(app: app, name: "book-reading-starting")
 
+        // 確かめ終えてから、止めていた偽の取り込みを始めさせる。
+        app.buttons["developer_menu_open_fake_reading_start_gate"].tap()
         XCTAssertTrue(app.buttons["reading_end"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["reading_end"].tap()
         assertDisappears(element: app.buttons["reading_end"])

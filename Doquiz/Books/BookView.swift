@@ -28,9 +28,11 @@ struct BookView: View {
         /// 開発者メニューで、偽の取り込みを途中で止めるようにしているか。
         /// 既定を false にしているのは、切り替えていない時の偽の取り込みを「読書を終える」まで続けるため。
         @AppStorage(developerMenuInterruptsFakeReadingKey) private var interruptsFakeReading = false
-        /// 開発者メニューで、偽の取り込みを始めるのを遅らせるようにしているか。
+        /// 開発者メニューで、偽の取り込みを始める前に止めるようにしているか。
         /// 既定を false にしているのは、切り替えていない時の偽の取り込みをすぐに始めるため。
-        @AppStorage(developerMenuDelaysFakeReadingStartKey) private var delaysFakeReadingStart = false
+        @AppStorage(developerMenuHoldsFakeReadingStartKey) private var holdsFakeReadingStart = false
+        /// 偽の取り込みを始める前に止めておく門。止めている間は、門を開くボタンを出す。
+        @State private var fakeReadingStartGate = DeveloperMenuFakeReadingStartGate()
         /// 開発者メニューで、読書を終えた後のクイズを偽のクイズに切り替えている時の動き。値が無い時は実物でクイズを作る。
         @AppStorage(developerMenuFakeQuizBehaviorKey) private var fakeQuizBehavior: DeveloperMenuFakeQuizBehavior?
         /// 開発者メニューで選んだ、問いを作る時の入力。値が無い時の扱いは `quizGenerationSelection`。
@@ -155,6 +157,17 @@ struct BookView: View {
                 // 押せないことが色でも分かるよう、端末内のモデルが使えない間はボタンを薄くする。
                 .opacity(quizUnavailableGuide == nil ? 1 : 0.4)
                 .accessibilityIdentifier("reading_start")
+                #if DEBUG
+                    // 開発者メニューで偽の取り込みを始める前に止めている間だけ出す。押すと止めていた偽の取り込みが始まる。
+                    if fakeReadingStartGate.isWaiting {
+                        Button {
+                            fakeReadingStartGate.open()
+                        } label: {
+                            Text(verbatim: "止めている偽の取り込みを始める")
+                        }
+                        .accessibilityIdentifier("developer_menu_open_fake_reading_start_gate")
+                    }
+                #endif
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
@@ -322,7 +335,10 @@ struct BookView: View {
     private func makeScreenCaptureForReading() -> any ScreenCapture {
         #if DEBUG
             if usesFakeReading {
-                return makeDeveloperMenuFakeScreenCapture(interrupts: interruptsFakeReading, delaysStart: delaysFakeReadingStart)
+                return makeDeveloperMenuFakeScreenCapture(
+                    interrupts: interruptsFakeReading,
+                    startGate: holdsFakeReadingStart ? fakeReadingStartGate : nil
+                )
             }
         #endif
         return makeScreenCapture()
