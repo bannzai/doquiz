@@ -1,5 +1,5 @@
 /// 要約の正誤の問いの選択肢。画面に出す順。端末内のモデルは、模範の答えとしてこのどちらかを返す。
-let summaryTrueFalseChoices = ["正しい", "誤り"]
+nonisolated let summaryTrueFalseChoices = ["正しい", "誤り"]
 
 /// 要約の正誤の問い 1 問で、本文と合っている文を出すか、本文と食い違う文を出すか。アプリが問いを作る前に決め、模範の答えもアプリが付ける
 /// (候補が `decidesSummaryStatementTruth` の時だけ。ほかの候補はモデルが文と答えを決める)。
