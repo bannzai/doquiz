@@ -559,6 +559,13 @@ import Testing
         ("What distinguishes the U.S. from the U.K. in this passage?", 1),
         ("He moved to the U.S. Why? What changed?", 2),
         ("Name a tool, e.g. a hammer. Why is it useful? How is it used?", 3),
+        // 空白で区切った名前のイニシャル (大文字 1 字と「.」の後に空白と大文字が続く形) の「.」では区切らない (夜間のマージ後レビューで指摘された。issue https://github.com/bannzai/doquiz/issues/192 )。
+        // 大文字 1 字で終わる文の後に大文字で始まる文が続く形 (「plan B. Why?」) も 1 文と数える (問いを捨てない側に倒す。区切りは「?」で数える)
+        ("What did J. K. Rowling write?", 1),
+        ("Who is George R. R. Martin?", 1),
+        ("Why did they choose plan B. Why not plan A?", 1),
+        ("Who wrote it? J. K. Rowling did. Why?", 3),
+        ("Is the answer B? Why? What changed?", 3),
     ])
     func 文の数は括弧の中では区切らない(text: String, sentenceCount: Int) {
         #expect(questionTextSentenceCount(text: text) == sentenceCount)
@@ -641,6 +648,27 @@ import Testing
         ("雨でしょ。", false),
         ("手紙が書けた。", false),
         ("答えを示せない。", false),
+        // 「か」も「？」も付けず疑問の言葉で終わる問い (`questionWordEndings`。夜間のマージ後レビューで、四択の普通の問いが捨てられると指摘された。
+        // issue https://github.com/bannzai/doquiz/issues/192 )。疑問の言葉を文の途中に含むだけの平叙文は問いの形としない
+        ("この文章の内容と合うものはどれ。", true),
+        ("登ったのは糸と梯子のどちら。", true),
+        ("犍陀多が地獄に落ちたのはなぜ。", true),
+        ("蜘蛛を助けたのは誰。", true),
+        ("蜘蛛を助けたのはだれ", true),
+        ("御釈迦様が池のふちに立っていたのはいつ。", true),
+        ("犍陀多が登ったものは何。", true),
+        ("犍陀多が登ったものはなに？", true),
+        ("罪人がいた場所はどこ。", true),
+        ("その後の犍陀多の様子はどう。", true),
+        ("蓮の花はいくつ。", true),
+        ("糸の値段はいくら。", true),
+        ("どれも同じだった。", false),
+        ("何も無い。", false),
+        ("なぜか笑った。", false),
+        ("誰もいない。", false),
+        ("いつも通り。", false),
+        ("どこにもない。", false),
+        ("どうしても登れなかった。", false),
     ])
     func 問いの形は疑問文か答えを求める文末で見分ける(text: String, isQuestion: Bool) {
         #expect(isQuestionSentence(text: text) == isQuestion)
@@ -654,6 +682,21 @@ import Testing
         }
         #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: "罪人は蜘蛛の糸を登った。"), selectedQuestionKinds: [.summaryTrueFalse]) == nil)
         #expect(rejectionReason(question: makeFillInTheBlankQuestion(text: "＿＿は猫である", modelAnswer: "吾輩"), selectedQuestionKinds: [.fillInTheBlank]) == nil)
+    }
+
+    /// 疑問の言葉で終わる四択の問いと、空白で区切ったイニシャルを含む英語の 1 文の問いは捨てない (issue https://github.com/bannzai/doquiz/issues/192 の再現の入力)。
+    @Test func 疑問の言葉で終わる問いとイニシャルを含む英語の問いは捨てない() {
+        #expect(rejectionReason(question: makeQuestion(kind: .comprehension, text: "この文章の内容と合うものはどれ。"), selectedQuestionKinds: [.comprehension]) == nil)
+        #expect(rejectionReason(question: makeQuestion(kind: .written, text: "What did J. K. Rowling write?"), selectedQuestionKinds: [.written]) == nil)
+    }
+
+    /// 疑問の言葉の文末 (`questionWordEndings`) は四択・記述の問いの形の判定だけに使い、要約の正誤の疑問文の判定には使わない
+    /// (「…はなだれ。」「…はいくら。」のような正しいか誤りかを判断できる平叙文を、疑問文として捨てないため)。
+    @Test func 疑問の言葉の文末は要約の正誤の疑問文の判定に使わない() {
+        for text in ["山の斜面で起きたのはなだれ。", "店で買ったのはいくら。"] {
+            #expect(!isInterrogativeSentence(text: text), "\(text)")
+            #expect(rejectionReason(question: makeQuestion(kind: .summaryTrueFalse, text: text), selectedQuestionKinds: [.summaryTrueFalse]) == nil, "\(text)")
+        }
     }
 
     /// 穴埋めでない問いの文に空欄「＿＿」があれば捨て、穴埋めの空欄は捨てない (品質チェックで端末内のモデルが返した問いの文で確かめる)。
