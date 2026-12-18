@@ -1,11 +1,62 @@
 #if DEBUG
     import CoreGraphics
+    import Observation
 
     /// 開発者メニューの「読書で偽の取り込みを使う」の切り替えを保存する、UserDefaults のキー。
     let developerMenuUsesFakeReadingKey = "developerMenuUsesFakeReading"
 
     /// 開発者メニューの「偽の取り込みを途中で止める」の切り替えを保存する、UserDefaults のキー。
     let developerMenuInterruptsFakeReadingKey = "developerMenuInterruptsFakeReading"
+
+    /// 開発者メニューの「偽の取り込みを始める前に止める」の切り替えを保存する、UserDefaults のキー。
+    let developerMenuHoldsFakeReadingStartKey = "developerMenuHoldsFakeReadingStart"
+
+    /// 偽の取り込みを始める前に止めておく門。本の画面が 1 つ持ち、止めている間は門を開くボタンを出す。
+    ///
+    /// 取り込みを始めている途中の本の画面 (戻るボタンが無く「読書を始める」と履歴への入口を押せない状態) を、
+    /// UI テストが確かめ終えるまで取り込みを始めさせないために使う (決まった時間だけ待つと、遅い Simulator で確かめ終える前に始まることがあるため)。
+    @Observable
+    final class DeveloperMenuFakeReadingStartGate {
+        /// 偽の取り込みが、門が開くのを待っているか。
+        private(set) var isWaiting = false
+        /// 待っている偽の取り込みに、門が開いたことを知らせる流れの終わらせ口。待っていなければ nil。
+        @ObservationIgnored private var openContinuation: AsyncStream<Void>.Continuation?
+
+        /// `open` が呼ばれるか、呼んだタスクが取り消されるまで待つ。
+        func wait() async {
+            let (opened, openContinuation) = AsyncStream<Void>.makeStream()
+            self.openContinuation = openContinuation
+            isWaiting = true
+            for await _ in opened {}
+            isWaiting = false
+            self.openContinuation = nil
+        }
+
+        /// 待っている偽の取り込みを始めさせる。待っていなければ何もしない。
+        func open() {
+            openContinuation?.finish()
+        }
+    }
+
+    /// 門 (`DeveloperMenuFakeReadingStartGate`) が開くまで待ってから始める `ScreenCapture`。開発者メニューで偽の取り込みを始める前に止める時に、偽の取り込みを包む。
+    struct DeveloperMenuHeldStartScreenCapture: ScreenCapture {
+        /// 門が開いた後に始める取り込み。
+        let screenCapture: any ScreenCapture
+        /// 始める前に開くのを待つ門。
+        let startGate: DeveloperMenuFakeReadingStartGate
+
+        /// 門が開くまで待ってから `screenCapture` を始める。待っている間にタスクが取り消された時は `CancellationError` を投げる。
+        func start() async throws -> AsyncThrowingStream<CGImage, any Error> {
+            await startGate.wait()
+            try Task.checkCancellation()
+            return try await screenCapture.start()
+        }
+
+        /// `screenCapture` を止める。
+        func stop() async {
+            await screenCapture.stop()
+        }
+    }
 
     /// 偽の取り込みを途中で止める時に、画像の流れが投げる error。
     struct DeveloperMenuFakeReadingInterruption: Error {}
@@ -19,9 +70,11 @@
     ///
     /// 画面の取り込みは iOS Simulator で動かないため、読書を始めてから終えるまでの流れを Simulator と UI テストで確かめるのに使う
     /// (`documents/adr/0001-verify-on-external-machines.md`)。画像の中身は読まれない (本文は `developerMenuFakeReadingPageText` に決まっている) ため、1×1 の画像にしている。
-    /// - Parameter interrupts: true の時は、画像を 2 枚流した後に流れが error を投げて終わる (取り込みが途中で止まった時の画面を確かめるため)
-    func makeDeveloperMenuFakeScreenCapture(interrupts: Bool) -> FakeScreenCapture {
-        FakeScreenCapture(
+    /// - Parameters:
+    ///   - interrupts: true の時は、画像を 2 枚流した後に流れが error を投げて終わる (取り込みが途中で止まった時の画面を確かめるため)
+    ///   - startGate: nil でない時は、この門が開くまで取り込みを始めない (取り込みを始めている途中の画面を確かめるため)
+    func makeDeveloperMenuFakeScreenCapture(interrupts: Bool, startGate: DeveloperMenuFakeReadingStartGate?) -> any ScreenCapture {
+        let fakeScreenCapture = FakeScreenCapture(
             images: (0..<2).compactMap { _ in
                 CGContext(
                     data: nil,
@@ -36,5 +89,9 @@
             startError: nil,
             interruptionError: interrupts ? DeveloperMenuFakeReadingInterruption() : nil
         )
+        guard let startGate else {
+            return fakeScreenCapture
+        }
+        return DeveloperMenuHeldStartScreenCapture(screenCapture: fakeScreenCapture, startGate: startGate)
     }
 #endif
