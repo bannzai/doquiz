@@ -1,0 +1,16 @@
+# 本文から作った問いの数
+
+commit: 50185cb595d7505668147b4f83e507b60256b671 / OS: Version 27.0.1 (Build 26A434) / モデル: claudeHaiku / 1 回に渡す本文: 2048 文字まで
+## 指示の文の候補: answerableQuestion
+
+読書: 87 回 / 問い 1 問の平均: 4.471 秒
+
+| 問いの種類 | 予定した問い | モデルが返した問い | 検査で捨てた問い | 利用者に出る問い | 失敗 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| comprehension | 177 | 177 | 5 | 172 | 0 |
+| summaryTrueFalse | 175 | 175 | 0 | 175 | 0 |
+| fillInTheBlank | 175 | 175 | 29 | 146 | 0 |
+| written | 176 | 176 | 2 | 174 | 0 |
+| 全部 | 703 | 703 | 36 | 667 | 0 |
+
+検査で捨てた理由: fillInTheBlankAnswerMinor 17, fillInTheBlankAnswerInflected 6, fillInTheBlankFilledTextNotInReadingText 5, questionTextOrModelAnswerEmpty 3, correctChoiceStandsOut 2, evidenceQuoteNotInReadingText 2, modelAnswerInQuestionText 1
