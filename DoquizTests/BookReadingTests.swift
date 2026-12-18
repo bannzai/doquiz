@@ -87,6 +87,7 @@ struct BookReadingTests {
         return beginning
     }
 
+    /// 始める処理を呼んだ直後から始めている途中になり、取り込みが始まると始めている途中が終わって読書中の画面 (読書の記録) が出ることを確かめる。
     @Test(.timeLimit(.minutes(1))) func 始めると呼んだ時点で始めている途中になり始まると読書中の画面に切り替わる() async throws {
         let bookReading = BookReading()
         let beginning = bookReading.beginReading(
@@ -108,6 +109,7 @@ struct BookReadingTests {
         await beginning?.value
     }
 
+    /// 始めている途中の 2 回目の呼び出しが nil を返し、取り込みを始める処理と読書の記録が 1 つずつにとどまることを確かめる。
     @Test(.timeLimit(.minutes(1))) func 始めている途中にもう一度呼ぶと何もせず取り込みは1回だけ始まる() async throws {
         let bookReading = BookReading()
         let (startGate, openStartGate) = AsyncStream<Void>.makeStream()
@@ -144,6 +146,7 @@ struct BookReadingTests {
         await beginning?.value
     }
 
+    /// 取り込みを始められなかった時に、読書中の画面を出さず、始められなかった案内を出し、失敗を 1 回だけ呼び出し側に渡すことを確かめる。
     @Test(.timeLimit(.minutes(1))) func 取り込みを始められない時は読書中の画面を出さず案内を出して失敗を知らせる() async throws {
         let bookReading = BookReading()
         var handledErrors: [any Error] = []
@@ -161,6 +164,7 @@ struct BookReadingTests {
         #expect(handledErrors.first as? ScreenCaptureStartError == .unavailable)
     }
 
+    /// 始められなかった時の案内が、次の読書を始めた時に消えることを確かめる。
     @Test(.timeLimit(.minutes(1))) func 前の案内は次の読書を始めると消える() async throws {
         let bookReading = BookReading()
         await bookReading.beginReading(
@@ -177,6 +181,7 @@ struct BookReadingTests {
         await beginning.value
     }
 
+    /// 読書を終えて保存できた時に、記録を 1 回保存して終えた日時を入れ、同じ読書の記録のままクイズの画面に切り替えることを確かめる。
     @Test(.timeLimit(.minutes(1))) func 終えて保存できるとクイズの画面に切り替わる() async throws {
         let bookReading = BookReading()
         let beginning = try await beginReadingUntilStarted(bookReading: bookReading)
@@ -196,6 +201,7 @@ struct BookReadingTests {
         #expect(!bookReading.isFinishingReading)
     }
 
+    /// 読書を終える時に保存できなかった時に、クイズを出さずに読書中の画面を閉じ、保存できなかった案内を出すことを確かめる。
     @Test(.timeLimit(.minutes(1))) func 終える時に保存できないと読書中の画面を閉じて保存できなかった案内を出す() async throws {
         let bookReading = BookReading()
         let beginning = try await beginReadingUntilStarted(bookReading: bookReading)
@@ -211,6 +217,7 @@ struct BookReadingTests {
         #expect(!bookReading.isFinishingReading)
     }
 
+    /// 終えている途中の 2 回目の呼び出しが保存を呼ばず、先の呼び出しの保存の失敗の案内を消さないことを確かめる。
     @Test(.timeLimit(.minutes(1))) func 終えている途中にもう一度呼ぶと何もせず先の保存の失敗の案内が残る() async throws {
         let bookReading = BookReading()
         let beginning = try await beginReadingUntilStarted(bookReading: bookReading)
@@ -231,6 +238,7 @@ struct BookReadingTests {
         #expect(bookReading.readingGuide?.hasPrefix("読書の記録を保存できませんでした\n") == true)
     }
 
+    /// 取り込みが途中で止まった時に、読書を終えて記録を保存し、クイズを出さずに途中で止まった案内を出すことを確かめる。
     @Test(.timeLimit(.minutes(1))) func 取り込みが途中で止まると読書を終えて途中で止まった案内を出す() async throws {
         let bookReading = BookReading()
         var saveCallCount = 0
@@ -247,6 +255,7 @@ struct BookReadingTests {
         #expect(try modelContext.fetch(FetchDescriptor<ReadingSession>()).first?.endedDateTime != nil)
     }
 
+    /// 読書中でない時に終える処理を呼んでも、保存も案内もクイズへの切り替えも起きないことを確かめる。
     @Test(.timeLimit(.minutes(1))) func 読書中でない時に終えると何もしない() async {
         let bookReading = BookReading()
         var saveCallCount = 0

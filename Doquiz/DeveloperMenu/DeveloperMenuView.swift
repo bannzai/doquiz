@@ -119,7 +119,7 @@
                     }
                     .accessibilityIdentifier("developer_menu_toggle_delays_fake_reading_start")
                     HStack {
-                        Text(verbatim: "偽の取り込みを10秒遅らせて始める")
+                        Text(verbatim: "偽の取り込みを遅らせて始める")
                         Spacer()
                         Text(verbatim: delaysFakeReadingStart ? "オン" : "オフ")
                             .accessibilityIdentifier("developer_menu_delays_fake_reading_start_state")
