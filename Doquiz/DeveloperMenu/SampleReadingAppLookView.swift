@@ -12,7 +12,7 @@
     /// 開発者メニューから開く、読書アプリを模倣した見た目の画面の開き方。
     enum SampleReadingAppLookPresentation: Identifiable {
         /// 見た目 `look` で本 `book` を、触ってめくる・スクロールして読む。
-        case reading(look: SampleReadingAppLook, book: SampleReadingAppBook)
+        case reading(look: SampleReadingAppLook, book: SampleReadingBook)
         /// 台本 `recording` を自動で再生する (見た目と本は台本が持つ)。
         case scenario(recording: SampleReadingScenarioRecording)
 
@@ -39,7 +39,7 @@
         /// 見た目。
         let look: SampleReadingAppLook
         /// 読む本。
-        let book: SampleReadingAppBook
+        let book: SampleReadingBook
         /// 自動で再生する台本。無い時は nil。
         let recording: SampleReadingScenarioRecording?
         /// 台本を最後まで再生し終えた時の操作。nil の時は、閉じるボタンを出す。
@@ -67,7 +67,7 @@
         ///   - onScenarioFinished: 台本を最後まで再生し終えた時の操作。nil の時は、閉じるボタンを出す
         init(
             look: SampleReadingAppLook,
-            book: SampleReadingAppBook,
+            book: SampleReadingBook,
             recording: SampleReadingScenarioRecording?,
             onScenarioFinished: (() -> Void)? = nil
         ) {
@@ -103,14 +103,13 @@
                 }
                 switch overlay {
                 case .readingAppMenu:
-                    SampleReadingAppMenuOverlay(
-                        bookTitle: book.title,
+                    SampleReadingAppControlsOverlay(
+                        lines: sampleReadingReadingAppMenuLines(book: book),
                         // スクロールの形は送った位置から進み具合を求めず、真ん中の 0.5 に固定する。進み具合の棒は本文でない表示の飾りで、
                         // 比べる行 (`sampleReadingReadingAppMenuLines`) に入れておらず、値が台本の位置と合わなくても比べ方に影響しないため
-                        progress: look.layout == .scrolling ? 0.5 : Double(pageIndex + 1) / Double(book.pageMarkups.count)
-                    ) {
-                        dismiss()
-                    }
+                        progress: look.layout == .scrolling ? 0.5 : Double(pageIndex + 1) / Double(book.bodyPageMarkups.count),
+                        close: { dismiss() }
+                    )
                 case .dictionary:
                     SampleReadingDictionaryOverlay()
                 case .highlightMenu:
@@ -193,7 +192,7 @@
                         .accessibilityIdentifier("sample_reading_app_look_running_head")
                     Spacer()
                     if look.layout != .scrolling {
-                        Text(verbatim: "\(pageIndex + 1) / \(book.pageMarkups.count)")
+                        Text(verbatim: "\(pageIndex + 1) / \(book.bodyPageMarkups.count)")
                             .font(.footnote)
                             .padding(.bottom, 8)
                             .accessibilityIdentifier("sample_reading_app_look_page_number")
@@ -209,7 +208,7 @@
         /// - Parameter pageIndex: ページの位置
         private func pageText(pageIndex: Int) -> some View {
             SampleReadingPageText(
-                attributedPage: sampleReadingAppAttributedPage(pageMarkup: book.pageMarkups[pageIndex], look: look),
+                attributedPage: sampleReadingAppAttributedPage(pageMarkup: book.bodyPageMarkups[pageIndex], look: look),
                 writingDirection: look.layout.writingDirection
             )
             .padding(sampleReadingTextInsets)
@@ -218,7 +217,7 @@
         /// めくる形の本文。縦書きの見た目は右から左へ読み進めるため、次のページを左に置き、右へ払って進む。
         private var pagedReader: some View {
             TabView(selection: $pageIndex) {
-                ForEach(book.pageMarkups.indices, id: \.self) { index in
+                ForEach(book.bodyPageMarkups.indices, id: \.self) { index in
                     pageText(pageIndex: index)
                         .tag(index)
                 }
@@ -257,7 +256,7 @@
         private var scrollingReader: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: look.fontSize * 0.8) {
-                    ForEach(Array(book.pageMarkups.joined(separator: "\n").split(separator: "\n").enumerated()), id: \.offset) { _, markupLine in
+                    ForEach(Array(book.bodyPageMarkups.joined(separator: "\n").split(separator: "\n").enumerated()), id: \.offset) { _, markupLine in
                         Text(sampleReadingAppDisplayLine(markupLine: String(markupLine), look: look))
                             // 行の間の広さは、めくる形の見た目 (`sampleReadingAppAttributedPage`) と同じ割合。
                             .lineSpacing(look.fontSize * 0.8)
@@ -371,18 +370,13 @@
 
     /// 見本の本の記法の 1 行 `markupLine` を、スクロールの形の見た目で描く文にして返す (めくる形の `sampleReadingAppAttributedPage` と同じ字と大きさ)。
     func sampleReadingAppDisplayLine(markupLine: String, look: SampleReadingAppLook) -> AttributedString {
-        let line = sampleReadingAppBookLine(markupLine: markupLine)
-        let fontSize = look.fontSize * sampleReadingAppFontScale(lineKind: line.kind)
-        var displayLine = AttributedString()
-        for (segmentIndex, segment) in line.text.components(separatedBy: "**").enumerated() {
-            var displaySegment = AttributedString(segment)
-            displaySegment.font = Font.custom(
-                sampleReadingAppFontName(typeface: look.typeface, lineKind: line.kind, segmentIndex: segmentIndex), fixedSize: fontSize
-            )
+        let styledLine = sampleReadingAppStyledLine(markupLine: markupLine, look: look)
+        return styledLine.segments.reduce(into: AttributedString()) { displayLine, segment in
+            var displaySegment = AttributedString(segment.text)
+            displaySegment.font = Font.custom(segment.fontName, fixedSize: styledLine.fontSize)
             displaySegment.foregroundColor = Color(cgColor: look.theme.textColor)
             displayLine.append(displaySegment)
         }
-        return displayLine
     }
 
     /// doquiz の本の画面 (`isReturning` が false) と、読書を終えて doquiz に戻った画面 (true) に似た画面。doquiz の実際の画面ではなく、形だけを似せた画面。
@@ -521,53 +515,6 @@
         }
     }
 
-    /// 読書アプリのメニューに似た表示 (触ると上下に出るバーと進み具合)。ほかの会社の読書アプリの名前・ロゴ・見た目は写さない。
-    struct SampleReadingAppMenuOverlay: View {
-        /// 読んでいる本の名前。
-        let bookTitle: String
-        /// 読み進めた割合 (0 から 1)。
-        let progress: Double
-        /// 閉じるボタンを押した時の操作。
-        let close: () -> Void
-
-        var body: some View {
-            VStack(spacing: 0) {
-                HStack {
-                    Button(action: close) {
-                        Image(systemName: "xmark")
-                    }
-                    .accessibilityLabel(Text(verbatim: "閉じる"))
-                    .accessibilityIdentifier("sample_reading_look_close")
-                    Text(verbatim: sampleReadingReadingAppMenuLines[0])
-                    Spacer()
-                    Text(verbatim: bookTitle).font(.headline)
-                    Spacer()
-                    Text(verbatim: sampleReadingReadingAppMenuLines[1])
-                    Text(verbatim: sampleReadingReadingAppMenuLines[2])
-                }
-                .padding()
-                .background(.bar)
-                Spacer()
-                VStack(spacing: 8) {
-                    ProgressView(value: progress)
-                    HStack {
-                        Text(verbatim: sampleReadingReadingAppMenuLines[3])
-                        Spacer()
-                        Text(verbatim: sampleReadingReadingAppMenuLines[4])
-                    }
-                    .font(.footnote)
-                    HStack {
-                        ForEach(sampleReadingReadingAppMenuLines.dropFirst(5), id: \.self) { menuName in
-                            Text(verbatim: menuName).frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-                .padding()
-                .background(.bar)
-            }
-        }
-    }
-
     /// 語を長押しした時の辞書の表示に似た板。本文の下の方に重ねる。
     struct SampleReadingDictionaryOverlay: View {
         var body: some View {
@@ -605,34 +552,4 @@
         }
     }
 
-    /// iOS の通知に似た表示 (上端に出る角の丸い帯)。集中モード・メッセージ・カレンダーの通知に使う。
-    struct SampleReadingNotificationOverlay: View {
-        /// 左に出す SF Symbols の名前。
-        let systemImageName: String
-        /// 通知に出す行。アプリの名前 (集中モードは名前)・題・本文・時刻の順。
-        let lines: [String]
-
-        var body: some View {
-            VStack {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: systemImageName)
-                        .foregroundStyle(.indigo)
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(verbatim: lines[0]).font(.subheadline.bold())
-                            Spacer()
-                            Text(verbatim: lines[lines.count - 1]).font(.footnote).foregroundStyle(.secondary)
-                        }
-                        ForEach(lines.dropFirst().dropLast(), id: \.self) { line in
-                            Text(verbatim: line).font(.subheadline)
-                        }
-                    }
-                }
-                .padding(12)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-                .padding(.horizontal, 8)
-                Spacer()
-            }
-        }
-    }
 #endif

@@ -175,7 +175,7 @@
     /// 見本のビジネス書の本文のページ。読む順。このアプリのために書いた文で、実在の本の本文ではない。
     ///
     /// ビジネス書にある形 (章の見出し・小見出し・箇条書き・番号つきの手順・図と表の説明・脚注・太字) を入れている。
-    /// 記法: 行頭の「# 」は章の見出し、「## 」は小見出し、「※」で始まる行は脚注、「**」で囲んだ所は太字 (`sampleReadingAppBookLine`)。
+    /// 記法は `sampleReadingBookLine` のとおり。
     nonisolated let sampleReadingBusinessPageMarkups = [
         "# 第2章　会議を短くする三つの決まり\n　会議が長くなる理由の多くは、話し合う中身ではなく、始め方と終わり方にある。この章では、明日から使える**三つの決まり**を紹介する。\n## 決まり1　目的を一文で書く\n　招待を送る前に、会議で決めたいことを一文で書く。書けない時は、まだ会議を開く時ではない。",
         "　目的の一文は、次の形にすると書きやすい。\n・何を決めるか（例：新しい名札の色）\n・誰が決めるか（例：総務の三人）\n・いつまでに決めるか（例：金曜の夕方）\n　この三つがそろうと、呼ぶ人と時間の長さも自然に決まる※1。\n※1　呼ぶ人が五人を超える時は、決める人と聞くだけの人を分けるとよい。",
@@ -198,90 +198,55 @@
         "## まとめ\n　上限を超えないためには、**残りの回数を読み、待つべき時は待つ**ことが大切である。次の章では、呼び出しの結果を端末に保存して、呼ぶ回数そのものを減らす方法を扱う。",
     ]
 
-    /// 読書アプリを模倣した見た目で読む見本の本 1 冊。
-    nonisolated struct SampleReadingAppBook: Hashable {
-        /// 本を見分ける名前。録画のファイルの名前に使うため、英数字だけにする。
-        let id: String
-        /// 本の名前。読書の画面の上端・本の一覧・メニューに出す。
-        let title: String
-        /// 本文のページの記法 (`sampleReadingAppBookLine`)。読む順。
-        let pageMarkups: [String]
-    }
+    /// 見本のビジネス書。読書アプリを模倣した見た目の台本の録画には、横書きと縦書きの両方の見た目で読む。
+    nonisolated let sampleReadingBusinessBook = SampleReadingBook(
+        id: "kaigi",
+        title: "小さな会議の進め方",
+        author: "見本 (このアプリのために書いた文)",
+        genre: "ビジネス書",
+        recordedWritingDirections: [.horizontal, .vertical],
+        showsRuby: false,
+        source: nil,
+        tableOfContents: [],
+        indexTerms: [],
+        bodyPageMarkups: sampleReadingBusinessPageMarkups
+    )
 
-    /// 見本のビジネス書。
-    nonisolated let sampleReadingBusinessBook = SampleReadingAppBook(id: "kaigi", title: "小さな会議の進め方", pageMarkups: sampleReadingBusinessPageMarkups)
-
-    /// 見本の技術書。
-    nonisolated let sampleReadingTechnicalBook = SampleReadingAppBook(id: "api", title: "APIとつきあう技術", pageMarkups: sampleReadingTechnicalPageMarkups)
+    /// 見本の技術書。読書アプリを模倣した見た目の台本の録画には、横書きと縦書きの両方の見た目で読む。
+    nonisolated let sampleReadingTechnicalBook = SampleReadingBook(
+        id: "api",
+        title: "APIとつきあう技術",
+        author: "見本 (このアプリのために書いた文)",
+        genre: "技術書",
+        recordedWritingDirections: [.horizontal, .vertical],
+        showsRuby: false,
+        source: nil,
+        tableOfContents: [],
+        indexTerms: [],
+        bodyPageMarkups: sampleReadingTechnicalPageMarkups
+    )
 
     /// 読書アプリを模倣した見た目で読める見本の本。本の一覧に似た画面にもこの順に並べる。
+    ///
+    /// 見本の読書の画面の本の一覧 (`sampleReadingBooks`) には入れない。入れると、品質チェックの macOS アプリが、この本を既存の見本の読書の画面の録画として探すため
+    /// (この本の録画は、読書アプリを模倣した見た目の台本の録画で、`sampleReadingRecordings` の形と違う)。
     nonisolated let sampleReadingAppBooks = [sampleReadingBusinessBook, sampleReadingTechnicalBook]
 
-    /// `book` を、録画から問いまでを通しで動かす処理 (`runSampleReadingPipeline`) に渡す形にした本。本文のページは記法を除いた正解の本文。
-    ///
-    /// 見本の本の一覧 (`sampleReadingBooks`) には入れない。入れると、品質チェックの macOS アプリが、この本を既存の見本の読書の画面の録画として探すため
-    /// (この本の録画は、読書アプリを模倣した見た目の台本の録画で、`sampleReadingRecordings` の形と違う)。
-    func sampleReadingPipelineBook(book: SampleReadingAppBook) -> SampleReadingBook {
-        SampleReadingBook(
-            id: book.id,
-            title: book.title,
-            author: "見本 (このアプリのために書いた文)",
-            genre: "ビジネス書",
-            // 台本の録画は見た目ごとに向きが決まり、この値は使わない。横書きと縦書きの両方の見た目で読むことを書いておく
-            recordedWritingDirections: [.horizontal, .vertical],
-            showsRuby: false,
-            source: nil,
-            tableOfContents: [],
-            indexTerms: [],
-            bodyPageMarkups: book.pageMarkups.map { sampleReadingAppPlainPageText(pageMarkup: $0) }
-        )
-    }
-
-    /// 見本の本のページの記法 `pageMarkup` から、見出しと太字の記法を除いた本文を返す。録画と比べる正解の本文に使う。
-    nonisolated func sampleReadingAppPlainPageText(pageMarkup: String) -> String {
-        pageMarkup.split(separator: "\n", omittingEmptySubsequences: false)
-            .map { sampleReadingAppBookLine(markupLine: String($0)).text.replacing("**", with: "") }
-            .joined(separator: "\n")
-    }
-
-    /// 見本の本の 1 行の種類。
-    nonisolated enum SampleReadingAppBookLineKind {
-        /// 章の見出し。
-        case chapterHeading
-        /// 小見出し。
-        case sectionHeading
-        /// 脚注。
-        case footnote
-        /// 本文 (段落・箇条書き・手順・図と表の説明)。
-        case body
-    }
-
-    /// 記法の 1 行 `markupLine` の種類と、見出しの記法を除いた文 (太字の記法は残す) を返す。
-    nonisolated func sampleReadingAppBookLine(markupLine: String) -> (kind: SampleReadingAppBookLineKind, text: String) {
-        if markupLine.hasPrefix("# ") {
-            return (kind: .chapterHeading, text: String(markupLine.dropFirst(2)))
-        }
-        if markupLine.hasPrefix("## ") {
-            return (kind: .sectionHeading, text: String(markupLine.dropFirst(3)))
-        }
-        return (kind: markupLine.hasPrefix("※") ? .footnote : .body, text: markupLine)
-    }
-
     /// `book` の本文のブロック (正解の本文の 1 行。段落・見出し・箇条書きの項目・手順・図と表の行・脚注) と、そのブロックのあるページの位置。読む順。
-    func sampleReadingAppBodyBlocks(book: SampleReadingAppBook) -> [(pageIndex: Int, text: String)] {
-        book.pageMarkups.enumerated().flatMap { pageIndex, pageMarkup in
-            capturedScreenLines(pageText: sampleReadingAppPlainPageText(pageMarkup: pageMarkup)).map { (pageIndex: pageIndex, text: $0) }
+    func sampleReadingAppBodyBlocks(book: SampleReadingBook) -> [(pageIndex: Int, text: String)] {
+        sampleReadingCorrectBodyPageTexts(book: book).enumerated().flatMap { pageIndex, pageText in
+            capturedScreenLines(pageText: pageText).map { (pageIndex: pageIndex, text: $0) }
         }
     }
 
     /// 種類が `lineKind` の行を「**」で区切った `segmentIndex` 番目 (0 から数える) の区間を `typeface` で描く字の名前。
     /// 奇数番目の区間 (「**」で囲んだ所) と見出しは太い字、ほかは細い字。
-    nonisolated func sampleReadingAppFontName(typeface: SampleReadingAppTypeface, lineKind: SampleReadingAppBookLineKind, segmentIndex: Int) -> String {
+    nonisolated func sampleReadingAppFontName(typeface: SampleReadingAppTypeface, lineKind: SampleReadingBookLineKind, segmentIndex: Int) -> String {
         segmentIndex % 2 == 1 || lineKind == .chapterHeading || lineKind == .sectionHeading ? typeface.fontNames.bold : typeface.fontNames.regular
     }
 
     /// 本文の文字の大きさに掛ける倍率。章の見出しは大きく、小見出しは少し大きく、脚注は小さくする (ビジネス書の組版に近い大きさの差にするため)。
-    nonisolated func sampleReadingAppFontScale(lineKind: SampleReadingAppBookLineKind) -> CGFloat {
+    nonisolated func sampleReadingAppFontScale(lineKind: SampleReadingBookLineKind) -> CGFloat {
         switch lineKind {
         case .chapterHeading:
             1.3
@@ -294,27 +259,38 @@
         }
     }
 
+    /// 記法の 1 行 `markupLine` を `look` の見た目で描く時の、文字の大きさ (pt) と、「**」で区切った区間ごとの文と字の名前 (読む順)。
+    /// めくる形の本文 (`sampleReadingAppAttributedPage`) とスクロールの形の本文 (`sampleReadingAppDisplayLine`) が、同じ字と大きさで描くために使う。
+    nonisolated func sampleReadingAppStyledLine(
+        markupLine: String, look: SampleReadingAppLook
+    ) -> (fontSize: CGFloat, segments: [(text: String, fontName: String)]) {
+        let line = sampleReadingBookLine(markupLine: markupLine)
+        return (
+            fontSize: look.fontSize * sampleReadingAppFontScale(lineKind: line.kind),
+            segments: line.text.components(separatedBy: "**").enumerated().map { segmentIndex, segment in
+                (text: segment, fontName: sampleReadingAppFontName(typeface: look.typeface, lineKind: line.kind, segmentIndex: segmentIndex))
+            }
+        )
+    }
+
     /// `pageMarkup` を、`look` の見た目で読書の画面に描く文字列にして返す。見出しと太字は太い字、脚注は小さい字にする。
     /// 縦書きの見た目では、4 桁までの続いた半角の数字を縦中横にして立てる (文字列は変えない)。
     func sampleReadingAppAttributedPage(pageMarkup: String, look: SampleReadingAppLook) -> NSAttributedString {
         let page = NSMutableAttributedString()
         for (lineIndex, markupLine) in pageMarkup.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
-            let line = sampleReadingAppBookLine(markupLine: String(markupLine))
-            let fontSize = look.fontSize * sampleReadingAppFontScale(lineKind: line.kind)
+            let styledLine = sampleReadingAppStyledLine(markupLine: String(markupLine), look: look)
             let paragraphStyle = NSMutableParagraphStyle()
             // 行の間の広さは、既存の見本の読書の画面 (`sampleReadingAttributedPage`) と同じ割合。
-            paragraphStyle.lineSpacing = fontSize * 0.8
+            paragraphStyle.lineSpacing = styledLine.fontSize * 0.8
             if lineIndex > 0 {
                 page.append(NSAttributedString(string: "\n"))
             }
-            for (segmentIndex, segment) in line.text.components(separatedBy: "**").enumerated() {
+            for segment in styledLine.segments {
                 page.append(
                     NSAttributedString(
-                        string: segment,
+                        string: segment.text,
                         attributes: [
-                            NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName(
-                                sampleReadingAppFontName(typeface: look.typeface, lineKind: line.kind, segmentIndex: segmentIndex) as CFString, fontSize, nil
-                            ),
+                            NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName(segment.fontName as CFString, styledLine.fontSize, nil),
                             NSAttributedString.Key(kCTForegroundColorAttributeName as String): look.theme.textColor,
                             NSAttributedString.Key(kCTVerticalFormsAttributeName as String): look.layout.writingDirection == .vertical,
                             .paragraphStyle: paragraphStyle,

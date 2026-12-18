@@ -1,7 +1,9 @@
 import Foundation
 
 /// 画面の取り込みの同意の説明に同意済みかを保存する、UserDefaults のキー。
-let hasAgreedToScreenCaptureKey = "hasAgreedToScreenCapture"
+/// 文字列は同意した説明ごとに変える。本文を Apple のサーバー (Private Cloud Compute) へ送ることがあると書いた説明に変えた時に、
+/// 前の説明 (「本文をサーバーに送りません」) への同意を引き継がず、全員に一度だけ新しい説明を出すため (`documents/DIRECTION.md` の 2026-12-17 の行)。
+let hasAgreedToScreenCaptureKey = "hasAgreedToScreenCaptureWithPrivateCloudCompute"
 
 /// UI テストの起動 (メモリ内の保存先の起動) だけが使う UserDefaults の suite の名前。
 let uiTestUserDefaultsSuiteName = "app.bannzai.doquiz.uiTest"

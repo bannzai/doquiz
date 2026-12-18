@@ -278,17 +278,23 @@ struct BookView: View {
                 return DeveloperMenuFakeQuizEngine(behavior: fakeQuizBehavior)
             }
         #endif
+        let readingQuizGenerationSelection = quizGenerationSelectionForReading
         #if DEBUG
             return FoundationModelsQuizEngine(
-                quizGenerationInput: quizGenerationSelectionForReading.input,
-                quizGenerationModel: quizGenerationSelectionForReading.model,
+                quizGenerationInput: readingQuizGenerationSelection.input,
+                quizGenerationModel: readingQuizGenerationSelection.model,
+                fallbackQuizGenerationModel: readingQuizGenerationSelection.fallbackModel,
                 currentReadingPageImages: currentReadingPageImages,
-                apiKey: quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: quizGenerationSelectionForReading.model),
+                apiKey: quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: readingQuizGenerationSelection.model),
                 questionPromptCandidate: promptCandidateSelectionForReading.question,
                 judgementPromptCandidate: promptCandidateSelectionForReading.judgement
             )
         #else
-            return FoundationModelsQuizEngine()
+            return FoundationModelsQuizEngine(
+                quizGenerationInput: readingQuizGenerationSelection.input,
+                quizGenerationModel: readingQuizGenerationSelection.model,
+                fallbackQuizGenerationModel: readingQuizGenerationSelection.fallbackModel
+            )
         #endif
     }
 
@@ -303,16 +309,25 @@ struct BookView: View {
         }
     #endif
 
-    /// 問いを作る時に使う入力とモデル。開発者メニューのあるビルドでは開発者メニューで選んだ値、配るビルドでは本文の文字列と端末内のモデル。
-    private var quizGenerationSelectionForReading: (input: QuizGenerationInput, model: QuizGenerationModel) {
+    /// 問いを作る時に使う入力とモデルと、PCC が上限・通信で失敗した時に作り直すモデル。開発者メニューのあるビルドでは開発者メニューで選んだ値、
+    /// 配るビルドでは本文の文字列と、今の同意の説明に同意済みで PCC を使える時は PCC、ほかの時は端末内のモデル (`quizGenerationSelection`)。
+    private var quizGenerationSelectionForReading: (input: QuizGenerationInput, model: QuizGenerationModel, fallbackModel: QuizGenerationModel?) {
         #if DEBUG
             quizGenerationSelection(
                 storedInput: storedQuizGenerationInput,
                 storedModel: storedQuizGenerationModel,
-                hasDeveloperMenu: hasDeveloperMenu
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel(),
+                hasAgreedToScreenCapture: hasAgreedToScreenCapture
             )
         #else
-            quizGenerationSelection(storedInput: nil, storedModel: nil, hasDeveloperMenu: hasDeveloperMenu)
+            quizGenerationSelection(
+                storedInput: nil,
+                storedModel: nil,
+                hasDeveloperMenu: hasDeveloperMenu,
+                releasedQuizGenerationModel: currentReleasedQuizGenerationModel(),
+                hasAgreedToScreenCapture: hasAgreedToScreenCapture
+            )
         #endif
     }
 

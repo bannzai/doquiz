@@ -3,8 +3,8 @@ import FoundationModels
 /// クイズの操作 (端末内のモデルが使えるかを返す・問いを作る・回答を判定する)。
 ///
 /// 呼び出し側はこの protocol だけを使い、Foundation Models を使う実物 (`FoundationModelsQuizEngine`) と、
-/// 決めた値を返す偽物 (`FixedQuizEngine`) を差し替える。配るビルドでは本文を端末の外に送らない
-/// (開発者メニューで PCC・OpenAI・Gemini・Claude を選んだ開発用のビルドだけが送る。`quizGenerationSelection`)。
+/// 決めた値を返す偽物 (`FixedQuizEngine`) を差し替える。配るビルドは本文を Apple の外に送らない
+/// (PCC を使える時は本文が Apple のサーバーへ送られる。OpenAI・Gemini・Claude へは、開発者メニューで選んだ開発用のビルドだけが送る。`quizGenerationSelection`)。
 protocol QuizEngine {
     /// 端末内のモデルが使えるか。使えない時は `.unavailable` が理由を持つ。
     ///
@@ -18,7 +18,7 @@ protocol QuizEngine {
     /// `questionKinds` と `questionGuidance` は本の出題の設定 (`Book` の同じ名前の値)。
     /// 返す問いは `questionKinds` に含まれる種類だけで、今回の読書の本文が空か、`questionKinds` が空なら空の配列を返す。
     /// 返す問いは保存しておらず、`readingSession` は nil (保存と読書の記録への紐づけは呼び出し側が行う)。
-    /// 端末内のモデルが問いを 1 問も作れずに失敗した時は、そのエラーを投げる。
+    /// 問いを作るモデルが問いを 1 問も作れずに失敗した時は、そのエラーを投げる。
     /// モデルは失敗しておらず、作った問いが検査ですべて捨てられた時は、エラーを投げずに空の配列を返す。
     func makeQuestions(
         currentReadingPageTexts: [String],
@@ -27,10 +27,10 @@ protocol QuizEngine {
         questionGuidance: String?
     ) async throws -> [Question]
 
-    /// 穴埋めか記述の `question` への答え `answerText` が合っているかを、端末内のモデルで判定して返す。
+    /// 穴埋めか記述の `question` への答え `answerText` が合っているかを、モデルで判定して返す (どのモデルで判定するかは実装が決める)。
     ///
     /// 呼び出し側は、問いの種類で判定の方法を分ける `judge(question:answerText:)` を使う。
-    /// 端末内のモデルが判定を返せなかった時は、そのエラーを投げる。
+    /// モデルが判定を返せなかった時は、そのエラーを投げる。
     func judgeWithModel(question: Question, answerText: String) async throws -> Bool
 
     /// クイズの画面に小さく出す、問いを作った入力とモデルの組み合わせの文。出さない時は nil。
@@ -47,8 +47,8 @@ extension QuizEngine {
 
     /// `question` への答え `answerText` が合っているかを返す。
     ///
-    /// 四択と要約の正誤は、`answerText` (選んだ選択肢) が模範の答えと同じ文字列かで決め、端末内のモデルを使わない。
-    /// 穴埋めと記述は端末内のモデルが決め、モデルが判定を返せなかった時はそのエラーを投げる。
+    /// 四択と要約の正誤は、`answerText` (選んだ選択肢) が模範の答えと同じ文字列かで決め、モデルを使わない。
+    /// 穴埋めと記述は `judgeWithModel` のモデルが決め、モデルが判定を返せなかった時はそのエラーを投げる。
     func judge(question: Question, answerText: String) async throws -> Bool {
         switch question.kind {
         case .comprehension, .summaryTrueFalse:

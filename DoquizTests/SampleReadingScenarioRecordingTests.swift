@@ -72,7 +72,7 @@ func sampleReadingScenarioRecordingComparison(
 ) async throws -> SampleReadingScenarioComparison {
     let result = try await runSampleReadingPipeline(
         videoURL: try sampleReadingScenarioRecordingURL(recording: recording),
-        book: sampleReadingPipelineBook(book: recording.book),
+        book: recording.book,
         pageTextExtractor: pageTextExtractor,
         makeQuizEngine: { _, _ in PageQuotingQuizEngine() },
         questionKinds: [.written],

@@ -26,7 +26,7 @@ nonisolated enum QuizGenerationInput: String, CaseIterable, Codable {
 ///
 /// 生の値は、開発者メニューで選んだモデルの保存 (`developerMenuQuizGenerationModelKey`) に書くため、変えない。
 nonisolated enum QuizGenerationModel: String, CaseIterable {
-    /// 端末内のモデル (Foundation Models の `SystemLanguageModel.default`)。配るビルドはこれだけを使う
+    /// 端末内のモデル (Foundation Models の `SystemLanguageModel.default`)。配るビルドは、PCC を使えない時と、PCC が上限・通信で失敗した時に使う
     case onDevice
     /// Private Cloud Compute (Apple のサーバーで動く Apple のモデル。Foundation Models の `PrivateCloudComputeLanguageModel`)。
     /// 選ぶと、本文か画像が Apple のサーバーへ送られる
@@ -98,22 +98,51 @@ var hasDeveloperMenu: Bool {
     #endif
 }
 
-/// 問いを作る時に使う入力とモデルを返す。
+/// 問いを作る時に使う入力とモデルと、PCC が上限・通信で失敗した時 (`isPrivateCloudComputeServiceFailure`) に作り直すモデル (作り直さない時は nil) を返す。
 ///
 /// `storedInput` と `storedModel` は開発者メニューで選んで保存した値 (選んでいない時は nil)。
-/// `hasDeveloperMenu` が false の時 (配るビルド) は、保存した値を見ずに、本文の文字列と端末内のモデルを返す
-/// (開発者メニューのあるビルドで外部のモデルを選んだ端末に、配るビルドを上書きで入れた時に、本文を端末の外に出さないため。
-/// `documents/adr/0003-allow-private-cloud-compute.md`)。
-/// 開発者メニューのあるビルドで選んでいない値も、本文の文字列と端末内のモデルにする (選べるようにする前の作り方を変えないため)。
+/// `releasedQuizGenerationModel` は配るビルドで使うモデル (`releasedQuizGenerationModel(hasEntitlement:isPrivateCloudComputeLanguageModelAvailable:isOnDeviceModelAvailable:)`)。
+/// `hasAgreedToScreenCapture` は、本文を Apple のサーバーへ送ることがあると書いた今の同意の説明 (`ScreenCaptureConsentView`) に同意済みか。
+///
+/// `hasDeveloperMenu` が false の時 (配るビルド) は、保存した値を見ずに本文の文字列を返す
+/// (開発者メニューのあるビルドで外部のモデルを選んだ端末に、配るビルドを上書きで入れた時に、本文を Apple の外に出さないため。
+/// `documents/adr/0003-allow-private-cloud-compute.md`)。モデルは、同意済みの時は `releasedQuizGenerationModel`、同意していない時は端末内のモデルにする
+/// (前の版の「本文をサーバーに送りません」の説明に同意した端末で、新しい説明に同意する前の履歴の答え直しから本文と回答を送らないため。
+/// `documents/DIRECTION.md` の 2026-12-17 の行)。作り直すのは PCC を使う時だけで、作り直すモデルは端末内のモデル。
+///
+/// 開発者メニューのあるビルドで選んでいない値は、本文の文字列と端末内のモデルにする (選べるようにする前の作り方を変えないため)。
+/// 開発者メニューのあるビルドは作り直さない (開発者メニューで選んだ PCC の失敗は、どの組み合わせで作った問いかが表示と食い違わないよう、
+/// 失敗としてクイズの画面に出すため。`documents/DIRECTION.md` の 2026-11-30 の行)。
 func quizGenerationSelection(
     storedInput: QuizGenerationInput?,
     storedModel: QuizGenerationModel?,
-    hasDeveloperMenu: Bool
-) -> (input: QuizGenerationInput, model: QuizGenerationModel) {
+    hasDeveloperMenu: Bool,
+    releasedQuizGenerationModel: QuizGenerationModel,
+    hasAgreedToScreenCapture: Bool
+) -> (input: QuizGenerationInput, model: QuizGenerationModel, fallbackModel: QuizGenerationModel?) {
     guard hasDeveloperMenu else {
-        return (input: .pageText, model: .onDevice)
+        let model = hasAgreedToScreenCapture ? releasedQuizGenerationModel : .onDevice
+        return (input: .pageText, model: model, fallbackModel: model == .privateCloudCompute ? .onDevice : nil)
     }
-    return (input: storedInput ?? .pageText, model: storedModel ?? .onDevice)
+    return (input: storedInput ?? .pageText, model: storedModel ?? .onDevice, fallbackModel: nil)
+}
+
+/// 配るビルドで問いを作り、穴埋めと記述の答えを判定するモデルを返す。PCC を使える時は PCC、使えない時は端末内のモデル
+/// (owner の 2026-12-14 15:21 の決定。`documents/adr/0003-allow-private-cloud-compute.md`)。
+///
+/// `hasEntitlement` はこのビルドに PCC の entitlement が付いているか、`isPrivateCloudComputeLanguageModelAvailable` は
+/// `PrivateCloudComputeLanguageModel` の `isAvailable`、`isOnDeviceModelAvailable` は端末内のモデルが使えるか (Apple Intelligence が
+/// 切られている時・端末が対応していない時は false)。端末内のモデルが使えない時は PCC も使えないとする
+/// (PCC が上限・通信で失敗した時に端末内のモデルで作り直すため、作り直す先が無いまま PCC を使わない。issue 195 で、Apple Intelligence が
+/// 使えない時は PCC を使えないものとして扱うと決めたため)。
+nonisolated func releasedQuizGenerationModel(
+    hasEntitlement: Bool,
+    isPrivateCloudComputeLanguageModelAvailable: Bool,
+    isOnDeviceModelAvailable: Bool
+) -> QuizGenerationModel {
+    isOnDeviceModelAvailable
+        && isPrivateCloudComputeAvailable(hasEntitlement: hasEntitlement, isLanguageModelAvailable: isPrivateCloudComputeLanguageModelAvailable)
+        ? .privateCloudCompute : .onDevice
 }
 
 /// 入力 `quizGenerationInput` とモデル `quizGenerationModel` の組み合わせで問いを作れない理由を返す。作れる時は nil。
@@ -136,8 +165,7 @@ func quizGenerationUnavailableReason(
         case .openAI, .gemini:
             return "API キーが保存されていない"
         case .claudeHaiku, .claudeOpus:
-            // 呼ぶための条件がそろっていても使えないと渡された時 (呼び出し側が別の理由で使えないと決めた時) は、理由を特定できないため一般の文にする
-            return currentClaudeUnavailableReason() ?? "Claude が使えない"
+            return claudeModelUnavailableReason(claudeUnavailableReason: currentClaudeUnavailableReason())
         }
     }
     guard quizGenerationInput == .pageText || acceptsImages else {
@@ -155,15 +183,23 @@ nonisolated let iOSEntitlementNames: Set<String> = [appAttestEntitlementName, pr
 
 /// このビルドに、`entitlementName` の entitlement が付いているかを返す。
 ///
-/// macOS は動いているアプリの署名から読み、値が false の時は付いていないとする (PCC は Bool、App Attest は環境の名前の文字列を値に持つため、有無と false でないことを見る)。
+/// macOS は動いているアプリの署名から読んだ値を `hasEntitlement(entitlementValue:)` で判定する。
 /// iOS は `iOSEntitlementNames` に入っているかを返す。
 nonisolated func hasEntitlement(entitlementName: String) -> Bool {
     #if os(macOS)
-        // 署名を読めない時と、署名にその鍵が無い時 (nil) は、付いていないとする (付いていない entitlement で問いを作ると失敗するため)
-        return SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, entitlementName as CFString, nil) }.map { $0 as? Bool != false } ?? false
+        // 署名を読めない時は、署名にその鍵が無い時 (nil) と同じく付いていないとする
+        return hasEntitlement(entitlementValue: SecTaskCreateFromSelf(nil).flatMap { SecTaskCopyValueForEntitlement($0, entitlementName as CFString, nil) })
     #else
         return iOSEntitlementNames.contains(entitlementName)
     #endif
+}
+
+/// 署名から読んだ entitlement の値 `entitlementValue` (`SecTaskCopyValueForEntitlement` の戻り値) から、その entitlement が付いているかを返す。
+///
+/// 鍵が無い時 (nil) と値が false の時は付いていないとし、それ以外 (true と、Bool でない値) は付いているとする
+/// (PCC は Bool、App Attest は環境の名前の文字列を値に持つため。付いていない entitlement で問いを作ると失敗する)。
+nonisolated func hasEntitlement(entitlementValue: Any?) -> Bool {
+    entitlementValue.map { $0 as? Bool != false } ?? false
 }
 
 /// PCC で問いを作れるかを返す。`hasEntitlement` はこのビルドに PCC の entitlement が付いているか、`isLanguageModelAvailable` は `PrivateCloudComputeLanguageModel` の `isAvailable`。
@@ -219,6 +255,13 @@ nonisolated func claudeUnavailableReason(clientID: String?, hasEntitlement: Bool
         return "この端末は App Attest を使えない"
     }
     return nil
+}
+
+/// Claude のモデルが使えないと渡された時に出す理由を返す。`claudeUnavailableReason` は App Attest で呼べない理由 (呼べる時は nil)。
+///
+/// 呼ぶための条件がそろっていても使えないと渡された時 (呼び出し側が別の理由で使えないと決めた時) は、理由を特定できないため一般の文にする
+nonisolated func claudeModelUnavailableReason(claudeUnavailableReason: String?) -> String {
+    claudeUnavailableReason ?? "Claude が使えない"
 }
 
 /// このビルドとこの端末で、Claude を App Attest で呼べない理由を返す。呼べる時は nil。

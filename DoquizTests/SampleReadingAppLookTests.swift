@@ -1,6 +1,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
+import SwiftUI
 import Testing
 import notify
 
@@ -9,7 +10,7 @@ import notify
 /// 読書アプリを模倣した見た目の見本 (見た目・見本の本・台本・録画と正解の比べ方) を確かめる。録画を使わないテスト。
 @MainActor struct SampleReadingAppLookTests {
     /// めくる形の見た目と見本の本の全部の組。
-    nonisolated static let pagedLookAndBooks: [(SampleReadingAppLook, SampleReadingAppBook)] = sampleReadingAppLooks.filter { $0.layout != .scrolling }
+    nonisolated static let pagedLookAndBooks: [(SampleReadingAppLook, SampleReadingBook)] = sampleReadingAppLooks.filter { $0.layout != .scrolling }
         .flatMap { look in sampleReadingAppBooks.map { (look, $0) } }
 
     /// めくる形の見た目 (横にめくる・縦書き) で、見本の本のどのページも iPhone 17 の画面の本文の枠に全部収まることを、見た目と本の全部の組で確かめる。
@@ -17,12 +18,12 @@ import notify
     /// 収まらない文は画面に出ないまま正解に入り、本文が残らなかった所として数えられるため。
     /// 枠の大きさは、既存の見本の本の検査 (`SampleReadingBookTests`) と同じく、iPhone 17 の画面 (402 × 874pt) から安全な領域の外 (上 62pt・下 34pt) と `sampleReadingTextInsets` を引いた大きさ。
     @Test(arguments: pagedLookAndBooks)
-    func 見本の本のどのページも画面の枠に収まる(look: SampleReadingAppLook, book: SampleReadingAppBook) {
+    func 見本の本のどのページも画面の枠に収まる(look: SampleReadingAppLook, book: SampleReadingBook) {
         let frameSize = CGSize(
             width: 402 - sampleReadingTextInsets.leading - sampleReadingTextInsets.trailing,
             height: 874 - 62 - 34 - sampleReadingTextInsets.top - sampleReadingTextInsets.bottom
         )
-        for pageMarkup in book.pageMarkups {
+        for pageMarkup in book.bodyPageMarkups {
             let attributedPage = sampleReadingAppAttributedPage(pageMarkup: pageMarkup, look: look)
             #expect(
                 CTFrameGetVisibleStringRange(sampleReadingFrame(attributedPage: attributedPage, writingDirection: look.layout.writingDirection, size: frameSize))
@@ -82,38 +83,78 @@ import notify
         #expect(sampleReadingAppFontName(typeface: .gothic, lineKind: .footnote, segmentIndex: 2) == "HiraginoSans-W3")
     }
 
+    /// 読書アプリのメニューは、上のバーに戻る先・読んでいる本の名前・文字の設定・検索を、下のバーに位置・残りの時間・ボタンをこの順に出す。
+    @Test(arguments: sampleReadingAppBooks)
+    func 読書アプリのメニューは上のバーの真ん中に読んでいる本の名前を出す(book: SampleReadingBook) {
+        let lines = sampleReadingReadingAppMenuLines(book: book)
+        #expect(lines.top == ["ライブラリ", book.title, "Aa", "検索"])
+        #expect(lines.bottom == ["位置 No. 412", "本の残り 1 時間 12 分", "目次", "ブックマーク", "表示"])
+    }
+
+    /// めくる形の本文 (CoreText) とスクロールの形の本文 (SwiftUI) は、どちらも見出しと「**」で囲んだ区間を太い字・ほかを細い字にし、
+    /// 行の種類の倍率 (章の見出しは 1.3 倍・脚注は 0.8 倍) を掛けた大きさで描く。
+    @Test func めくる形とスクロールの形は同じ字と大きさで描く() throws {
+        let look = try #require(sampleReadingAppLooks.first { $0.typeface == .mincho })
+        let expected: [(text: String, fontName: String, fontSize: CGFloat)] = [
+            (text: "見出し", fontName: "HiraMinProN-W6", fontSize: look.fontSize * 1.3),
+            (text: "　", fontName: "HiraMinProN-W3", fontSize: look.fontSize),
+            (text: "太字", fontName: "HiraMinProN-W6", fontSize: look.fontSize),
+            (text: "の文", fontName: "HiraMinProN-W3", fontSize: look.fontSize),
+            (text: "※1　脚注", fontName: "HiraMinProN-W3", fontSize: look.fontSize * 0.8),
+        ]
+        let attributedPage = sampleReadingAppAttributedPage(pageMarkup: "# 見出し\n　**太字**の文\n※1　脚注", look: look)
+        var attributedPageFonts: [(text: String, fontName: String, fontSize: CGFloat)] = []
+        attributedPage.enumerateAttribute(
+            NSAttributedString.Key(kCTFontAttributeName as String), in: NSRange(location: 0, length: attributedPage.length)
+        ) { value, range, _ in
+            // 行の間の改行は字を付けずにつなぐため、字の無い範囲は数えない
+            guard let value else { return }
+            let font = value as! CTFont
+            attributedPageFonts.append(
+                (text: attributedPage.attributedSubstring(from: range).string, fontName: CTFontCopyPostScriptName(font) as String, fontSize: CTFontGetSize(font))
+            )
+        }
+        #expect(attributedPageFonts.map(\.text) == expected.map(\.text))
+        #expect(attributedPageFonts.map(\.fontName) == expected.map(\.fontName))
+        #expect(attributedPageFonts.map(\.fontSize) == expected.map(\.fontSize))
+
+        let displayRuns = ["# 見出し", "　**太字**の文", "※1　脚注"].map { sampleReadingAppDisplayLine(markupLine: $0, look: look) }.flatMap { displayLine in displayLine.runs.map { (text: String(displayLine[$0.range].characters), font: $0.font) } }
+        #expect(displayRuns.map(\.text) == expected.map(\.text))
+        #expect(displayRuns.map(\.font) == expected.map { Optional(Font.custom($0.fontName, fixedSize: $0.fontSize)) })
+    }
+
     /// 記法の 1 行の種類: 「# 」は章の見出し、「## 」は小見出し、「※」で始まる行は脚注、ほかは本文。記号だけで始まる行・空の行は本文。
     @Test func 記法の行の種類を見分ける() {
-        #expect(sampleReadingAppBookLine(markupLine: "# 第1章").kind == .chapterHeading)
-        #expect(sampleReadingAppBookLine(markupLine: "# 第1章").text == "第1章")
-        #expect(sampleReadingAppBookLine(markupLine: "## 1.1　節").kind == .sectionHeading)
-        #expect(sampleReadingAppBookLine(markupLine: "## 1.1　節").text == "1.1　節")
-        #expect(sampleReadingAppBookLine(markupLine: "※1　脚注").kind == .footnote)
-        #expect(sampleReadingAppBookLine(markupLine: "#タグ").kind == .body)
-        #expect(sampleReadingAppBookLine(markupLine: "").kind == .body)
-        #expect(sampleReadingAppBookLine(markupLine: "　本文の※印").kind == .body)
+        #expect(sampleReadingBookLine(markupLine: "# 第1章").kind == .chapterHeading)
+        #expect(sampleReadingBookLine(markupLine: "# 第1章").text == "第1章")
+        #expect(sampleReadingBookLine(markupLine: "## 1.1　節").kind == .sectionHeading)
+        #expect(sampleReadingBookLine(markupLine: "## 1.1　節").text == "1.1　節")
+        #expect(sampleReadingBookLine(markupLine: "※1　脚注").kind == .footnote)
+        #expect(sampleReadingBookLine(markupLine: "#タグ").kind == .body)
+        #expect(sampleReadingBookLine(markupLine: "").kind == .body)
+        #expect(sampleReadingBookLine(markupLine: "　本文の※印").kind == .body)
     }
 
     /// 見出し・太字の記法は正解の本文から除き、脚注と字下げはそのまま残す。
     @Test func 見出しと太字の記法は正解の本文に残らない() {
         #expect(
-            sampleReadingAppPlainPageText(pageMarkup: "# 第1章　始め\n　**太字**の文。\n## 小見出し\n※1　脚注")
+            sampleReadingCorrectPageText(pageMarkup: "# 第1章　始め\n　**太字**の文。\n## 小見出し\n※1　脚注")
                 == "第1章　始め\n　太字の文。\n小見出し\n※1　脚注"
         )
-        #expect(sampleReadingAppPlainPageText(pageMarkup: "") == "")
+        #expect(sampleReadingCorrectPageText(pageMarkup: "") == "")
     }
 
     /// 見本の本は、どれも issue #166 の挙げたビジネス書の形 (見出し・小見出し・箇条書きか手順・図か表の説明・脚注・太字) を含み、技術書は英字と数字の行を含む。
     @Test(arguments: sampleReadingAppBooks)
-    func 見本の本はビジネス書の形を含む(book: SampleReadingAppBook) {
-        let markup = book.pageMarkups.joined(separator: "\n")
+    func 見本の本はビジネス書の形を含む(book: SampleReadingBook) {
+        let markup = book.bodyPageMarkups.joined(separator: "\n")
         #expect(markup.hasPrefix("# "))
         #expect(markup.contains("\n## "))
         #expect(markup.contains("\n1.　"))
         #expect(markup.contains("表"))
         #expect(markup.contains("\n※"))
         #expect(markup.contains("**"))
-        #expect(book.pageMarkups.count >= 5)
+        #expect(book.bodyPageMarkups.count >= 5)
     }
 
     /// 技術書は英字・数字・記号の多い行を含む (縦書きで英字が横に倒れ、数字が縦中横で立って並ぶ所を試すため)。
@@ -159,26 +200,26 @@ import notify
     }
 
     /// 並べ方・読み方・本の全部の組。
-    nonisolated static let layoutBehaviorBooks: [(SampleReadingAppLayout, SampleReadingScenarioBehavior, SampleReadingAppBook)] = SampleReadingAppLayout.allCases
+    nonisolated static let layoutBehaviorBooks: [(SampleReadingAppLayout, SampleReadingScenarioBehavior, SampleReadingBook)] = SampleReadingAppLayout.allCases
         .flatMap { layout in SampleReadingScenarioBehavior.allCases.flatMap { behavior in sampleReadingAppBooks.map { (layout, behavior, $0) } } }
 
     /// どの並べ方・読み方・本の組の台本も、最初と最後の歩が 4 秒以上で、開いたページは本のページの範囲にあり、本文の全部のページを開き、
     /// めくりかけの歩は隣り合うページの間で、どの歩も 0 秒より長い。
     @Test(arguments: layoutBehaviorBooks)
-    func 台本は本文の全部を開き最初と最後の歩が長い(layout: SampleReadingAppLayout, behavior: SampleReadingScenarioBehavior, book: SampleReadingAppBook) throws {
-        let steps = sampleReadingScenarioSteps(layout: layout, pageCount: book.pageMarkups.count, behavior: behavior)
+    func 台本は本文の全部を開き最初と最後の歩が長い(layout: SampleReadingAppLayout, behavior: SampleReadingScenarioBehavior, book: SampleReadingBook) throws {
+        let steps = sampleReadingScenarioSteps(layout: layout, pageCount: book.bodyPageMarkups.count, behavior: behavior)
         #expect(try #require(steps.first).seconds >= 4)
         #expect(try #require(steps.last).seconds >= 4)
         #expect(steps.allSatisfy { $0.seconds > 0 })
-        #expect(sampleReadingScenarioOpenedPageIndices(steps: steps, pageCount: book.pageMarkups.count) == Set(book.pageMarkups.indices))
+        #expect(sampleReadingScenarioOpenedPageIndices(steps: steps, pageCount: book.bodyPageMarkups.count) == Set(book.bodyPageMarkups.indices))
         for step in steps {
             switch step.scene {
             case .page(let index):
-                #expect(book.pageMarkups.indices.contains(index))
+                #expect(book.bodyPageMarkups.indices.contains(index))
                 #expect(layout != .scrolling)
             case .pageTurn(let from, let to, let progress):
                 #expect(to == from + 1)
-                #expect(book.pageMarkups.indices.contains(to))
+                #expect(book.bodyPageMarkups.indices.contains(to))
                 #expect(progress > 0 && progress < 1)
             case .scroll, .scrollEnd:
                 #expect(layout == .scrolling)
@@ -424,7 +465,7 @@ import notify
     /// 本文でない表示の行を全部取り込んだ時は、まとまりと行の組の数だけ残った所が出る (台本ごとの正解と比べ方が、録画の誤りを見つけられることの確認)。
     @Test(arguments: sampleReadingScenarioRecordings)
     func 台本ごとの正解は正しい取り込みを通し誤った取り込みを見つける(recording: SampleReadingScenarioRecording) {
-        let pageTexts = recording.book.pageMarkups.map { sampleReadingAppPlainPageText(pageMarkup: $0) }
+        let pageTexts = recording.book.bodyPageMarkups.map { sampleReadingCorrectPageText(pageMarkup: $0) }
         let perfect = sampleReadingScenarioComparison(recording: recording, capturedPageTexts: pageTexts, excludedScreens: [])
         #expect(perfect.mismatches.isEmpty, "\(sampleReadingScenarioReport(title: recording.recordingName, comparison: perfect))")
         #expect(perfect.comparedBodyBlockCount > 0)

@@ -221,7 +221,7 @@ struct PurchaseView: View {
                         .foregroundStyle(doquizTextColor)
                     VStack(alignment: .leading, spacing: 8) {
                         Text(verbatim: "読んだ範囲からクイズを作ります")
-                        Text(verbatim: "本文をサーバーに送りません")
+                        Text(verbatim: "本文を Apple の外に送りません")
                         Text(verbatim: "履歴でいつでも答え直せます")
                     }
                     .font(.subheadline)
