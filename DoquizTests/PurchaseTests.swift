@@ -612,6 +612,12 @@ struct PurchaseTests {
         #expect(Purchases.isConfigured == false)
     }
 
+    /// 実物の購入は自分の中に状態を持たない。画面ごとに作っても (`PurchaseServiceSource.makePurchaseService()`)、
+    /// どれも SDK の `Purchases.shared` だけに問い合わせ、購入の状態がアプリの中で 1 つになる前提を確かめる。
+    @Test func 実物の購入は自分の中に状態を持たない() {
+        #expect(Mirror(reflecting: RevenueCatPurchaseService()).children.isEmpty)
+    }
+
     // MARK: - 開発者メニューの切り替え
 
     /// 開発者メニューの購入の動きは、実物 → 商品を返す → 商品を取得できない → トライアル中 → 購入済み → 購入を取り消す → 購入と復元に失敗する → 購入が保留になる → 開いた後に購入済みに変わる → 取得し直すと購入済みに変わる → 実物、と一巡する。
