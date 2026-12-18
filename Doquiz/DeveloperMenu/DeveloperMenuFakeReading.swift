@@ -1,5 +1,6 @@
 #if DEBUG
     import CoreGraphics
+    import Observation
 
     /// 開発者メニューの「読書で偽の取り込みを使う」の切り替えを保存する、UserDefaults のキー。
     let developerMenuUsesFakeReadingKey = "developerMenuUsesFakeReading"
