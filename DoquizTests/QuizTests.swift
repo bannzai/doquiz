@@ -308,10 +308,8 @@ import Testing
 
     /// 要約の正誤の問いに模範の答えと違う選択肢で答えると、回答が 1 件保存され、利用者の答えと、合っていないという判定が入っている。
     @Test func 要約の正誤に模範の答えと違う選択肢で答えると合っていない回答が保存される() async throws {
-        let question = try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .summaryTrueFalse, choices: ["正しい", "誤り"], modelAnswer: "誤り")]).first)
-
         _ = try await answerQuizQuestion(
-            question: question,
+            question: try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .summaryTrueFalse, choices: ["正しい", "誤り"], modelAnswer: "誤り")]).first),
             answerText: "正しい",
             // 選択式は端末内のモデルの判定 (ここでは「合っている」) を使わない。
             quizEngine: FixedQuizEngine(availability: .available, questions: [], modelJudgement: true),
@@ -348,12 +346,11 @@ import Testing
 
     /// 種類 `kind` の問いに、前後に空白と改行のある答えで答え、空白を除いた答えが判定に渡って保存され、判定 `modelJudgement` が保存されていることを確かめる。
     private func expectTrimmedAnswerAndModelJudgementAreSaved(kind: QuestionKind, modelJudgement: Bool) async throws {
-        let question = try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: kind, choices: [], modelAnswer: "霧")]).first)
         let recordingQuizEngine = RecordingQuizEngine(availability: .available, makeQuestionsError: nil, judgementError: nil)
         recordingQuizEngine.modelJudgement = modelJudgement
 
         _ = try await answerQuizQuestion(
-            question: question,
+            question: try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: kind, choices: [], modelAnswer: "霧")]).first),
             answerText: " \n霧 の中\n",
             quizEngine: recordingQuizEngine,
             modelContext: writingContext,
@@ -370,10 +367,8 @@ import Testing
 
     /// 四択の選んだ選択肢は、前後に空白があっても変えずに保存し、模範の答えと同じ文字列かで判定する。
     @Test func 選択式の答えは前後の空白を除かずに保存して判定する() async throws {
-        let question = try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .comprehension, choices: [" 猫 ", "猫", "人", "鳥"], modelAnswer: " 猫 ")]).first)
-
         _ = try await answerQuizQuestion(
-            question: question,
+            question: try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .comprehension, choices: [" 猫 ", "猫", "人", "鳥"], modelAnswer: " 猫 ")]).first),
             answerText: " 猫 ",
             quizEngine: FixedQuizEngine(availability: .available, questions: [], modelJudgement: false),
             modelContext: writingContext,
@@ -409,11 +404,9 @@ import Testing
 
     /// 端末内のモデルが判定を返せなかった時は、その error がそのまま投げられ、回答が 1 件も保存されない。
     @Test func 判定が失敗した時はそのerrorを投げて回答が保存されない() async throws {
-        let question = try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .written, choices: [], modelAnswer: "答えの例")]).first)
-
         await #expect(throws: QuizFailure.self) {
             _ = try await answerQuizQuestion(
-                question: question,
+                question: try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .written, choices: [], modelAnswer: "答えの例")]).first),
                 answerText: "答え",
                 quizEngine: RecordingQuizEngine(availability: .available, makeQuestionsError: nil, judgementError: QuizFailure()),
                 modelContext: writingContext,
@@ -428,11 +421,9 @@ import Testing
 
     /// 回答の保存に失敗した時は、保存の error が投げられ、その回答は後の保存でも保存されない (context に残らない)。
     @Test func 回答の保存に失敗した時は後の保存にもその回答が混ざらない() async throws {
-        let question = try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .comprehension, choices: ["犬", "猫", "人", "鳥"], modelAnswer: "猫")]).first)
-
         await #expect(throws: QuizFailure.self) {
             _ = try await answerQuizQuestion(
-                question: question,
+                question: try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .comprehension, choices: ["犬", "猫", "人", "鳥"], modelAnswer: "猫")]).first),
                 answerText: "猫",
                 quizEngine: FixedQuizEngine(availability: .available, questions: [], modelJudgement: false),
                 modelContext: writingContext,
