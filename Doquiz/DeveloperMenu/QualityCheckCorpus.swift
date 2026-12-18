@@ -1,6 +1,7 @@
 #if DEBUG
     import Foundation
     #if compiler(>=6.4)
+        import DoquizClaude
         import FoundationModels
     #endif
 
@@ -106,6 +107,11 @@
         let previousReadingText: String
         /// この問いを作るのにかかった秒数 (前の問いの結果を受け取ってから、この問いの結果を受け取るまで)。
         let seconds: Double
+        /// この問いを作るのにモデルが使った入力のトークンの数 (`LanguageModelSession.usage`)。モデルが数を返さない時と偽のモデルの時は nil。
+        /// 問い 1 問の費用を求めるため (issue https://github.com/bannzai/doquiz/issues/244 )。
+        var inputTokenCount: Int?
+        /// この問いを作るのにモデルが使った出力のトークンの数 (考える過程のトークンを含む)。nil の時は `inputTokenCount` と同じ。
+        var outputTokenCount: Int?
     }
 
     /// 本文から問いを作った実行の条件。出力先に 1 つ書き、止まった実行の結果を続けて使ってよいかを、次の実行が照らし合わせる
@@ -119,6 +125,9 @@
         let commitHash: String?
         /// 作る問いの種類。
         let questionKinds: [QuestionKind]
+        /// 1 回にモデルに渡す本文の文字数の上限 (`planQuestions` の `characterLimit`)。モデルを替えても同じ本文の区切りで比べるため、条件に含める。
+        /// この値を記録する前の結果を読む時は nil。
+        var characterLimit: Int?
     }
 
     /// 出力先にある条件 `recorded` の結果を、条件 `current` の実行で続けて使えない時に投げるエラー。
@@ -141,8 +150,8 @@
 
     /// 読書 `reading` から指示の文の候補 `questionPromptCandidate` で問いを作った結果を、問い 1 問ごとに返す。
     ///
-    /// `makeQuestions` は、問い 1 問ごとの結果を受け取る処理を受け取り、読書の本文から問いを作って、その処理に `planQuestions` の順で結果を渡す
-    /// (実物は `FoundationModelsQuizEngine.makeQuestions`)。問いを作るのに渡す本文は、ここで同じ引数 (`characterLimit`) で `planQuestions` を呼んで求める
+    /// `makeQuestions` は、問い 1 問ごとの結果とその問いに使ったトークンの数 (数が無い時は nil) を受け取る処理を受け取り、読書の本文から問いを作って、
+    /// その処理に `planQuestions` の順で結果を渡す (実物は `FoundationModelsQuizEngine.makeQuestions`)。問いを作るのに渡す本文は、ここで同じ引数 (`characterLimit`) で `planQuestions` を呼んで求める
     /// (`QuestionAttempt` が本文を持たないため。結果は `planQuestions` の順に 1 問 1 つ渡される: `collectAcceptableQuestions`)。
     /// 結果の数が `planQuestions` の数と違う時 (途中で中止された時) は、短い方までを返す。
     /// 冪等ではない: `makeQuestions` の結果と秒数は呼ぶたびに変わる。
@@ -150,14 +159,14 @@
         reading: QualityCheckCorpusReading,
         questionPromptCandidate: QuestionPromptCandidate,
         characterLimit: Int,
-        makeQuestions: (@escaping (QuestionAttempt) -> Void) async -> Void
+        makeQuestions: (@escaping (QuestionAttempt, QualityCheckTokenUsage?) -> Void) async -> Void
     ) async -> [QualityCheckCorpusAttempt] {
         let clock = ContinuousClock()
-        var recordedAttempts: [(QuestionAttempt, Double)] = []
+        var recordedAttempts: [(QuestionAttempt, Double, QualityCheckTokenUsage?)] = []
         var lastRecordedInstant = clock.now
-        await makeQuestions { questionAttempt in
+        await makeQuestions { questionAttempt, tokenUsage in
             let now = clock.now
-            recordedAttempts.append((questionAttempt, (now - lastRecordedInstant) / .seconds(1)))
+            recordedAttempts.append((questionAttempt, (now - lastRecordedInstant) / .seconds(1), tokenUsage))
             lastRecordedInstant = now
         }
         return zip(
@@ -170,7 +179,7 @@
             recordedAttempts
         )
         .enumerated().map { questionPlanIndex, element in
-            let (questionPlan, (questionAttempt, seconds)) = element
+            let (questionPlan, (questionAttempt, seconds, tokenUsage)) = element
             let (status, question, rejectionReason, errorDescription): (QualityCheckCorpusAttemptStatus, Question?, QuestionRejectionReason?, String?) =
                 switch questionAttempt {
                 case .accepted(let question): (.accepted, question, nil, nil)
@@ -191,9 +200,19 @@
                 errorDescription: errorDescription,
                 currentReadingText: questionPlan.currentReadingText,
                 previousReadingText: questionPlan.previousReadingText,
-                seconds: seconds
+                seconds: seconds,
+                inputTokenCount: tokenUsage?.inputTokenCount,
+                outputTokenCount: tokenUsage?.outputTokenCount
             )
         }
+    }
+
+    /// 問い 1 問を作るのにモデルが使ったトークンの数。
+    nonisolated struct QualityCheckTokenUsage: Equatable {
+        /// 入力のトークンの数。
+        let inputTokenCount: Int
+        /// 出力のトークンの数 (考える過程のトークンを含む)。
+        let outputTokenCount: Int
     }
 
     /// 偽のモデルで本文から問いを作る時に `planQuestions` に渡す、1 回に渡す本文の文字数の上限。
@@ -287,6 +306,23 @@
                 return (rateLimited.resetDate, rateLimited.debugDescription)
             }
             return nil
+        }
+    #endif
+    #if compiler(>=6.4)
+        /// 本文から問いを作る比べで使う Claude のモデル (`quizGenerationModel` が `claudeHaiku` か `claudeOpus` の時) を、アクセストークン `authToken` で呼ぶ形にして返す。
+        /// ほかのモデルの時は nil。
+        ///
+        /// モデルの名前と考え方 (考える量をモデルに任せる) は、配るビルドの `quizLanguageModel` と同じにし、認証だけを App Attest から替える
+        /// (Mac の品質チェックは App Attest で呼べないため。`qualityCheckClaudeAuthToken`)。アクセストークンは `Authorization` で送り、
+        /// アクセストークンで API を呼ぶ時に Anthropic が求める `anthropic-beta` の値 (`oauth-2025-04-20`) を付ける
+        /// (Anthropic の TypeScript の SDK 1.22.0 の `lib/credentials/types.js` の `OAUTH_API_BETA_HEADER` と、`client.js` がアクセストークンの時にこの値を足す処理と同じ)。
+        func qualityCheckClaudeLanguageModel(quizGenerationModel: QuizGenerationModel, authToken: String) -> (any LanguageModel)? {
+            let auth = AuthMode.proxied(headers: ["Authorization": "Bearer \(authToken)", "anthropic-beta": "oauth-2025-04-20"])
+            return switch quizGenerationModel {
+            case .claudeHaiku: ClaudeLanguageModel(name: .haiku5_5, auth: auth)
+            case .claudeOpus: ClaudeLanguageModel(name: .opus5_5, auth: auth)
+            case .onDevice, .privateCloudCompute, .openAI, .gemini: nil
+            }
         }
     #endif
 #endif

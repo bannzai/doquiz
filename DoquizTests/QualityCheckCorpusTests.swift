@@ -4,7 +4,7 @@ import Testing
 @testable import Doquiz
 
 /// 品質チェックで本文から大量に問いを作る仕組み (`QualityCheckCorpus.swift` の読書の区切り方・問いごとの結果・数の表) と、
-/// その引数 (`--corpus`・`--corpus-reading-limit`・`--corpus-model`) の読み取りを確かめる。
+/// その引数 (`--corpus`・`--corpus-reading-limit`・`--corpus-model`・`--corpus-character-limit`) の読み取りを確かめる。
 struct QualityCheckCorpusTests {
     /// `count` 文字の段落 (`character` を並べたもの) を返す。
     private func paragraph(character: Character, count: Int) -> String {
@@ -88,9 +88,9 @@ struct QualityCheckCorpusTests {
         /// 問いを作れなかったことを表す、テストのためのエラー。
         struct GenerationError: Error {}
         let attempts = await qualityCheckCorpusAttempts(reading: reading, questionPromptCandidate: .original, characterLimit: 2048) { recordQuestionAttempt in
-            recordQuestionAttempt(.accepted(question))
-            recordQuestionAttempt(.rejected(question, .summaryIsInterrogative))
-            recordQuestionAttempt(.failed(GenerationError()))
+            recordQuestionAttempt(.accepted(question), QualityCheckTokenUsage(inputTokenCount: 1200, outputTokenCount: 300))
+            recordQuestionAttempt(.rejected(question, .summaryIsInterrogative), nil)
+            recordQuestionAttempt(.failed(GenerationError()), QualityCheckTokenUsage(inputTokenCount: 0, outputTokenCount: 0))
         }
         // 2400 文字は 800 文字ごとに 1 問で 3 問。種類は渡した順に繰り返す
         let questionPlans = planQuestions(
@@ -112,6 +112,9 @@ struct QualityCheckCorpusTests {
         #expect(attempts[2].questionText == nil)
         #expect(attempts[2].errorDescription != nil)
         #expect(attempts.allSatisfy { $0.seconds >= 0 })
+        // トークンの数は問いごとに受け取った値を書き、受け取らなかった問いは nil にする (0 は 0 のまま書く境界)
+        #expect(attempts.map(\.inputTokenCount) == [1200, nil, 0])
+        #expect(attempts.map(\.outputTokenCount) == [300, nil, 0])
     }
 
     /// 結果が計画した問いより少ない時 (途中で止まった時) は、受け取った分だけを返すことを確かめる。
@@ -122,7 +125,7 @@ struct QualityCheckCorpusTests {
         )
         #expect(
             await qualityCheckCorpusAttempts(reading: reading, questionPromptCandidate: .original, characterLimit: 2048) { recordQuestionAttempt in
-                recordQuestionAttempt(.accepted(question))
+                recordQuestionAttempt(.accepted(question), nil)
             }.count == 1
         )
         #expect(await qualityCheckCorpusAttempts(reading: reading, questionPromptCandidate: .original, characterLimit: 2048) { _ in }.isEmpty)
@@ -135,7 +138,7 @@ struct QualityCheckCorpusTests {
         )
         let attempts = await qualityCheckCorpusAttempts(reading: reading, questionPromptCandidate: .original, characterLimit: qualityCheckCorpusFakeCharacterLimit) {
             recordQuestionAttempt in
-            await makeQualityCheckCorpusFakeQuestions(reading: reading, characterLimit: qualityCheckCorpusFakeCharacterLimit, recordQuestionAttempt: recordQuestionAttempt)
+            await makeQualityCheckCorpusFakeQuestions(reading: reading, characterLimit: qualityCheckCorpusFakeCharacterLimit) { recordQuestionAttempt($0, nil) }
         }
         #expect(attempts.count == 3)
         #expect(attempts.allSatisfy { $0.status != .failed && $0.questionText != nil })
@@ -196,11 +199,29 @@ struct QualityCheckCorpusTests {
         let attempt = QualityCheckCorpusAttempt(
             readingID: "a#0", questionPromptCandidate: .original, questionPlanIndex: 2, questionKind: .fillInTheBlank, status: .rejected,
             questionText: "問い", choices: [], modelAnswer: "答え", evidenceQuote: "引用", rejectionReason: .summaryIsInterrogative,
-            errorDescription: nil, currentReadingText: "本文\n2 行目", previousReadingText: "", seconds: 1.5
+            errorDescription: nil, currentReadingText: "本文\n2 行目", previousReadingText: "", seconds: 1.5, inputTokenCount: 10, outputTokenCount: 20
         )
         let attemptJSONData = try JSONEncoder().encode(attempt)
         #expect(!attemptJSONData.contains(UInt8(ascii: "\n")))
         #expect(try JSONDecoder().decode(QualityCheckCorpusAttempt.self, from: attemptJSONData) == attempt)
+    }
+
+    /// トークンの数と本文の文字数の上限を記録する前の結果 (キーの無い JSON) も読み戻せ、その値は nil になることを確かめる
+    /// (前の版で書いた `corpus-attempts.jsonl`・`corpus-conditions.json` を読むため)。
+    @Test func トークンの数と文字数の上限の無い前の結果も読み戻せる() throws {
+        let attempt = try JSONDecoder().decode(
+            QualityCheckCorpusAttempt.self,
+            from: Data(
+                #"{"currentReadingText":"本文","previousReadingText":"","questionKind":"written","questionPlanIndex":0,"questionPromptCandidate":"original","readingID":"a#0","seconds":1,"status":"accepted"}"#.utf8
+            )
+        )
+        #expect(attempt.inputTokenCount == nil)
+        #expect(attempt.outputTokenCount == nil)
+        let conditions = try JSONDecoder().decode(
+            QualityCheckCorpusConditions.self, from: Data(#"{"quizGenerationModel":"onDevice","questionKinds":["written"]}"#.utf8)
+        )
+        #expect(conditions.characterLimit == nil)
+        #expect(conditions != QualityCheckCorpusConditions(quizGenerationModel: "onDevice", commitHash: nil, questionKinds: [.written], characterLimit: 2048))
     }
 
     /// `--corpus` と `--corpus-reading-limit` を読み、`--corpus` の時は録画と判定の見本を飛ばす指定が無くても読めることを確かめる。
@@ -233,15 +254,48 @@ struct QualityCheckCorpusTests {
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus"]) }
     }
 
-    /// 本文から問いを作るモデルは既定が端末内のモデルで、端末内のモデルと PCC だけを選べ、`--corpus` が無い時は指定できないことを確かめる
-    /// (従量課金の外部の API の Claude・OpenAI・Gemini と、知らない名前は異常)。
-    @Test func 本文から問いを作るモデルは端末内のモデルかPCCでcorpusと一緒に指定する() throws {
+    /// 本文から問いを作るモデルは既定が端末内のモデルで、6 つのモデルのどれも選べ、`--corpus` が無い時は指定できないことを確かめる
+    /// (6 つのモデルで同じ本文から問いを作って比べるため。知らない名前は異常)。
+    @Test func 本文から問いを作るモデルは6つのどれかでcorpusと一緒に指定する() throws {
         #expect(try qualityCheckOptions(arguments: ["--corpus", "c"]).corpusQuizGenerationModel == .onDevice)
-        #expect(try qualityCheckOptions(arguments: ["--corpus", "c", "--corpus-model", "privateCloudCompute"]).corpusQuizGenerationModel == .privateCloudCompute)
         #expect(try qualityCheckOptions(arguments: ["--corpus-model", "onDevice", "--corpus", "c"]).corpusQuizGenerationModel == .onDevice)
-        for value in ["claudeHaiku", "claudeOpus", "openAI", "gemini", "pcc"] {
+        for quizGenerationModel in QuizGenerationModel.allCases {
+            #expect(try qualityCheckOptions(arguments: ["--corpus", "c", "--corpus-model", quizGenerationModel.rawValue]).corpusQuizGenerationModel == quizGenerationModel)
+        }
+        for value in ["pcc", "claude", ""] {
             #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus", "c", "--corpus-model", value]) }
         }
         #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus-model", "privateCloudCompute"]) }
     }
+
+    /// 1 回に渡す本文の文字数の上限は、既定が nil (端末内のモデルの量から決める) で、1 以上の数を読み、`--corpus` が無い時は指定できないことを確かめる
+    /// (0・負の数・数でない値は境界と異常)。
+    @Test func 本文の文字数の上限は1以上でcorpusと一緒に指定する() throws {
+        #expect(try qualityCheckOptions(arguments: ["--corpus", "c"]).corpusCharacterLimit == nil)
+        #expect(try qualityCheckOptions(arguments: ["--corpus", "c", "--corpus-character-limit", "1"]).corpusCharacterLimit == 1)
+        #expect(try qualityCheckOptions(arguments: ["--corpus-character-limit", "2048", "--corpus", "c"]).corpusCharacterLimit == 2048)
+        for value in ["0", "-1", "abc"] {
+            #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus", "c", "--corpus-character-limit", value]) }
+        }
+        #expect(throws: QualityCheckArgumentError.self) { try qualityCheckOptions(arguments: ["--corpus-character-limit", "2048"]) }
+    }
+
+    /// Claude のアクセストークンは `ANTHROPIC_AUTH_TOKEN` から読み、空の値と無い値はトークンが無いものとすることを確かめる。
+    @Test func アクセストークンは決まった環境変数から読み空の値は無いものとする() {
+        #expect(qualityCheckClaudeAuthToken(environment: ["ANTHROPIC_AUTH_TOKEN": "token"]) == "token")
+        #expect(qualityCheckClaudeAuthToken(environment: ["ANTHROPIC_AUTH_TOKEN": ""]) == nil)
+        #expect(qualityCheckClaudeAuthToken(environment: ["ANTHROPIC_API_KEY": "key"]) == nil)
+    }
+
+    #if compiler(>=6.4)
+        /// Claude の 2 つのモデルの時だけ、アクセストークンで呼ぶ Claude のモデルを返し、ほかのモデルの時は nil を返すことを確かめる。
+        @Test func 二つのClaudeのモデルだけアクセストークンで呼ぶモデルを返す() {
+            for quizGenerationModel in QuizGenerationModel.allCases {
+                #expect(
+                    (qualityCheckClaudeLanguageModel(quizGenerationModel: quizGenerationModel, authToken: "token") != nil)
+                        == [.claudeHaiku, .claudeOpus].contains(quizGenerationModel)
+                )
+            }
+        }
+    #endif
 }

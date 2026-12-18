@@ -16,7 +16,7 @@ const repositoryRoot = new URL("../../", import.meta.url);
  * doquiz の WIF の ID。秘密ではないためコードに置く (kingram・snapmon と同じ)。
  * owner が 2026-12-17 に Claude Console の Workload identity で作った rule の画面が示した値。rule は push の event だけを受け入れる。
  */
-const federation = {
+export const federation = {
   federationRuleId: "fdrl_013eGKZE6q34eHiTp8jrc4my",
   organizationId: "1f64bb71-74d6-4ffc-98d5-3ab3daaa5ceb",
   serviceAccountId: "svac_011hpudakDGrGsPD57LX2CQe",
@@ -314,7 +314,7 @@ export function inspectQuestion({ questionKind, generated, bodyText }) {
 }
 
 /** GitHub Actions の OIDC の ID トークン (audience は Anthropic の API) を取得する。応答が 2xx でなければ throw する。 */
-async function fetchGitHubIdentityToken() {
+export async function fetchGitHubIdentityToken() {
   const response = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://api.anthropic.com`, {
     headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
   });
