@@ -84,6 +84,19 @@ class SampleTests(unittest.TestCase):
             self.assertEqual(len(questions), 8)
             self.assertEqual(sorted({question["questionKind"] for question in questions}), sorted(question_review.QUESTION_KINDS))
 
+    def test_付けた結果がある出力先では問いの対応が変わる選び直しを止め同じ選び直しは通す(self):
+        with tempfile.TemporaryDirectory() as directory:
+            attempts_path = Path(directory) / "attempts.jsonl"
+            review_directory = Path(directory) / "review"
+            question_review.write_jsonl(attempts_path, [attempt("a#%d" % index, kind) for index in range(3) for kind in question_review.QUESTION_KINDS])
+            question_review.sample(attempts_path, review_directory, "seed", per_kind=2, kind_counts={}, batch_size=3)
+            keys = question_review.read_jsonl(review_directory / "key.jsonl")
+            question_review.write_jsonl(review_directory / "labels-01.jsonl", [{"id": "q001", "verdict": "good", "categories": []}])
+            question_review.sample(attempts_path, review_directory, "seed", per_kind=2, kind_counts={}, batch_size=3)
+            with self.assertRaises(SystemExit):
+                question_review.sample(attempts_path, review_directory, "other-seed", per_kind=2, kind_counts={}, batch_size=3)
+            self.assertEqual(question_review.read_jsonl(review_directory / "key.jsonl"), keys)
+
 
 class ValidatedLabelsTests(unittest.TestCase):
     """付けた結果が、選んだ問いに 1 つずつ、定義どおりの値で付いている時だけ通ることを確かめる。"""

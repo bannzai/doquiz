@@ -93,19 +93,20 @@ def sample(attempts_path: Path, output_directory: Path, seed: str, per_kind: int
     )
     output_directory.mkdir(parents=True, exist_ok=True)
     question_ids = ["q%03d" % (index + 1) for index in range(len(selected))]
-    write_jsonl(
-        output_directory / "key.jsonl",
-        [
-            {
-                "id": question_id,
-                "readingID": attempt["readingID"],
-                "questionPromptCandidate": attempt["questionPromptCandidate"],
-                "questionPlanIndex": attempt["questionPlanIndex"],
-                "questionKind": attempt["questionKind"],
-            }
-            for question_id, attempt in zip(question_ids, selected)
-        ],
-    )
+    keys = [
+        {
+            "id": question_id,
+            "readingID": attempt["readingID"],
+            "questionPromptCandidate": attempt["questionPromptCandidate"],
+            "questionPlanIndex": attempt["questionPlanIndex"],
+            "questionKind": attempt["questionKind"],
+        }
+        for question_id, attempt in zip(question_ids, selected)
+    ]
+    # 付けた結果は問いの ID で鍵に結び付くため、選び直して ID と問いの対応が変わると、前の問いに付けた結果を別の問いの結果として数えてしまう
+    if any(output_directory.glob("labels-*.jsonl")) and (not (output_directory / "key.jsonl").exists() or read_jsonl(output_directory / "key.jsonl") != keys):
+        raise SystemExit("付けた結果 (labels-*.jsonl) がある出力先で、問いの ID と問いの対応を変えて選び直そうとした: " + str(output_directory))
+    write_jsonl(output_directory / "key.jsonl", keys)
     for batch_start in range(0, len(selected), batch_size):
         write_jsonl(
             output_directory / ("batch-%02d.jsonl" % (batch_start // batch_size + 1)),
