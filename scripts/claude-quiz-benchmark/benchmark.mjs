@@ -38,10 +38,13 @@ const characterCountPerQuestion = 800;
 /** 問いの文の長さの上限 (アプリの `verboseQuestionTextCharacterLimit`)。 */
 const verboseQuestionTextCharacterLimit = 80;
 
+/** 記述の模範の答えの長さの上限 (アプリの `copiedModelAnswerCharacterCount`)。 */
+const copiedModelAnswerCharacterCount = 40;
+
 /** 要約の正誤の答えの選択肢 (アプリの `summaryTrueFalseChoices`)。 */
 const summaryTrueFalseChoices = ["正しい", "誤り"];
 
-/** アプリが公開している指示の文の候補 `readableQuestion` の指示の文。 */
+/** アプリが公開している指示の文の候補 `answerableQuestion` の指示の文 (アプリは `readableQuestion` と同じ文を使う)。 */
 const questionInstructions = [
   "あなたは、読書の後に理解を確かめる問いを作る。",
   "問いは、渡された本文に書かれている内容だけから作る。",
@@ -56,16 +59,19 @@ const readableQuestionWordingRequest =
   "本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、questionText・選択肢・modelAnswer は今の話し言葉に近い言葉で書く。" +
   "questionText に空欄「＿＿」を入れない。";
 
-/** 種類ごとの依頼の文 (アプリの `makeQuestionKindRequest` の `readableQuestion`)。 */
+/** 種類ごとの依頼の文 (アプリの `makeQuestionKindRequest` の、公開している候補 `answerableQuestion`)。 */
 const questionKindRequests = {
   comprehension:
     "本文の内容の理解を確かめる四択の問いを 1 問作る。modelAnswer に正しい選択肢を、wrongChoices に誤りの選択肢を 3 つ書く。" +
     "選択肢の先頭に「A.」「1)」のような記号を付けない。" +
     `questionText は、聞きたいこと 1 つだけを問う 1 文にし、${verboseQuestionTextCharacterLimit} 文字までにする。` +
     "問いかけの後ろに、本文の説明や実験の手順を続けない。" +
-    "questionText は「何」「なぜ」「どのように」「どれ」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。" +
+    "questionText は「何」「誰」「どこ」「どのように」「どれ」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。" +
     "選択肢は、それぞれ短い言葉か短い句にし、本文の文をそのまま写さない。" +
-    readableQuestionWordingRequest,
+    readableQuestionWordingRequest +
+    "理由を聞く問いにしない。questionText に答えを書かない。" +
+    "modelAnswer は問いへの答えになっている選択肢にし、本文から正しいと決まる選択肢を modelAnswer の 1 つだけにする。" +
+    "wrongChoices は本文の内容と食い違う選択肢にし、modelAnswer と同じ意味の言い換えにしない。4 つの選択肢は同じ形で、同じくらいの長さにする。",
   summaryTrueFalse:
     "本文の内容を要約した平叙文を 1 つ questionText に書く。疑問文にしない (「…か。」「…は何ですか？」で終えない)。答えを書くよう頼む文にしない (「…てください。」「…なさい。」で終えない)。要約は、本文と合っている文でも、合っていない文でもよい。" +
     `本文と合っていれば modelAnswer に「${summaryTrueFalseChoices[0]}」、合っていなければ「${summaryTrueFalseChoices[1]}」と書く。` +
@@ -74,14 +80,17 @@ const questionKindRequests = {
     readableQuestionWordingRequest,
   fillInTheBlank:
     "本文の 1 文を選び、その中の大事な言葉 1 つを「＿＿」に置き換えた文を questionText に書く。置き換えた言葉を modelAnswer に書く。" +
-    "置き換える前の文は本文のまま写し、言い換えない。疑問文にしない。",
+    "置き換える前の文は本文のまま写し、言い換えない。疑問文にしない。" +
+    "空欄にする言葉は、その文の要点を表す 1 語にし、句や文にしない。同じ文のほかの所にも出てくる言葉と、数字・人名・地名は空欄にしない。",
   written:
     "本文の内容の理解を確かめる、文で答える問いを 1 問作る。答えの例を modelAnswer に書く。" +
     `questionText は、聞きたいこと 1 つだけを問う 1 文にし、${verboseQuestionTextCharacterLimit} 文字までにする。` +
     "問いかけの後ろに、本文の説明や実験の手順を続けない。" +
     "questionText は「何」「なぜ」「どのように」のような問いの言葉を使い、「か。」で終わる疑問文にする。本文の文を言い換えただけの文にしない。" +
     "modelAnswer は、本文の文をそのまま写さず、問いに答える 1 文か 2 文にする。" +
-    readableQuestionWordingRequest,
+    readableQuestionWordingRequest +
+    "本文に理由が書かれていないことを「なぜ」で聞かない。questionText に答えを書かない。" +
+    `modelAnswer は、問いへの答えだけを、${copiedModelAnswerCharacterCount} 文字までの自分の言葉で書く。`,
 };
 
 /** 問いの出力の形で共通の、根拠の引用の項目。説明の文はアプリの `@Guide` と同じ。 */
@@ -162,10 +171,11 @@ function swiftStringLiterals(swiftSourcePart) {
 export function findPromptMismatches(swiftSource) {
   const interpolatedValues = [
     `${verboseQuestionTextCharacterLimit} 文字`,
+    `${copiedModelAnswerCharacterCount} 文字`,
     "要約は 2 文まで、",
     ...summaryTrueFalseChoices.map((choice) => `「${choice}」`),
     // アプリは四択の問いの言葉を readableComprehensionRequest(questionWords:) の引数で補間する
-    "「何」「なぜ」「どのように」「どれ」",
+    "「何」「誰」「どこ」「どのように」「どれ」",
   ];
   return [
     questionInstructions,
