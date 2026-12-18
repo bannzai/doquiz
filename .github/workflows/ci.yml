@@ -59,7 +59,7 @@ jobs:
           - separated-ui-tests
           - other-tests
           # 読書アプリを模倣した見た目の台本の録画を Vision の文字認識で通しで動かす単体テスト (DoquizTests/SampleReadingScenarioRecordingTests.swift)。
-          # 録画を取り出して Vision に流すのに 25 本で約 29 分かかり (run 47668371061)、所要時間の長いほかの 2 台に足さないため、別の台で動かす。
+          # 録画を取り出して Vision に流すのに 25 本で約 29 分かかり (run 47668371061)、ほかの 2 台の所要時間に足さないため、別の台で動かす。
           - scenario-recordings
     env:
       # 時間のかかる UI テストの class。2 台の所要時間が近くなるように選ぶ。
@@ -75,7 +75,7 @@ jobs:
       SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests ReadingTests
       # SampleReadingTests のうち、青空文庫の本を表紙から奥付までめくる 4 本 (録画で 132〜174 秒ずつ、計約 10 分。run 46836877870) と、
       # 読書アプリを模倣した見た目の台本を並べ方ごとに全部再生する 3 本 (台本の数だけ録画し計十数分) は、この job では動かさない。
-      # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) をマージの前に手動起動して全部を動かす。所要時間の長いこの job に足さないため。
+      # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) をマージの前に手動起動して全部を動かす。この job の所要時間に足さないため。
       SKIPPED_UI_TESTS: >-
         DoquizUITests/SampleReadingTests/test学問のすすめを最後のページまでめくれる
         DoquizUITests/SampleReadingTests/test科学者とあたまを最後のページまでめくれる
@@ -129,7 +129,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build
       # 配るビルド (Release) は DEBUG の開発者メニューを含まず、TestFlight だけに出す開発者メニューの入口 (Doquiz/DeveloperMenu/DeveloperMenuEntrance.swift) が
       # DEBUG の定義に頼らずにコンパイルできることを確かめる (issue https://github.com/bannzai/doquiz/issues/187 の完了条件)。
-      # 時間の短い scenario-recordings の台で動かす (ほかの 2 台は所要時間が長いため)。
+      # scenario-recordings の台で動かす (ほかの 2 台の所要時間に足さないため)。
       - name: Build (Release・実機向け)
         if: ${{ matrix.tests == 'scenario-recordings' }}
         run: |
