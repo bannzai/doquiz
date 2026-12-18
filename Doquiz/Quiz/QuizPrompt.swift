@@ -5,7 +5,7 @@ let summaryTrueFalseChoices = ["正しい", "誤り"]
 /// (候補が `decidesSummaryStatementTruth` の時だけ。ほかの候補はモデルが文と答えを決める)。
 ///
 /// アプリが決めるのは、モデルに文と答えを任せると、答えがほとんど「正しい」になったため (PCC で 209 問中 209 問。issue https://github.com/bannzai/doquiz/issues/242 )。
-enum SummaryStatementTruth: CaseIterable {
+nonisolated enum SummaryStatementTruth: CaseIterable {
     /// 本文と合っている文。答えは「正しい」
     case matching
     /// 本文と食い違う文。答えは「誤り」
@@ -25,7 +25,7 @@ enum SummaryStatementTruth: CaseIterable {
 /// 要約の正誤の問い 1 問ごとに、本文と合っている文と食い違う文のどちらを出すかを、同じ確からしさで選んで返す。
 ///
 /// 冪等ではない: 呼ぶたびに乱数で選ぶ。番号の順や交互で決めない (問いの種類を決まった順に繰り返すため、要約の正誤がいつも同じ番号に来て、毎回同じ答えになるため)。
-func randomSummaryStatementTruth() -> SummaryStatementTruth {
+nonisolated func randomSummaryStatementTruth() -> SummaryStatementTruth {
     Bool.random() ? .matching : .contradicting
 }
 
