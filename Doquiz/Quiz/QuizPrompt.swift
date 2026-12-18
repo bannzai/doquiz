@@ -157,7 +157,7 @@ func makeQuestionKindRequest(
     if questionKind == .summaryTrueFalse, let summaryStatementTruth {
         return makeSummaryStatementRequest(summaryStatementTruth: summaryStatementTruth)
     }
-    switch (questionPromptCandidate, questionKind) {
+    return switch (questionPromptCandidate, questionKind) {
     case (.original, .comprehension):
         "本文の内容の理解を確かめる四択の問いを 1 問作る。modelAnswer に正しい選択肢を、wrongChoices に誤りの選択肢を 3 つ書く。"
             + "選択肢の先頭に「A.」「1)」のような記号を付けない。"
