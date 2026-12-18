@@ -70,7 +70,9 @@ jobs:
       # | 46596831920 (46 分で打ち切り) | other 14.2 / separated 15.3 | 約 32 (FreeReadingLimitTests 7.6、SampleReadingTests 2.1) | 10.9 |
       # | 46615001047 の 3 回目 (46 分で打ち切り) | other 16.6 / separated 16.5 | 約 30 (FreeReadingLimitTests 7.1、SampleReadingTests 2.1) | 10.7 |
       # 移した後の見込みは、遅い方の値を組み合わせて other-tests が約 40 分 (16.6 + 32 - 7.6 - 2.1)、separated-ui-tests が約 39 分 (16.5 + 12.1 + 7.6 + 2.1)。
-      SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests
+      # ReadingTests は、取り込みを始めている途中の本の画面のテスト (約 80 秒) を足した時に other-tests が 55 分で打ち切られた
+      # (run 50194648220。UI テストは other-tests 約 33 分 (ReadingTests 5.6) で終わり切らず、separated-ui-tests 約 28 分) ため other-tests から移した。
+      SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests ReadingTests
       # SampleReadingTests のうち、青空文庫の本を表紙から奥付までめくる 4 本 (録画で 132〜174 秒ずつ、計約 10 分。run 46836877870) と、
       # 読書アプリを模倣した見た目の台本を並べ方ごとに全部再生する 3 本 (台本の数だけ録画し計十数分) は、この job では動かさない。
       # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) をマージの前に手動起動して全部を動かす。55 分の上限の job に足さないため。
