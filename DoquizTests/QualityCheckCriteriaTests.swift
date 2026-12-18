@@ -22,7 +22,7 @@ struct QualityCheckCriteriaTests {
     /// 報告の問い 1 つを作る。
     private func makeQuestion(
         kind: String = "written",
-        text: String = "問い",
+        text: String = "問いは何か。",
         evidenceQuoteIsInCorrectText: Bool = true,
         evidenceQuoteIsOnlyInNonBodyText: Bool = false,
         grade: QualityCheckQuestionGrade?
@@ -140,7 +140,7 @@ struct QualityCheckCriteriaTests {
             qualityCheckCriteriaResults(runs: [
                 makeRun(questions: [
                     QualityCheckQuestion(
-                        kind: "written", text: "問い", choices: [], modelAnswer: "答え", evidenceQuote: "引用", evidenceQuoteIsInCorrectText: true,
+                        kind: "written", text: "問いは何か。", choices: [], modelAnswer: "答え", evidenceQuote: "引用", evidenceQuoteIsInCorrectText: true,
                         evidenceQuoteIsOnlyInNonBodyText: false, grade: nil, gradingError: nil
                     )
                 ])
