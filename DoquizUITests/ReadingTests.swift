@@ -101,14 +101,17 @@ final class ReadingTests: XCTestCase {
         XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["developer_menu_entrance"].tap()
         let delayToggleButton = app.buttons["developer_menu_toggle_delays_fake_reading_start"]
+        let delayState = app.staticTexts["developer_menu_delays_fake_reading_start_state"]
         XCTAssertTrue(app.buttons["developer_menu_toggle_fake_reading"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         // 押せる位置に無い時だけ上へ送る。押せる位置にある時にも送ると押しても切り替わらない回があること、上限の 5 回の理由は `switchToInterruptedFakeReading` と同じ。
-        for _ in 0..<5 where !(delayToggleButton.exists && delayToggleButton.isHittable) {
+        // 切り替えの下の行 (今の値) も出るまで送るのは、ボタンが画面の下の端にある時、その下の行がまだ作られておらず値を読めないため
+        // (CI で、ボタンを押した後に値の行が見つからないまま待ちの上限を過ぎた。https://github.com/bannzai/doquiz/actions/runs/50122645655 )。
+        for _ in 0..<5 where !(delayToggleButton.exists && delayToggleButton.isHittable && delayState.exists) {
             app.swipeUp()
         }
         XCTAssertTrue(delayToggleButton.waitForExistence(timeout: sameScreenChangeWaitTimeout))
         delayToggleButton.tap()
-        assertEventually(element: app.staticTexts["developer_menu_delays_fake_reading_start_state"], predicateFormat: "label == %@", argument: "オン")
+        assertEventually(element: delayState, predicateFormat: "label == %@", argument: "オン")
         app.navigationBars.buttons.firstMatch.tap()
     }
 
