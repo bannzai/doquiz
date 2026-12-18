@@ -164,6 +164,8 @@ export function findPromptMismatches(swiftSource) {
     `${verboseQuestionTextCharacterLimit} 文字`,
     "要約は 2 文まで、",
     ...summaryTrueFalseChoices.map((choice) => `「${choice}」`),
+    // アプリは四択の問いの言葉を readableComprehensionRequest(questionWords:) の引数で補間する
+    "「何」「なぜ」「どのように」「どれ」",
   ];
   return [
     questionInstructions,
