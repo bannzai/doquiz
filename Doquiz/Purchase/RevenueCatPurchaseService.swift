@@ -48,6 +48,14 @@ func configureRevenueCat(publicAPIKey: String?) {
 /// RevenueCat の SDK を呼ぶ、実物の `PurchaseService`。
 ///
 /// SDK を初期化していない時 (`configureRevenueCat(publicAPIKey:)` に nil を渡した時) は、どの処理も SDK を呼ばない。
+///
+/// 自分の中に状態を持たず (持たないことは `DoquizTests/PurchaseTests.swift` の単体テストが確かめている)、どの処理も `Purchases.shared` に問い合わせるため、
+/// 画面ごとに作っても、購入の状態はアプリの中で 1 つになる。SDK 5.103.2 の `Purchases.shared` は、`Purchases.configure` が作った 1 つのインスタンス
+/// (`private static let purchases`) を返し
+/// (https://github.com/RevenueCat/purchases-ios-spm/blob/5.103.2/Sources/Purchasing/Purchases/Purchases.swift#L63-L79 )、
+/// `configureRevenueCat(publicAPIKey:)` は初期化済みの時に作り直さない。ある画面での購入・復元の結果は、SDK 5.103.2 の
+/// `PurchasesOrchestrator.handlePostReceiptResult` が端末の中の購入の情報 (`CustomerInfoManager.cache(customerInfo:appUserID:)`) に書き、
+/// ほかの画面の `state()` は、SDK の既定の取り方 (`CacheFetchPolicy.cachedOrFetched`) で、その情報を読む。
 struct RevenueCatPurchaseService: PurchaseService {
     /// RevenueCat の offering `revenueCatOfferingIdentifier` の商品を、offering の並びのまま返す。その offering が無い時は空の配列を返す。
     /// SDK を初期化していない時は `RevenueCatNotConfiguredError` を投げる。
