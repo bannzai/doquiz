@@ -1,0 +1,35 @@
+{"id": "q217", "verdict": "good", "categories": [], "note": ""}
+{"id": "q218", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の「英仏日耳曼」は英語・フランス語・ドイツ語のことで、「英仏日語」とした文は本文と合わないのに「正しい」としている"}
+{"id": "q219", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "赤羽主任は天井の血を見た後に女の着衣や下駄を調べてから由蔵の部屋を通って天井裏へ上っており、血の跡を確認しながら向かったという文は本文と合わない"}
+{"id": "q220", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "裸になりっぱなしを嘆くのはストリッパーの女性達で、男ではないのに「正しい」としている"}
+{"id": "q221", "verdict": "good", "categories": [], "note": ""}
+{"id": "q222", "verdict": "good", "categories": [], "note": ""}
+{"id": "q223", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「義務の刺戟に対する反応としての消極的な活力節約とまた道楽の刺戟に対する反応としての…」の長い文を、数語を省いただけでほぼそのまま写している"}
+{"id": "q224", "verdict": "good", "categories": [], "note": ""}
+{"id": "q225", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "晩年に寂しい生活をしたのは主人の母で、奥さんではなく、理由も本文と合わないのに「正しい」としている"}
+{"id": "q226", "verdict": "good", "categories": [], "note": ""}
+{"id": "q227", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「死の象徴を置く」が何を指すか分からず、本文にあるのは変死者が出ると楼の客足が絶えるという話で、文と合わない"}
+{"id": "q228", "verdict": "good", "categories": [], "note": ""}
+{"id": "q229", "verdict": "good", "categories": [], "note": ""}
+{"id": "q230", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰が誰に聞くのかが無く、本文で院長が求めているのは患者の事情なのに「退院を許可する理由が聞かれる」となっていて、正誤を決められない"}
+{"id": "q231", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "富士山が絵画や置物になっているという一般の話で、「私」が絵画や置物にしているのではないのに「正しい」としている"}
+{"id": "q232", "verdict": "good", "categories": [], "note": ""}
+{"id": "q233", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「四人兄弟が、四人づれで出て、『梅渓、面白いことがある、…』と、例によって、誘い出した。」を会話文ごとそのまま写している"}
+{"id": "q234", "verdict": "good", "categories": [], "note": ""}
+{"id": "q235", "verdict": "good", "categories": [], "note": ""}
+{"id": "q236", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "階段を下りて行ったのはならず者で、「私」はその場に残って婦人に近づいたのに「正しい」としている"}
+{"id": "q237", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "評論家が疑ったのは朝鮮戦乱について何かが隠されていることで、自分が何かを隠していることではないのに「正しい」としている"}
+{"id": "q238", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の「8トン超の車両は2030年までに電動車を5,000台先行導入するなどという目標を設定し、電動化を進めています」を年だけ省いてほぼそのまま写し、台数の細部を聞いている"}
+{"id": "q239", "verdict": "good", "categories": [], "note": ""}
+{"id": "q240", "verdict": "good", "categories": [], "note": ""}
+{"id": "q241", "verdict": "bad", "categories": ["wrongModelAnswer", "copiedText"], "note": "亀有へ通って仕事をしているのは少年が問われて答えた家の人のことで少年自身ではなく、文も本文の 2 文をほぼそのまま写している"}
+{"id": "q242", "verdict": "good", "categories": [], "note": ""}
+{"id": "q243", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「小樽から函館へかけた」は社交界の女王と呼ばれた範囲のことで、別荘へは愛別からの新道を通って来たのに、小樽から函館へかけて来たという文を「正しい」としている"}
+{"id": "q244", "verdict": "good", "categories": [], "note": ""}
+{"id": "q245", "verdict": "good", "categories": [], "note": ""}
+{"id": "q246", "verdict": "good", "categories": [], "note": ""}
+{"id": "q247", "verdict": "bad", "categories": ["unclearQuestion"], "note": "知りたいと思っているのが書き手なのか指導者なのかが文から決まらず、本文の「あなた」(評論家) を「日本の指導者」としていて誰のことかも分からない"}
+{"id": "q248", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「分散型の社会を形成していくことで、我が国全体を持続可能な社会に変えていく必要があります」の語順を入れ替えただけで、ほぼそのまま写している"}
+{"id": "q249", "verdict": "good", "categories": [], "note": ""}
+{"id": "q250", "verdict": "good", "categories": [], "note": ""}
+{"id": "q251", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "鏡台に向かっていたのはみどりで、男は入り口から入って来て背後から呼びかけたのに、男が鏡台に向かったという文を「正しい」としている"}

@@ -1,0 +1,75 @@
+{"id": "q376", "verdict": "good", "categories": [], "note": ""}
+{"id": "q377", "verdict": "good", "categories": [], "note": ""}
+{"id": "q378", "verdict": "good", "categories": [], "note": ""}
+{"id": "q379", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いが「互いに」と聞いており、誤りの選択肢がどれも一方向だけの関係なので、本文を読まなくても双方向の正解だけが目立つ"}
+{"id": "q380", "verdict": "good", "categories": [], "note": ""}
+{"id": "q381", "verdict": "good", "categories": [], "note": ""}
+{"id": "q382", "verdict": "good", "categories": [], "note": ""}
+{"id": "q383", "verdict": "good", "categories": [], "note": ""}
+{"id": "q384", "verdict": "good", "categories": [], "note": ""}
+{"id": "q385", "verdict": "good", "categories": [], "note": ""}
+{"id": "q386", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "空欄の後に「政治的に無縁なる」とあり答えの語が問いの文に書かれていて、どの語の説明かも問いだけでは定まらない"}
+{"id": "q387", "verdict": "good", "categories": [], "note": ""}
+{"id": "q388", "verdict": "good", "categories": [], "note": ""}
+{"id": "q389", "verdict": "good", "categories": [], "note": ""}
+{"id": "q390", "verdict": "good", "categories": [], "note": ""}
+{"id": "q391", "verdict": "good", "categories": [], "note": ""}
+{"id": "q392", "verdict": "good", "categories": [], "note": ""}
+{"id": "q393", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いが「…と考えているのか」という確認の形で、模範の答えは問いの文を言い直しただけなので読まずに答えられる"}
+{"id": "q394", "verdict": "bad", "categories": ["trivialDetail"], "note": "手紙の中の玉子の値段 (百匁三十七銭) という本文の理解と関係の無い数値を聞いている"}
+{"id": "q395", "verdict": "good", "categories": [], "note": ""}
+{"id": "q396", "verdict": "good", "categories": [], "note": ""}
+{"id": "q397", "verdict": "good", "categories": [], "note": ""}
+{"id": "q398", "verdict": "good", "categories": [], "note": ""}
+{"id": "q399", "verdict": "good", "categories": [], "note": ""}
+{"id": "q400", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の 60 文字ほどの文をほぼそのまま写していて、主語の無い「プロジェクトである」が何を指すかも書かれていない"}
+{"id": "q401", "verdict": "good", "categories": [], "note": ""}
+{"id": "q402", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文では発電所の売電収入がバス定期券代や空き店舗の活用補助にも使われており、模範の答えのほかの選択肢も本文に合う"}
+{"id": "q403", "verdict": "good", "categories": [], "note": ""}
+{"id": "q404", "verdict": "good", "categories": [], "note": ""}
+{"id": "q405", "verdict": "good", "categories": [], "note": ""}
+{"id": "q406", "verdict": "good", "categories": [], "note": ""}
+{"id": "q407", "verdict": "good", "categories": [], "note": ""}
+{"id": "q408", "verdict": "good", "categories": [], "note": ""}
+{"id": "q409", "verdict": "good", "categories": [], "note": ""}
+{"id": "q410", "verdict": "bad", "categories": ["trivialDetail"], "note": "古い茶碗に使った釉の専門の名 (失透釉) という、実用と趣味を論じる本文の理解と関係の無い細部を聞いている"}
+{"id": "q411", "verdict": "good", "categories": [], "note": ""}
+{"id": "q412", "verdict": "good", "categories": [], "note": ""}
+{"id": "q413", "verdict": "good", "categories": [], "note": ""}
+{"id": "q414", "verdict": "bad", "categories": ["unclearQuestion"], "note": "問いの文が「つて映画を…」と途中から切れた壊れた文で始まっている"}
+{"id": "q415", "verdict": "good", "categories": [], "note": ""}
+{"id": "q416", "verdict": "good", "categories": [], "note": ""}
+{"id": "q417", "verdict": "good", "categories": [], "note": ""}
+{"id": "q418", "verdict": "good", "categories": [], "note": ""}
+{"id": "q419", "verdict": "bad", "categories": ["trivialDetail", "unclearQuestion"], "note": "「それよりも」の指す先が問いに無く、着手した年数 (十二、三年) という細かな数値を聞いている"}
+{"id": "q420", "verdict": "good", "categories": [], "note": ""}
+{"id": "q421", "verdict": "good", "categories": [], "note": ""}
+{"id": "q422", "verdict": "good", "categories": [], "note": ""}
+{"id": "q423", "verdict": "bad", "categories": ["trivialDetail"], "note": "「ブック・レヴュー」を載せた雑誌名という書誌・出典を聞いていて、本文の理解を確かめない"}
+{"id": "q424", "verdict": "good", "categories": [], "note": ""}
+{"id": "q425", "verdict": "good", "categories": [], "note": ""}
+{"id": "q426", "verdict": "good", "categories": [], "note": ""}
+{"id": "q427", "verdict": "good", "categories": [], "note": ""}
+{"id": "q428", "verdict": "good", "categories": [], "note": ""}
+{"id": "q429", "verdict": "bad", "categories": ["trivialDetail"], "note": "峠を越えて左に行くと何渓谷かという地名の細部を聞いていて、本文の理解を確かめない"}
+{"id": "q430", "verdict": "bad", "categories": ["trivialDetail"], "note": "減少の割合 (約45％・約36％) という数値を覚えているかを聞いていて、減ったという理解を確かめる以上の細部を求めている"}
+{"id": "q431", "verdict": "good", "categories": [], "note": ""}
+{"id": "q432", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "原子力の分析で来日した国際機関の名は一般の知識で IAEA と決まり、本文を読まずに答えられる"}
+{"id": "q433", "verdict": "good", "categories": [], "note": ""}
+{"id": "q434", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文は「不思議であるが」と述べるだけで理由を書いておらず、模範の答えの理由は本文から決められない"}
+{"id": "q435", "verdict": "good", "categories": [], "note": ""}
+{"id": "q436", "verdict": "good", "categories": [], "note": ""}
+{"id": "q437", "verdict": "good", "categories": [], "note": ""}
+{"id": "q438", "verdict": "good", "categories": [], "note": ""}
+{"id": "q439", "verdict": "good", "categories": [], "note": ""}
+{"id": "q440", "verdict": "bad", "categories": ["trivialDetail"], "note": "寝る時に着ているシャツの枚数という本文の理解と関係の無い数値を聞いている"}
+{"id": "q441", "verdict": "good", "categories": [], "note": ""}
+{"id": "q442", "verdict": "good", "categories": [], "note": ""}
+{"id": "q443", "verdict": "good", "categories": [], "note": ""}
+{"id": "q444", "verdict": "good", "categories": [], "note": ""}
+{"id": "q445", "verdict": "good", "categories": [], "note": ""}
+{"id": "q446", "verdict": "good", "categories": [], "note": ""}
+{"id": "q447", "verdict": "good", "categories": [], "note": ""}
+{"id": "q448", "verdict": "good", "categories": [], "note": ""}
+{"id": "q449", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "訊問の中の家族の内訳という細部を聞いていて、「両親と妹」なども空欄に入りうる"}
+{"id": "q450", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文が「平民が…」と聞いており、選択肢のうち「平民の政」だけが問いと合うため読まずに答えられる"}

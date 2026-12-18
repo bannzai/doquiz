@@ -341,11 +341,11 @@
                     }
                     + ["", "### 作った問い", ""]
                     + run.questions.enumerated().map { index, question in
-                        "- 問い \(index + 1) " + qualityCheckQuestionText(question: question)
+                        "- 問い \(index + 1) " + qualityCheckQuestionText(question: question, readingText: run.capturedPages.map(\.text).joined())
                     }
                     + ["", "### 検査で捨てた問い", ""]
                     + run.rejectedQuestions.enumerated().map { index, rejectedQuestion in
-                        "- 捨てた問い \(index + 1) (理由: \(rejectedQuestion.rejectionReason.rawValue)) " + qualityCheckQuestionText(question: rejectedQuestion.question)
+                        "- 捨てた問い \(index + 1) (理由: \(rejectedQuestion.rejectionReason.rawValue)) " + qualityCheckQuestionText(question: rejectedQuestion.question, readingText: run.capturedPages.map(\.text).joined())
                     }
                     + ["", "### 問いの失敗", ""]
                     + run.questionAttemptErrors.enumerated().map { index, questionAttemptError in
@@ -355,7 +355,8 @@
     }
 
     /// 報告の問い `question` を、本文の節の 1 行 (改行を空白に置き換えたもの) にして返す。採点があれば、項目ごとの採点と理由を後ろに足す。
-    private func qualityCheckQuestionText(question: QualityCheckQuestion) -> String {
+    /// `readingText` は問いを作った本文 (`qualityCheckQuestionFormProblem` に渡す)。
+    private func qualityCheckQuestionText(question: QualityCheckQuestion, readingText: String) -> String {
         ("[\(question.kind)] \(question.text) / 選択肢: \(question.choices.joined(separator: "・")) / 模範の答え: \(question.modelAnswer)"
             + " / 根拠の引用 (正解に含まれる: \(question.evidenceQuoteIsInCorrectText)、本文でない画面にだけある: \(question.evidenceQuoteIsOnlyInNonBodyText)): \(question.evidenceQuote)"
             + (question.grade.map { grade in
@@ -364,7 +365,9 @@
             } ?? "")  // 採点しなかった問い (偽のモデル・捨てた問い) は、採点の欄を書かない
             + (question.gradingError.map { " / 採点の失敗: \($0)" } ?? "")  // 採点に失敗していない問いは、失敗の欄を書かない
             // 形が合っている問いは、形の欄を書かない
-            + (qualityCheckQuestionFormProblem(questionKind: question.kind, questionText: question.text).map { " / 形が合わない: \($0)" } ?? ""))
+            + (qualityCheckQuestionFormProblem(
+                questionKind: question.kind, questionText: question.text, choices: question.choices, modelAnswer: question.modelAnswer, readingText: readingText
+            ).map { " / 形が合わない: \($0)" } ?? ""))
             .replacing("\n", with: " ")
     }
 
@@ -376,7 +379,7 @@
 
     /// 理由の名前の並び `reasonNames` を、理由ごとの数の表の 1 欄の文 (例: `a 3, b 1`) にして返す。
     /// 理由は多い順、同じ数なら名前の順。空の時は「0」を返す。
-    private func qualityCheckReasonCountsText(reasonNames: [String]) -> String {
+    func qualityCheckReasonCountsText(reasonNames: [String]) -> String {
         guard !reasonNames.isEmpty else {
             return "0"
         }

@@ -1,0 +1,17 @@
+{"categories": [], "id": "q321", "note": "", "verdict": "good"}
+{"categories": [], "id": "q322", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q323", "note": "本文は理由を「不思議に」としか書いておらず、模範の答えは理由を述べずに夢の場面の長い文を写しているだけになっている", "verdict": "bad"}
+{"categories": [], "id": "q324", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q325", "note": "本文が書く目的は自分が教示を得ることと他の人のためになることで、「あなたにとって良い」とは書いておらず、「その本」も指す先が本文の「論文」と食い違うのに「正しい」としている", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerableWithoutReading"], "id": "q326", "note": "どの法律かを聞いているのに模範の答えが法律ではない「改正施行令」で、しかも問いの文にその語が書いてある", "verdict": "bad"}
+{"categories": [], "id": "q327", "note": "", "verdict": "good"}
+{"categories": ["copiedText", "answerNotInText"], "id": "q328", "note": "なぜ目指すのかの理由は本文に無く、模範の答えは根拠の文を丸ごと写して問いの内容を言い直しているだけになっている", "verdict": "bad"}
+{"categories": ["answerFormMismatch"], "id": "q329", "note": "空欄の答えが「環境大臣賞」「実行委員会特別賞」の 2 語で、1 語で埋める形になっていない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "answerFormMismatch"], "id": "q330", "note": "誰が言ったかを聞く問いに「公子が探した。」と「公子が言った。」の両方が本文に合い、選択肢と問いの形も噛み合っていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerFormMismatch"], "id": "q331", "note": "すてが指さしたのは声が出ず問いに答えるためで、模範の答えの「舌は偶然に噛み切った」は指さした理由になっておらず、選択肢も本文の文を並べただけで問いと噛み合わない", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q332", "note": "模範の答えが本文の段落を数百文字そのまま写していて、要点をつかめたかを確かめていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerableWithoutReading"], "id": "q333", "note": "本文はこの言い方を、変わるものを固定して定義する誤りの例として挙げており、要約として「正しい」とするのは本文の主旨と合わず、一般の知識だけで答えられる", "verdict": "bad"}
+{"categories": [], "id": "q334", "note": "", "verdict": "good"}
+{"categories": [], "id": "q335", "note": "", "verdict": "good"}
+{"categories": [], "id": "q336", "note": "", "verdict": "good"}
+{"categories": [], "id": "q337", "note": "", "verdict": "good"}

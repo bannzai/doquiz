@@ -1,0 +1,40 @@
+{"id": "q241", "verdict": "good", "categories": [], "note": ""}
+{"id": "q242", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "財布は金五郎の家の裏口の藪で見つかっており、模範の答え「左側の金五郎の家を覗くと」は財布の場所ではなく、選択肢も場所の答えになっていない"}
+{"id": "q243", "verdict": "good", "categories": [], "note": ""}
+{"id": "q244", "verdict": "good", "categories": [], "note": ""}
+{"id": "q245", "verdict": "good", "categories": [], "note": ""}
+{"id": "q246", "verdict": "good", "categories": [], "note": ""}
+{"id": "q247", "verdict": "good", "categories": [], "note": ""}
+{"id": "q248", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "理由を聞いているのに選択肢は本文の文の抜き出しで、模範の答え「支那人より一層能く理解した」は日本の言葉で学問を教えられる理由になっていない"}
+{"id": "q249", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「なぜ身体が悪いと休みたいと思うのか」は何を答えればよいか決まらず、休みたいのは筆者なのに模範の答えは日本の活動家の望みにしている"}
+{"id": "q250", "verdict": "good", "categories": [], "note": ""}
+{"id": "q251", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「彼」が誰かが問いの文から分からず、空欄には「日常」など本文に合うほかの語も入り、答えが 1 つに決まらない"}
+{"id": "q252", "verdict": "good", "categories": [], "note": ""}
+{"id": "q253", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が、本文の「自然との持続的な関係を築く方法として、…自然の供給能力を向上させる」をほぼそのまま写している"}
+{"id": "q254", "verdict": "good", "categories": [], "note": ""}
+{"id": "q255", "verdict": "bad", "categories": ["answerFormMismatch", "copiedText"], "note": "誰の特権かを聞くべき所で「いつの特権か」と聞いていて答えと噛み合わず、模範の答えも本文の長い文の写しになっている"}
+{"id": "q256", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "空欄の「番」は理解と関係の無い語で、「役目」「立場」なども文に合い、章の番号の「六」も問いの文に混ざっている"}
+{"id": "q257", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "吉原へ行くと言ったのは勧誘の男ではなく「わたくし」で、理由も勧誘者を追払うためなのに、模範の答えは勧誘者の台詞になっている"}
+{"id": "q258", "verdict": "good", "categories": [], "note": ""}
+{"id": "q259", "verdict": "good", "categories": [], "note": ""}
+{"id": "q260", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "瑞白が南瓜を観察したという前提が本文 (御隠居をからかう場面) と合わず、模範の答えにも空欄の「＿＿」が残っている"}
+{"id": "q261", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "なっているかどうかを聞く問いに文の断片の選択肢が並び、模範の答えと同じ内容を含む 2 つ目の選択肢も正解になる"}
+{"id": "q262", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は記憶を失った原因は分からず頭を打ったためかと述べているのに、模範の答えは蘇生したことを原因にしており、「何を持って」も意味が取りにくい"}
+{"id": "q263", "verdict": "good", "categories": [], "note": ""}
+{"id": "q264", "verdict": "good", "categories": [], "note": ""}
+{"id": "q265", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では男が自分から腸の入ったガラス器に突きかかり、約二時間後に息を吹き返しているのに、器を突き付けられて息を吹き返さない状態になったという文を「正しい」としている"}
+{"id": "q266", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "理由は椎葉の娘を見そめたからなのに、模範の答えは道中で休みながら通う様子を述べていて理由になっていない"}
+{"id": "q267", "verdict": "good", "categories": [], "note": ""}
+{"id": "q268", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "問いの文に正解の選択肢と同じ文が書いてあり、理由を聞く問いの答えにもなっていない"}
+{"id": "q269", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「先生」の途中で切れた「生」を人の名前のように使っていて誰のことか分からず、温順なのは描く人の様子なのに環境のこととしている"}
+{"id": "q270", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "なぜ悲惨になるのかを聞いているのに、模範の答えは「悲惨にすることが出来る」と繰り返すだけで、理由に当たる道楽は別の選択肢にある"}
+{"id": "q271", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は展覧会の絵に画家自身の特色が見えないと述べているのに、特色を強調する絵を描いたという文を「正しい」とし、「その人」が誰かも分からない"}
+{"id": "q272", "verdict": "good", "categories": [], "note": ""}
+{"id": "q273", "verdict": "good", "categories": [], "note": ""}
+{"id": "q274", "verdict": "good", "categories": [], "note": ""}
+{"id": "q275", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "誰が言ったかを聞いているのに、模範の答えは台詞そのもので「公子」という人を答えておらず、どの選択肢も問いに噛み合わない"}
+{"id": "q276", "verdict": "good", "categories": [], "note": ""}
+{"id": "q277", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "待っている理由を聞いているのに、模範の答えは「手紙というものこそ待っているのだ」と問いを繰り返すだけで理由になっていない"}
+{"id": "q278", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "女性の飲み方が男性と違うと述べたのは語り手で社長ではないのに「正しい」とし、誰が話をしたがったのかも文から読み取れない"}
+{"id": "q279", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「その工夫」が何を指すか問いの文に無く、消極的な反応・義務の反応として開化の一部を構成するという選択肢も本文の内容に合う"}
+{"id": "q280", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "直接的な要因で起きる変化が何かを聞いているのに、模範の答えは「間接的な要因によっても引き起こされる」で問いに答えていない"}

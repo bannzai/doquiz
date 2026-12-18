@@ -1,0 +1,39 @@
+{"id": "q196", "verdict": "bad", "categories": ["answerNotInText", "unclearQuestion"], "note": "「どのように検討されるか」の答えが本文に無く、模範の答えも「認定制度を検討する」と問いを繰り返すだけになっている"}
+{"id": "q197", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "「どのような活動の反応として起こるのか」に「休みっこなく発展しています。」が正解とされ、問いと答えが噛み合わず、本文の「道楽の刺戟に対する反応」とも合わない"}
+{"id": "q198", "verdict": "good", "categories": [], "note": ""}
+{"id": "q199", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では売り惜しみは値をつり上げる掛引なのに、模範の答えは麦が踏み折られたことを理由にしている"}
+{"id": "q200", "verdict": "bad", "categories": ["unclearQuestion"], "note": "廊下を歩いていたのが誰かを示さず、部屋を出た後に廊下を歩いたという当たり前の前後関係を述べていて、何の正誤を聞いているかが決まらない"}
+{"id": "q201", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文で悄気ていたのは今回白馬を登っている最中で、「白馬に登った後」と書くと以前の登山の後か今回の後かが決まらず、「正しい」と言い切れない"}
+{"id": "q202", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "何の計画かを示さず、地域の課題解決や生物多様性を保全する仕組みづくりの選択肢も本文の計画に合う"}
+{"id": "q203", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerableWithoutReading"], "note": "「人々が集まるようになった」の 2 つの選択肢も本文に反せず、誰かを具体的に答えている選択肢が正解だけなので読まずに選べる"}
+{"id": "q204", "verdict": "good", "categories": [], "note": ""}
+{"id": "q205", "verdict": "good", "categories": [], "note": ""}
+{"id": "q206", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "足袋を聞いているのに足袋の選択肢が正解の 1 つだけで、ほかは靴なので読まずに答えられる"}
+{"id": "q207", "verdict": "good", "categories": [], "note": ""}
+{"id": "q208", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に答えがそのまま書いてあり、模範の答えは問いの文を言い切りに変えただけになっている"}
+{"id": "q209", "verdict": "good", "categories": [], "note": ""}
+{"id": "q210", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は多くの問題が残されていると述べる一方で諸問題を解く公式になることも望んでいて、「回答を提示するものではない」が正しいかを本文から決められない"}
+{"id": "q211", "verdict": "good", "categories": [], "note": ""}
+{"id": "q212", "verdict": "good", "categories": [], "note": ""}
+{"id": "q213", "verdict": "good", "categories": [], "note": ""}
+{"id": "q214", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の孫四郎は絵本をまたいで「虎」を探しているのであり、珍しい絵本を調べてはいないので「正しい」は誤り"}
+{"id": "q215", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "養生で腹痛を防ぐのが大事なのは常識で答えられ、本文では漸進と急進を説明するたとえにすぎず論旨の理解を確かめていない"}
+{"id": "q216", "verdict": "good", "categories": [], "note": ""}
+{"id": "q217", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文のお光は独りで思案に沈んで悲しい時に歌うのに、模範の答えは関係の無い場面の母の呼び声を理由にしている"}
+{"id": "q218", "verdict": "good", "categories": [], "note": ""}
+{"id": "q219", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "興味を持った理由は本文に「今は思い出せない」とあり、模範の答えの著書の入手が困難だったことは理由になっていない"}
+{"id": "q220", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文の切れ端の「意工夫を凝らした」をそのまま使った壊れた文で、何の取組かも示されていない"}
+{"id": "q221", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「華やかな」なども本文の対比に合って入り、どの見物人のことかも示されないため答えが 1 つに決まらない"}
+{"id": "q222", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で冬帽を整えるのは画室での制作とは別の話なのに、画室で冬帽を整えながら作品を組み立てると混ぜていて「正しい」と言えない"}
+{"id": "q223", "verdict": "good", "categories": [], "note": ""}
+{"id": "q224", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この児」が誰かを示さず、「大科学者になったことがあった」という壊れた言い方になっている"}
+{"id": "q225", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "はい・いいえで済む問いの文に「躊躇もない」と答えが書いてあり、模範の答えはその言い換えになっている"}
+{"id": "q226", "verdict": "good", "categories": [], "note": ""}
+{"id": "q227", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "「なぜ正しいと評価されるのか」という本文に無い前提の問いに、選択肢が理由の形になっておらず噛み合わない"}
+{"id": "q228", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「重要か」と聞いて「重要だ。」を選ばせるだけで、問いの文から答えが分かる"}
+{"id": "q229", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "「その」の指す先が無く、本文が「哲学に入る多くの門の一つ」とも述べているため「門」も空欄に合う"}
+{"id": "q230", "verdict": "good", "categories": [], "note": ""}
+{"id": "q231", "verdict": "good", "categories": [], "note": ""}
+{"id": "q232", "verdict": "good", "categories": [], "note": ""}
+{"id": "q233", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「昔のものをどっちに似ているか」と文が壊れていて、何と何を比べて答えるのかが分からない"}
+{"id": "q234", "verdict": "good", "categories": [], "note": ""}

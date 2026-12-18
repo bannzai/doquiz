@@ -217,6 +217,32 @@ import Testing
         #expect(!instructions.contains("穴埋め"))
     }
 
+    /// 答えが 1 つに決まる問いを頼む候補 (`answerableQuestion`) は、四択・記述・穴埋めに指定を足し、要約の正誤と指示の文は `readableQuestion` のまま。
+    /// 四択は理由を聞かないよう頼んで「なぜ」を例に出さず (`readableQuestion` は例に出す)、正解を 1 つにし長さをそろえるよう、
+    /// 記述は本文に理由の無い「なぜ」を聞かず、模範の答えを写しの検査の字数までにするよう、穴埋めは句と数・固有名を空欄にしないよう頼む (issue 186 の品質チェックで多かった悪い問いの類型)。
+    @Test func 答えが1つに決まる問いを頼む候補は種類ごとの指定を足す() {
+        for questionKind in [QuestionKind.written, .fillInTheBlank] {
+            let request = makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .answerableQuestion)
+            #expect(request.hasPrefix(makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion)))
+            #expect(request != makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion))
+        }
+        #expect(
+            makeQuestionKindRequest(questionKind: .summaryTrueFalse, questionPromptCandidate: .answerableQuestion)
+                == makeQuestionKindRequest(questionKind: .summaryTrueFalse, questionPromptCandidate: .readableQuestion)
+        )
+        let comprehensionRequest = makeQuestionKindRequest(questionKind: .comprehension, questionPromptCandidate: .answerableQuestion)
+        #expect(comprehensionRequest.contains("理由を聞く問いにしない"))
+        #expect(!comprehensionRequest.contains("「なぜ」"))
+        #expect(makeQuestionKindRequest(questionKind: .comprehension, questionPromptCandidate: .readableQuestion).contains("「なぜ」"))
+        #expect(comprehensionRequest.contains("「か。」で終わる疑問文にする"))
+        #expect(comprehensionRequest.contains("同じくらいの長さにする"))
+        let writtenRequest = makeQuestionKindRequest(questionKind: .written, questionPromptCandidate: .answerableQuestion)
+        #expect(writtenRequest.contains("本文に理由が書かれていないことを「なぜ」で聞かない"))
+        #expect(writtenRequest.contains("\(copiedModelAnswerCharacterCount) 文字までの自分の言葉で書く"))
+        #expect(makeQuestionKindRequest(questionKind: .fillInTheBlank, questionPromptCandidate: .answerableQuestion).contains("数字・人名・地名は空欄にしない"))
+        #expect(questionInstructions(questionPromptCandidate: .answerableQuestion) == questionInstructions(questionPromptCandidate: .readableQuestion))
+    }
+
     /// 短い問いの文を頼む候補 (`singleQuestion`) は、四択・要約の正誤・記述に長さの指定を足し、穴埋めは main の文のまま (本文の 1 文を写す形を変えないため)。
     @Test func 短い問いを頼む候補は穴埋めの文を変えない() {
         #expect(

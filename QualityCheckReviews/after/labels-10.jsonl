@@ -1,0 +1,30 @@
+{"id": "q361", "verdict": "bad", "categories": ["copiedText"], "note": "本文の長い文から途中を抜いただけでほぼそのまま写しており、しかも「見いだしてまいります」(これから) を「見いだしている」に変えていて正誤に迷う"}
+{"id": "q362", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "誤りの選択肢が「富士山が描かれている人」など意味の通らないもので正解だけが目立ち、問いの文も本文の「そういう人」が誰かを示さないまま比べさせている"}
+{"id": "q363", "verdict": "good", "categories": [], "note": ""}
+{"id": "q364", "verdict": "good", "categories": [], "note": ""}
+{"id": "q365", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "本文の冒頭の切れ端だけから作っていて、何の補助制度かが分からず、理解を確かめない"}
+{"id": "q366", "verdict": "good", "categories": [], "note": ""}
+{"id": "q367", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "日本の 2050 年カーボンニュートラルは広く知られた目標で、過去の 1950 年を含む選択肢からも、本文を読まずに答えが決まる"}
+{"id": "q368", "verdict": "bad", "categories": ["unclearQuestion"], "note": "新聞記事にあった別の場所の話であることを書いていないため、物語の庭で掘り出したことのように読め、正誤を決められない"}
+{"id": "q369", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "はい・いいえで答える問いの文に、語尾だけが違う文の選択肢が並んでいて噛み合わず、問いの文に答えの内容も書いてある"}
+{"id": "q370", "verdict": "good", "categories": [], "note": ""}
+{"id": "q371", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "腸の色という細部の語の一部だけを空欄にしていて、「白」なども入り、本文の理解を確かめない"}
+{"id": "q372", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "誰がいつ出かけた話かが分からず、選択肢はどれも場所を否定するだけで、女がいたのは宇都宮なので浅草・本所・深川の否定も本文に合う"}
+{"id": "q373", "verdict": "good", "categories": [], "note": ""}
+{"id": "q374", "verdict": "good", "categories": [], "note": ""}
+{"id": "q375", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で広がっているのは「狐狗狸」(コックリ) の怪事で、問いの文の「狐狸」に関する話とは別のものなので「正しい」とは言えない"}
+{"id": "q376", "verdict": "good", "categories": [], "note": ""}
+{"id": "q377", "verdict": "bad", "categories": ["trivialDetail", "answerFormMismatch"], "note": "どの武士のせりふかという細部を聞いていて理解を確かめず、答えの「赤痣のある武士」も 1 語でない"}
+{"id": "q378", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「7,469社」のほかに「2025年3月末時点では7,469社」も本文に合い、正解が 2 つある"}
+{"id": "q379", "verdict": "bad", "categories": ["copiedText"], "note": "「大衆の知恵を、どう測定し、どの角度から、その懐ろに飛び込んでいくかが、大きな問題となってくる」の文をほぼそのまま写している"}
+{"id": "q380", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "配線の中へ喰い込んでいたのは仕掛けの線で、犯人が男湯の配線の中へ侵入したとは本文に無いのに「正しい」としている"}
+{"id": "q381", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "階段を下りたのは「私」でなくならず者で、女性もまだ息があり死体ではないのに「正しい」としている"}
+{"id": "q382", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文の冒頭の切れ端だけから作っていて、何が認識になじみが深いのかが分からない"}
+{"id": "q383", "verdict": "good", "categories": [], "note": ""}
+{"id": "q384", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は「農村に在住する耕作農民」と書いていて、「耕作農民である。」と「農村に在住する人である。」の両方が合う"}
+{"id": "q385", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文の文に「のか」を付けただけの壊れた問いの文で、理由・時・事実のどれを答えればよいかが決まらない"}
+{"id": "q386", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "お玉が庭で弾くのは身分のため座敷へ上がれないからと読めるのに、模範の答えが本文に無い「手柄を上げるため」になっている"}
+{"id": "q387", "verdict": "good", "categories": [], "note": ""}
+{"id": "q388", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "何の姿かが問いの文から分からず、模範の答えは岩を登る自分の体の様子で、阿弥陀岳の姿が奇怪な理由になっていない"}
+{"id": "q389", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "城が沈んだのは将校が城門に犬の血を塗った後で、老女が歌を聞いたためではないのに「正しい」としている"}
+{"id": "q390", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "「組織立った議論をするために」招待されたかどうかは本文に無く、今回は弁論部に招かれて来ているので、文の意味も正誤も決まらない"}

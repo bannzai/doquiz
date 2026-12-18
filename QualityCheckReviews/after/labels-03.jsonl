@@ -1,0 +1,40 @@
+{"id": "q081", "verdict": "good", "categories": [], "note": ""}
+{"id": "q082", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "「誰と関係があるのか」と聞いているのに選択肢に人物が無く、「関係がある」と「関係あるものと見なければならない」の 2 つが同じ内容で正解になる"}
+{"id": "q083", "verdict": "bad", "categories": ["unclearQuestion", "answerableWithoutReading"], "note": "「初夏から、…最も敏捷になる時期はいつか」と問いの文に答えの初夏が書いてあり、何を答えればよいかも決まらない"}
+{"id": "q084", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「…寄与する割合についても明らかになっています」の長い文をほぼそのまま写しただけで、何が明らかになったかの理解を確かめていない"}
+{"id": "q085", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "物忘れをするようになった理由は本文に無く、模範の答えは物忘れへの対処 (カードに書きつけた) を原因として書いている"}
+{"id": "q086", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "「その時」がどの場面か問いの文から分からず、瞬きという細かな動作の語を思い出させるだけで理解を確かめていない"}
+{"id": "q087", "verdict": "good", "categories": [], "note": ""}
+{"id": "q088", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "何の捕獲数かが書かれておらず「何でしたか」の聞き方も曖昧で、答えは頭数の数値だけである"}
+{"id": "q089", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion", "multipleCorrectAnswers"], "note": "「山はどんな気持ちでいるのか」という壊れた問いに気持ちを答える選択肢が無く、十数年間の選択肢も本文に合いうる"}
+{"id": "q090", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "本文に「昨日の散歩」は無く (山行の記述)、選択肢も文の切れ端で「どの程度の出来事」への答えとして噛み合わない"}
+{"id": "q091", "verdict": "good", "categories": [], "note": ""}
+{"id": "q092", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "理由を聞いているのに、模範の答えが問いの文の繰り返しで、本文にある理由 (投稿の原稿になれたこと) を答えていない"}
+{"id": "q093", "verdict": "good", "categories": [], "note": ""}
+{"id": "q094", "verdict": "bad", "categories": ["copiedText", "answerableWithoutReading"], "note": "本文の「冷暖房の使用量を抑え、光熱費の軽減や、家庭部門における CO2 排出の削減に貢献できます」をほぼそのまま写していて、一般の知識でも正しいと分かる"}
+{"id": "q095", "verdict": "good", "categories": [], "note": ""}
+{"id": "q096", "verdict": "good", "categories": [], "note": ""}
+{"id": "q097", "verdict": "good", "categories": [], "note": ""}
+{"id": "q098", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "父の技を褒められて喜んだのは米粒と豆を見せに来た男で、語り手の「私」ではないため「正しい」は誤り"}
+{"id": "q099", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「何が音として聞こえたか」の答えが「音」で問いになっておらず、本文で音を立てていた糸車は選択肢に無い"}
+{"id": "q100", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch", "answerNotInText"], "note": "一九がそう言う理由を聞いているのに、模範の答えは梅渓の外見の描写で、理由になる選択肢も本文の記述も無い"}
+{"id": "q101", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「その絵を描いている人」が本文に出る複数の画家の誰か決まらず、根拠の画家は自分の絵を描かないと書かれているため「誤り」とも合わない"}
+{"id": "q102", "verdict": "good", "categories": [], "note": ""}
+{"id": "q103", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「社会の一般文化の質」の選択肢が 2 つあって同じ内容で、「半分は作る人」も本文に合う"}
+{"id": "q104", "verdict": "good", "categories": [], "note": ""}
+{"id": "q105", "verdict": "good", "categories": [], "note": ""}
+{"id": "q106", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は出没する辻斬を逆に斬ろうと誘われて梅渓が酔っぱらいのおとり役をする話で、「辻斬を試みる」では意味が変わり「正しい」と決められない"}
+{"id": "q107", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の 1 文の語順を入れ替えてほぼそのまま写し、人工巣塔の所在地という固有名の細部を聞いている"}
+{"id": "q108", "verdict": "good", "categories": [], "note": ""}
+{"id": "q109", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "水兵が船を洗う理由は本文に無く、模範の答えは洗っている様子の文を写しただけで理由になっていない"}
+{"id": "q110", "verdict": "good", "categories": [], "note": ""}
+{"id": "q111", "verdict": "good", "categories": [], "note": ""}
+{"id": "q112", "verdict": "good", "categories": [], "note": ""}
+{"id": "q113", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "災害時に活用される理由を聞いているのに、模範の答えは環境賞のファイナリストに選ばれたことで、本文ではその理由とされていない"}
+{"id": "q114", "verdict": "good", "categories": [], "note": ""}
+{"id": "q115", "verdict": "good", "categories": [], "note": ""}
+{"id": "q116", "verdict": "good", "categories": [], "note": ""}
+{"id": "q117", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "水底で掴み合っているのは二郎少年と折枝で、魚と人間ではないため「正しい」は誤り"}
+{"id": "q118", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "「程好い道を歩いたに過ぎない」は部隊解放の時の私自身の振る舞いの説明で、黒川が金儲けを教えた理由ではなく、理由になる選択肢も無い"}
+{"id": "q119", "verdict": "good", "categories": [], "note": ""}
+{"id": "q120", "verdict": "bad", "categories": ["multipleCorrectAnswers", "other"], "note": "空欄には「はず」「つもり」なども同じく入り、「心算」という言い回しを思い出させるだけで内容の理解を確かめていない"}

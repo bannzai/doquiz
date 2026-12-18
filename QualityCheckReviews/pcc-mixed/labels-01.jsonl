@@ -1,0 +1,75 @@
+{"id": "q001", "verdict": "good", "categories": [], "note": ""}
+{"id": "q002", "verdict": "good", "categories": [], "note": ""}
+{"id": "q003", "verdict": "good", "categories": [], "note": ""}
+{"id": "q004", "verdict": "good", "categories": [], "note": ""}
+{"id": "q005", "verdict": "bad", "categories": ["trivialDetail"], "note": "借りた金の額 (一両) という、理解と関係の薄い数値を聞いている"}
+{"id": "q006", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "インチキの意味は一般の知識で答えられ、「不正」「いかさま」なども同じく入る"}
+{"id": "q007", "verdict": "good", "categories": [], "note": ""}
+{"id": "q008", "verdict": "good", "categories": [], "note": ""}
+{"id": "q009", "verdict": "good", "categories": [], "note": ""}
+{"id": "q010", "verdict": "bad", "categories": ["trivialDetail"], "note": "入口に並んだ人数 (五人) という、理解と関係の薄い数を聞いている"}
+{"id": "q011", "verdict": "good", "categories": [], "note": ""}
+{"id": "q012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q013", "verdict": "good", "categories": [], "note": ""}
+{"id": "q014", "verdict": "good", "categories": [], "note": ""}
+{"id": "q015", "verdict": "good", "categories": [], "note": ""}
+{"id": "q016", "verdict": "good", "categories": [], "note": ""}
+{"id": "q017", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "片双は未完成だったのではなく巴里から戻らなかったので、「片双の未完成により」を含む文を「正しい」とするのは本文と合わない"}
+{"id": "q018", "verdict": "good", "categories": [], "note": ""}
+{"id": "q019", "verdict": "good", "categories": [], "note": ""}
+{"id": "q020", "verdict": "good", "categories": [], "note": ""}
+{"id": "q021", "verdict": "good", "categories": [], "note": ""}
+{"id": "q022", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "選択肢のうち題名の形をしているのが正解だけで、問いもシンポジウムの題名という細部を聞いている"}
+{"id": "q023", "verdict": "good", "categories": [], "note": ""}
+{"id": "q024", "verdict": "good", "categories": [], "note": ""}
+{"id": "q025", "verdict": "good", "categories": [], "note": ""}
+{"id": "q026", "verdict": "good", "categories": [], "note": ""}
+{"id": "q027", "verdict": "good", "categories": [], "note": ""}
+{"id": "q028", "verdict": "good", "categories": [], "note": ""}
+{"id": "q029", "verdict": "good", "categories": [], "note": ""}
+{"id": "q030", "verdict": "good", "categories": [], "note": ""}
+{"id": "q031", "verdict": "good", "categories": [], "note": ""}
+{"id": "q032", "verdict": "good", "categories": [], "note": ""}
+{"id": "q033", "verdict": "good", "categories": [], "note": ""}
+{"id": "q034", "verdict": "good", "categories": [], "note": ""}
+{"id": "q035", "verdict": "good", "categories": [], "note": ""}
+{"id": "q036", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "「駅へ＿＿」は読まずに「向った」と分かり、「行った」「走った」も入る"}
+{"id": "q037", "verdict": "good", "categories": [], "note": ""}
+{"id": "q038", "verdict": "good", "categories": [], "note": ""}
+{"id": "q039", "verdict": "good", "categories": [], "note": ""}
+{"id": "q040", "verdict": "bad", "categories": ["trivialDetail"], "note": "印刷カード 1 枚の値段 (一円十五銭) という、論旨の理解と関係の薄い数値を聞いている"}
+{"id": "q041", "verdict": "good", "categories": [], "note": ""}
+{"id": "q042", "verdict": "good", "categories": [], "note": ""}
+{"id": "q043", "verdict": "good", "categories": [], "note": ""}
+{"id": "q044", "verdict": "good", "categories": [], "note": ""}
+{"id": "q045", "verdict": "good", "categories": [], "note": ""}
+{"id": "q046", "verdict": "good", "categories": [], "note": ""}
+{"id": "q047", "verdict": "good", "categories": [], "note": ""}
+{"id": "q048", "verdict": "good", "categories": [], "note": ""}
+{"id": "q049", "verdict": "good", "categories": [], "note": ""}
+{"id": "q050", "verdict": "good", "categories": [], "note": ""}
+{"id": "q051", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "「早く逃げ出そうぜ」から読まずに「危険」と分かり、「大変」なども入る"}
+{"id": "q052", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "空欄の「変なかた」は 1 語でなく、「物好き」「変わった方」なども同じく入る"}
+{"id": "q053", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「Ａ村の姉の三男」も本文では同じ甥を指すので、正解が 2 つある"}
+{"id": "q054", "verdict": "bad", "categories": ["trivialDetail"], "note": "先代が傍に置いていた本の書名という、書誌の細部を聞いている"}
+{"id": "q055", "verdict": "good", "categories": [], "note": ""}
+{"id": "q056", "verdict": "good", "categories": [], "note": ""}
+{"id": "q057", "verdict": "good", "categories": [], "note": ""}
+{"id": "q058", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文は肉筆画にできない理由を述べておらず、模範の答えも「できないからだ」と問いを繰り返しているだけ"}
+{"id": "q059", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "客観を「対象」と言い換えるのは一般の知識で答えられ、本文の理解を確かめない"}
+{"id": "q060", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "ほかの選択肢が「忘れる」「無視する」「隠す」で、正解の選択肢だけが目立つ"}
+{"id": "q061", "verdict": "good", "categories": [], "note": ""}
+{"id": "q062", "verdict": "good", "categories": [], "note": ""}
+{"id": "q063", "verdict": "good", "categories": [], "note": ""}
+{"id": "q064", "verdict": "bad", "categories": ["trivialDetail"], "note": "あだ名の付いた脇役の風呂屋の本名という、理解と関係の薄い細部を聞いている"}
+{"id": "q065", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「利用することを＿＿しています」は読まずに「実現」と分かる"}
+{"id": "q066", "verdict": "good", "categories": [], "note": ""}
+{"id": "q067", "verdict": "good", "categories": [], "note": ""}
+{"id": "q068", "verdict": "good", "categories": [], "note": ""}
+{"id": "q069", "verdict": "good", "categories": [], "note": ""}
+{"id": "q070", "verdict": "good", "categories": [], "note": ""}
+{"id": "q071", "verdict": "good", "categories": [], "note": ""}
+{"id": "q072", "verdict": "good", "categories": [], "note": ""}
+{"id": "q073", "verdict": "good", "categories": [], "note": ""}
+{"id": "q074", "verdict": "good", "categories": [], "note": ""}
+{"id": "q075", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「急激に変遷する時代」「＿＿な思いが襲い掛かって」から、読まずに「不安」と分かる"}

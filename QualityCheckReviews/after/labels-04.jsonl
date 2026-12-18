@@ -1,0 +1,40 @@
+{"id": "q121", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "日本がプラスチック汚染対策の国際的な取り組みを進めているという一般論だけの文で、本文を読まなくても「正しい」と答えられる"}
+{"id": "q122", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で虚無的な思想を心配されているのは息子の格太郎で、草雲が虚無感にさいなまれたとは書かれていないのに「正しい」としている"}
+{"id": "q123", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文はエタだけが特別に賤しかったのではないと述べており問いの前提が合わず、模範の答えも別の人々を指す「鍛冶・番匠の様なる云甲斐なき者」をエタの説明にしている"}
+{"id": "q124", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "誰のいつの行動を聞いているかが無く、本文では夫は床の上にあぐらをかき、私は起き直っているので「寝ていた」も合わない"}
+{"id": "q125", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "途中で切れた「グン」から始まり何が変化していくのかの主語も無い壊れた文で、本文に並ぶ「動物化」「退化」の語も入り得る"}
+{"id": "q126", "verdict": "good", "categories": [], "note": ""}
+{"id": "q127", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「意工夫」という途中で切れた語を含み、何についての取組かも書かれていないため、何の正誤を聞いているかが分からない"}
+{"id": "q128", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は亀の子の卵を「あんまりたべ」(食べすぎた) と言っているのに、模範の答えは「あまり食べなかったから」と逆の意味になっている"}
+{"id": "q129", "verdict": "good", "categories": [], "note": ""}
+{"id": "q130", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "同僚から金を借りるのは「私」で、黒川はそれを勧めて金を預かる側なのに「正しい」としている"}
+{"id": "q131", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文はこの句をこおろぎの句らしいと述べていて前提が逆で、模範の答えは別の句の前書きの話を使い「＿＿」の空欄も残っている"}
+{"id": "q132", "verdict": "good", "categories": [], "note": ""}
+{"id": "q133", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文がフランス哲学の特色としているのはパスカルの言う「繊細の精神」で、デカルトの考え方にあるとは述べていないのに「正しい」としている"}
+{"id": "q134", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "正解の選択肢は「責任のもとに書き表されている」という言い換えで理由になっておらず、理由に当たるのは別の選択肢の「自我自らを偽ることを怖れる」の方である"}
+{"id": "q135", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "稚拙で粗雑だったのは投稿なのに「記者の中には、稚拙で粗雑なものもあった」と記者のことになっていて、文が壊れている"}
+{"id": "q136", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "多くの人物が活躍した時代があったというどの土地にも当てはまる文で、本文を読まなくても「正しい」と答えられる"}
+{"id": "q137", "verdict": "good", "categories": [], "note": ""}
+{"id": "q138", "verdict": "good", "categories": [], "note": ""}
+{"id": "q139", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "「激湍が岩を咬んで」を「激湍岩」という岩の名前に読み違えた問いで、正解の選択肢も見え方の答えとして噛み合わない"}
+{"id": "q140", "verdict": "good", "categories": [], "note": ""}
+{"id": "q141", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "どの問題に関心を示したかを聞いているのに選択肢はどれも問題の名前でなく、「琉球の人物」が誰かも分からず、正解は書物についての隠者の言葉である"}
+{"id": "q142", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その笠の台と胴体」の「その」が誰を指すかが問いに無く、たとえの言い回しをそのまま使っていて何を聞いているか分かりにくい"}
+{"id": "q143", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "誰と行ったかを聞いているのに正解が「二人は川へ向かった。」で相手を答えておらず、本文も川へ向いた苫を掻き分けただけで川へ向かってはいない"}
+{"id": "q144", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文ではファラデーはタタムの講義もデビーの講義も聞いており、「デビーの講義を聞いた」も正解になる"}
+{"id": "q145", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で夢のことを言い出しそびれたのは友人に一笑に付されたためで、夢が不気味だったからではない"}
+{"id": "q146", "verdict": "good", "categories": [], "note": ""}
+{"id": "q147", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は女子に関する問題が等閑に附されているのを遺憾とするだけで、ユタの問題が女性の軽視を示すとは述べておらず、正誤を決められない"}
+{"id": "q148", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「ふうむ」と呟いたからほほえんだという答えは理由になっておらず、絵のどこがおもしろいかに触れていない"}
+{"id": "q149", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "腸がどこへ行ったかと思ったのは語り手の「私」で、聞こえたのもガラスの割れる音なのに「正しい」としている"}
+{"id": "q150", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "EV化に触れる選択肢が正解の 1 つだけで、ほかは問いと噛み合わないため、本文を読まなくても選べる"}
+{"id": "q151", "verdict": "good", "categories": [], "note": ""}
+{"id": "q152", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "殿下の言葉は本文にいくつも出てくるのにどの場面の言葉かが書かれておらず、答えも理解と関係の薄いせりふの写しである"}
+{"id": "q153", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「補助金の文字だけが残ったから残った」と同じことの繰り返しで、後で効く時限爆弾として文字だけは残そうと考えたという本文の理由を答えていない"}
+{"id": "q154", "verdict": "bad", "categories": ["trivialDetail"], "note": "正誤が住家被害 5万800件という細かい件数を覚えているかで決まり、本文の理解を確かめない"}
+{"id": "q155", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「話の種」という決まった言い回しの穴埋めで、本文を読まなくても答えられる"}
+{"id": "q156", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "問いの文の「ゆっくり流れている」に答えが書いてあり、正解も「ゆっくりしています」で程度を答えていない"}
+{"id": "q157", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "丸山から出島へ練って行くのは遊女たちで裕佐ではなく、模範の答えも理由になっていない"}
+{"id": "q158", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "8 つの国立公園は 2024年に指定90周年を迎えたのであり、2024年に指定されたのではないのに「正しい」としている"}
+{"id": "q159", "verdict": "good", "categories": [], "note": ""}
+{"id": "q160", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "芸を次々に変えたのは加代ではなく姑のかな女で、模範の答えも問いかけの文のままで理由を答えていない"}

@@ -1,0 +1,40 @@
+{"id": "q081", "verdict": "good", "categories": [], "note": ""}
+{"id": "q082", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "理由を聞いているのに、模範の答えが問いの文の「プロジェクトが必要」を繰り返すだけで、理由 (環境への配慮と地域の合意形成が要ること) を答えていない"}
+{"id": "q083", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers", "answerableWithoutReading"], "note": "はい・いいえで答える問いに文の選択肢が並び、正解は問いの文の繰り返しで、「たとえようもない幸福である」の選択肢も本文に合う"}
+{"id": "q084", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「失敗に失敗することが不可欠」という本文に無い壊れた前提の理由を聞き、正解も問いの文の繰り返しで理由になっていない"}
+{"id": "q085", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文がフランス哲学の特色とするのは「繊細の精神」で、その基礎を置いたのはパスカルと書いており、特色がデカルトの考え方にあるとする文を「正しい」とするのは合わない"}
+{"id": "q086", "verdict": "bad", "categories": ["wrongModelAnswer", "multipleCorrectAnswers"], "note": "牛が暴れたのは町火消の一組がわっと言って来て驚いたためなのに、暴れた後の「火消たちもこれには驚いた」を正解にしている"}
+{"id": "q087", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文の私は「厭世」と名づけるべきものではないと言っているのに、「厭世」だと感じる理由を聞いていて、答えも問いと逆になっている"}
+{"id": "q088", "verdict": "bad", "categories": ["unclearQuestion", "answerNotInText"], "note": "本文が途中で切れた所の「事」の 1 文字を空欄にしていて、何を答えればよいかが決まらない"}
+{"id": "q089", "verdict": "good", "categories": [], "note": ""}
+{"id": "q090", "verdict": "good", "categories": [], "note": ""}
+{"id": "q091", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には本文で同じ出来事を指す「火事」も同じように入り、「大火」に決まらない"}
+{"id": "q092", "verdict": "good", "categories": [], "note": ""}
+{"id": "q093", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文の私はこの山に登ったことが無く、麓から見て一目ぼれしたのに、「登って見て初めて好きになる」を正解にしている"}
+{"id": "q094", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "問いの文が「こる前には」と途中で切れた壊れた文で始まり、空欄には「古墳」なども入って「荘厳」に決まらない"}
+{"id": "q095", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "模範の答えが「忘れられない気持ちになる」で、姉妹が亡くなった悲惨な出来事を思い出すのがつらいという理由を答えていない"}
+{"id": "q096", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「景色はどうだったか」だけでは、本文に多く書かれた景色のどれをどう答えればよいかが決まらない"}
+{"id": "q097", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「なぜ重要なのかが分かるのか」が何を聞いているか決まらず、答えの「身分の低い人々が天皇の身辺のことに従事している」も遊芸が重要な理由になっていない"}
+{"id": "q098", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch", "wrongModelAnswer"], "note": "彼女が「何かを話した」理由を聞く問いに、彼女のせりふに似た疑問文の選択肢が並び、どれも理由になっていない"}
+{"id": "q099", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文にあるのは節まわしがこれまで聞いたことのないものだったことだけで、孔生が弾く様子を見て驚いたとは書かれていない"}
+{"id": "q100", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「上着だけおぬぎなさい」は女がわたくしに言ったせりふで、女が上着だけを着ているとは書かれていない"}
+{"id": "q101", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "直前のせりふに「わたくしの思い出ばなし」とあり、空欄には「思い出」も同じように入る"}
+{"id": "q102", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「裸の中の男の様子が」が何を指すか分からず、家中が裸で暮らすことを近所が気にしないという本文の内容と照らして正誤を決めにくい"}
+{"id": "q103", "verdict": "good", "categories": [], "note": ""}
+{"id": "q104", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「貝は何をしていたか」ではどの場面の何を答えるかが決まらず、答えの「出血であえなくなっていた」はしていたことでもない"}
+{"id": "q105", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の理由は「間違いがあってはならぬ」ためなのに、本文に無い「自分の力が試されると考えたから」を答えにしている"}
+{"id": "q106", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "問いの文に答えがそのまま書いてあり、はい・いいえで済む問いを文で答えさせている"}
+{"id": "q107", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "「そこから出て来たのだ」は蛇が米の蔵から出て来たことを言うせりふで、主人がどこから来たかは本文に無い"}
+{"id": "q108", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "ぼんやりしていたことは仕事が手につかない様子で、理由 (前の晩に男に襲われかけたこと) ではない"}
+{"id": "q109", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerableWithoutReading"], "note": "空欄には「大切」「必要」も同じように入り、本文を読まなくても文の形だけで埋められる"}
+{"id": "q110", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "詞が単調に聞こえる理由は本文に無く、答えは弖爾波の「にい」がはっきり聞こえることを写しただけで理由になっていない"}
+{"id": "q111", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "月に二割の利子を得るのは出資する私で、黒川はそれを保証する側なのに、黒川が得るとする文を「正しい」としている"}
+{"id": "q112", "verdict": "good", "categories": [], "note": ""}
+{"id": "q113", "verdict": "good", "categories": [], "note": ""}
+{"id": "q114", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "告白した理由を聞いているのに、選択肢はどれも罪を認めた・話したという同じ意味の文で、理由が 1 つも無い"}
+{"id": "q115", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "シャッターが一斉に動いたのは日の出に時機を計った山田写真師の合図によるもので、富士が紫に匂ったのはその後のこと"}
+{"id": "q116", "verdict": "good", "categories": [], "note": ""}
+{"id": "q117", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「役割を担うことが＿＿されています」は決まった言い回しで、本文を読まなくても「期待」と埋められ、理解を確かめていない"}
+{"id": "q118", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "質に入れた理由を聞いているのに、正解の「死ぬよりもつらいでしょう」は質に入れた結果の気持ちで、理由の選択肢が無い"}
+{"id": "q119", "verdict": "good", "categories": [], "note": ""}
+{"id": "q120", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "どんな景色かを聞いているのに、正解の選択肢は「此の清い景色」としか言わない本文の文の写しで、景色を答えていない"}

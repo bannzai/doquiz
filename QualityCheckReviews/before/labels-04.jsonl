@@ -1,0 +1,40 @@
+{"categories": ["answerFormMismatch"], "id": "q121", "note": "空欄の答えが「妙な、凝った、ひねたもの」と読点で区切った句で、1 語で入らない", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "answerNotInText", "wrongModelAnswer"], "id": "q122", "note": "待ちきれなかった理由を聞くのに本文に理由は無く、選択肢は本文の断片で、模範の答え「隙見していた。」は理由になっていない", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q123", "note": "記述の模範の答えが本文の 100 文字を超える文をほぼそのまま写している", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerNotInText"], "id": "q124", "note": "本文は住まいからの排出が 18% で高いと述べるだけで理由は無く、模範の答えは補助事業の説明で問いに答えていない", "verdict": "bad"}
+{"categories": [], "id": "q125", "note": "", "verdict": "good"}
+{"categories": ["answerNotInText", "wrongModelAnswer"], "id": "q126", "note": "本文はお光が時々爺と漁に出かけるとだけ書き理由は無く、模範の答え「客がいないから」は本文から決まらない", "verdict": "bad"}
+{"categories": [], "id": "q127", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "copiedText"], "id": "q128", "note": "本文では語り手が楠緒女史に気づいたのに、問いは楠緒女史が誰に気づいたかを聞いて前提が逆で、模範の答えも本文の文を写している", "verdict": "bad"}
+{"categories": [], "id": "q129", "note": "", "verdict": "good"}
+{"categories": [], "id": "q130", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "wrongModelAnswer"], "id": "q131", "note": "本文は人がなぜ偉人になるかを述べておらず、模範の答え「乱世でなくとも大人物になれる」は理由になっていない", "verdict": "bad"}
+{"categories": ["unclearQuestion", "wrongModelAnswer", "copiedText"], "id": "q132", "note": "芸を次々と変えたのは加代ではなく姑のかな女で、模範の答えも理由を述べず本文の長い台詞を写している", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q133", "note": "本文では借金は会社からでなく数十人の者からで、私は戸田の話を京子から聞いたので、「会社から借金」「告げられた」の文を正しいとは決められない", "verdict": "bad"}
+{"categories": ["trivialDetail"], "id": "q134", "note": "袴の紐を「きゅっと」しめたという筋と関係の無い動作の細部を聞いている", "verdict": "bad"}
+{"categories": ["answerNotInText", "wrongModelAnswer"], "id": "q135", "note": "本文は「進めていくためにも」の前が切れていて理由が読めず、模範の答えは問いの文を言い直しただけで理由になっていない", "verdict": "bad"}
+{"categories": ["answerNotInText", "unclearQuestion"], "id": "q136", "note": "本文は具体的な対策を述べておらず、模範の答え「世界全体で更なる対策が必要」は問いを言い換えただけ", "verdict": "bad"}
+{"categories": [], "id": "q137", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "answerFormMismatch"], "id": "q138", "note": "三人は全身に火がついて走り狂っているのに、模範の答えは道が凍っていたことで、正しい理由の選択肢が無い", "verdict": "bad"}
+{"categories": ["copiedText", "answerableWithoutReading"], "id": "q139", "note": "はいかいいえで答える問いに、模範の答えが本文の 200 文字近い独白をそのまま写していて、問いの文に答えも書いてある", "verdict": "bad"}
+{"categories": [], "id": "q140", "note": "", "verdict": "good"}
+{"categories": [], "id": "q141", "note": "", "verdict": "good"}
+{"categories": ["multipleCorrectAnswers"], "id": "q142", "note": "「愉しむ気持ちを＿＿とおもった」には「面白い」のほかに「風流だ」「京都らしい」なども同じく入り、答えが決まらない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "answerFormMismatch"], "id": "q143", "note": "陸や海の利用の変化という直接的な要因を挙げる選択肢も本文に合い、ほかの選択肢も「なぜ」に噛み合わない断片になっている", "verdict": "bad"}
+{"categories": [], "id": "q144", "note": "", "verdict": "good"}
+{"categories": [], "id": "q145", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q146", "note": "旅の男は身性を説明せず何も知らないと言って逃げようとしており、「その身」が誰の身かも分からないので、模範の答え「正しい」は合わない", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q147", "note": "記述の模範の答えが本文の句と理由の文をほぼそのまま写している", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q148", "note": "記述の模範の答えが本文の 90 文字ほどの文をそのまま写している", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q149", "note": "「誰だって＿＿だろう」には「見直す」のほかに「感心する」「驚く」なども同じく入り、答えが決まらない", "verdict": "bad"}
+{"categories": [], "id": "q150", "note": "", "verdict": "good"}
+{"categories": ["answerFormMismatch", "unclearQuestion"], "id": "q151", "note": "答えが「厳然たる事実」と 2 語で、問いの文も「グン低級化して行くのは」と何が低級化するかの抜けた断片になっている", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q152", "note": "「一言だけ言えば犯人は必ず自白する。」も模範の答えと同じ理由で本文に合い、正解が 2 つある", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q153", "note": "本文では余自身がそういう者だと述べており、そういう者を「見た」とする文に「正しい」は誤りで、文も本文をほぼ写している", "verdict": "bad"}
+{"categories": [], "id": "q154", "note": "", "verdict": "good"}
+{"categories": ["copiedText"], "id": "q155", "note": "記述の模範の答えが本文の 70 文字ほどの文をそのまま写していて、要点の「牛や馬のように扱われた」も入っていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "trivialDetail"], "id": "q156", "note": "本文の 8 つは 2024 年に指定 90 周年を迎えた国立公園で、2024 年に指定されたのではないので「正しい」は誤り", "verdict": "bad"}
+{"categories": ["unclearQuestion", "wrongModelAnswer"], "id": "q157", "note": "誰が帰ったのかが抜けており、本文に帰った理由は無く、模範の答え「周囲から余儀なくせられた」は結婚の事情で帰った理由ではない", "verdict": "bad"}
+{"categories": [], "id": "q158", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q159", "note": "模範の答えは人里を後にした結果の心安さを理由として述べており、本文の文もほぼそのまま写している", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "trivialDetail"], "id": "q160", "note": "答えが「書いていられます」という述語の句で 1 語ではなく、本文の理解とも関係が無い", "verdict": "bad"}

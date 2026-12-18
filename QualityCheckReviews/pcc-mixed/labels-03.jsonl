@@ -1,0 +1,75 @@
+{"id": "q151", "verdict": "good", "categories": [], "note": ""}
+{"id": "q152", "verdict": "good", "categories": [], "note": ""}
+{"id": "q153", "verdict": "good", "categories": [], "note": ""}
+{"id": "q154", "verdict": "good", "categories": [], "note": ""}
+{"id": "q155", "verdict": "bad", "categories": ["trivialDetail"], "note": "長い一文の中の比喩の語「お臀」を空欄にしていて、場面の理解ではなく珍しい言い回しを覚えているかだけを聞いている"}
+{"id": "q156", "verdict": "good", "categories": [], "note": ""}
+{"id": "q157", "verdict": "good", "categories": [], "note": ""}
+{"id": "q158", "verdict": "good", "categories": [], "note": ""}
+{"id": "q159", "verdict": "good", "categories": [], "note": ""}
+{"id": "q160", "verdict": "good", "categories": [], "note": ""}
+{"id": "q161", "verdict": "good", "categories": [], "note": ""}
+{"id": "q162", "verdict": "good", "categories": [], "note": ""}
+{"id": "q163", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "空欄の直後に「（乳）」と書いてあり、読みの「ちち」が問いの文から分かってしまう"}
+{"id": "q164", "verdict": "good", "categories": [], "note": ""}
+{"id": "q165", "verdict": "good", "categories": [], "note": ""}
+{"id": "q166", "verdict": "good", "categories": [], "note": ""}
+{"id": "q167", "verdict": "good", "categories": [], "note": ""}
+{"id": "q168", "verdict": "good", "categories": [], "note": ""}
+{"id": "q169", "verdict": "good", "categories": [], "note": ""}
+{"id": "q170", "verdict": "good", "categories": [], "note": ""}
+{"id": "q171", "verdict": "good", "categories": [], "note": ""}
+{"id": "q172", "verdict": "good", "categories": [], "note": ""}
+{"id": "q173", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "空欄が文末の「取り組んでいます」で、文の形から誰でも埋められ本文の理解を確かめない"}
+{"id": "q174", "verdict": "good", "categories": [], "note": ""}
+{"id": "q175", "verdict": "good", "categories": [], "note": ""}
+{"id": "q176", "verdict": "good", "categories": [], "note": ""}
+{"id": "q177", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「しんとして＿＿していた」には「展望」のほか「見守」「眺め」なども同じく入り、答えが一つに決まらない"}
+{"id": "q178", "verdict": "bad", "categories": ["unclearQuestion"], "note": "問いの「そんな思い」が何を指すかを問いの中で示しておらず、どの場面を聞いているかが決まらない"}
+{"id": "q179", "verdict": "good", "categories": [], "note": ""}
+{"id": "q180", "verdict": "good", "categories": [], "note": ""}
+{"id": "q181", "verdict": "good", "categories": [], "note": ""}
+{"id": "q182", "verdict": "good", "categories": [], "note": ""}
+{"id": "q183", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "模範の答え「モビリティの脱炭素化」は「の」でつないだ句で、空欄に入る1語になっていない"}
+{"id": "q184", "verdict": "bad", "categories": ["trivialDetail"], "note": "実証実験の実施月という日付の細部を四択で聞いていて、本文の理解を確かめない"}
+{"id": "q185", "verdict": "bad", "categories": ["unclearQuestion", "answerableWithoutReading"], "note": "文の途中の「ゆえんのものをもって」から始まる切れ端で何の話か分からず、空欄は慣用句「塗炭」の知識で埋まってしまう"}
+{"id": "q186", "verdict": "bad", "categories": ["unclearQuestion"], "note": "問いの文が「「＿＿で御座います」」だけで、誰が何について言った台詞かが示されず何を答えるかが決まらない"}
+{"id": "q187", "verdict": "bad", "categories": ["unclearQuestion"], "note": "問いの文が「「＿＿で御座います」」だけで、誰が何について言った台詞かが示されず何を答えるかが決まらない"}
+{"id": "q188", "verdict": "good", "categories": [], "note": ""}
+{"id": "q189", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "空欄が文末の「疑なし」という言い回しで、手紙の内容の理解を確かめず、「必定」なども同じく入る"}
+{"id": "q190", "verdict": "good", "categories": [], "note": ""}
+{"id": "q191", "verdict": "good", "categories": [], "note": ""}
+{"id": "q192", "verdict": "good", "categories": [], "note": ""}
+{"id": "q193", "verdict": "good", "categories": [], "note": ""}
+{"id": "q194", "verdict": "good", "categories": [], "note": ""}
+{"id": "q195", "verdict": "good", "categories": [], "note": ""}
+{"id": "q196", "verdict": "good", "categories": [], "note": ""}
+{"id": "q197", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "模範の答えが指示語の「かかる心持」で、空欄に入れる中身が本文の前の内容を指すだけなので、何を書けばよいかが決まらない"}
+{"id": "q198", "verdict": "good", "categories": [], "note": ""}
+{"id": "q199", "verdict": "good", "categories": [], "note": ""}
+{"id": "q200", "verdict": "good", "categories": [], "note": ""}
+{"id": "q201", "verdict": "good", "categories": [], "note": ""}
+{"id": "q202", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「北をさして＿＿に駈けて行く」には「まっしぐら」のほか「一目散」なども入り、理解と関係の無い副詞を聞いている"}
+{"id": "q203", "verdict": "good", "categories": [], "note": ""}
+{"id": "q204", "verdict": "good", "categories": [], "note": ""}
+{"id": "q205", "verdict": "bad", "categories": ["other"], "note": "要約の文が「〜などの景色が描写される」と描かれたものを並べただけで、正誤を判断させる主張が無く要点の理解を確かめない"}
+{"id": "q206", "verdict": "good", "categories": [], "note": ""}
+{"id": "q207", "verdict": "good", "categories": [], "note": ""}
+{"id": "q208", "verdict": "bad", "categories": ["other"], "note": "要約の文が「〜が説明され、〜が語られる」と話題を並べただけで、正誤を判断させる主張が無く要点の理解を確かめない"}
+{"id": "q209", "verdict": "good", "categories": [], "note": ""}
+{"id": "q210", "verdict": "bad", "categories": ["other"], "note": "要約の文が「〜などが本文で述べられている」と話題を並べただけで、正誤を判断させる主張が無く要点の理解を確かめない"}
+{"id": "q211", "verdict": "good", "categories": [], "note": ""}
+{"id": "q212", "verdict": "good", "categories": [], "note": ""}
+{"id": "q213", "verdict": "good", "categories": [], "note": ""}
+{"id": "q214", "verdict": "good", "categories": [], "note": ""}
+{"id": "q215", "verdict": "good", "categories": [], "note": ""}
+{"id": "q216", "verdict": "good", "categories": [], "note": ""}
+{"id": "q217", "verdict": "good", "categories": [], "note": ""}
+{"id": "q218", "verdict": "good", "categories": [], "note": ""}
+{"id": "q219", "verdict": "good", "categories": [], "note": ""}
+{"id": "q220", "verdict": "good", "categories": [], "note": ""}
+{"id": "q221", "verdict": "good", "categories": [], "note": ""}
+{"id": "q222", "verdict": "bad", "categories": ["trivialDetail"], "note": "空欄が緊張の続いた年月「一八七二年九月」という日付の細部で、本文の理解を確かめない"}
+{"id": "q223", "verdict": "good", "categories": [], "note": ""}
+{"id": "q224", "verdict": "good", "categories": [], "note": ""}
+{"id": "q225", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文では岩魚に「藍青色を刷いたような彩」を持つものや「白と紅の小さい玉」の飾りもあると書かれており、模範の答えのほかの選択肢も岩魚に当てはまる"}

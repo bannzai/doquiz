@@ -1,0 +1,51 @@
+{"id": "q460", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では殿下は山田写真師に号令を懸けるよう命じていて、殿下が号令を懸けてはいない"}
+{"id": "q461", "verdict": "good", "categories": [], "note": ""}
+{"id": "q462", "verdict": "good", "categories": [], "note": ""}
+{"id": "q463", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文は今宵の宴会だけ身体をしまっておくよう頼む話で、舞台で裸になるのを避ける方が良いとは書かれていない"}
+{"id": "q464", "verdict": "bad", "categories": ["answerNotInText", "unclearQuestion"], "note": "本文は特定の画家の絵に自分が無いという話で、多くの人が見る絵については書かれておらず、文の意味も決まらない"}
+{"id": "q465", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "注意を受けたのは論文を送った「私」で、本文が「日本の学者」と呼ぶのは別の人たちである"}
+{"id": "q466", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は独立して行ける資格を備えた国民を養成することが目的だと述べていて、国民を養成するための資格を備えさせることではない"}
+{"id": "q467", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では今回弁論部に招かれて話していて、「今日まで」の限定が無いため「招待されたことがない」は本文と合わない"}
+{"id": "q468", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「意工夫」と語が壊れていて、取組が支援につながるという関係も本文に無い (国が取組を支援する話)"}
+{"id": "q469", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「環境省は2022年10月に…国民運動を開始しました」の 40 文字を超える部分をそのまま写している"}
+{"id": "q470", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "人が歩いて来た様子がないことと土が真っ黒なことは別々の観察で、本文に因果関係は無い"}
+{"id": "q471", "verdict": "good", "categories": [], "note": ""}
+{"id": "q472", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は自分が教示を得られ他の人のためにもなるかもしれないと述べていて、「あなたにとって良い」とは書かれておらず、「その本」の指す先も無い"}
+{"id": "q473", "verdict": "good", "categories": [], "note": ""}
+{"id": "q474", "verdict": "good", "categories": [], "note": ""}
+{"id": "q475", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では一流店はおでんを出さず、屋台店と比べて本格的とされるのは小料理も出す店に対してで、一流店より良いという比較は無い"}
+{"id": "q476", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "木戸の音の有無を確かめようとしたのは平次で、佐の市は尋ねられて答えた側である"}
+{"id": "q477", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "絶滅の危機にある種が増えていることは一般の知識で、本文を読まずに「正しい」と答えられる"}
+{"id": "q478", "verdict": "good", "categories": [], "note": ""}
+{"id": "q479", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文の借金の相手は会社ではなく会社の数十人の者で、「いつ」が抜けて「破綻を来すか分からない」の文も壊れている"}
+{"id": "q480", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "城が沈んだのは城門に血が塗られた後の大水によるもので、老女が歌を耳にしたことによるのではない"}
+{"id": "q481", "verdict": "good", "categories": [], "note": ""}
+{"id": "q482", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文がフランス哲学の特色とするのは繊細の精神で、デカルトの考え方そのものではない"}
+{"id": "q483", "verdict": "good", "categories": [], "note": ""}
+{"id": "q484", "verdict": "good", "categories": [], "note": ""}
+{"id": "q485", "verdict": "good", "categories": [], "note": ""}
+{"id": "q486", "verdict": "good", "categories": [], "note": ""}
+{"id": "q487", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "女の屍体は浴室にあり、環はその真上の天井に見えた血の跡で、天井裏の屍体の横にあったものではない"}
+{"id": "q488", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では今まさに招かれて話していて、「今日まで」の限定が無いため本文と合わない"}
+{"id": "q489", "verdict": "good", "categories": [], "note": ""}
+{"id": "q490", "verdict": "good", "categories": [], "note": ""}
+{"id": "q491", "verdict": "good", "categories": [], "note": ""}
+{"id": "q492", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は道路が交番の前で二筋に分れ大通と交叉すると述べていて、「交わらない道に向かって歩く」は本文に無く意味も決まらない"}
+{"id": "q493", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「何物が、利平を撃った」と文が壊れていて、比喩の一節を切り出しただけで何を判断すればよいか分からない"}
+{"id": "q494", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の虚無的な思想は草雲が息子の格太郎について心配したことで、草雲自身が虚無感にさいなまれたとは書かれていない"}
+{"id": "q495", "verdict": "good", "categories": [], "note": ""}
+{"id": "q496", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の「太陽光パネルの廃棄・リサイクルを確実に行うための仕組みについて議論し」をほぼそのまま写していて、誰が議論したかも書かれていない"}
+{"id": "q497", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「愛する者の別離は胎盤が子宮から離れるように…与えるものである」の 40 文字を超える文をそのまま写している"}
+{"id": "q498", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の悲鳴は絞め殺される様な悲鳴や断末魔のうめき声で、人を追い詰める悲鳴とは書かれていない"}
+{"id": "q499", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の長い文の語順を入れ替えただけで、繁殖した場所の固有名という細部を聞いている"}
+{"id": "q500", "verdict": "good", "categories": [], "note": ""}
+{"id": "q501", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では山田写真師が合図の声を出して一斉にシャッターが動いていて、殿下が号令を懸けたのではない"}
+{"id": "q502", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "プラスチック汚染対策が世界で求められていることは一般の知識で、本文を読まずに「正しい」と答えられる"}
+{"id": "q503", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は「初て」アパートに行ったと述べていて、「初めから」行ったのでは意味が変わり本文と合わない"}
+{"id": "q504", "verdict": "good", "categories": [], "note": ""}
+{"id": "q505", "verdict": "good", "categories": [], "note": ""}
+{"id": "q506", "verdict": "good", "categories": [], "note": ""}
+{"id": "q507", "verdict": "good", "categories": [], "note": ""}
+{"id": "q508", "verdict": "good", "categories": [], "note": ""}
+{"id": "q509", "verdict": "good", "categories": [], "note": ""}
+{"id": "q510", "verdict": "good", "categories": [], "note": ""}

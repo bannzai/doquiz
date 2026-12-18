@@ -1,0 +1,51 @@
+{"id": "q103", "verdict": "good", "categories": [], "note": ""}
+{"id": "q104", "verdict": "good", "categories": [], "note": ""}
+{"id": "q105", "verdict": "good", "categories": [], "note": ""}
+{"id": "q106", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は好む人を尋ねてからその人の指を風呂敷に加えるのに、要約の文は尋ねる前に加えると順序が逆で、「正しい」は誤り"}
+{"id": "q107", "verdict": "good", "categories": [], "note": ""}
+{"id": "q108", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "金を借りたのは京子ではなく「私」で、金額はぼんやりさせたと本文にあるため、「正しい」は誤り"}
+{"id": "q109", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は、この児が後に世界を驚かす大科学者になるとは誰も思わなかったという意味で、なったことがないを「正しい」とするのは誤り"}
+{"id": "q110", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "自然が変化していると報告されているというだけの中身の薄い文で、一般の知識だけで「正しい」と答えられる"}
+{"id": "q111", "verdict": "good", "categories": [], "note": ""}
+{"id": "q112", "verdict": "bad", "categories": ["copiedText"], "note": "RE100 に参加する利点を述べた本文の長い 1 文を、ほぼそのまま写している"}
+{"id": "q113", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この男」が、晒されている男・旅の男・千草股引の男のだれを指すかが問いの文から決まらない"}
+{"id": "q114", "verdict": "good", "categories": [], "note": ""}
+{"id": "q115", "verdict": "good", "categories": [], "note": ""}
+{"id": "q116", "verdict": "good", "categories": [], "note": ""}
+{"id": "q117", "verdict": "good", "categories": [], "note": ""}
+{"id": "q118", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この特性」が指すもの (道具を作る動物であること) が問いの文に無く、何の特性か分からない"}
+{"id": "q119", "verdict": "good", "categories": [], "note": ""}
+{"id": "q120", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "失敗したのは理科で、工科は始めることもできなかったと本文にあるため、両方が失敗したを「正しい」とするのは合わない"}
+{"id": "q121", "verdict": "good", "categories": [], "note": ""}
+{"id": "q122", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "旅の男は晒しの男の身性を聞かれても説明せずに逃げようとしており、説明しようとするを「正しい」とするのは誤り"}
+{"id": "q123", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は金額をぼんやりさせておくことが大切と述べており、ぼんやりさせずにを「正しい」とするのは誤り"}
+{"id": "q124", "verdict": "good", "categories": [], "note": ""}
+{"id": "q125", "verdict": "good", "categories": [], "note": ""}
+{"id": "q126", "verdict": "bad", "categories": ["trivialDetail"], "note": "話の筋の理解と関係の薄い年齢の数字だけを聞いていて、「夜の出来事では」というつなぎも意味を成さない"}
+{"id": "q127", "verdict": "bad", "categories": ["copiedText"], "note": "本文の文から途中の句を抜いただけで、残りをほぼそのまま写している"}
+{"id": "q128", "verdict": "bad", "categories": ["copiedText"], "note": "四人兄弟が誘い出す場面の本文を、せりふも含めてそのまま写している"}
+{"id": "q129", "verdict": "good", "categories": [], "note": ""}
+{"id": "q130", "verdict": "good", "categories": [], "note": ""}
+{"id": "q131", "verdict": "good", "categories": [], "note": ""}
+{"id": "q132", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で時流に恵まれて家運が上がったのは石川屋で、湯川氏はそれを数算で助けた側のため、湯川氏の運が良くなったを「正しい」とは言えない"}
+{"id": "q133", "verdict": "good", "categories": [], "note": ""}
+{"id": "q134", "verdict": "good", "categories": [], "note": ""}
+{"id": "q135", "verdict": "good", "categories": [], "note": ""}
+{"id": "q136", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は巡査をこう決めつける定義を悪い例として挙げており、それを「正しい」とするのは本文の主張と逆になる"}
+{"id": "q137", "verdict": "bad", "categories": ["copiedText"], "note": "本文の文の主語と後半を、40 文字以上ほぼそのまま写している"}
+{"id": "q138", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の長い文をほぼ写した上に、主語と述語がつながらず、機能が何にかかっているのかが読み取れない"}
+{"id": "q139", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その絵」が、本文に出る 2 人の画家や文展の絵のどれを指すかが決まらない"}
+{"id": "q140", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文は行為の立場から主体の概念が作られると述べているのに、主体が行動を通じて形作られるという別の意味の文になっていて、正誤を決めにくい"}
+{"id": "q141", "verdict": "good", "categories": [], "note": ""}
+{"id": "q142", "verdict": "bad", "categories": ["unclearQuestion"], "note": "舞台で男性が裸になるという本文に無い前提の上に、つながりの無い理由を付けた文で、何を確かめる問いか分からない"}
+{"id": "q143", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "老爺さんが硫黄の代わりに温泉に泊まらされた話は本文に無く、老爺さんは人を宿へ連れていった側のため、「正しい」は誤り"}
+{"id": "q144", "verdict": "good", "categories": [], "note": ""}
+{"id": "q145", "verdict": "good", "categories": [], "note": ""}
+{"id": "q146", "verdict": "bad", "categories": ["trivialDetail"], "note": "並んだ順番と年齢という、話の筋の理解と関係の薄い細部だけを聞いている"}
+{"id": "q147", "verdict": "bad", "categories": ["answerableWithoutReading", "answerNotInText"], "note": "一般の知識だけで「正しい」と答えられる上に、本文は危機が相互に関連すると述べるだけで、気温上昇と気象災害が生物多様性に影響しているとは書いていない"}
+{"id": "q148", "verdict": "bad", "categories": ["unclearQuestion"], "note": "逃げ足が早いのは丁なのに主語が落ちていて、女の逃げ足が早いと読めるため、正誤が決まらない"}
+{"id": "q149", "verdict": "good", "categories": [], "note": ""}
+{"id": "q150", "verdict": "good", "categories": [], "note": ""}
+{"id": "q151", "verdict": "good", "categories": [], "note": ""}
+{"id": "q152", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「市太郎は、父親が…考えていた」と文が壊れ、別の 2 つの内容を 1 問で聞いている上に、暖簾を譲る相手は息子ではなく市太郎である"}
+{"id": "q153", "verdict": "good", "categories": [], "note": ""}

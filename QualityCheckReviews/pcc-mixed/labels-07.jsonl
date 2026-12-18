@@ -1,0 +1,75 @@
+{"id": "q451", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "空欄の答えが「持続可能な関わり方」という句で 1 語に収まらず、「共生」なども同じく入る"}
+{"id": "q452", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「大抵＿＿として帰って行った」には「匆々」なども同じく入り、本文の珍しい語「蒼惶」を当てさせるだけで答えが 1 つに決まらない"}
+{"id": "q453", "verdict": "good", "categories": [], "note": ""}
+{"id": "q454", "verdict": "good", "categories": [], "note": ""}
+{"id": "q455", "verdict": "good", "categories": [], "note": ""}
+{"id": "q456", "verdict": "good", "categories": [], "note": ""}
+{"id": "q457", "verdict": "good", "categories": [], "note": ""}
+{"id": "q458", "verdict": "good", "categories": [], "note": ""}
+{"id": "q459", "verdict": "good", "categories": [], "note": ""}
+{"id": "q460", "verdict": "good", "categories": [], "note": ""}
+{"id": "q461", "verdict": "good", "categories": [], "note": ""}
+{"id": "q462", "verdict": "good", "categories": [], "note": ""}
+{"id": "q463", "verdict": "good", "categories": [], "note": ""}
+{"id": "q464", "verdict": "good", "categories": [], "note": ""}
+{"id": "q465", "verdict": "good", "categories": [], "note": ""}
+{"id": "q466", "verdict": "good", "categories": [], "note": ""}
+{"id": "q467", "verdict": "good", "categories": [], "note": ""}
+{"id": "q468", "verdict": "good", "categories": [], "note": ""}
+{"id": "q469", "verdict": "good", "categories": [], "note": ""}
+{"id": "q470", "verdict": "good", "categories": [], "note": ""}
+{"id": "q471", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "答えが「一晩中眠らず」という句で 1 語に収まらず、「眠らず」だけでも本文に合う"}
+{"id": "q472", "verdict": "good", "categories": [], "note": ""}
+{"id": "q473", "verdict": "good", "categories": [], "note": ""}
+{"id": "q474", "verdict": "good", "categories": [], "note": ""}
+{"id": "q475", "verdict": "bad", "categories": ["trivialDetail"], "note": "どの欄がどの雑誌に載ったかという書誌を聞いており、本文の理解を確かめない"}
+{"id": "q476", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "選択肢のうち弾けるものは「三味線で春雨など」だけで、本文を読まずに答えが決まる"}
+{"id": "q477", "verdict": "bad", "categories": ["copiedText"], "note": "記述の模範の答えが本文の 50 文字ほどの文を語順を少し変えただけで写している"}
+{"id": "q478", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "六十を越しているのは御隠居 (母) で主人は二十代のため、「六十代の主人」とする文は誤りなのに模範の答えが「正しい」になっている"}
+{"id": "q479", "verdict": "good", "categories": [], "note": ""}
+{"id": "q480", "verdict": "good", "categories": [], "note": ""}
+{"id": "q481", "verdict": "good", "categories": [], "note": ""}
+{"id": "q482", "verdict": "good", "categories": [], "note": ""}
+{"id": "q483", "verdict": "good", "categories": [], "note": ""}
+{"id": "q484", "verdict": "good", "categories": [], "note": ""}
+{"id": "q485", "verdict": "good", "categories": [], "note": ""}
+{"id": "q486", "verdict": "good", "categories": [], "note": ""}
+{"id": "q487", "verdict": "good", "categories": [], "note": ""}
+{"id": "q488", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「長い峠の真の＿＿」は文の形だけで「頂上」と決まり、本文を読まずに答えられる"}
+{"id": "q489", "verdict": "good", "categories": [], "note": ""}
+{"id": "q490", "verdict": "good", "categories": [], "note": ""}
+{"id": "q491", "verdict": "bad", "categories": ["trivialDetail", "answerFormMismatch"], "note": "渡米した年という日付の細部を聞いており、答えも「翌明治四年」という句で 1 語でない"}
+{"id": "q492", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "地下・洞窟など太陽電池に合わない選択肢が並び、正解だけが目立つ"}
+{"id": "q493", "verdict": "good", "categories": [], "note": ""}
+{"id": "q494", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文の「蓋を離るること五分ほど」は手と蓋の隔たり (五分 = 長さ) で時間ではなく、問いと模範の答えが本文を読み違えている"}
+{"id": "q495", "verdict": "good", "categories": [], "note": ""}
+{"id": "q496", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "空欄の答えが「腰のずれそうな傾斜」という長い句で 1 語に収まらない"}
+{"id": "q497", "verdict": "good", "categories": [], "note": ""}
+{"id": "q498", "verdict": "good", "categories": [], "note": ""}
+{"id": "q499", "verdict": "good", "categories": [], "note": ""}
+{"id": "q500", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "気候変動が「気候危機」と言われることは一般の知識で、本文を読まずに答えられる"}
+{"id": "q501", "verdict": "good", "categories": [], "note": ""}
+{"id": "q502", "verdict": "good", "categories": [], "note": ""}
+{"id": "q503", "verdict": "good", "categories": [], "note": ""}
+{"id": "q504", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文が同じ物を「俥」とも書いており、「幌車」のほかに「俥」「人力車」も同じく入る"}
+{"id": "q505", "verdict": "good", "categories": [], "note": ""}
+{"id": "q506", "verdict": "good", "categories": [], "note": ""}
+{"id": "q507", "verdict": "good", "categories": [], "note": ""}
+{"id": "q508", "verdict": "good", "categories": [], "note": ""}
+{"id": "q509", "verdict": "good", "categories": [], "note": ""}
+{"id": "q510", "verdict": "good", "categories": [], "note": ""}
+{"id": "q511", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「私は＿＿とそこへつっ立っていた」には「ぼんやり」「呆然」なども同じく入り、答えが 1 つに決まらない"}
+{"id": "q512", "verdict": "good", "categories": [], "note": ""}
+{"id": "q513", "verdict": "good", "categories": [], "note": ""}
+{"id": "q514", "verdict": "good", "categories": [], "note": ""}
+{"id": "q515", "verdict": "good", "categories": [], "note": ""}
+{"id": "q516", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「読むには＿＿」は「読むには読んだ」という言い回しの形だけで答えが決まり、理解を確かめない"}
+{"id": "q517", "verdict": "good", "categories": [], "note": ""}
+{"id": "q518", "verdict": "bad", "categories": ["trivialDetail"], "note": "引用書目を挙げられなかった理由 (余白が無い) という本文の理解と関係の無い細部を聞いている"}
+{"id": "q519", "verdict": "good", "categories": [], "note": ""}
+{"id": "q520", "verdict": "good", "categories": [], "note": ""}
+{"id": "q521", "verdict": "good", "categories": [], "note": ""}
+{"id": "q522", "verdict": "good", "categories": [], "note": ""}
+{"id": "q523", "verdict": "good", "categories": [], "note": ""}
+{"id": "q524", "verdict": "good", "categories": [], "note": ""}
+{"id": "q525", "verdict": "good", "categories": [], "note": ""}

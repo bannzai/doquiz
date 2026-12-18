@@ -1,0 +1,40 @@
+{"id": "q281", "verdict": "good", "categories": [], "note": ""}
+{"id": "q282", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は睡眠を貪り過ぎて寝醒めがどんよりしていたからと書いており、睡眠が十分でないという模範の答えは本文と逆である"}
+{"id": "q283", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "誤りの選択肢が「発作を始める事の仕方」など意味を成さず正解だけが目立ち、正解も本文の「病的であるという自覚」から自覚が抜けている"}
+{"id": "q284", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は国や地方公共団体、企業等に加えて生活者も変える必要があると書いており、「国や地方公共団体、企業が」も正解になる"}
+{"id": "q285", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は今日までは無かったが今回は招待されて話していると書いており、期間の限定が無いこの文を「正しい」とするのは合わない"}
+{"id": "q286", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "「四年の後、天保七年九月の中頃」の選択肢が 2 つあり、片方は関係の無い台詞の断片が付いただけで区別の意味が無い"}
+{"id": "q287", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "誤りの選択肢が「袴野は顔を見た」など誰の顔色かの答えになっておらず、読まなくても正解が分かる"}
+{"id": "q288", "verdict": "good", "categories": [], "note": ""}
+{"id": "q289", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文の「対岸」から、森・畑・村・川のうち川だけが合うと読まずに分かる"}
+{"id": "q290", "verdict": "good", "categories": [], "note": ""}
+{"id": "q291", "verdict": "good", "categories": [], "note": ""}
+{"id": "q292", "verdict": "good", "categories": [], "note": ""}
+{"id": "q293", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "地球全体の自然が変化しているというだけの文で、一般の知識だけで正しいと答えられる"}
+{"id": "q294", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文の OECM の設定・管理の取組を自然共生サイトの取組と取り違えて聞いており、答えも自然共生サイトとして認定するという同語の繰り返しで、何を答えるかが決まらない"}
+{"id": "q295", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「一致する理由がある」が何を指すか分からず、本文に合うかどうかを決められない"}
+{"id": "q296", "verdict": "good", "categories": [], "note": ""}
+{"id": "q297", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "「進んでいるか」というはい・いいえの問いに四択が噛み合わず、問いの文をそのまま肯定した選択肢が正解になっている"}
+{"id": "q298", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の 1 文から「関連産業を含めた」を除いただけで、ほぼそのまま写している"}
+{"id": "q299", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "家の前を通っている時に何をしていたかという問いは答えが決まらず、模範の答えは通っている時の行動ではなくその後に家へ入ったことを書いている"}
+{"id": "q300", "verdict": "good", "categories": [], "note": ""}
+{"id": "q301", "verdict": "good", "categories": [], "note": ""}
+{"id": "q302", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "「排気ガスは一切ありません」も本文に合い、問いの文も水素を燃料とする燃料電池の自動車に限っていない"}
+{"id": "q303", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "どこから登ったかの問いに場所を答える選択肢が無く、模範の答えは登った後の行き先を書いている"}
+{"id": "q304", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "どこにあったかの問いに「ブルブル震え始めた」「ガタガタ震える足で突っ張った」という場所でない選択肢が混ざり、噛み合っていない"}
+{"id": "q305", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で明治時代の末から書いたのは論文で、この 2 冊は大正二年に出版した最初の書物なので、「正しい」は合わない"}
+{"id": "q306", "verdict": "good", "categories": [], "note": ""}
+{"id": "q307", "verdict": "bad", "categories": ["trivialDetail"], "note": "文で答える問いなのに制度の施行の年月だけを聞いており、本文の理解を確かめていない"}
+{"id": "q308", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "誰が言ったかの問いに人を答える選択肢が無く、正解が台詞そのものになっていて、問いの文も「常吉に限って言ったか」と壊れている"}
+{"id": "q309", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「その姿」が何の姿か問いの文から分からず、本文の「おびやかすよう」を模範の答えは「驚かせた」としている"}
+{"id": "q310", "verdict": "good", "categories": [], "note": ""}
+{"id": "q311", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "空欄には「必要」「大切」なども同じく入り、文の頭の「後の結果等にも」も途中で切れていて意味が取れない"}
+{"id": "q312", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の約 40 文字の文をほぼそのまま写している"}
+{"id": "q313", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の長い 1 文から途中の句を除いただけで、ほぼそのまま写している"}
+{"id": "q314", "verdict": "good", "categories": [], "note": ""}
+{"id": "q315", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "本文は「時勢の解釈者」とも書いていて答えが 1 つに決まらず、「彼れ」が誰かも問いの文から分からない"}
+{"id": "q316", "verdict": "good", "categories": [], "note": ""}
+{"id": "q317", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "なぜ息を吹き返さなかったかの問いに、模範の答えは息を吹き返さなかったという本文の文を写しただけで理由を答えていない"}
+{"id": "q318", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文は再び相合うことがあるのではないかと思うだけで理由を書いておらず、模範の答えもなぜの答えになっていない"}
+{"id": "q319", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文では母のほかに舟の客もお光に「おい、みいちゃん」と呼びかけており、「客から呼びかけられた」も正解になる"}
+{"id": "q320", "verdict": "good", "categories": [], "note": ""}

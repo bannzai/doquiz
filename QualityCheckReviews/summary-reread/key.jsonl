@@ -1,0 +1,510 @@
+{"id": "q001", "group": "before", "source": "before", "sourceID": "q226", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "answerableWithoutReading"]}
+{"id": "q002", "group": "before", "source": "summary-holdout", "sourceID": "q126", "firstVerdict": "bad", "firstCategories": ["copiedText", "trivialDetail"]}
+{"id": "q003", "group": "after-third", "source": "after-third", "sourceID": "q140", "firstVerdict": "good", "firstCategories": []}
+{"id": "q004", "group": "after-third", "source": "after-third", "sourceID": "q190", "firstVerdict": "good", "firstCategories": []}
+{"id": "q005", "group": "before", "source": "before", "sourceID": "q071", "firstVerdict": "good", "firstCategories": []}
+{"id": "q006", "group": "before", "source": "summary-holdout", "sourceID": "q114", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q007", "group": "before", "source": "summary-holdout", "sourceID": "q169", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q008", "group": "after-third", "source": "after-third", "sourceID": "q043", "firstVerdict": "good", "firstCategories": []}
+{"id": "q009", "group": "before", "source": "summary-holdout", "sourceID": "q020", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q010", "group": "before", "source": "summary-holdout", "sourceID": "q189", "firstVerdict": "good", "firstCategories": []}
+{"id": "q011", "group": "after", "source": "after", "sourceID": "q049", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q012", "group": "before", "source": "summary-holdout", "sourceID": "q042", "firstVerdict": "good", "firstCategories": []}
+{"id": "q013", "group": "after-third", "source": "after-third", "sourceID": "q058", "firstVerdict": "good", "firstCategories": []}
+{"id": "q014", "group": "before", "source": "summary-holdout", "sourceID": "q207", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q015", "group": "after", "source": "after", "sourceID": "q333", "firstVerdict": "good", "firstCategories": []}
+{"id": "q016", "group": "after", "source": "after", "sourceID": "q098", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q017", "group": "before", "source": "summary-holdout", "sourceID": "q014", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q018", "group": "before", "source": "before", "sourceID": "q068", "firstVerdict": "good", "firstCategories": []}
+{"id": "q019", "group": "after", "source": "after", "sourceID": "q112", "firstVerdict": "good", "firstCategories": []}
+{"id": "q020", "group": "after-third", "source": "after-third", "sourceID": "q264", "firstVerdict": "good", "firstCategories": []}
+{"id": "q021", "group": "before", "source": "summary-holdout", "sourceID": "q112", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q022", "group": "after", "source": "after", "sourceID": "q065", "firstVerdict": "good", "firstCategories": []}
+{"id": "q023", "group": "after-third", "source": "after-third", "sourceID": "q277", "firstVerdict": "good", "firstCategories": []}
+{"id": "q024", "group": "after-third", "source": "after-third", "sourceID": "q001", "firstVerdict": "good", "firstCategories": []}
+{"id": "q025", "group": "after", "source": "after", "sourceID": "q010", "firstVerdict": "good", "firstCategories": []}
+{"id": "q026", "group": "after", "source": "after", "sourceID": "q281", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q027", "group": "after", "source": "after", "sourceID": "q062", "firstVerdict": "good", "firstCategories": []}
+{"id": "q028", "group": "after", "source": "after", "sourceID": "q162", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q029", "group": "after-third", "source": "after-third", "sourceID": "q046", "firstVerdict": "good", "firstCategories": []}
+{"id": "q030", "group": "before", "source": "summary-holdout", "sourceID": "q027", "firstVerdict": "good", "firstCategories": []}
+{"id": "q031", "group": "after-third", "source": "after-third", "sourceID": "q065", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q032", "group": "after", "source": "after", "sourceID": "q149", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q033", "group": "after-third", "source": "after-third", "sourceID": "q394", "firstVerdict": "good", "firstCategories": []}
+{"id": "q034", "group": "before", "source": "summary-holdout", "sourceID": "q191", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q035", "group": "after", "source": "after", "sourceID": "q291", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q036", "group": "before", "source": "summary-holdout", "sourceID": "q175", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q037", "group": "after", "source": "after", "sourceID": "q252", "firstVerdict": "good", "firstCategories": []}
+{"id": "q038", "group": "after-third", "source": "after-third", "sourceID": "q227", "firstVerdict": "good", "firstCategories": []}
+{"id": "q039", "group": "before", "source": "summary-holdout", "sourceID": "q200", "firstVerdict": "bad", "firstCategories": ["answerNotInText"]}
+{"id": "q040", "group": "after-third", "source": "after-third", "sourceID": "q326", "firstVerdict": "good", "firstCategories": []}
+{"id": "q041", "group": "after-third", "source": "after-third", "sourceID": "q099", "firstVerdict": "good", "firstCategories": []}
+{"id": "q042", "group": "after-third", "source": "after-third", "sourceID": "q009", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q043", "group": "after", "source": "after", "sourceID": "q159", "firstVerdict": "good", "firstCategories": []}
+{"id": "q044", "group": "after", "source": "after", "sourceID": "q373", "firstVerdict": "good", "firstCategories": []}
+{"id": "q045", "group": "after-third", "source": "after-third", "sourceID": "q344", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q046", "group": "after", "source": "after", "sourceID": "q245", "firstVerdict": "good", "firstCategories": []}
+{"id": "q047", "group": "after", "source": "after", "sourceID": "q309", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q048", "group": "after-third", "source": "after-third", "sourceID": "q335", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q049", "group": "after", "source": "after", "sourceID": "q217", "firstVerdict": "good", "firstCategories": []}
+{"id": "q050", "group": "after-third", "source": "after-third", "sourceID": "q403", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q051", "group": "before", "source": "summary-holdout", "sourceID": "q060", "firstVerdict": "good", "firstCategories": []}
+{"id": "q052", "group": "before", "source": "summary-holdout", "sourceID": "q177", "firstVerdict": "good", "firstCategories": []}
+{"id": "q053", "group": "after-third", "source": "after-third", "sourceID": "q027", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q054", "group": "after-third", "source": "after-third", "sourceID": "q248", "firstVerdict": "bad", "firstCategories": ["answerNotInText"]}
+{"id": "q055", "group": "after-third", "source": "after-third", "sourceID": "q160", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q056", "group": "after-third", "source": "after-third", "sourceID": "q364", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q057", "group": "before", "source": "before", "sourceID": "q202", "firstVerdict": "good", "firstCategories": []}
+{"id": "q058", "group": "before", "source": "summary-holdout", "sourceID": "q087", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q059", "group": "after", "source": "after", "sourceID": "q151", "firstVerdict": "good", "firstCategories": []}
+{"id": "q060", "group": "after", "source": "after", "sourceID": "q028", "firstVerdict": "good", "firstCategories": []}
+{"id": "q061", "group": "after-third", "source": "after-third", "sourceID": "q023", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q062", "group": "after-third", "source": "after-third", "sourceID": "q313", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q063", "group": "after-third", "source": "after-third", "sourceID": "q382", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q064", "group": "after", "source": "after", "sourceID": "q218", "firstVerdict": "good", "firstCategories": []}
+{"id": "q065", "group": "after", "source": "after", "sourceID": "q327", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q066", "group": "after", "source": "after", "sourceID": "q018", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q067", "group": "after", "source": "after", "sourceID": "q035", "firstVerdict": "good", "firstCategories": []}
+{"id": "q068", "group": "before", "source": "before", "sourceID": "q318", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q069", "group": "before", "source": "before", "sourceID": "q299", "firstVerdict": "good", "firstCategories": []}
+{"id": "q070", "group": "after", "source": "after", "sourceID": "q008", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q071", "group": "before", "source": "before", "sourceID": "q162", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q072", "group": "before", "source": "before", "sourceID": "q336", "firstVerdict": "good", "firstCategories": []}
+{"id": "q073", "group": "before", "source": "before", "sourceID": "q032", "firstVerdict": "good", "firstCategories": []}
+{"id": "q074", "group": "before", "source": "before", "sourceID": "q094", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q075", "group": "after", "source": "after", "sourceID": "q009", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q076", "group": "after", "source": "after", "sourceID": "q226", "firstVerdict": "good", "firstCategories": []}
+{"id": "q077", "group": "after-third", "source": "after-third", "sourceID": "q366", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q078", "group": "after", "source": "after", "sourceID": "q043", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q079", "group": "before", "source": "before", "sourceID": "q040", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q080", "group": "after", "source": "after", "sourceID": "q228", "firstVerdict": "good", "firstCategories": []}
+{"id": "q081", "group": "after", "source": "after", "sourceID": "q130", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q082", "group": "after-third", "source": "after-third", "sourceID": "q363", "firstVerdict": "good", "firstCategories": []}
+{"id": "q083", "group": "after-third", "source": "after-third", "sourceID": "q129", "firstVerdict": "good", "firstCategories": []}
+{"id": "q084", "group": "after-third", "source": "after-third", "sourceID": "q074", "firstVerdict": "good", "firstCategories": []}
+{"id": "q085", "group": "after", "source": "after", "sourceID": "q288", "firstVerdict": "good", "firstCategories": []}
+{"id": "q086", "group": "after-third", "source": "after-third", "sourceID": "q230", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q087", "group": "before", "source": "summary-holdout", "sourceID": "q016", "firstVerdict": "good", "firstCategories": []}
+{"id": "q088", "group": "before", "source": "summary-holdout", "sourceID": "q139", "firstVerdict": "good", "firstCategories": []}
+{"id": "q089", "group": "before", "source": "before", "sourceID": "q194", "firstVerdict": "good", "firstCategories": []}
+{"id": "q090", "group": "before", "source": "before", "sourceID": "q245", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q091", "group": "after", "source": "after", "sourceID": "q379", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q092", "group": "after-third", "source": "after-third", "sourceID": "q144", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q093", "group": "after-third", "source": "after-third", "sourceID": "q295", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q094", "group": "after", "source": "after", "sourceID": "q278", "firstVerdict": "good", "firstCategories": []}
+{"id": "q095", "group": "after-third", "source": "after-third", "sourceID": "q381", "firstVerdict": "good", "firstCategories": []}
+{"id": "q096", "group": "before", "source": "summary-holdout", "sourceID": "q208", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q097", "group": "after", "source": "after", "sourceID": "q253", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q098", "group": "before", "source": "before", "sourceID": "q100", "firstVerdict": "good", "firstCategories": []}
+{"id": "q099", "group": "after-third", "source": "after-third", "sourceID": "q081", "firstVerdict": "good", "firstCategories": []}
+{"id": "q100", "group": "after-third", "source": "after-third", "sourceID": "q218", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q101", "group": "after", "source": "after", "sourceID": "q040", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q102", "group": "before", "source": "summary-holdout", "sourceID": "q129", "firstVerdict": "good", "firstCategories": []}
+{"id": "q103", "group": "before", "source": "before", "sourceID": "q247", "firstVerdict": "good", "firstCategories": []}
+{"id": "q104", "group": "before", "source": "before", "sourceID": "q236", "firstVerdict": "good", "firstCategories": []}
+{"id": "q105", "group": "before", "source": "before", "sourceID": "q103", "firstVerdict": "bad", "firstCategories": ["trivialDetail"]}
+{"id": "q106", "group": "after-third", "source": "after-third", "sourceID": "q006", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q107", "group": "after", "source": "after", "sourceID": "q279", "firstVerdict": "good", "firstCategories": []}
+{"id": "q108", "group": "before", "source": "before", "sourceID": "q002", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q109", "group": "before", "source": "summary-holdout", "sourceID": "q040", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q110", "group": "after-third", "source": "after-third", "sourceID": "q293", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q111", "group": "after-third", "source": "after-third", "sourceID": "q139", "firstVerdict": "good", "firstCategories": []}
+{"id": "q112", "group": "after-third", "source": "after-third", "sourceID": "q182", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q113", "group": "after", "source": "after", "sourceID": "q308", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q114", "group": "after-third", "source": "after-third", "sourceID": "q367", "firstVerdict": "good", "firstCategories": []}
+{"id": "q115", "group": "after-third", "source": "after-third", "sourceID": "q126", "firstVerdict": "good", "firstCategories": []}
+{"id": "q116", "group": "before", "source": "summary-holdout", "sourceID": "q149", "firstVerdict": "good", "firstCategories": []}
+{"id": "q117", "group": "after-third", "source": "after-third", "sourceID": "q342", "firstVerdict": "good", "firstCategories": []}
+{"id": "q118", "group": "after", "source": "after", "sourceID": "q339", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q119", "group": "after", "source": "after", "sourceID": "q163", "firstVerdict": "good", "firstCategories": []}
+{"id": "q120", "group": "before", "source": "before", "sourceID": "q178", "firstVerdict": "good", "firstCategories": []}
+{"id": "q121", "group": "before", "source": "before", "sourceID": "q150", "firstVerdict": "good", "firstCategories": []}
+{"id": "q122", "group": "before", "source": "before", "sourceID": "q146", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q123", "group": "after", "source": "after", "sourceID": "q165", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q124", "group": "before", "source": "before", "sourceID": "q193", "firstVerdict": "good", "firstCategories": []}
+{"id": "q125", "group": "after", "source": "after", "sourceID": "q225", "firstVerdict": "good", "firstCategories": []}
+{"id": "q126", "group": "after-third", "source": "after-third", "sourceID": "q155", "firstVerdict": "bad", "firstCategories": ["trivialDetail"]}
+{"id": "q127", "group": "after", "source": "after", "sourceID": "q361", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q128", "group": "before", "source": "summary-holdout", "sourceID": "q233", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q129", "group": "before", "source": "summary-holdout", "sourceID": "q117", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q130", "group": "after-third", "source": "after-third", "sourceID": "q237", "firstVerdict": "good", "firstCategories": []}
+{"id": "q131", "group": "after-third", "source": "after-third", "sourceID": "q002", "firstVerdict": "good", "firstCategories": []}
+{"id": "q132", "group": "before", "source": "summary-holdout", "sourceID": "q131", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q133", "group": "after", "source": "after", "sourceID": "q248", "firstVerdict": "bad", "firstCategories": ["answerNotInText"]}
+{"id": "q134", "group": "before", "source": "summary-holdout", "sourceID": "q235", "firstVerdict": "good", "firstCategories": []}
+{"id": "q135", "group": "after-third", "source": "after-third", "sourceID": "q215", "firstVerdict": "good", "firstCategories": []}
+{"id": "q136", "group": "before", "source": "before", "sourceID": "q333", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "answerableWithoutReading"]}
+{"id": "q137", "group": "after-third", "source": "after-third", "sourceID": "q180", "firstVerdict": "good", "firstCategories": []}
+{"id": "q138", "group": "after", "source": "after", "sourceID": "q270", "firstVerdict": "bad", "firstCategories": ["copiedText", "unclearQuestion"]}
+{"id": "q139", "group": "after", "source": "after", "sourceID": "q023", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q140", "group": "after-third", "source": "after-third", "sourceID": "q341", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q141", "group": "before", "source": "before", "sourceID": "q250", "firstVerdict": "good", "firstCategories": []}
+{"id": "q142", "group": "after", "source": "after", "sourceID": "q138", "firstVerdict": "good", "firstCategories": []}
+{"id": "q143", "group": "after", "source": "after", "sourceID": "q359", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q144", "group": "after", "source": "after", "sourceID": "q202", "firstVerdict": "good", "firstCategories": []}
+{"id": "q145", "group": "after-third", "source": "after-third", "sourceID": "q361", "firstVerdict": "good", "firstCategories": []}
+{"id": "q146", "group": "after", "source": "after", "sourceID": "q222", "firstVerdict": "bad", "firstCategories": ["trivialDetail"]}
+{"id": "q147", "group": "after-third", "source": "after-third", "sourceID": "q066", "firstVerdict": "good", "firstCategories": []}
+{"id": "q148", "group": "after", "source": "after", "sourceID": "q314", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q149", "group": "after", "source": "after", "sourceID": "q383", "firstVerdict": "good", "firstCategories": []}
+{"id": "q150", "group": "after-third", "source": "after-third", "sourceID": "q291", "firstVerdict": "good", "firstCategories": []}
+{"id": "q151", "group": "before", "source": "summary-holdout", "sourceID": "q003", "firstVerdict": "good", "firstCategories": []}
+{"id": "q152", "group": "after-third", "source": "after-third", "sourceID": "q078", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q153", "group": "after", "source": "after", "sourceID": "q146", "firstVerdict": "good", "firstCategories": []}
+{"id": "q154", "group": "before", "source": "summary-holdout", "sourceID": "q098", "firstVerdict": "bad", "firstCategories": ["copiedText", "trivialDetail"]}
+{"id": "q155", "group": "after-third", "source": "after-third", "sourceID": "q322", "firstVerdict": "good", "firstCategories": []}
+{"id": "q156", "group": "after-third", "source": "after-third", "sourceID": "q061", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q157", "group": "before", "source": "summary-holdout", "sourceID": "q001", "firstVerdict": "good", "firstCategories": []}
+{"id": "q158", "group": "before", "source": "before", "sourceID": "q141", "firstVerdict": "good", "firstCategories": []}
+{"id": "q159", "group": "after-third", "source": "after-third", "sourceID": "q090", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q160", "group": "after-third", "source": "after-third", "sourceID": "q187", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q161", "group": "before", "source": "summary-holdout", "sourceID": "q072", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q162", "group": "after", "source": "after", "sourceID": "q368", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q163", "group": "after-third", "source": "after-third", "sourceID": "q109", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q164", "group": "after-third", "source": "after-third", "sourceID": "q149", "firstVerdict": "good", "firstCategories": []}
+{"id": "q165", "group": "after-third", "source": "after-third", "sourceID": "q181", "firstVerdict": "bad", "firstCategories": ["answerNotInText"]}
+{"id": "q166", "group": "before", "source": "before", "sourceID": "q075", "firstVerdict": "good", "firstCategories": []}
+{"id": "q167", "group": "before", "source": "summary-holdout", "sourceID": "q037", "firstVerdict": "good", "firstCategories": []}
+{"id": "q168", "group": "after", "source": "after", "sourceID": "q091", "firstVerdict": "good", "firstCategories": []}
+{"id": "q169", "group": "before", "source": "summary-holdout", "sourceID": "q174", "firstVerdict": "good", "firstCategories": []}
+{"id": "q170", "group": "after-third", "source": "after-third", "sourceID": "q210", "firstVerdict": "good", "firstCategories": []}
+{"id": "q171", "group": "before", "source": "summary-holdout", "sourceID": "q226", "firstVerdict": "good", "firstCategories": []}
+{"id": "q172", "group": "after", "source": "after", "sourceID": "q059", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q173", "group": "after", "source": "after", "sourceID": "q019", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q174", "group": "before", "source": "before", "sourceID": "q319", "firstVerdict": "good", "firstCategories": []}
+{"id": "q175", "group": "before", "source": "summary-holdout", "sourceID": "q203", "firstVerdict": "good", "firstCategories": []}
+{"id": "q176", "group": "after-third", "source": "after-third", "sourceID": "q298", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q177", "group": "after-third", "source": "after-third", "sourceID": "q414", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "trivialDetail"]}
+{"id": "q178", "group": "after", "source": "after", "sourceID": "q212", "firstVerdict": "good", "firstCategories": []}
+{"id": "q179", "group": "after", "source": "after", "sourceID": "q021", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q180", "group": "before", "source": "before", "sourceID": "q019", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q181", "group": "before", "source": "before", "sourceID": "q321", "firstVerdict": "good", "firstCategories": []}
+{"id": "q182", "group": "after", "source": "after", "sourceID": "q235", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "trivialDetail"]}
+{"id": "q183", "group": "after-third", "source": "after-third", "sourceID": "q376", "firstVerdict": "good", "firstCategories": []}
+{"id": "q184", "group": "before", "source": "before", "sourceID": "q102", "firstVerdict": "good", "firstCategories": []}
+{"id": "q185", "group": "after", "source": "after", "sourceID": "q192", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q186", "group": "after", "source": "after", "sourceID": "q260", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q187", "group": "before", "source": "before", "sourceID": "q042", "firstVerdict": "good", "firstCategories": []}
+{"id": "q188", "group": "after-third", "source": "after-third", "sourceID": "q039", "firstVerdict": "good", "firstCategories": []}
+{"id": "q189", "group": "after", "source": "after", "sourceID": "q075", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q190", "group": "after", "source": "after", "sourceID": "q293", "firstVerdict": "good", "firstCategories": []}
+{"id": "q191", "group": "after", "source": "after", "sourceID": "q179", "firstVerdict": "good", "firstCategories": []}
+{"id": "q192", "group": "after", "source": "after", "sourceID": "q301", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q193", "group": "before", "source": "summary-holdout", "sourceID": "q163", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q194", "group": "after", "source": "after", "sourceID": "q315", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q195", "group": "after", "source": "after", "sourceID": "q381", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q196", "group": "after", "source": "after", "sourceID": "q199", "firstVerdict": "good", "firstCategories": []}
+{"id": "q197", "group": "after-third", "source": "after-third", "sourceID": "q031", "firstVerdict": "good", "firstCategories": []}
+{"id": "q198", "group": "before", "source": "summary-holdout", "sourceID": "q150", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q199", "group": "after-third", "source": "after-third", "sourceID": "q036", "firstVerdict": "good", "firstCategories": []}
+{"id": "q200", "group": "before", "source": "before", "sourceID": "q092", "firstVerdict": "good", "firstCategories": []}
+{"id": "q201", "group": "after", "source": "after", "sourceID": "q026", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q202", "group": "after-third", "source": "after-third", "sourceID": "q398", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q203", "group": "after-third", "source": "after-third", "sourceID": "q123", "firstVerdict": "good", "firstCategories": []}
+{"id": "q204", "group": "after-third", "source": "after-third", "sourceID": "q030", "firstVerdict": "good", "firstCategories": []}
+{"id": "q205", "group": "after", "source": "after", "sourceID": "q302", "firstVerdict": "good", "firstCategories": []}
+{"id": "q206", "group": "after", "source": "after", "sourceID": "q345", "firstVerdict": "good", "firstCategories": []}
+{"id": "q207", "group": "after", "source": "after", "sourceID": "q197", "firstVerdict": "good", "firstCategories": []}
+{"id": "q208", "group": "before", "source": "summary-holdout", "sourceID": "q138", "firstVerdict": "good", "firstCategories": []}
+{"id": "q209", "group": "after", "source": "after", "sourceID": "q041", "firstVerdict": "good", "firstCategories": []}
+{"id": "q210", "group": "after-third", "source": "after-third", "sourceID": "q184", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q211", "group": "after-third", "source": "after-third", "sourceID": "q057", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q212", "group": "after-third", "source": "after-third", "sourceID": "q128", "firstVerdict": "good", "firstCategories": []}
+{"id": "q213", "group": "after", "source": "after", "sourceID": "q180", "firstVerdict": "good", "firstCategories": []}
+{"id": "q214", "group": "after-third", "source": "after-third", "sourceID": "q365", "firstVerdict": "good", "firstCategories": []}
+{"id": "q215", "group": "before", "source": "summary-holdout", "sourceID": "q183", "firstVerdict": "good", "firstCategories": []}
+{"id": "q216", "group": "after-third", "source": "after-third", "sourceID": "q274", "firstVerdict": "good", "firstCategories": []}
+{"id": "q217", "group": "before", "source": "before", "sourceID": "q169", "firstVerdict": "good", "firstCategories": []}
+{"id": "q218", "group": "after-third", "source": "after-third", "sourceID": "q254", "firstVerdict": "good", "firstCategories": []}
+{"id": "q219", "group": "before", "source": "before", "sourceID": "q304", "firstVerdict": "good", "firstCategories": []}
+{"id": "q220", "group": "after", "source": "after", "sourceID": "q136", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q221", "group": "after-third", "source": "after-third", "sourceID": "q170", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q222", "group": "before", "source": "summary-holdout", "sourceID": "q078", "firstVerdict": "good", "firstCategories": []}
+{"id": "q223", "group": "before", "source": "before", "sourceID": "q289", "firstVerdict": "good", "firstCategories": []}
+{"id": "q224", "group": "before", "source": "before", "sourceID": "q276", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q225", "group": "after", "source": "after", "sourceID": "q167", "firstVerdict": "good", "firstCategories": []}
+{"id": "q226", "group": "after-third", "source": "after-third", "sourceID": "q276", "firstVerdict": "good", "firstCategories": []}
+{"id": "q227", "group": "before", "source": "before", "sourceID": "q172", "firstVerdict": "bad", "firstCategories": ["copiedText", "unclearQuestion"]}
+{"id": "q228", "group": "before", "source": "summary-holdout", "sourceID": "q247", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q229", "group": "after-third", "source": "after-third", "sourceID": "q354", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q230", "group": "after", "source": "after", "sourceID": "q292", "firstVerdict": "good", "firstCategories": []}
+{"id": "q231", "group": "after-third", "source": "after-third", "sourceID": "q217", "firstVerdict": "good", "firstCategories": []}
+{"id": "q232", "group": "after", "source": "after", "sourceID": "q206", "firstVerdict": "good", "firstCategories": []}
+{"id": "q233", "group": "after-third", "source": "after-third", "sourceID": "q370", "firstVerdict": "good", "firstCategories": []}
+{"id": "q234", "group": "after", "source": "after", "sourceID": "q299", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q235", "group": "after", "source": "after", "sourceID": "q323", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q236", "group": "after-third", "source": "after-third", "sourceID": "q219", "firstVerdict": "good", "firstCategories": []}
+{"id": "q237", "group": "after-third", "source": "after-third", "sourceID": "q399", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q238", "group": "after-third", "source": "after-third", "sourceID": "q320", "firstVerdict": "good", "firstCategories": []}
+{"id": "q239", "group": "before", "source": "summary-holdout", "sourceID": "q229", "firstVerdict": "good", "firstCategories": []}
+{"id": "q240", "group": "after", "source": "after", "sourceID": "q097", "firstVerdict": "good", "firstCategories": []}
+{"id": "q241", "group": "after", "source": "after", "sourceID": "q328", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q242", "group": "before", "source": "before", "sourceID": "q300", "firstVerdict": "good", "firstCategories": []}
+{"id": "q243", "group": "after", "source": "after", "sourceID": "q223", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q244", "group": "before", "source": "before", "sourceID": "q070", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q245", "group": "after", "source": "after", "sourceID": "q094", "firstVerdict": "bad", "firstCategories": ["copiedText", "answerableWithoutReading"]}
+{"id": "q246", "group": "before", "source": "before", "sourceID": "q173", "firstVerdict": "bad", "firstCategories": ["copiedText", "answerableWithoutReading"]}
+{"id": "q247", "group": "after", "source": "after", "sourceID": "q022", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q248", "group": "before", "source": "summary-holdout", "sourceID": "q044", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q249", "group": "after-third", "source": "after-third", "sourceID": "q049", "firstVerdict": "good", "firstCategories": []}
+{"id": "q250", "group": "after", "source": "after", "sourceID": "q051", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q251", "group": "after-third", "source": "after-third", "sourceID": "q048", "firstVerdict": "good", "firstCategories": []}
+{"id": "q252", "group": "before", "source": "summary-holdout", "sourceID": "q204", "firstVerdict": "good", "firstCategories": []}
+{"id": "q253", "group": "after-third", "source": "after-third", "sourceID": "q244", "firstVerdict": "good", "firstCategories": []}
+{"id": "q254", "group": "before", "source": "before", "sourceID": "q045", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q255", "group": "before", "source": "summary-holdout", "sourceID": "q029", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q256", "group": "before", "source": "before", "sourceID": "q314", "firstVerdict": "good", "firstCategories": []}
+{"id": "q257", "group": "after-third", "source": "after-third", "sourceID": "q310", "firstVerdict": "good", "firstCategories": []}
+{"id": "q258", "group": "before", "source": "before", "sourceID": "q098", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q259", "group": "before", "source": "before", "sourceID": "q050", "firstVerdict": "good", "firstCategories": []}
+{"id": "q260", "group": "before", "source": "summary-holdout", "sourceID": "q221", "firstVerdict": "good", "firstCategories": []}
+{"id": "q261", "group": "before", "source": "summary-holdout", "sourceID": "q107", "firstVerdict": "good", "firstCategories": []}
+{"id": "q262", "group": "after", "source": "after", "sourceID": "q169", "firstVerdict": "good", "firstCategories": []}
+{"id": "q263", "group": "after", "source": "after", "sourceID": "q244", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q264", "group": "after", "source": "after", "sourceID": "q306", "firstVerdict": "good", "firstCategories": []}
+{"id": "q265", "group": "after-third", "source": "after-third", "sourceID": "q164", "firstVerdict": "good", "firstCategories": []}
+{"id": "q266", "group": "after", "source": "after", "sourceID": "q321", "firstVerdict": "good", "firstCategories": []}
+{"id": "q267", "group": "after", "source": "after", "sourceID": "q067", "firstVerdict": "good", "firstCategories": []}
+{"id": "q268", "group": "after-third", "source": "after-third", "sourceID": "q013", "firstVerdict": "good", "firstCategories": []}
+{"id": "q269", "group": "after", "source": "after", "sourceID": "q158", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q270", "group": "after-third", "source": "after-third", "sourceID": "q056", "firstVerdict": "good", "firstCategories": []}
+{"id": "q271", "group": "after-third", "source": "after-third", "sourceID": "q104", "firstVerdict": "good", "firstCategories": []}
+{"id": "q272", "group": "before", "source": "before", "sourceID": "q327", "firstVerdict": "good", "firstCategories": []}
+{"id": "q273", "group": "before", "source": "summary-holdout", "sourceID": "q061", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q274", "group": "after", "source": "after", "sourceID": "q030", "firstVerdict": "good", "firstCategories": []}
+{"id": "q275", "group": "before", "source": "before", "sourceID": "q041", "firstVerdict": "good", "firstCategories": []}
+{"id": "q276", "group": "after-third", "source": "after-third", "sourceID": "q037", "firstVerdict": "good", "firstCategories": []}
+{"id": "q277", "group": "after", "source": "after", "sourceID": "q154", "firstVerdict": "bad", "firstCategories": ["trivialDetail"]}
+{"id": "q278", "group": "after", "source": "after", "sourceID": "q269", "firstVerdict": "bad", "firstCategories": ["answerNotInText"]}
+{"id": "q279", "group": "after-third", "source": "after-third", "sourceID": "q409", "firstVerdict": "good", "firstCategories": []}
+{"id": "q280", "group": "after-third", "source": "after-third", "sourceID": "q375", "firstVerdict": "good", "firstCategories": []}
+{"id": "q281", "group": "before", "source": "summary-holdout", "sourceID": "q046", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q282", "group": "before", "source": "summary-holdout", "sourceID": "q230", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q283", "group": "after", "source": "after", "sourceID": "q358", "firstVerdict": "good", "firstCategories": []}
+{"id": "q284", "group": "before", "source": "summary-holdout", "sourceID": "q245", "firstVerdict": "good", "firstCategories": []}
+{"id": "q285", "group": "after", "source": "after", "sourceID": "q173", "firstVerdict": "good", "firstCategories": []}
+{"id": "q286", "group": "after", "source": "after", "sourceID": "q296", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q287", "group": "after-third", "source": "after-third", "sourceID": "q069", "firstVerdict": "good", "firstCategories": []}
+{"id": "q288", "group": "after-third", "source": "after-third", "sourceID": "q305", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q289", "group": "after", "source": "after", "sourceID": "q365", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "trivialDetail"]}
+{"id": "q290", "group": "after-third", "source": "after-third", "sourceID": "q177", "firstVerdict": "good", "firstCategories": []}
+{"id": "q291", "group": "after", "source": "after", "sourceID": "q284", "firstVerdict": "good", "firstCategories": []}
+{"id": "q292", "group": "before", "source": "before", "sourceID": "q137", "firstVerdict": "good", "firstCategories": []}
+{"id": "q293", "group": "after-third", "source": "after-third", "sourceID": "q143", "firstVerdict": "good", "firstCategories": []}
+{"id": "q294", "group": "after-third", "source": "after-third", "sourceID": "q371", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q295", "group": "after-third", "source": "after-third", "sourceID": "q067", "firstVerdict": "good", "firstCategories": []}
+{"id": "q296", "group": "before", "source": "summary-holdout", "sourceID": "q009", "firstVerdict": "good", "firstCategories": []}
+{"id": "q297", "group": "before", "source": "summary-holdout", "sourceID": "q214", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q298", "group": "after-third", "source": "after-third", "sourceID": "q373", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q299", "group": "after", "source": "after", "sourceID": "q275", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q300", "group": "after", "source": "after", "sourceID": "q311", "firstVerdict": "good", "firstCategories": []}
+{"id": "q301", "group": "before", "source": "summary-holdout", "sourceID": "q049", "firstVerdict": "good", "firstCategories": []}
+{"id": "q302", "group": "before", "source": "before", "sourceID": "q060", "firstVerdict": "good", "firstCategories": []}
+{"id": "q303", "group": "after-third", "source": "after-third", "sourceID": "q082", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q304", "group": "after-third", "source": "after-third", "sourceID": "q070", "firstVerdict": "good", "firstCategories": []}
+{"id": "q305", "group": "before", "source": "summary-holdout", "sourceID": "q228", "firstVerdict": "good", "firstCategories": []}
+{"id": "q306", "group": "after", "source": "after", "sourceID": "q084", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q307", "group": "after", "source": "after", "sourceID": "q190", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q308", "group": "after", "source": "after", "sourceID": "q074", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q309", "group": "after-third", "source": "after-third", "sourceID": "q015", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q310", "group": "after", "source": "after", "sourceID": "q363", "firstVerdict": "good", "firstCategories": []}
+{"id": "q311", "group": "before", "source": "before", "sourceID": "q145", "firstVerdict": "good", "firstCategories": []}
+{"id": "q312", "group": "after", "source": "after", "sourceID": "q121", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q313", "group": "after-third", "source": "after-third", "sourceID": "q014", "firstVerdict": "good", "firstCategories": []}
+{"id": "q314", "group": "before", "source": "before", "sourceID": "q076", "firstVerdict": "bad", "firstCategories": ["trivialDetail"]}
+{"id": "q315", "group": "before", "source": "summary-holdout", "sourceID": "q176", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q316", "group": "after", "source": "after", "sourceID": "q110", "firstVerdict": "good", "firstCategories": []}
+{"id": "q317", "group": "before", "source": "summary-holdout", "sourceID": "q227", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q318", "group": "after-third", "source": "after-third", "sourceID": "q239", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q319", "group": "after-third", "source": "after-third", "sourceID": "q225", "firstVerdict": "good", "firstCategories": []}
+{"id": "q320", "group": "after", "source": "after", "sourceID": "q071", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q321", "group": "after-third", "source": "after-third", "sourceID": "q003", "firstVerdict": "good", "firstCategories": []}
+{"id": "q322", "group": "after", "source": "after", "sourceID": "q211", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q323", "group": "after-third", "source": "after-third", "sourceID": "q333", "firstVerdict": "good", "firstCategories": []}
+{"id": "q324", "group": "after-third", "source": "after-third", "sourceID": "q359", "firstVerdict": "bad", "firstCategories": ["copiedText", "trivialDetail"]}
+{"id": "q325", "group": "after", "source": "after", "sourceID": "q001", "firstVerdict": "good", "firstCategories": []}
+{"id": "q326", "group": "after-third", "source": "after-third", "sourceID": "q035", "firstVerdict": "good", "firstCategories": []}
+{"id": "q327", "group": "before", "source": "before", "sourceID": "q180", "firstVerdict": "bad", "firstCategories": ["answerNotInText", "answerableWithoutReading"]}
+{"id": "q328", "group": "after-third", "source": "after-third", "sourceID": "q300", "firstVerdict": "good", "firstCategories": []}
+{"id": "q329", "group": "before", "source": "summary-holdout", "sourceID": "q032", "firstVerdict": "good", "firstCategories": []}
+{"id": "q330", "group": "after-third", "source": "after-third", "sourceID": "q411", "firstVerdict": "good", "firstCategories": []}
+{"id": "q331", "group": "before", "source": "before", "sourceID": "q286", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q332", "group": "before", "source": "before", "sourceID": "q156", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "trivialDetail"]}
+{"id": "q333", "group": "before", "source": "summary-holdout", "sourceID": "q063", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q334", "group": "after", "source": "after", "sourceID": "q357", "firstVerdict": "bad", "firstCategories": ["answerNotInText", "wrongModelAnswer"]}
+{"id": "q335", "group": "after-third", "source": "after-third", "sourceID": "q032", "firstVerdict": "good", "firstCategories": []}
+{"id": "q336", "group": "before", "source": "summary-holdout", "sourceID": "q250", "firstVerdict": "good", "firstCategories": []}
+{"id": "q337", "group": "after", "source": "after", "sourceID": "q380", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q338", "group": "before", "source": "summary-holdout", "sourceID": "q067", "firstVerdict": "good", "firstCategories": []}
+{"id": "q339", "group": "after", "source": "after", "sourceID": "q127", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q340", "group": "after-third", "source": "after-third", "sourceID": "q171", "firstVerdict": "good", "firstCategories": []}
+{"id": "q341", "group": "after-third", "source": "after-third", "sourceID": "q338", "firstVerdict": "good", "firstCategories": []}
+{"id": "q342", "group": "after-third", "source": "after-third", "sourceID": "q348", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q343", "group": "after-third", "source": "after-third", "sourceID": "q051", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q344", "group": "before", "source": "before", "sourceID": "q316", "firstVerdict": "good", "firstCategories": []}
+{"id": "q345", "group": "after", "source": "after", "sourceID": "q137", "firstVerdict": "good", "firstCategories": []}
+{"id": "q346", "group": "after", "source": "after", "sourceID": "q375", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q347", "group": "before", "source": "summary-holdout", "sourceID": "q055", "firstVerdict": "good", "firstCategories": []}
+{"id": "q348", "group": "after-third", "source": "after-third", "sourceID": "q246", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q349", "group": "after", "source": "after", "sourceID": "q105", "firstVerdict": "good", "firstCategories": []}
+{"id": "q350", "group": "before", "source": "summary-holdout", "sourceID": "q103", "firstVerdict": "good", "firstCategories": []}
+{"id": "q351", "group": "after-third", "source": "after-third", "sourceID": "q205", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q352", "group": "before", "source": "summary-holdout", "sourceID": "q013", "firstVerdict": "good", "firstCategories": []}
+{"id": "q353", "group": "before", "source": "before", "sourceID": "q119", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q354", "group": "before", "source": "before", "sourceID": "q259", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q355", "group": "after", "source": "after", "sourceID": "q312", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q356", "group": "after", "source": "after", "sourceID": "q015", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q357", "group": "after", "source": "after", "sourceID": "q014", "firstVerdict": "good", "firstCategories": []}
+{"id": "q358", "group": "before", "source": "summary-holdout", "sourceID": "q005", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q359", "group": "before", "source": "before", "sourceID": "q264", "firstVerdict": "good", "firstCategories": []}
+{"id": "q360", "group": "after", "source": "after", "sourceID": "q326", "firstVerdict": "good", "firstCategories": []}
+{"id": "q361", "group": "after-third", "source": "after-third", "sourceID": "q270", "firstVerdict": "good", "firstCategories": []}
+{"id": "q362", "group": "after-third", "source": "after-third", "sourceID": "q275", "firstVerdict": "good", "firstCategories": []}
+{"id": "q363", "group": "before", "source": "summary-holdout", "sourceID": "q140", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q364", "group": "after-third", "source": "after-third", "sourceID": "q062", "firstVerdict": "good", "firstCategories": []}
+{"id": "q365", "group": "before", "source": "summary-holdout", "sourceID": "q033", "firstVerdict": "good", "firstCategories": []}
+{"id": "q366", "group": "after", "source": "after", "sourceID": "q047", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q367", "group": "after", "source": "after", "sourceID": "q338", "firstVerdict": "good", "firstCategories": []}
+{"id": "q368", "group": "after", "source": "after", "sourceID": "q116", "firstVerdict": "good", "firstCategories": []}
+{"id": "q369", "group": "before", "source": "summary-holdout", "sourceID": "q097", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "trivialDetail"]}
+{"id": "q370", "group": "before", "source": "before", "sourceID": "q026", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q371", "group": "after-third", "source": "after-third", "sourceID": "q138", "firstVerdict": "good", "firstCategories": []}
+{"id": "q372", "group": "after-third", "source": "after-third", "sourceID": "q105", "firstVerdict": "good", "firstCategories": []}
+{"id": "q373", "group": "after", "source": "after", "sourceID": "q135", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q374", "group": "after-third", "source": "after-third", "sourceID": "q349", "firstVerdict": "good", "firstCategories": []}
+{"id": "q375", "group": "after", "source": "after", "sourceID": "q016", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q376", "group": "after", "source": "after", "sourceID": "q126", "firstVerdict": "good", "firstCategories": []}
+{"id": "q377", "group": "after-third", "source": "after-third", "sourceID": "q345", "firstVerdict": "good", "firstCategories": []}
+{"id": "q378", "group": "after-third", "source": "after-third", "sourceID": "q093", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q379", "group": "after", "source": "after", "sourceID": "q012", "firstVerdict": "good", "firstCategories": []}
+{"id": "q380", "group": "before", "source": "before", "sourceID": "q235", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q381", "group": "before", "source": "before", "sourceID": "q195", "firstVerdict": "good", "firstCategories": []}
+{"id": "q382", "group": "before", "source": "before", "sourceID": "q113", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q383", "group": "before", "source": "summary-holdout", "sourceID": "q056", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q384", "group": "after", "source": "after", "sourceID": "q294", "firstVerdict": "good", "firstCategories": []}
+{"id": "q385", "group": "after", "source": "after", "sourceID": "q164", "firstVerdict": "good", "firstCategories": []}
+{"id": "q386", "group": "before", "source": "before", "sourceID": "q185", "firstVerdict": "good", "firstCategories": []}
+{"id": "q387", "group": "after-third", "source": "after-third", "sourceID": "q369", "firstVerdict": "good", "firstCategories": []}
+{"id": "q388", "group": "after-third", "source": "after-third", "sourceID": "q004", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q389", "group": "before", "source": "before", "sourceID": "q272", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q390", "group": "after", "source": "after", "sourceID": "q230", "firstVerdict": "good", "firstCategories": []}
+{"id": "q391", "group": "after", "source": "after", "sourceID": "q236", "firstVerdict": "good", "firstCategories": []}
+{"id": "q392", "group": "before", "source": "before", "sourceID": "q079", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q393", "group": "after-third", "source": "after-third", "sourceID": "q312", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q394", "group": "before", "source": "summary-holdout", "sourceID": "q249", "firstVerdict": "good", "firstCategories": []}
+{"id": "q395", "group": "before", "source": "before", "sourceID": "q014", "firstVerdict": "bad", "firstCategories": ["answerNotInText"]}
+{"id": "q396", "group": "after", "source": "after", "sourceID": "q175", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q397", "group": "after-third", "source": "after-third", "sourceID": "q198", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading", "unclearQuestion"]}
+{"id": "q398", "group": "after-third", "source": "after-third", "sourceID": "q321", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q399", "group": "after-third", "source": "after-third", "sourceID": "q192", "firstVerdict": "good", "firstCategories": []}
+{"id": "q400", "group": "after", "source": "after", "sourceID": "q080", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q401", "group": "before", "source": "before", "sourceID": "q125", "firstVerdict": "good", "firstCategories": []}
+{"id": "q402", "group": "after", "source": "after", "sourceID": "q101", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q403", "group": "before", "source": "before", "sourceID": "q015", "firstVerdict": "good", "firstCategories": []}
+{"id": "q404", "group": "after-third", "source": "after-third", "sourceID": "q199", "firstVerdict": "good", "firstCategories": []}
+{"id": "q405", "group": "after", "source": "after", "sourceID": "q342", "firstVerdict": "good", "firstCategories": []}
+{"id": "q406", "group": "after", "source": "after", "sourceID": "q382", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q407", "group": "after-third", "source": "after-third", "sourceID": "q029", "firstVerdict": "bad", "firstCategories": ["answerNotInText"]}
+{"id": "q408", "group": "after-third", "source": "after-third", "sourceID": "q185", "firstVerdict": "good", "firstCategories": []}
+{"id": "q409", "group": "before", "source": "summary-holdout", "sourceID": "q099", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q410", "group": "before", "source": "before", "sourceID": "q016", "firstVerdict": "good", "firstCategories": []}
+{"id": "q411", "group": "before", "source": "summary-holdout", "sourceID": "q222", "firstVerdict": "good", "firstCategories": []}
+{"id": "q412", "group": "after-third", "source": "after-third", "sourceID": "q134", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q413", "group": "after-third", "source": "after-third", "sourceID": "q408", "firstVerdict": "good", "firstCategories": []}
+{"id": "q414", "group": "after", "source": "after", "sourceID": "q020", "firstVerdict": "good", "firstCategories": []}
+{"id": "q415", "group": "after-third", "source": "after-third", "sourceID": "q380", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q416", "group": "before", "source": "summary-holdout", "sourceID": "q187", "firstVerdict": "good", "firstCategories": []}
+{"id": "q417", "group": "before", "source": "before", "sourceID": "q153", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "copiedText"]}
+{"id": "q418", "group": "after-third", "source": "after-third", "sourceID": "q222", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q419", "group": "after-third", "source": "after-third", "sourceID": "q028", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q420", "group": "after", "source": "after", "sourceID": "q195", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q421", "group": "before", "source": "before", "sourceID": "q082", "firstVerdict": "good", "firstCategories": []}
+{"id": "q422", "group": "after-third", "source": "after-third", "sourceID": "q407", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q423", "group": "after", "source": "after", "sourceID": "q079", "firstVerdict": "good", "firstCategories": []}
+{"id": "q424", "group": "after", "source": "after", "sourceID": "q087", "firstVerdict": "good", "firstCategories": []}
+{"id": "q425", "group": "before", "source": "before", "sourceID": "q209", "firstVerdict": "good", "firstCategories": []}
+{"id": "q426", "group": "before", "source": "before", "sourceID": "q073", "firstVerdict": "good", "firstCategories": []}
+{"id": "q427", "group": "after", "source": "after", "sourceID": "q037", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q428", "group": "after-third", "source": "after-third", "sourceID": "q188", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q429", "group": "after-third", "source": "after-third", "sourceID": "q362", "firstVerdict": "good", "firstCategories": []}
+{"id": "q430", "group": "after", "source": "after", "sourceID": "q186", "firstVerdict": "good", "firstCategories": []}
+{"id": "q431", "group": "before", "source": "summary-holdout", "sourceID": "q240", "firstVerdict": "good", "firstCategories": []}
+{"id": "q432", "group": "before", "source": "before", "sourceID": "q038", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q433", "group": "after", "source": "after", "sourceID": "q052", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q434", "group": "after-third", "source": "after-third", "sourceID": "q174", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q435", "group": "after-third", "source": "after-third", "sourceID": "q281", "firstVerdict": "good", "firstCategories": []}
+{"id": "q436", "group": "after-third", "source": "after-third", "sourceID": "q324", "firstVerdict": "good", "firstCategories": []}
+{"id": "q437", "group": "before", "source": "before", "sourceID": "q089", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q438", "group": "before", "source": "before", "sourceID": "q074", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q439", "group": "after-third", "source": "after-third", "sourceID": "q152", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q440", "group": "before", "source": "before", "sourceID": "q086", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "wrongModelAnswer"]}
+{"id": "q441", "group": "before", "source": "summary-holdout", "sourceID": "q121", "firstVerdict": "good", "firstCategories": []}
+{"id": "q442", "group": "after-third", "source": "after-third", "sourceID": "q203", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q443", "group": "before", "source": "before", "sourceID": "q270", "firstVerdict": "good", "firstCategories": []}
+{"id": "q444", "group": "after-third", "source": "after-third", "sourceID": "q173", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q445", "group": "before", "source": "before", "sourceID": "q262", "firstVerdict": "good", "firstCategories": []}
+{"id": "q446", "group": "after", "source": "after", "sourceID": "q147", "firstVerdict": "bad", "firstCategories": ["answerNotInText"]}
+{"id": "q447", "group": "before", "source": "summary-holdout", "sourceID": "q185", "firstVerdict": "bad", "firstCategories": ["trivialDetail", "unclearQuestion"]}
+{"id": "q448", "group": "after-third", "source": "after-third", "sourceID": "q157", "firstVerdict": "good", "firstCategories": []}
+{"id": "q449", "group": "after-third", "source": "after-third", "sourceID": "q113", "firstVerdict": "good", "firstCategories": []}
+{"id": "q450", "group": "after", "source": "after", "sourceID": "q106", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q451", "group": "after", "source": "after", "sourceID": "q255", "firstVerdict": "good", "firstCategories": []}
+{"id": "q452", "group": "after", "source": "after", "sourceID": "q324", "firstVerdict": "good", "firstCategories": []}
+{"id": "q453", "group": "after", "source": "after", "sourceID": "q036", "firstVerdict": "good", "firstCategories": []}
+{"id": "q454", "group": "after-third", "source": "after-third", "sourceID": "q378", "firstVerdict": "good", "firstCategories": []}
+{"id": "q455", "group": "after", "source": "after", "sourceID": "q203", "firstVerdict": "good", "firstCategories": []}
+{"id": "q456", "group": "after", "source": "after", "sourceID": "q254", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q457", "group": "after", "source": "after", "sourceID": "q108", "firstVerdict": "good", "firstCategories": []}
+{"id": "q458", "group": "after", "source": "after", "sourceID": "q242", "firstVerdict": "good", "firstCategories": []}
+{"id": "q459", "group": "after", "source": "after", "sourceID": "q117", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q460", "group": "before", "source": "summary-holdout", "sourceID": "q085", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q461", "group": "before", "source": "summary-holdout", "sourceID": "q057", "firstVerdict": "bad", "firstCategories": ["copiedText", "trivialDetail"]}
+{"id": "q462", "group": "before", "source": "summary-holdout", "sourceID": "q239", "firstVerdict": "good", "firstCategories": []}
+{"id": "q463", "group": "after-third", "source": "after-third", "sourceID": "q098", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q464", "group": "before", "source": "summary-holdout", "sourceID": "q108", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q465", "group": "before", "source": "summary-holdout", "sourceID": "q156", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q466", "group": "after", "source": "after", "sourceID": "q213", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q467", "group": "after", "source": "after", "sourceID": "q390", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q468", "group": "after-third", "source": "after-third", "sourceID": "q406", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q469", "group": "before", "source": "summary-holdout", "sourceID": "q152", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q470", "group": "after", "source": "after", "sourceID": "q046", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q471", "group": "after-third", "source": "after-third", "sourceID": "q401", "firstVerdict": "good", "firstCategories": []}
+{"id": "q472", "group": "before", "source": "before", "sourceID": "q325", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q473", "group": "after-third", "source": "after-third", "sourceID": "q245", "firstVerdict": "good", "firstCategories": []}
+{"id": "q474", "group": "after-third", "source": "after-third", "sourceID": "q397", "firstVerdict": "good", "firstCategories": []}
+{"id": "q475", "group": "before", "source": "summary-holdout", "sourceID": "q080", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q476", "group": "before", "source": "summary-holdout", "sourceID": "q031", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q477", "group": "after", "source": "after", "sourceID": "q102", "firstVerdict": "good", "firstCategories": []}
+{"id": "q478", "group": "before", "source": "before", "sourceID": "q011", "firstVerdict": "good", "firstCategories": []}
+{"id": "q479", "group": "before", "source": "before", "sourceID": "q133", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q480", "group": "after", "source": "after", "sourceID": "q389", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q481", "group": "after-third", "source": "after-third", "sourceID": "q306", "firstVerdict": "good", "firstCategories": []}
+{"id": "q482", "group": "after", "source": "after", "sourceID": "q133", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q483", "group": "after-third", "source": "after-third", "sourceID": "q007", "firstVerdict": "good", "firstCategories": []}
+{"id": "q484", "group": "after-third", "source": "after-third", "sourceID": "q119", "firstVerdict": "good", "firstCategories": []}
+{"id": "q485", "group": "after-third", "source": "after-third", "sourceID": "q072", "firstVerdict": "good", "firstCategories": []}
+{"id": "q486", "group": "after", "source": "after", "sourceID": "q343", "firstVerdict": "good", "firstCategories": []}
+{"id": "q487", "group": "before", "source": "before", "sourceID": "q101", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q488", "group": "after-third", "source": "after-third", "sourceID": "q285", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q489", "group": "after-third", "source": "after-third", "sourceID": "q413", "firstVerdict": "good", "firstCategories": []}
+{"id": "q490", "group": "before", "source": "summary-holdout", "sourceID": "q155", "firstVerdict": "good", "firstCategories": []}
+{"id": "q491", "group": "after", "source": "after", "sourceID": "q310", "firstVerdict": "good", "firstCategories": []}
+{"id": "q492", "group": "after", "source": "after", "sourceID": "q277", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer", "unclearQuestion"]}
+{"id": "q493", "group": "before", "source": "before", "sourceID": "q237", "firstVerdict": "bad", "firstCategories": ["copiedText", "unclearQuestion"]}
+{"id": "q494", "group": "after", "source": "after", "sourceID": "q122", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q495", "group": "after", "source": "after", "sourceID": "q331", "firstVerdict": "good", "firstCategories": []}
+{"id": "q496", "group": "after-third", "source": "after-third", "sourceID": "q356", "firstVerdict": "bad", "firstCategories": ["unclearQuestion", "copiedText"]}
+{"id": "q497", "group": "after-third", "source": "after-third", "sourceID": "q402", "firstVerdict": "bad", "firstCategories": ["copiedText"]}
+{"id": "q498", "group": "after", "source": "after", "sourceID": "q025", "firstVerdict": "bad", "firstCategories": ["unclearQuestion"]}
+{"id": "q499", "group": "after", "source": "after", "sourceID": "q107", "firstVerdict": "bad", "firstCategories": ["copiedText", "trivialDetail"]}
+{"id": "q500", "group": "before", "source": "summary-holdout", "sourceID": "q232", "firstVerdict": "good", "firstCategories": []}
+{"id": "q501", "group": "after-third", "source": "after-third", "sourceID": "q189", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q502", "group": "after-third", "source": "after-third", "sourceID": "q360", "firstVerdict": "bad", "firstCategories": ["answerableWithoutReading"]}
+{"id": "q503", "group": "after", "source": "after", "sourceID": "q298", "firstVerdict": "bad", "firstCategories": ["wrongModelAnswer"]}
+{"id": "q504", "group": "after-third", "source": "after-third", "sourceID": "q290", "firstVerdict": "good", "firstCategories": []}
+{"id": "q505", "group": "before", "source": "before", "sourceID": "q213", "firstVerdict": "good", "firstCategories": []}
+{"id": "q506", "group": "after", "source": "after", "sourceID": "q220", "firstVerdict": "good", "firstCategories": []}
+{"id": "q507", "group": "after", "source": "after", "sourceID": "q219", "firstVerdict": "good", "firstCategories": []}
+{"id": "q508", "group": "after", "source": "after", "sourceID": "q334", "firstVerdict": "bad", "firstCategories": ["copiedText", "trivialDetail"]}
+{"id": "q509", "group": "before", "source": "before", "sourceID": "q214", "firstVerdict": "good", "firstCategories": []}
+{"id": "q510", "group": "after-third", "source": "after-third", "sourceID": "q296", "firstVerdict": "good", "firstCategories": []}

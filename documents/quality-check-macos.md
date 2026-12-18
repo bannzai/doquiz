@@ -167,6 +167,66 @@ DoquizQualityCheck --models onDevice --skip-recordings --judgement-prompt-candid
 - 報告の「答えの判定の見本」の表は、「期待どおりだった回数 / モデルが判定した回数」。モデルが判定を返せなかった回は、判定した回数に入れず「失敗」の欄に数える。安全の検査に当たって別の候補で判定し直した回 (`Doquiz/Quiz/FoundationModelsQuizEngine.swift` の `judgeFallingBackOnGuardrailViolation`) は、配るビルドと同じく判定し直した結果を判定した回数に数え、判定し直しも当たった時だけ「失敗」に数える。owner が実機で見た問い (`ownerReportedJudgementSampleQuestionID`) の見本だけの回数も別の欄に出す
 - 回りくどいとして捨てた問い (検査で捨てた穴埋めでない問いのうち、捨てた理由によらず `Doquiz/Quiz/QuestionAcceptance.swift` の `isVerboseQuestionText` に当たる問い) の数は、「合格の基準に対する結果」の表の「回りくどいとして捨てた問い」に、問いの作り方 (入力 × モデル × 問いを作る指示の文の候補) ごとに出る
 
+## 本文から大量に問いを作る
+
+録画と文字認識を通さずに、`QualityCheckCorpus/` の本文 (青空文庫の作品と環境白書の節。出典と利用の条件は `QualityCheckCorpus/README.md`) の文字列から、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` で問いを作り、問い 1 問ごとの結果と数の表を出す。採点役のモデルは呼ばない (`--models`・`--grader-model` などの録画と採点の引数とは同時に指定できない)。
+
+```sh
+# 先頭の 20 回の読書だけ、2 つの候補で
+DoquizQualityCheck --corpus QualityCheckCorpus --corpus-reading-limit 20 --question-prompt-candidates original,readableQuestion --commit "$(git rev-parse HEAD)"
+```
+
+- 本文は、本文ごとに 8000・4000・1600 文字までの読書に段落の切れ目で区切り、本文どうしを交互に並べる (`Doquiz/DeveloperMenu/QualityCheckCorpus.swift` の `qualityCheckCorpusReadings`)。前の読書の本文として、同じ本文の 1 つ前の読書を渡す。問いの種類は読書ごとにずらし、どの種類も同じくらい作られるようにする
+- 出力先 (`--output`。既定は `tmp/quality-check`) に、問い 1 問ごとの結果 (`corpus-attempts.jsonl`。モデルが返した問い・検査で捨てた理由・失敗・問いの区間の本文) と、指示の文の候補ごと・問いの種類ごとの数の表 (`corpus-report.txt`) を書く。読書 1 回ごとに追記するため、途中で止まっても同じ引数で動かし直すと続きから作る。作った条件 (モデル・commit・問いの種類) は `corpus-conditions.json` に書き、違う条件で同じ出力先を使うと、結果を混ぜずに終了コード 1 で終わる。最初から作り直す時は出力先を変える
+- bannzai-mbp-3 では、上の「bannzai-mbp-3 で本物のモデルで動かす」の `remote-mac run` の最後の行を、`tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck --corpus QualityCheckCorpus --corpus-reading-limit <回数> --output tmp/quality-check-corpus --commit "$(git rev-parse HEAD)"` に置き換える。`remote-mac run` は 2 時間で止まるため、`--corpus-reading-limit` を増やしながら同じ出力先で何回かに分けて動かす。結果は `scp bannzai-mbp-3:<worktree>/tmp/quality-check-corpus/corpus-attempts.jsonl tmp/` で手元に取り出す
+- 問いを作るモデルは既定が端末内のモデルで、`--corpus-model privateCloudCompute` で PCC にする (選べるのは端末内のモデルと PCC だけ。どちらも従量課金の外部の API ではないため)。PCC は上の「署名」の形 (`QUALITY_CHECK_SIGNING=Development`) でビルドした時だけ使え、使えない時は問いを作らずに終了コード 1 で終わる。モデルは `corpus-conditions.json` の条件に入るため、端末内のモデルと PCC の結果は別の出力先に作る
+- PCC には利用の上限がある (bannzai-mbp-3 では 2026-12-16 に、2 つのプロセスで合わせて約 330 問を作った所で `Usage quota reached (userDeviceRateLimit)` が返り、その後の問いはすべて失敗した)。上限に当たると、その読書の結果を書かずに終了コード 3 で止まり、上限が戻る日時 (モデルが返した時) を標準エラーに出す。上限が戻った後に同じ引数で動かすと、止まった読書から続ける。読書ごとに指示の文の候補をすべて作ってから次の読書に進むため、直す前と直した後の候補は 1 つの実行で同じ出力先に作る (別のプロセスに分けると、上限で止まった時に 2 つの候補の読書の範囲がずれる)
+- CI (`quality-check-macos` の job) は偽のモデルで 6 回の読書だけを動かし、表が出ること、動かし直しても結果が変わらないこと、違う条件・切れた結果・読めない本文の時に終了コード 1 で終わることを確かめる
+
+### 問いを読んで良し悪しを付ける
+
+利用者に出る問いのうち悪い問いの割合は、アプリの検査 (`Doquiz/Quiz/QuestionAcceptance.swift` の `questionRejectionReason`) と別に、問いを人か agent が読んで数える。問いを作ったモデルにも、外部の LLM の API にも付けさせない (端末内のモデルの採点は良し悪しを分けられなかった。外部の API は呼ぶ回数を増やさない。issue 186)。
+
+```sh
+# 利用者に出る問いから、種類ごとに 80 問ずつ (足りない種類は全部) を選び、読む人に渡す batch-NN.jsonl と、伏せた値を引く key.jsonl を書く
+python3 scripts/quality-check-question-review.py sample tmp/corpus-attempts.jsonl QualityCheckReviews/<名前> --seed <名前>
+# 読む人が書いた labels-NN.jsonl を確かめ、種類ごと・類型ごとの悪い問いの割合の表を出す
+python3 scripts/quality-check-question-review.py summarize tmp/corpus-attempts.jsonl QualityCheckReviews/<名前>
+```
+
+- 読む人には、`batch-NN.jsonl` と下の類型の定義だけを渡す (agent に渡す依頼の文は `QualityCheckReviews/reviewer-prompt.md` の `{REPOSITORY}`・`{BATCH}`・`{LABELS}` を置き換えたもの)。どの指示の文の候補・どの版・どの本文が作った問いかは伏せる (`key.jsonl` は読む人に渡さない)。agent に読ませる時は、問いを作った・検査を直したセッションと別の、新しい agent (会話を引き継がないもの) に batch ごとに渡す
+- 読む人は、問い 1 問ごとに `labels-NN.jsonl` に `{"id": "q001", "verdict": "good" か "bad", "categories": [類型の ID], "note": "悪い時の理由 1 文"}` を 1 行で書く。悪い問いには類型を 1 つ以上付け、良い問いには付けない
+- 読む時に見るのは、問いの種類・問いの文・選択肢・模範の答え・根拠の引用と、モデルに渡した本文の全部 (今回の読書の本文と前の読書の本文)。根拠の引用が渡した本文にあることはアプリの検査が確かめている。問いは前の読書の本文からも作る仕様 (`documents/DIRECTION.md` のクイズの行) のため、前の読書の本文から作った問いも、それだけでは悪い問いにしない
+- 全体の割合は、種類ごとの割合を利用者に出る問いの種類ごとの数で重み付けして求める (種類ごとに同じ数を選ぶため)
+- 指示の文か検査を直した前と後を比べる時は、次の順に進める
+  1. 直す前と直した後の問いを、同じ `--corpus-reading-limit` で作る (指示の文の候補は `--question-prompt-candidates` で選ぶ)。利用者に出る問いの数も比べる (検査で捨てすぎていないかを見るため)
+  2. 読む前に、合格とする割合と数をファイルに書く。読んだ後に合格の条件を変えない
+  3. 直した後の問いから、新しい `--seed` で選ぶ。前との差が小さい種類は、`--kind-count summaryTrueFalse=170` のように読む数を増やす (85 問を 2 回読んだ直す前の要約の正誤が 44.7% と 50.6% で、この幅より小さい差は 85 問では分からない。2026-12-13 の実測)
+  4. `summarize` の表を前と並べる。読んだ後に検査を足した時は、足した検査が捨てる問いを `rejected-by-added-check.jsonl` (`readingID`・`questionPromptCandidate`・`questionPlanIndex` を持つ行) に書くと、その問いを除いた表も出る。検査の規則は、その回の 1 問ごとの良し悪しを見る前に決める (見てから決めると、その回の問いにだけ合う規則になる)
+- 読んだ結果 (`batch-NN.jsonl`・`labels-NN.jsonl`・`key.jsonl`) は、問いを作った実行の結果 (`corpus-attempts.jsonl`・`corpus-report.txt`) と一緒に `QualityCheckReviews/<名前>/` に置き、次に指示の文や検査を変えた時に同じ形の問いを探せるようにする
+
+悪い問いの類型 (ID と定義)。問いの種類の答え方は、四択 (`comprehension`) は 4 つから 1 つ選ぶ、要約の正誤 (`summaryTrueFalse`) は文が本文に合うかを「正しい」「誤り」で答える、穴埋め (`fillInTheBlank`) は空欄に入る 1 語を書く、記述 (`written`) は文で答える。
+
+| ID | 類型 | 当てはまる問い |
+| --- | --- | --- |
+| `answerFormMismatch` | 答えの形で答えられない | 問いの文が、その種類の答え方で答えられる形でない。要約の正誤の文が答えを書く・挙げるよう頼む (例: 「…をすべて挙げてください。」に「正しい」「誤り」で答える)、要約の正誤の文が疑問文で何が正しいかが決まらない、四択の問いの文と選択肢が噛み合わない、穴埋めの空欄に 1 語で入らない |
+| `unclearQuestion` | 何を聞いているか分からない | 本文を読んだ人でも、何を答えればよいかが決まらない。指す先の無い「この」「それ」、本文に書かれていない前提、壊れた文 |
+| `answerNotInText` | 本文に答えが無い | 渡した本文から答えを決められない。本文に無い知識・推測が要る |
+| `wrongModelAnswer` | 模範の答えが誤り | 本文に照らすと、模範の答え (要約の正誤では「正しい」「誤り」の別) が誤っている |
+| `multipleCorrectAnswers` | 正解が 2 つ以上ある | 四択で模範の答えのほかにも本文に合う選択肢がある。穴埋めで模範の答えのほかの語も同じく本文に合う |
+| `copiedText` | 本文をほぼ写しただけ | 要約の正誤の文・四択の正解の選択肢・記述の模範の答えが、本文の長い文 (おおむね 40 文字以上) をほぼそのまま写していて、要点をつかめたかを確かめていない (例: 要約の正誤の「犍陀多の無慈悲な心が、元の地獄へ落ちてしまったのは、…」。Pull Request 184 の「やらないこと」の形) |
+| `answerableWithoutReading` | 本文を読まずに答えられる | 一般の知識だけで答えが決まる。正解の選択肢だけが目立つ。問いの文に答えが書いてある |
+| `trivialDetail` | 理解と関係の無い細部を聞く | 図表の番号・出典・注・書誌・数値の桁など、本文の理解を確かめない所を聞く |
+| `other` | そのほか | 上のどれにも当たらない悪い問い (`note` に理由を書く) |
+
+### 本文を集め直す
+
+`QualityCheckCorpus/` は `scripts/collect-quality-check-corpus.py` が言語モデルを通さずに決まった規則で書く (規則と数はスクリプトの定数とヘッダーが正。テストは `scripts/test_collect_quality_check_corpus.py`)。青空文庫の作品の一覧の CSV から、著作権の切れた新字新仮名の作品を、評論・実用・講演・随筆・記録を半分以上にして、著者ごとに 2 作品まで選ぶ。1 つの本文は 12000 文字までにする。本文はリポジトリに置き、配るアプリには入れない (同じ本文で前後を比べるため・bannzai-mbp-3 が取得し直さなくて済むため)。
+
+```sh
+python3 scripts/collect-quality-check-corpus.py tmp/corpus-cache QualityCheckCorpus
+```
+
 ## 実機から送られたフィードバックから問いを作り直す
 
 owner が実機の doquiz (開発用か TestFlight のビルド) で、開発者メニューの「フィードバック」をオンにして読み、おかしな問いのクイズの画面か履歴の読書の画面で「フィードバック」を押すと、`doquiz-feedback-<日時>.zip` ができて共有シートが開く。zip の中は 1 つのディレクトリで、`feedback.json` (メモ・アプリの版とビルド番号・OS の版・ボタンを押した時のビルドが使う問いと判定の指示の文の候補・ボタンを押した時の本の出題の設定・取り込みで抽出した本文・同じ本の前の読書の本文 (問いを作る入力に入るため)・全部の問いと答えと判定・押した問いの番号。形は `Doquiz/Feedback/Feedback.swift` の `Feedback`) と、読書中に取り込んだ画面の動画 `reading.mp4` (残っている時だけ) が入る。

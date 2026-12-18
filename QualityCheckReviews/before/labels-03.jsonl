@@ -1,0 +1,40 @@
+{"categories": [], "id": "q081", "note": "", "verdict": "good"}
+{"categories": [], "id": "q082", "note": "", "verdict": "good"}
+{"categories": ["copiedText", "answerableWithoutReading"], "id": "q083", "note": "正解の選択肢が本文の 50 文字近い文をそのまま写しており、ほかの選択肢は短く理由になっていないため正解だけが目立つ", "verdict": "bad"}
+{"categories": [], "id": "q084", "note": "", "verdict": "good"}
+{"categories": ["multipleCorrectAnswers"], "id": "q085", "note": "本文は認識の限界の理由を政治と文化を別々に考える文化主義に置いており、「政治と文化を全く別々に考えるから」も模範の答えと同じく正解になる", "verdict": "bad"}
+{"categories": ["unclearQuestion", "wrongModelAnswer"], "id": "q086", "note": "本文は農民小説は「大抵」面白いと言い、「どれも面白く読める」は挙げた中篇についての言葉なので、一般化した「どれも」の文の正誤が決まらない", "verdict": "bad"}
+{"categories": ["trivialDetail"], "id": "q087", "note": "夢で父の水難を知る話の要点と関係の無い、官衙に勤め始めた年だけを聞いている", "verdict": "bad"}
+{"categories": ["answerableWithoutReading", "copiedText"], "id": "q088", "note": "問いの文が「なお現実に制約」と答えを含んでおり、正解の選択肢は本文の文をそのまま写していて、ほかの選択肢は問いの前提と矛盾する", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q089", "note": "「インチキは厳しく取り締まるべき」は一般の常識だけで正しいと答えられ、他人が引っかかった時はユーモアを感じるという本文の要点を確かめていない", "verdict": "bad"}
+{"categories": ["unclearQuestion", "wrongModelAnswer"], "id": "q090", "note": "対策が「いつまでに始まるのか」は本文に合わない問いで、模範の答えは期限が 2028 年度へ延長されたことを落とし 2023 年度のままにしている", "verdict": "bad"}
+{"categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "id": "q091", "note": "「極めて＿＿役割」は本文を読まずに「重要な」と埋められ、「大きな」なども同じく入る", "verdict": "bad"}
+{"categories": [], "id": "q092", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "answerNotInText"], "id": "q093", "note": "本文は 2030 年までに指定・編入する理由を書いておらず、正解とされる選択肢は理由ではなく進め方で、問いが成り立っていない", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q094", "note": "姉妹の関係を問う形で性格を述べ、本文の「気性者」を「気難しい」と言い換え、前の本文では姉お君を我儘者とも言うため、正誤が決まらない", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q095", "note": "模範の答えが本文の 50 文字近い文をそのまま写しており、要点をつかめたかを確かめていない", "verdict": "bad"}
+{"categories": [], "id": "q096", "note": "", "verdict": "good"}
+{"categories": ["trivialDetail"], "id": "q097", "note": "子に付けた名「小宦」という話の理解と関係の無い固有名だけを聞いている", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q098", "note": "本文で苦労しながら伸びたのは「第二の天性」の心根で芸術は「とともに」と添えられているだけで、二つの心根という要点を外しており正誤の根拠がはっきりしない", "verdict": "bad"}
+{"categories": [], "id": "q099", "note": "", "verdict": "good"}
+{"categories": [], "id": "q100", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer"], "id": "q101", "note": "黒い環は女の屍体の真上の浴場の天井に見えたもので、天井裏で見つかったのは由蔵の屍体と望遠鏡・撮影機なので、正しくは「誤り」", "verdict": "bad"}
+{"categories": [], "id": "q102", "note": "", "verdict": "good"}
+{"categories": ["trivialDetail"], "id": "q103", "note": "見出し「コックリの仕方を論ず」の文言を聞くだけで、迷信を解くために仕方・伝来・原因を論じるという本文の理解を確かめていない", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q104", "note": "「その考え方」が何を指すか問いの文に無く、本文を読んだ人でも何を答えればよいか決まりにくい", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q105", "note": "行き先を聞く問いに場所を答える選択肢が「関宿へ行く。」しかなく、読まずに正解が分かる", "verdict": "bad"}
+{"categories": ["copiedText", "unclearQuestion"], "id": "q106", "note": "模範の答えが本文の 100 文字を超える文をほぼそのまま写しており、問いの「この活動」も指す先が書かれていない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q107", "note": "本文は同じ箇所で「理科的知識の進んだ国」とも言っており「理科的知識」なども同じく本文に合い、問いの文も途中で切れている", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q108", "note": "模範の答えが本文の 70 文字ほどの文をそのまま写しており、要点をつかめたかを確かめていない", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q109", "note": "問いの「文法的なスローガン」と同じ語を含む選択肢が正解だけで、ほかは明らかにスローガンでなく読まずに選べる", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "answerableWithoutReading"], "id": "q110", "note": "空欄は「不可欠」のほか「必要」「重要」も同じく入り、本文を読まなくても埋められる", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q111", "note": "模範の答え「歩き付きをして」は歩き方の中身 (夢遊病者のような) を落とした語で、問いに答えていない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q112", "note": "直前でかな女が「思い出ばなし」と言っており「年寄の思い出ばなし」も本文に合う", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q113", "note": "要約の文が本文の 40 文字近い文をほぼそのまま写しており、故郷へ急いで帰る気持ちという要点を確かめていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerFormMismatch"], "id": "q114", "note": "理由を聞いているのに選択肢はどれも理由でなく、本文の理由 (川獺にでも追われた) が正解になっていない", "verdict": "bad"}
+{"categories": ["answerNotInText", "wrongModelAnswer"], "id": "q115", "note": "本文は孔生が家の前を通った理由を書いておらず、模範の答えは理由ではなく通った時の様子になっている", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "answerableWithoutReading"], "id": "q116", "note": "理由を聞いているのに正解の選択肢が「谷を下りる行動を取った。」と問いを繰り返すだけで理由になっていない", "verdict": "bad"}
+{"categories": [], "id": "q117", "note": "", "verdict": "good"}
+{"categories": [], "id": "q118", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion"], "id": "q119", "note": "本文は「誰も熊の居ることに気が付いていたらしい」と一行の様子を推し量る文で、「私は…気が付いていたらしい」と言い換えた文は正誤が決まらない", "verdict": "bad"}
+{"categories": [], "id": "q120", "note": "", "verdict": "good"}

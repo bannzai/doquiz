@@ -1,0 +1,72 @@
+{"id": "q676", "verdict": "good", "categories": [], "note": ""}
+{"id": "q677", "verdict": "good", "categories": [], "note": ""}
+{"id": "q678", "verdict": "good", "categories": [], "note": ""}
+{"id": "q679", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "空欄の答え「めざす方」は 1 語でない漠然とした言い回しで、「古市」など本文に合うほかの言葉も入り、答えが決まらない"}
+{"id": "q680", "verdict": "good", "categories": [], "note": ""}
+{"id": "q681", "verdict": "good", "categories": [], "note": ""}
+{"id": "q682", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "答えの「この神様」は指示語を含む句で 1 語でなく、同じ神を指す「ウガヤフキアエズノミコト」も同じく本文に合う"}
+{"id": "q683", "verdict": "good", "categories": [], "note": ""}
+{"id": "q684", "verdict": "good", "categories": [], "note": ""}
+{"id": "q685", "verdict": "good", "categories": [], "note": ""}
+{"id": "q686", "verdict": "good", "categories": [], "note": ""}
+{"id": "q687", "verdict": "bad", "categories": ["trivialDetail"], "note": "要約の正誤の要点が本の部と章の数 (七部・八十一章) という書誌の細部で、本文の理解を確かめていない"}
+{"id": "q688", "verdict": "good", "categories": [], "note": ""}
+{"id": "q689", "verdict": "bad", "categories": ["copiedText"], "note": "要約の正誤の文が本文の 90 文字ほどの文の語をわずかに言い換えただけでほぼ写している"}
+{"id": "q690", "verdict": "good", "categories": [], "note": ""}
+{"id": "q691", "verdict": "bad", "categories": ["trivialDetail"], "note": "伝書鳩の信書管の材質 (セルロイド) という、本文の理解と関係の無い細部を聞いている"}
+{"id": "q692", "verdict": "good", "categories": [], "note": ""}
+{"id": "q693", "verdict": "bad", "categories": ["trivialDetail"], "note": "164 地点のうち 2 地点か 1 地点かという数値の細部を選ばせており、本文の理解を確かめていない"}
+{"id": "q694", "verdict": "bad", "categories": ["answerFormMismatch", "trivialDetail"], "note": "空欄の答えが長い題名「ふらんしす上人さまよえるゆだやびとと問答の事」で 1 語で入らず、題名の字句を覚えているかだけを聞いている"}
+{"id": "q695", "verdict": "good", "categories": [], "note": ""}
+{"id": "q696", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文の冒頭に「語源は面白いので」とあり、空欄の答え「語源」が問いの文に書いてある"}
+{"id": "q697", "verdict": "bad", "categories": ["trivialDetail", "answerFormMismatch"], "note": "行政文書の長い文の「野心的なマイルストーン」という 1 語でない言い回しを埋めさせるだけで、理解を確かめていない"}
+{"id": "q698", "verdict": "good", "categories": [], "note": ""}
+{"id": "q699", "verdict": "good", "categories": [], "note": ""}
+{"id": "q700", "verdict": "good", "categories": [], "note": ""}
+{"id": "q701", "verdict": "good", "categories": [], "note": ""}
+{"id": "q702", "verdict": "good", "categories": [], "note": ""}
+{"id": "q703", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "細君の台詞の「変なかた」を埋めさせるもので、「物好きな方」など同じく本文に合う言葉が入り、理解も確かめていない"}
+{"id": "q704", "verdict": "bad", "categories": ["trivialDetail"], "note": "印刷カード 1 枚の値段 (一円十五銭) という数値の細部を聞いている"}
+{"id": "q705", "verdict": "good", "categories": [], "note": ""}
+{"id": "q706", "verdict": "good", "categories": [], "note": ""}
+{"id": "q707", "verdict": "good", "categories": [], "note": ""}
+{"id": "q708", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "問いの文が「のインチキを」で始まる壊れた文で、答えの「こいつ」も指す先が本文に無い指示語のため、何を入れればよいかが決まらない"}
+{"id": "q709", "verdict": "good", "categories": [], "note": ""}
+{"id": "q710", "verdict": "bad", "categories": ["trivialDetail", "unclearQuestion"], "note": "何の語かを示さずにコックリの別の当て字「告理」を埋めさせており、字の細部を聞くだけで理解を確かめていない"}
+{"id": "q711", "verdict": "good", "categories": [], "note": ""}
+{"id": "q712", "verdict": "good", "categories": [], "note": ""}
+{"id": "q713", "verdict": "good", "categories": [], "note": ""}
+{"id": "q714", "verdict": "bad", "categories": ["trivialDetail", "answerableWithoutReading"], "note": "長い文の慣用語「筍生活」の 1 字を埋めさせるだけで、慣用句を知っていれば前後の文脈から読まずに答えられ、理解を確かめていない"}
+{"id": "q715", "verdict": "good", "categories": [], "note": ""}
+{"id": "q716", "verdict": "good", "categories": [], "note": ""}
+{"id": "q717", "verdict": "good", "categories": [], "note": ""}
+{"id": "q718", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "行政文書の動詞「推奨」を埋めさせるもので、「推進」「促進」なども同じく本文に合い、理解を確かめていない"}
+{"id": "q719", "verdict": "bad", "categories": ["trivialDetail"], "note": "中学校の数 (四所) という数値の細部を聞いている"}
+{"id": "q720", "verdict": "good", "categories": [], "note": ""}
+{"id": "q721", "verdict": "good", "categories": [], "note": ""}
+{"id": "q722", "verdict": "good", "categories": [], "note": ""}
+{"id": "q723", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文では耶蘇教を浅はかとした考えは爺いさんが語った別の人 (先代) のもので、問いがそれを爺いさんの考えとする本文と合わない前提に立っている"}
+{"id": "q724", "verdict": "good", "categories": [], "note": ""}
+{"id": "q725", "verdict": "good", "categories": [], "note": ""}
+{"id": "q726", "verdict": "bad", "categories": ["trivialDetail"], "note": "ウェブサイトの公開言語の組み合わせという、本文の理解と関係の無い細部を聞いている"}
+{"id": "q727", "verdict": "bad", "categories": ["trivialDetail"], "note": "理屈の中の「十四度」という回数の細部を埋めさせるだけで、理解を確かめていない"}
+{"id": "q728", "verdict": "good", "categories": [], "note": ""}
+{"id": "q729", "verdict": "bad", "categories": ["answerFormMismatch", "trivialDetail"], "note": "答えが「OECM：OtherEffectivearea-basedConservationMeasures」という略語と英語の正式名で 1 語で入らず、用語の綴りを聞くだけになっている"}
+{"id": "q730", "verdict": "good", "categories": [], "note": ""}
+{"id": "q731", "verdict": "good", "categories": [], "note": ""}
+{"id": "q732", "verdict": "bad", "categories": ["unclearQuestion", "answerNotInText"], "note": "本文は朝の山路が「いい」と言うだけで何が良いかを述べておらず、模範の答えは結果として元気になったことを理由にすり替えていて答えが決まらない"}
+{"id": "q733", "verdict": "good", "categories": [], "note": ""}
+{"id": "q734", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「地域金融機関の期待などを通じて国が支援する」という本文に無い壊れた関係を含み、正誤が決めにくい"}
+{"id": "q735", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "問いの文が「つて」で始まる壊れた文で、しかも「映画を引き上げる」と書いてあるため、観客の文化の質も「引き上げる」という答えが問いの文から分かる"}
+{"id": "q736", "verdict": "good", "categories": [], "note": ""}
+{"id": "q737", "verdict": "good", "categories": [], "note": ""}
+{"id": "q738", "verdict": "good", "categories": [], "note": ""}
+{"id": "q739", "verdict": "good", "categories": [], "note": ""}
+{"id": "q740", "verdict": "good", "categories": [], "note": ""}
+{"id": "q741", "verdict": "bad", "categories": ["trivialDetail"], "note": "腰を下ろした場所の植物 (はい松) という情景の細部を聞くだけで、本文の理解を確かめていない"}
+{"id": "q742", "verdict": "good", "categories": [], "note": ""}
+{"id": "q743", "verdict": "good", "categories": [], "note": ""}
+{"id": "q744", "verdict": "good", "categories": [], "note": ""}
+{"id": "q745", "verdict": "bad", "categories": ["answerFormMismatch", "trivialDetail"], "note": "答えの「お目出度い鳳凰模様」は 1 語でなく、帯の模様という絵の細部を聞いている"}
+{"id": "q746", "verdict": "good", "categories": [], "note": ""}
+{"id": "q747", "verdict": "good", "categories": [], "note": ""}

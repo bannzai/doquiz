@@ -1,0 +1,39 @@
+{"id": "q001", "verdict": "bad", "categories": ["trivialDetail"], "note": "ロックアウトからの日数の数値だけを書かせていて、争議の経緯や利平の立場の理解を確かめていない"}
+{"id": "q002", "verdict": "good", "categories": [], "note": ""}
+{"id": "q003", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "「役割を担うことが＿＿されています」は決まった言い回しで読まずに「期待」と入り、誰の役割かも問いの文に無い"}
+{"id": "q004", "verdict": "bad", "categories": ["copiedText"], "note": "RE100 に参加する利点を述べた本文の長い 1 文を、語尾などを変えただけでほぼそのまま写している"}
+{"id": "q005", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「自分を表現した」言葉が何を指すか決まらず、選択肢はどれも夫の言葉で、手紙の「自分がこの女の人と死ぬのは…」も当てはまる"}
+{"id": "q006", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「人は偉人となるのはいつか」は文が壊れていて本文に時期の話も無く、模範の答えも「いつ」に答えていない"}
+{"id": "q007", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「その家」が何を指すか分からず、模範の答え「その仲間かも知れないから」は家を見舞いたい理由ではなく別の文の話である"}
+{"id": "q008", "verdict": "bad", "categories": ["unclearQuestion"], "note": "文の途中から切り出していて「その本」の指す先も、何が文芸評論になるのかも無く、空欄に入る語を決める手がかりが無い"}
+{"id": "q009", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "「どんな男か」に答える形の選択肢が正解の 1 つだけで、ほかは時計や視線の描写の断片のため読まずに選べる"}
+{"id": "q010", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の長い文をほぼ写した上に、異議が無い主体の「二人」を落としたため、米友自身に異議が無いと読める壊れた文になっている"}
+{"id": "q011", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は「下るなら一刻も早い方がよい」で「下る方が早くできた」とは書いておらず、模範の答えの「正しい」が合わない"}
+{"id": "q012", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「喜三郎に言われると、喜三郎は戸惑う」と言う人と言われる人が同じで文が壊れている (土が黒いと言ったのは平次の独り言)"}
+{"id": "q013", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "プラスチック汚染対策の国際的な取り組みが進んでいることは一般の知識だけで「正しい」と答えられ、条約交渉の中身を確かめていない"}
+{"id": "q014", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「話の＿＿＿になる」は慣用句の「話の種」で、本文を読まずに空欄が埋まる"}
+{"id": "q015", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では会社のいろいろな人から借りているのであって「会社から」の借金ではなく、模範の答えの「正しい」が合わない"}
+{"id": "q016", "verdict": "bad", "categories": ["unclearQuestion"], "note": "問いの文が「こる前には」と語の途中から始まる壊れた文で、何が起こる前の話かも分からない"}
+{"id": "q017", "verdict": "good", "categories": [], "note": ""}
+{"id": "q018", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文にある目的はブック・レヴューの宣伝とサンプルを示すことなのに、模範の答えは「カタローグみたいなもの」と例えを写しただけで目的に答えていない"}
+{"id": "q019", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰がいつ考えたのかが無く「考えることがあった」も曖昧で、本文の何と照らして正誤を決めるのかが分からない"}
+{"id": "q020", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "「誰が」と聞いているのに選択肢に人の名前が無く、正解も「それがしひとりでござる。」という台詞の断片で誰かが分からない"}
+{"id": "q021", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文の修辞の問いかけを写しただけで鳥の種類は本文に無く、模範の答えも何鳥かに答えていない"}
+{"id": "q022", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "CFP を算定した方法は本文に無く、模範の答えは算定の対象と結果の示し方を書いているだけで方法に答えていない"}
+{"id": "q023", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「どの法律が」と聞いているのに正解の選択肢に法律の名前が無く、問いの文の述部を繰り返しているだけである"}
+{"id": "q024", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "「布団を敷いてから何をしていたか」の正解が「布団を敷いた。」で、問いの文の繰り返しに見え、誰の布団かの区別も無く、話の理解も確かめていない"}
+{"id": "q025", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答えが「創出すため…活用するからだ」と問いの文を繰り返す循環した文で、地域経済の活性化という理由に答えていない"}
+{"id": "q026", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答えは倭名鈔の説明の文を写したもので「右の欲求」の指す先も無く、古代の語を集めようとした理由に答えていない"}
+{"id": "q027", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の「片附いている」は嫁いでいるという意味で、妹が廻船問屋で働いていたとは書かれておらず「正しい」が合わない"}
+{"id": "q028", "verdict": "good", "categories": [], "note": ""}
+{"id": "q029", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "話のきっかけは青年が丑年と新年にちなんだ話を頼んだことなのに、模範の答えは老人の前置きを写しただけで理由になっていない"}
+{"id": "q030", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に答えがそのまま書いてあり、「強い」と繰り返すだけで答えになるため、間接に国政に参与するという主張の理解を確かめていない"}
+{"id": "q031", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文ではあて名を誰が書いたかは分からないままで、甥が姉のために書いた可能性を挙げており、「Ｋ市の姉が書いた」とは書かれていない"}
+{"id": "q032", "verdict": "good", "categories": [], "note": ""}
+{"id": "q033", "verdict": "bad", "categories": ["trivialDetail"], "note": "多くの施策の中の 1 つの目標の台数だけを聞いていて、誰のいつまでの目標かも落ちており、取り組みの理解を確かめていない"}
+{"id": "q034", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では TNFD は情報開示の枠組みで、目標設定の枠組みは SBTs for Nature のため、2 つを取り違えた文を「正しい」としている"}
+{"id": "q035", "verdict": "bad", "categories": ["trivialDetail"], "note": "本文の長い文を写して役職名の 1 文字「頭」だけを空欄にしていて、待遇や自治についての論旨の理解を確かめていない"}
+{"id": "q036", "verdict": "good", "categories": [], "note": ""}
+{"id": "q037", "verdict": "good", "categories": [], "note": ""}
+{"id": "q038", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「こんな＿＿な目にあう」には「不幸」「気の毒」「無惨」なども同じく入り、台詞の言い回しの暗記を聞いているだけである"}
+{"id": "q039", "verdict": "good", "categories": [], "note": ""}

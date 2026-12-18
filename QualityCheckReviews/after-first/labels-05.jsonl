@@ -1,0 +1,40 @@
+{"id": "q161", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "何を使う話かが問いの文に無く、空欄には「見直す」のほか「喜ぶ」「感心する」なども同じく入り、答えが 1 つに決まらない"}
+{"id": "q162", "verdict": "good", "categories": [], "note": ""}
+{"id": "q163", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「誰が」と聞いているのに選択肢が時刻や戸締まりの文だけで、正解のお美乃が選択肢に無い"}
+{"id": "q164", "verdict": "bad", "categories": ["unclearQuestion"], "note": "文が「グン」という途中から始まっていて、何が変わって行くのかが書かれていない"}
+{"id": "q165", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で何食わぬ顔をしていたのは偵察に来た重役の方で、私が何も知らないように見せたとは書かれていない"}
+{"id": "q166", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は不思議な建造物で敷地を塗りつぶしたという意味なのに、建造物が塗りつぶされたと逆の意味になっていて、文としても言い切っていない"}
+{"id": "q167", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "どの場面の誰の緊張かが問いの文に無く、模範の答えも「緊張は一線が現れたこと」と理由の答えになっていない"}
+{"id": "q168", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「気候」のほか「風土」「山水」なども同じく入り、長い引用の中の 1 語を覚えているかだけを聞いている"}
+{"id": "q169", "verdict": "good", "categories": [], "note": ""}
+{"id": "q170", "verdict": "good", "categories": [], "note": ""}
+{"id": "q171", "verdict": "good", "categories": [], "note": ""}
+{"id": "q172", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「ひっくりかえして」という 1 語の前半だけを空欄にしていて、続く「かえして」から本文を読まずに埋められる"}
+{"id": "q173", "verdict": "good", "categories": [], "note": ""}
+{"id": "q174", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "話の筋と関係の無い一言の会話の語を聞いていて、「広い」「見やすい」なども入り答えが決まらない"}
+{"id": "q175", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「日本の歴史を知るについてシナと朝鮮との史籍を用いねばならぬことを…感じた」をほぼそのまま写していて、根拠の引用も別の話の文になっている"}
+{"id": "q176", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答えが「別種のおもしろさを見出すようになったから」と問いの文の繰り返しで理由になっておらず、本文で別種のおもしろさを見出したのは農村からの投稿の原稿の方である"}
+{"id": "q177", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "文が「億人、」という途中から始まっていて、空欄には「伸長」のほか「増加」「拡大」も同じく入る"}
+{"id": "q178", "verdict": "good", "categories": [], "note": ""}
+{"id": "q179", "verdict": "bad", "categories": ["other"], "note": "模範の答えに、問いを作るための指示の文が長く混ざっていて、利用者に見せられない"}
+{"id": "q180", "verdict": "good", "categories": [], "note": ""}
+{"id": "q181", "verdict": "good", "categories": [], "note": ""}
+{"id": "q182", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "二人は奥州路へ身を隠すために逃げる途中なので、「二人とも逃げる場所を探していた」も本文に合う答えに読める"}
+{"id": "q183", "verdict": "bad", "categories": ["unclearQuestion"], "note": "何が一家の浮沈に関わるのかという主語が無く、本文の文の終わりだけを写しているため正誤を決められない"}
+{"id": "q184", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「人は偉人になるのか」だけでは、条件や理由など何を答えればよいかが決まらない"}
+{"id": "q185", "verdict": "bad", "categories": ["answerableWithoutReading", "copiedText"], "note": "正解の選択肢だけが本文の文をそのまま写した長い文で、ほかの 3 つと形が違うため読まずに選べる"}
+{"id": "q186", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では男が死体の腸が首に載った恐怖で倒れ、その頭で腸を圧し摧いたのであり、腸を摧かれたから気を失ったのではない"}
+{"id": "q187", "verdict": "bad", "categories": ["wrongModelAnswer", "answerableWithoutReading"], "note": "本文は自分が選挙された時に責任をもって働く理由を述べていて投票すればそうなるとは書いておらず、模範の答えも問いの文の繰り返しである"}
+{"id": "q188", "verdict": "good", "categories": [], "note": ""}
+{"id": "q189", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "前の会場の「華やかな人」と反対だという文脈なので「華やかな」なども同じく入り、どの会場の見物人かも書かれていない"}
+{"id": "q190", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文で奇怪な姿なのは阿弥陀岳で、私の姿が不思議に見えるとは書かれていない"}
+{"id": "q191", "verdict": "good", "categories": [], "note": ""}
+{"id": "q192", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文では別の山の頂上の後に朝日岳の頂上にも達していて、どの時点の頂上のことかが書かれていないため正誤が決まらない"}
+{"id": "q193", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰が何のために使う方法かが書かれておらず、十七憧の端の牌だけを隠し取るという本文の内容とも合っているか決めにくい"}
+{"id": "q194", "verdict": "bad", "categories": ["copiedText", "answerableWithoutReading"], "note": "問いの文に答えが書いてあり、模範の答えも本文の文をそのまま写している"}
+{"id": "q195", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で本を持っていなければならないのは話を聞いている人 (学生) で、学校ではない"}
+{"id": "q196", "verdict": "good", "categories": [], "note": ""}
+{"id": "q197", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "死を怖れて取乱す事もあるまいと考えたのは筆者で、孔子が考えたのではない"}
+{"id": "q198", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "書のページから隠されたのは諭吉の考えであって諭吉本人ではなく、どの書のことかも書かれていない"}
+{"id": "q199", "verdict": "good", "categories": [], "note": ""}
+{"id": "q200", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "「その跡」が何を指すか分からず、「どこ」と場所を聞いているのに答えが何の跡かになっている"}

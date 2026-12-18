@@ -1,0 +1,39 @@
+{"id": "q235", "verdict": "good", "categories": [], "note": ""}
+{"id": "q236", "verdict": "good", "categories": [], "note": ""}
+{"id": "q237", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は前の時代へ溯って(逆の順に)考えたと書いており、「古い時代から順に」は誤りなのに模範の答えが「正しい」になっている"}
+{"id": "q238", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "「ひっくりかえす」という 1 語の途中が空欄で、「裏」(裏がえし) なども入り、理解ではなく言い回しを当てさせている"}
+{"id": "q239", "verdict": "good", "categories": [], "note": ""}
+{"id": "q240", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "誰が誰の声を聞いて走り出したのかが書かれておらず、折枝は雷蔵の叫びを聞いて走り出しているため「誤り」とも言えない"}
+{"id": "q241", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "なぜ 2021 年に気象災害が見られたかの理由は本文に無く、模範の答えは災害が見られたという事実を繰り返すだけで理由になっていない"}
+{"id": "q242", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "男は恐怖で倒れて気を失い、その後頭部で老婆の腸管を潰したのに、模範の答えは腸管を潰されたことを原因にしている。今回の本文の「その男」は別人で、誰を指すかも決まらない"}
+{"id": "q243", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「どの地域のインフラが不可欠か」に「インフラが不可欠な地域」と答える堂々巡りの問いで、本文は双方の地域を挙げているため「両方の地域」も選べる"}
+{"id": "q244", "verdict": "good", "categories": [], "note": ""}
+{"id": "q245", "verdict": "good", "categories": [], "note": ""}
+{"id": "q246", "verdict": "bad", "categories": ["copiedText"], "note": "本文冒頭の 40 文字ほどの文を、文末だけ変えてほぼそのまま写している"}
+{"id": "q247", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "直輝が歌の題名を尋ねる場面は本文に無く、模範の答えは別の問いかけ (允可の内談があるか) の理由になっている"}
+{"id": "q248", "verdict": "good", "categories": [], "note": ""}
+{"id": "q249", "verdict": "good", "categories": [], "note": ""}
+{"id": "q250", "verdict": "good", "categories": [], "note": ""}
+{"id": "q251", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「上着だけおぬぎなさい」は女が「わたくし」に言った言葉で、女が上着だけを着ていたとは本文に書かれていない"}
+{"id": "q252", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "誰に呼びかけたかを聞いているのに選択肢はどれも大野さんで叫び方だけが違い、正解と「大野さん」の伸ばし方だけが違う選択肢もある"}
+{"id": "q253", "verdict": "good", "categories": [], "note": ""}
+{"id": "q254", "verdict": "good", "categories": [], "note": ""}
+{"id": "q255", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "「てまえどり」の呼びかけの選択肢も本文のとおりで正解になり、模範の答えは「どこで」に答えていない"}
+{"id": "q256", "verdict": "good", "categories": [], "note": ""}
+{"id": "q257", "verdict": "good", "categories": [], "note": ""}
+{"id": "q258", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "文の初めに「純潔」を貴ぶとあり、空欄には「貞操」のほかに「純潔」も同じように入る"}
+{"id": "q259", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「どの分野か」が何を指すか決まらず、廃棄の削減の手段として本文が挙げる在庫管理とリペア・アップサイクルも選べる"}
+{"id": "q260", "verdict": "good", "categories": [], "note": ""}
+{"id": "q261", "verdict": "good", "categories": [], "note": ""}
+{"id": "q262", "verdict": "good", "categories": [], "note": ""}
+{"id": "q263", "verdict": "bad", "categories": ["unclearQuestion"], "note": "主語が「私の死体解剖は」で述語が「考えるようになった」の壊れた文で、何の正誤を答えるのかが決まらない"}
+{"id": "q264", "verdict": "good", "categories": [], "note": ""}
+{"id": "q265", "verdict": "bad", "categories": ["wrongModelAnswer", "trivialDetail"], "note": "本文の「五年になって」は大正五年のことなのに「五年で」と期間のように書き換えていて正しいと言えず、聞いているのも刊行の年だけである"}
+{"id": "q266", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "「誰が」に対して人を表す選択肢が「立法者である。」だけで、残りは問いと噛み合わない文のため、読まなくても選べる"}
+{"id": "q267", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "知識を得られたのは教科書を書くしごとのおかげなのに、模範の答えは「知識の不足」を理由にしている"}
+{"id": "q268", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文に「人間は社会から作られ」ともあり、空欄には「環境」のほかに「社会」も入る"}
+{"id": "q269", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "空欄の答えが「環境と生命・暮らし」という複数の語の句で 1 語で書けず、問いの文も「タイルシフトがあります。」という途中で切れた語から始まる"}
+{"id": "q270", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文の「何物かが」が「何物が」に崩れて疑問文のような壊れた文になり、何の正誤を答えるのかが分からない"}
+{"id": "q271", "verdict": "good", "categories": [], "note": ""}
+{"id": "q272", "verdict": "bad", "categories": ["answerNotInText"], "note": "裕佐は「そうも思えるが、どうも僕にゃ……」と言葉を濁しただけで、やる気がないと答えたかを本文から決められない"}
+{"id": "q273", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch", "wrongModelAnswer"], "note": "鑿が落ちた理由を聞いているのに、模範の答え「鑿に打たれたという。」は理由になっておらず、選択肢も問いと噛み合わない"}

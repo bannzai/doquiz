@@ -1,0 +1,40 @@
+{"id": "q161", "verdict": "good", "categories": [], "note": ""}
+{"id": "q162", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は事故で放射性物質が放出されたことと空間線量率の減少傾向を述べるだけで、放出が続いているとは書いておらず、「正しい」は誤り"}
+{"id": "q163", "verdict": "good", "categories": [], "note": ""}
+{"id": "q164", "verdict": "good", "categories": [], "note": ""}
+{"id": "q165", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は金額をぼんやりさせておくことが大切だと述べており、「金額をぼんやりさせずに」を「正しい」とするのは誤り"}
+{"id": "q166", "verdict": "bad", "categories": ["copiedText"], "note": "模範の答えが本文の長い文を途中だけ抜いてほぼそのまま写しており、参入コストが低いという要点にまとまっていない"}
+{"id": "q167", "verdict": "good", "categories": [], "note": ""}
+{"id": "q168", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "問いの文が「どの地域のインフラが不可欠なか」と壊れていて、選択肢も問いと噛み合わず、何を答えるのかが決まらない"}
+{"id": "q169", "verdict": "good", "categories": [], "note": ""}
+{"id": "q170", "verdict": "bad", "categories": ["copiedText"], "note": "模範の答えが本文の 50 文字を超える文をほぼそのまま写している"}
+{"id": "q171", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「どてら」が着物か着ている人かが分からず、着ている人と取ると、役人に言われた『どうか、今日の所は』も当てはまる"}
+{"id": "q172", "verdict": "good", "categories": [], "note": ""}
+{"id": "q173", "verdict": "good", "categories": [], "note": ""}
+{"id": "q174", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "プロジェクトの内容を聞いているのに、正解は「実施していきます」という文で内容を答えておらず、ほかの選択肢も問いと噛み合わない"}
+{"id": "q175", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "女はそっとしておいてほしいと望み、話すのは苦しいと言っており、「少しでも話す機会を求め」は本文と合わないのに「正しい」としている"}
+{"id": "q176", "verdict": "good", "categories": [], "note": ""}
+{"id": "q177", "verdict": "good", "categories": [], "note": ""}
+{"id": "q178", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "誰と関係があったかを聞いているのに、選択肢は巡査の台詞や地の文で、正解も人物を答えていない"}
+{"id": "q179", "verdict": "good", "categories": [], "note": ""}
+{"id": "q180", "verdict": "good", "categories": [], "note": ""}
+{"id": "q181", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "殺されているのはちま子で、人見折枝は発見者なのに、模範の答えが折枝になっている"}
+{"id": "q182", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答え「突然行わんと欲するものではない」が、盆が回り始める理由の答えになっていない"}
+{"id": "q183", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "足をけっ飛ばされたと話したのは、「松どんは、よく眠っていた」と言っている民吉で、松三郎ではない"}
+{"id": "q184", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "頻度を聞いているのに、模範の答えが「一月に一度くらい」ではなく、閑散なところに住んでいたことを答えている"}
+{"id": "q185", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "いつからかを聞いているのに正解が「よく歌った。」で、本文に合うのは「幼い頃から歌った。」の方"}
+{"id": "q186", "verdict": "good", "categories": [], "note": ""}
+{"id": "q187", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "馬鹿げた夢を見たと言ったのは老人ではなく、老人と話している「彼」で、問いの前提が本文と合わない"}
+{"id": "q188", "verdict": "good", "categories": [], "note": ""}
+{"id": "q189", "verdict": "good", "categories": [], "note": ""}
+{"id": "q190", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "映画の質を上げることが映画を引き上げるのに要るという同じことの言い換えで読まずに答えられ、観客の文化の質も引き上げるという本文の要点を聞いていない"}
+{"id": "q191", "verdict": "good", "categories": [], "note": ""}
+{"id": "q192", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は帯紙の文章でも軽く見すごせないと述べているのに、「帯紙の文章であることに注意が必要」という意味の取れない文を「正しい」としている"}
+{"id": "q193", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "食と環境が密接に関係しているという記述は食品ロスの削減の話で、温室効果ガス排出量の削減が重要な理由になっていない"}
+{"id": "q194", "verdict": "good", "categories": [], "note": ""}
+{"id": "q195", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "老人が儲けたお金でしたのはお土産を買うことで、遊具を作ったとは本文に書かれていない"}
+{"id": "q196", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文に「人間は社会から作られ」ともあり、「環境」のほかに「社会」も空欄に合う"}
+{"id": "q197", "verdict": "good", "categories": [], "note": ""}
+{"id": "q198", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "外交的なやり方で打診していることは緊張がよくならない理由ではなく、カナダの割譲をめぐる米英の対立を答えていない"}
+{"id": "q199", "verdict": "good", "categories": [], "note": ""}
+{"id": "q200", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "異論が無いのは「あなた」の意見に対してなのに、正解が「私の意見にも格別の異論は私にございませんでした」と主を取り違えた意味の通らない文になっている"}

@@ -1,0 +1,36 @@
+{"id": "q073", "verdict": "good", "categories": [], "note": ""}
+{"id": "q074", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で借りている相手は「会社のいろんな人」(同僚) で、会社から借りているとは書かれていないのに「正しい」としている"}
+{"id": "q075", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文に無い「三人が座り」を足し、導師の話と道具の組み立て方をつないでいて、「その上に」が何の上かも分からない文を「正しい」としている"}
+{"id": "q076", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "孔生は公子に西へ同行したいと言っただけで、実際は妻の松娘と故郷へ帰っており、公子の伴侶を伴って西へ行くことにはしていない"}
+{"id": "q077", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "私は石狩川の上流へ行く途中で連れ戻されており、記憶が戻ったのは病室で尻餅を突いた時なのに「正しい」としている"}
+{"id": "q078", "verdict": "good", "categories": [], "note": ""}
+{"id": "q079", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "十七歳なのは妹のお春で、お由利は十九歳なのに「正しい」としている"}
+{"id": "q080", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文が屋台店と比べているのは小料理も出す店で、一流店はおでんを出さないと書かれているのに、屋台店が一流店より良いという文を「正しい」としている"}
+{"id": "q081", "verdict": "good", "categories": [], "note": ""}
+{"id": "q082", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "伊賀井様に上がる話はお君の奉公のことで、市太郎が伊賀井様に申し出るよう勧められた場面は本文に無い"}
+{"id": "q083", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "お父さんの伝でやれば日本一だと言ったのは孫四郎で、裕佐ではないのに「正しい」としている"}
+{"id": "q084", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「意工夫」という途中で切れた語をそのまま使い、「実施する」と「加速されている」のつながりも壊れていて、何を確かめる文かが分からない"}
+{"id": "q085", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "殿下は山田写真師に号令を懸けるよう命じた側で、号令を懸けるのは山田なのに「正しい」としている"}
+{"id": "q086", "verdict": "good", "categories": [], "note": ""}
+{"id": "q087", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「地域ぐるみでの…脱炭素経営支援体制の構築を進めるモデル事業を2023年度から実施しており」をほぼそのまま写した 40 文字余りの文で、要点の理解を確かめていない"}
+{"id": "q088", "verdict": "good", "categories": [], "note": ""}
+{"id": "q089", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では院長が事情を聞かないと退院させられないと言っており、逆の内容の文を「正しい」としている"}
+{"id": "q090", "verdict": "good", "categories": [], "note": ""}
+{"id": "q091", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文は民器を模して美しい作を作った穎川と、民器を手本にしても美しさが無い「楽」の両方を挙げていて、「日本の陶工は」だけではどちらの話か決まらず、根拠の引用は美しくない方の例になっている"}
+{"id": "q092", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "妹は廻船問屋に嫁いでいる (片附いている) のであって、働いているのを見たとは本文に書かれていない"}
+{"id": "q093", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の「成功が出来ないということがあるものか」は反語で、成功できないことはないという意味なのに、逆の内容の文を「正しい」としている"}
+{"id": "q094", "verdict": "good", "categories": [], "note": ""}
+{"id": "q095", "verdict": "good", "categories": [], "note": ""}
+{"id": "q096", "verdict": "good", "categories": [], "note": ""}
+{"id": "q097", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "いつ・何のための上京かが書かれておらず、手紙の中の人数という細部だけを聞いている"}
+{"id": "q098", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の冒頭の 2 文をほぼそのまま写した情景の文で、どの山の頂上かも書かれておらず、理解を確かめていない"}
+{"id": "q099", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この複雑な変化」の指す先 (開化) が問いの文に無く、何の変化の話かが分からない"}
+{"id": "q100", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "「村の若者」が誰を指すか決まらず (本文で降りて来たのは孫七の娘のお八重と見知らぬ男)、車から降りたという細部だけを聞いている"}
+{"id": "q101", "verdict": "good", "categories": [], "note": ""}
+{"id": "q102", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文にあるのは対談を頼まれた所までで、対談が実現したかどうかは書かれていない"}
+{"id": "q103", "verdict": "good", "categories": [], "note": ""}
+{"id": "q104", "verdict": "good", "categories": [], "note": ""}
+{"id": "q105", "verdict": "good", "categories": [], "note": ""}
+{"id": "q106", "verdict": "good", "categories": [], "note": ""}
+{"id": "q107", "verdict": "good", "categories": [], "note": ""}
+{"id": "q108", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は展覧会で見た特定の画家の絵に自分らしさが無いと言っているだけで、「多くの人が見る絵」一般の話ではなく、「自分で」が誰を指すかも分からない"}

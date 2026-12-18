@@ -1,0 +1,36 @@
+{"id": "q001", "verdict": "good", "categories": [], "note": ""}
+{"id": "q002", "verdict": "good", "categories": [], "note": ""}
+{"id": "q003", "verdict": "good", "categories": [], "note": ""}
+{"id": "q004", "verdict": "good", "categories": [], "note": ""}
+{"id": "q005", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で勉強を勧めたのは「私」で、勧められたのは生徒たちなので、「正しい」は誤り"}
+{"id": "q006", "verdict": "good", "categories": [], "note": ""}
+{"id": "q007", "verdict": "bad", "categories": ["copiedText"], "note": "本文の続いた 2 文をほぼそのままつないで写しただけで、要点をつかめたかを確かめていない"}
+{"id": "q008", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "爺いさんは今夜も通夜をすると一言触れただけで、話し始めたのは穂積という家のことなので、「正しい」と決められない"}
+{"id": "q009", "verdict": "good", "categories": [], "note": ""}
+{"id": "q010", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「スキーは峠停車場を降りていく」は意味が通らず、本文にも停車場を降りる場面は無い (峠駅へ滑り下り、再び山へ進む)"}
+{"id": "q011", "verdict": "good", "categories": [], "note": ""}
+{"id": "q012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q013", "verdict": "good", "categories": [], "note": ""}
+{"id": "q014", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰の考えで、何を普通語に変えるのかが書かれておらず、何の正誤を聞いているかが決まらない"}
+{"id": "q015", "verdict": "bad", "categories": ["copiedText"], "note": "本文の文の後半を 40 文字以上ほぼそのまま写していて、要点をつかめたかを確かめていない"}
+{"id": "q016", "verdict": "good", "categories": [], "note": ""}
+{"id": "q017", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "地域で外来種の防除が行われていることは一般の知識で、本文を読まなくても「正しい」と答えられる"}
+{"id": "q018", "verdict": "good", "categories": [], "note": ""}
+{"id": "q019", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の 1 文をほぼそのまま写し、会議の第 1 回の開催年月という細部だけを聞いている"}
+{"id": "q020", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は牛馬が斃死するのを待って渡し、剥いだ皮を原料にしたと書いており、老牛馬を渡して必要品にしたという文は本文と合わず、意味も通りにくい"}
+{"id": "q021", "verdict": "good", "categories": [], "note": ""}
+{"id": "q022", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "傍聴したのは筆者の「私」で議員ではないので、「正しい」は誤り"}
+{"id": "q023", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「国立・国定公園の新規指定・大規模拡張候補地としての資質を有する地域を選定しました」をほぼそのまま写し、年度を足しただけ"}
+{"id": "q024", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "殿下は山田写真師に号令を掛けるよう命じたのであり、号令を出すのは山田写真師なので、「正しい」は誤り"}
+{"id": "q025", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "明治三年七月二十七日は黒田が樺太へ出発した日で、アメリカに拠る北海道開発を進めた日ではない"}
+{"id": "q026", "verdict": "good", "categories": [], "note": ""}
+{"id": "q027", "verdict": "good", "categories": [], "note": ""}
+{"id": "q028", "verdict": "good", "categories": [], "note": ""}
+{"id": "q029", "verdict": "bad", "categories": ["copiedText"], "note": "本文の 50 文字を超える文をほぼそのまま写している"}
+{"id": "q030", "verdict": "bad", "categories": ["trivialDetail"], "note": "本文の末尾で始まったばかりの話の、人物がどこへ出て行ったかという細部だけを聞いていて、本文の理解を確かめない"}
+{"id": "q031", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "木戸の音の有無を確かめようとしたのは平次で、佐の市は聞かれて答えた側なので、「正しい」は誤り"}
+{"id": "q032", "verdict": "good", "categories": [], "note": ""}
+{"id": "q033", "verdict": "good", "categories": [], "note": ""}
+{"id": "q034", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は、近い将来は対策の効果より予測の不確実性が大きく効果が明確でないと述べるだけで、不確実性が削減の効果を下げるとは書いていない"}
+{"id": "q035", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "格太郎は草雲の子で、接近する機会があったのはお房と格太郎なので、「正しい」は誤り"}
+{"id": "q036", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の長い文の語句をほぼそのまま並べ替えただけで、「高めるための重要である」と文も壊れている"}

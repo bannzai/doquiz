@@ -1,0 +1,17 @@
+before readings 87 shown {'comprehension': 133, 'summaryTrueFalse': 104, 'fillInTheBlank': 129, 'written': 117} sum 483
+  attempts {'comprehension': 177, 'summaryTrueFalse': 174, 'fillInTheBlank': 168, 'written': 166} guardrail {'summaryTrueFalse': 50, 'comprehension': 39, 'fillInTheBlank': 19, 'written': 38}
+  comprehension      20/ 85 = 23.5%
+  fillInTheBlank     58/100 = 58.0%
+  written            13/ 85 = 15.3%
+  summaryTrueFalse   15/104 = 14.4%
+  weighted 28.78%  raw 106/374
+  categories(primary) {'trivialDetail': 35, 'answerableWithoutReading': 25, 'multipleCorrectAnswers': 12, 'copiedText': 10, 'unclearQuestion': 8, 'answerFormMismatch': 7, 'wrongModelAnswer': 5, 'answerNotInText': 2, 'other': 2}
+after readings 87 shown {'comprehension': 141, 'summaryTrueFalse': 105, 'fillInTheBlank': 98, 'written': 121} sum 465
+  attempts {'comprehension': 177, 'summaryTrueFalse': 174, 'fillInTheBlank': 168, 'written': 166} guardrail {'comprehension': 27, 'summaryTrueFalse': 52, 'written': 36, 'fillInTheBlank': 25}
+  comprehension      17/ 85 = 20.0%
+  fillInTheBlank     53/ 98 = 54.1%
+  written            12/ 85 = 14.1%
+  summaryTrueFalse   11/105 = 10.5%
+  weighted 23.50%  raw 93/373
+  categories(primary) {'trivialDetail': 29, 'answerableWithoutReading': 26, 'multipleCorrectAnswers': 10, 'unclearQuestion': 9, 'answerFormMismatch': 7, 'copiedText': 6, 'wrongModelAnswer': 3, 'answerNotInText': 2, 'other': 1}
+pass1 True pass2 {'comprehension': True, 'fillInTheBlank': True, 'written': True, 'summaryTrueFalse': True} pass3 True PASS

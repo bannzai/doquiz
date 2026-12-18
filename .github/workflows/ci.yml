@@ -268,6 +268,38 @@ jobs:
           tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
             --fake-model --output tmp/not-a-directory/quality-check
           test $? -eq 1 || { echo "出力先を作れない時に 1 にならなかった"; exit 1; }
+          # 本文から問いを作る時は、外部の LLM を呼ぶ引数を受け付けない
+          tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+            --corpus QualityCheckCorpus --models openAI --output tmp/quality-check-corpus-openai
+          test $? -eq 2 || { echo "本文とモデルの引数を同時に受け付けた"; exit 1; }
+      - name: 偽のモデルで本文から問いを作り数の表が出ることを確かめる
+        run: |
+          # 読書 6 回は、本文 6 件の 1 回目 (青空文庫と記事の両方を含む) を通すのに足りる数として選んだ。
+          # 出力先の名前は、空白と日本語のあるパスでも止まった実行を続けられることを確かめるために選んだ
+          output="tmp/quality-check-corpus/本文 1"
+          # 出力先 $2 に、本文 $1・commit $3 で問いを作る
+          make_questions() {
+            tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+              --corpus "$1" --corpus-reading-limit 6 --fake-model --output "$2" --commit "$3"
+          }
+          make_questions QualityCheckCorpus "$output" "$GITHUB_SHA"
+          test "$(jq -r .readingID "$output/corpus-attempts.jsonl" | sort -u | wc -l)" -eq 6
+          jq -e -s 'length > 0 and all(.[]; .status != "failed")' "$output/corpus-attempts.jsonl"
+          grep -q "| 全部 |" "$output/corpus-report.txt"
+          # 同じ出力先で動かし直すと、結果のある読書を作り直さない (止まった実行を続けるため)
+          cp "$output/corpus-attempts.jsonl" tmp/corpus-attempts-first.jsonl
+          make_questions QualityCheckCorpus "$output" "$GITHUB_SHA"
+          cmp "$output/corpus-attempts.jsonl" tmp/corpus-attempts-first.jsonl
+          # 違う commit の結果がある出力先では、混ぜずに 1 で終わる
+          code=0; make_questions QualityCheckCorpus "$output" different-commit || code=$?
+          test "$code" -eq 1 || { echo "違う条件の結果に続けて $code で終わった"; exit 1; }
+          cmp "$output/corpus-attempts.jsonl" tmp/corpus-attempts-first.jsonl
+          # 結果の行が途中で切れている時と、本文の一覧を読めない時も 1 で終わる
+          printf '{"readingID":' >> "$output/corpus-attempts.jsonl"
+          code=0; make_questions QualityCheckCorpus "$output" "$GITHUB_SHA" || code=$?
+          test "$code" -eq 1 || { echo "切れた行のある結果に続けて $code で終わった"; exit 1; }
+          code=0; make_questions tmp/no-corpus tmp/quality-check-no-corpus "$GITHUB_SHA" || code=$?
+          test "$code" -eq 1 || { echo "本文の一覧が無いのに $code で終わった"; exit 1; }
       # 実機から送られたフィードバックの zip を渡すと、中の動画から問いを作り直し、フィードバックの本文・問いと並べた報告を書くことを確かめる。
       # フィードバックは、このために書いた本文 (scripts/sample-feedback/feedback.json) と見本の録画から作る (実機から受け取ったファイルはリポジトリに置かない。issue #187)。
       # 作り直したページと問いの数は確かめない (上の「報告を確かめる」と同じく、この runner では Vision がページを 0 にするため)。
@@ -313,5 +345,6 @@ jobs:
           name: quality-check-report
           path: |
             tmp/quality-check
+            tmp/quality-check-corpus
             tmp/feedback-replay
           if-no-files-found: ignore

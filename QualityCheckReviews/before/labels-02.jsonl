@@ -1,0 +1,40 @@
+{"categories": [], "id": "q041", "note": "", "verdict": "good"}
+{"categories": [], "id": "q042", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "multipleCorrectAnswers"], "id": "q043", "note": "模範の答え「指標です。」は中身が無く、本文に合うのは「地球の面積で表す指標です。」のほうである", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q044", "note": "なぜ作るのかを聞いているのに、模範の答えは何を作るかを述べた本文の長い段落を写しただけで、本文にある理由 (道楽で人を感心させたい) を答えていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q045", "note": "本文は色数の変化がまだ現れないことと空白を感じることを並べているだけで因果を述べておらず、「正しい」とするのは誤り", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q046", "note": "「幼い頃から」「早くから」「三つ四つの頃から」の 3 つがどれも本文に合う", "verdict": "bad"}
+{"categories": [], "id": "q047", "note": "", "verdict": "good"}
+{"categories": ["multipleCorrectAnswers", "trivialDetail"], "id": "q048", "note": "直前に「石狩川の上流」とあり「石狩川」でも同じく本文に合ううえ、地名の細部を聞くだけで話の理解を確かめない", "verdict": "bad"}
+{"categories": ["trivialDetail", "answerFormMismatch"], "id": "q049", "note": "指す先が本文に無い口癖のような句「偉くない偉くない」を空欄にしており、1 語でもなく、講演の内容の理解を確かめない", "verdict": "bad"}
+{"categories": [], "id": "q050", "note": "", "verdict": "good"}
+{"categories": ["multipleCorrectAnswers", "trivialDetail"], "id": "q051", "note": "「奇麗にして元の所に戻す」の空欄は「清潔」「きれい」なども同じく入り、助手の仕事の要点を確かめない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q052", "note": "私は雨飾山を見に行ったのではなく新聞社の用で神城村へ向かう途中に見えたのであり、模範の答え「一度登って見たい」は理由として誤り", "verdict": "bad"}
+{"categories": [], "id": "q053", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "copiedText"], "id": "q054", "note": "本文では薄茶の茶碗は堕落し、純粋の器物として残ったのは実用の五郎八茶碗の方なので問いの前提が誤っており、模範の答えも本文の文をそのまま写している", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerableWithoutReading"], "id": "q055", "note": "模範の答えが問いの文を繰り返したうえ無関係な台詞をつないだもので理由になっておらず、問いの文自体に「ユーモア」という答えが書いてある", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q056", "note": "ほかの 3 つの選択肢は「〜を加速させるもの」と問いの言い換えで「何が」に答えておらず、正解だけが名詞の答えとして目立つ", "verdict": "bad"}
+{"categories": ["copiedText", "answerableWithoutReading"], "id": "q057", "note": "正解の選択肢が本文の長い文の写しで、ほかの短い選択肢の中で一つだけ目立ち、焼鏝で紙幣の皺を延ばす道楽という理由もつかめているかを確かめない", "verdict": "bad"}
+{"categories": ["answerNotInText", "wrongModelAnswer"], "id": "q058", "note": "本文は開化の定義をこれから決めると述べるだけで開化が何かを書いておらず、模範の答えは定義を下すことの弊害の話になっている", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q059", "note": "理由は蟹がお種を殺したと思って怒ったからなのに、模範の答えは飛びかかった後の様子を写しただけで理由になっていない", "verdict": "bad"}
+{"categories": [], "id": "q060", "note": "", "verdict": "good"}
+{"categories": ["answerFormMismatch", "unclearQuestion"], "id": "q061", "note": "空欄の答えが「生物多様性の損失を食い止め、回復に転じさせる」という長い句で 1 語で入らず、問いの文も「ブ（」から始まる切れた文", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "wrongModelAnswer"], "id": "q062", "note": "なぜかを聞く問いに対し選択肢が本文の引用の並びで噛み合わず、模範の答えは遺書の文句そのもので理由になっていない", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q063", "note": "ほかの選択肢「服だから」「変えたから」「お金だから」が意味をなさず、正解だけが目立つ", "verdict": "bad"}
+{"categories": ["trivialDetail", "multipleCorrectAnswers"], "id": "q064", "note": "若者の外見の形容「髪の長い」を空欄にしており 1 語でもなく、ほかの形容も入り得て、場面の理解を確かめない", "verdict": "bad"}
+{"categories": [], "id": "q065", "note": "", "verdict": "good"}
+{"categories": ["answerNotInText", "multipleCorrectAnswers"], "id": "q066", "note": "観音へ行くことを日課にしていた理由は本文に無く、模範の答えは絵を描き上げた日に行こうとした理由で、「祈りをするため」「習慣だった」も同じく当てはまる", "verdict": "bad"}
+{"categories": ["answerFormMismatch"], "id": "q067", "note": "空欄の答え「狂人じみた悲しさ」は句で 1 語で入らない", "verdict": "bad"}
+{"categories": [], "id": "q068", "note": "", "verdict": "good"}
+{"categories": ["answerFormMismatch", "unclearQuestion"], "id": "q069", "note": "答え「再生可能エネルギー100％」は 1 語で入らず、問いの文も「活用することで」から始まり何を活用する話かが分からない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q070", "note": "本文で提言に基づく開示が進展したのは TCFD で、TNFD の提言に基づく開示の進展とする文は本文と合わず「正しい」は誤りで、文も何が示されたかが崩れている", "verdict": "bad"}
+{"categories": [], "id": "q071", "note": "", "verdict": "good"}
+{"categories": ["copiedText", "unclearQuestion"], "id": "q072", "note": "「何を伴うとされましたか」という問いが本文と噛み合わず、正解の選択肢は本文の長い文をそのまま写している", "verdict": "bad"}
+{"categories": [], "id": "q073", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "wrongModelAnswer"], "id": "q074", "note": "本文は窮状の原因を特権の喪失・武具の需要減・階級思想に置き、人口は増えても勢力をなすほどでなかったと述べており、人口の増加を原因とする文を「正しい」とするかが本文から決まらない", "verdict": "bad"}
+{"categories": [], "id": "q075", "note": "", "verdict": "good"}
+{"categories": ["trivialDetail"], "id": "q076", "note": "本文の短い一文をそのまま写した昼食の場所という細部で、山小屋の生活の要点をつかめたかを確かめない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "trivialDetail"], "id": "q077", "note": "長い文の「魅力」を空欄にしただけで「価値」「利用」なども同じく入り、取組の要点を確かめない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q078", "note": "「見るからに＿＿な犯行」には「残忍」「凄惨」なども同じく入る", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q079", "note": "本文が論じるのは「狐狗狸」(コックリ) の原因で、文の「狐狸」は本文で俗人が原因とみなすものを指すため、正誤が決まらない", "verdict": "bad"}
+{"categories": [], "id": "q080", "note": "", "verdict": "good"}

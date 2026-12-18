@@ -1,0 +1,51 @@
+{"id": "q205", "verdict": "good", "categories": [], "note": ""}
+{"id": "q206", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で身許がわかったかを尋ねたのは鬼頭で、警部は「身許は君たちがよく知って居る筈だ」と答えた側なので、「正しい」とは言えない"}
+{"id": "q207", "verdict": "good", "categories": [], "note": ""}
+{"id": "q208", "verdict": "good", "categories": [], "note": ""}
+{"id": "q209", "verdict": "good", "categories": [], "note": ""}
+{"id": "q210", "verdict": "good", "categories": [], "note": ""}
+{"id": "q211", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は政道が悪ければ国が衰えるという仮定の話で、食料の確保が重要になり決定的な状況を迎えたとは書かれておらず、文の意味もはっきりしない"}
+{"id": "q212", "verdict": "good", "categories": [], "note": ""}
+{"id": "q213", "verdict": "good", "categories": [], "note": ""}
+{"id": "q214", "verdict": "good", "categories": [], "note": ""}
+{"id": "q215", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "地方公共団体が脱炭素まちづくりに取り組むことが期待されるのは一般の知識だけで「正しい」と答えられ、本文の理解を確かめない"}
+{"id": "q216", "verdict": "good", "categories": [], "note": ""}
+{"id": "q217", "verdict": "good", "categories": [], "note": ""}
+{"id": "q218", "verdict": "good", "categories": [], "note": ""}
+{"id": "q219", "verdict": "good", "categories": [], "note": ""}
+{"id": "q220", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "どの土地にも当てはまる漠然とした文で、本文を読まなくても「正しい」と答えられる"}
+{"id": "q221", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は両派が『西洋事情』を辞引として使ったこと、諭吉が政治に関わらなかったことを述べていて、両派の意見を反映しているとは書かれていない"}
+{"id": "q222", "verdict": "good", "categories": [], "note": ""}
+{"id": "q223", "verdict": "good", "categories": [], "note": ""}
+{"id": "q224", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は春信の絵の単純な物象の配合が限りない空想を誘い、最少の手段で最大の効果を得ると述べていて、文は本文に合うのに模範の答えが「誤り」になっている"}
+{"id": "q225", "verdict": "bad", "categories": ["copiedText"], "note": "「出版された本を手段として、その背景をなす文化的実質を評論する、ということがブック・レヴューの意味」という本文の文をほぼそのまま写している"}
+{"id": "q226", "verdict": "good", "categories": [], "note": ""}
+{"id": "q227", "verdict": "bad", "categories": ["unclearQuestion", "copiedText"], "note": "本文の長い文を写す時に「二人の結論では」が落ち、米友自身に異議がないように読める壊れた文になっている"}
+{"id": "q228", "verdict": "bad", "categories": ["unclearQuestion"], "note": "知りたいと思っているのが書き手なのか日本の指導者なのかが文から決まらず、読み方で正誤が変わる"}
+{"id": "q229", "verdict": "good", "categories": [], "note": ""}
+{"id": "q230", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "きりぎりすが寒さに弱く冬を越せないことは一般の知識だけで答えられる"}
+{"id": "q231", "verdict": "good", "categories": [], "note": ""}
+{"id": "q232", "verdict": "bad", "categories": ["copiedText"], "note": "「行為の立場において形作られる主体の概念は、従来の主観の概念とは区別さるべき理由がある」という本文の文をほぼそのまま写している"}
+{"id": "q233", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "特徴を失わないように大切にすべきだという当たり前の文で読まずに答えられ、本文が大切にせよと言う「自然の賜物」にも触れていない"}
+{"id": "q234", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で地球環境に限界をもたらしつつあるとされるのは大量生産・大量消費・大量廃棄の経済活動・日常生活で、気候変動問題ではない"}
+{"id": "q235", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では波の音を聞いて自分を取り戻した心持ちになり、記憶が薄れたのは巣鴨に拘置されている間のことなので、文は本文に合わない"}
+{"id": "q236", "verdict": "good", "categories": [], "note": ""}
+{"id": "q237", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文ではボートを買い込んで家を飛び出し別荘に向かう途中で押えられていて、ボートで出発したとは書かれていない"}
+{"id": "q238", "verdict": "good", "categories": [], "note": ""}
+{"id": "q239", "verdict": "bad", "categories": ["copiedText", "answerableWithoutReading"], "note": "本文の「愛する者の別離は…大きな傷をその人の霊魂に与えるものである」を比喩だけ除いて写した文で、常識でも「正しい」と答えられる"}
+{"id": "q240", "verdict": "good", "categories": [], "note": ""}
+{"id": "q241", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で風呂敷の上に指を加えるのはコックリが好むとされた人で、三人の女児が加えるのは左手なので、別々の土地の仕方を混ぜた文になっている"}
+{"id": "q242", "verdict": "good", "categories": [], "note": ""}
+{"id": "q243", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「復興・再生に向けた事業を進めると同時に、放射線や地域の環境再生への取組等について分かりやすく情報を提供しています」をそのまま写していて、主語も無い"}
+{"id": "q244", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文で開示が進展しているのは TCFD の提言に基づくもので TNFD ではなく、「進展と、枠組みが示された」と文もつながっていない"}
+{"id": "q245", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「冷暖房の使用量を抑え、光熱費の軽減や、家庭部門におけるCO2排出の削減に貢献できます」の文をほぼそのまま写している"}
+{"id": "q246", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「有機農業は、農業が利活用する土地や水、生物資源などのいわゆる「自然資本」の持続可能性を保つために有用と言えます」をほぼそのまま写している"}
+{"id": "q247", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は一樹が妻恋坂にいた頃の暮らしの話で、別れた妻の昔の話とは書かれておらず、「その話」が何を指すかも分からない"}
+{"id": "q248", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "有名な俳句の言い回しを使った本文の冒頭の一文を写しただけで、読まずに答えられ、本文の理解を確かめない"}
+{"id": "q249", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「あなた」「私」が誰かが問いの文から分からず、本文は論文を読んだ結果ではない疑義や本の帯の文への疑問も述べていて、正誤が決まりにくい"}
+{"id": "q250", "verdict": "bad", "categories": ["unclearQuestion"], "note": "知ったのが夫なのか、夫に別の女性との関係があったことを妻が知ったのかが文から決まらず、読み方で正誤が変わる"}
+{"id": "q251", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文では安心させるために初めから夢の話をあっさり話していて、「話した後に、その話を軽くした」では何をしたのか分からず順序も合わない"}
+{"id": "q252", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「探偵小説の行詰まりによって、人類の趣味傾向が遂にドン底を突いてしまった」をほぼそのまま写して「という考えを示した」を足しただけである"}
+{"id": "q253", "verdict": "good", "categories": [], "note": ""}
+{"id": "q254", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は色数の変化がまだはっきり現れないことと、何かが足りなくなる空白を感じることを並べているだけで、後者を前者の理由とはしていない"}
+{"id": "q255", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「食物の品柄次第にて、…もっとも戒むるところなれば」の文をそのまま写している"}

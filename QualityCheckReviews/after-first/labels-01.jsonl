@@ -1,0 +1,40 @@
+{"id": "q001", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "「誰によって」と聞いているのに選択肢の主語がすべて「薩摩の政治家」で、「琉球を経営した」も本文に合うため正解が 1 つに決まらない"}
+{"id": "q002", "verdict": "good", "categories": [], "note": ""}
+{"id": "q003", "verdict": "good", "categories": [], "note": ""}
+{"id": "q004", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文に鷹の狩りに関する質問も、それに答える場面も無いのに「正しい」としている"}
+{"id": "q005", "verdict": "good", "categories": [], "note": ""}
+{"id": "q006", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その怪事」の指す先が無く、本文の「怪事」は狐狗狸を指すが五年は妖怪全般の事実を集めた期間なので、正誤が決めにくい"}
+{"id": "q007", "verdict": "good", "categories": [], "note": ""}
+{"id": "q008", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText", "unclearQuestion"], "note": "集五郎が中段に構えた理由は本文に無く、模範の答えは小一郎が相手の腕前をどう見たかで問いに答えていない"}
+{"id": "q009", "verdict": "good", "categories": [], "note": ""}
+{"id": "q010", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "春信が美人を描く理由は本文に無く、模範の答えは美人を描くという事実を繰り返しているだけで理由になっていない"}
+{"id": "q011", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「はずみというものを避けるために」という前提が本文に無く、牛の角にしがみついたのは川に落ちた後に助かるためである"}
+{"id": "q012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q013", "verdict": "good", "categories": [], "note": ""}
+{"id": "q014", "verdict": "bad", "categories": ["answerNotInText", "answerableWithoutReading"], "note": "合致している理由は本文に無く、模範の答えは問いの文にある「合致している」を繰り返しているだけである"}
+{"id": "q015", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "「なぜ」と理由を聞いているのに選択肢に理由が無く、正解は問いの文の言い直しになっている"}
+{"id": "q016", "verdict": "good", "categories": [], "note": ""}
+{"id": "q017", "verdict": "good", "categories": [], "note": ""}
+{"id": "q018", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "理由を聞いているのに選択肢が本文の断片で、正解の「私に誠意を持ってすることが、私には感ぜられた」は文が壊れていて理由の形になっていない"}
+{"id": "q019", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰が何の補助制度を創設したのかが無く、本文の冒頭の途切れた断片だけで正誤を聞いている"}
+{"id": "q020", "verdict": "good", "categories": [], "note": ""}
+{"id": "q021", "verdict": "good", "categories": [], "note": ""}
+{"id": "q022", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "走り狂う理由を聞いているのに模範の答えは走り狂っていることの繰り返しで、理由に当たるのは別の選択肢の「紅蓮の焔を上げた」である"}
+{"id": "q023", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "問いの文に答えがそのまま書いてあり、はい・いいえで済む問いを記述で答えさせている"}
+{"id": "q024", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "歌うよう頼んだのは客や島の男でお光は頼まれた側なので、問いの前提が本文と逆で、模範の答えとも噛み合わない"}
+{"id": "q025", "verdict": "bad", "categories": ["copiedText"], "note": "本文の 40 文字を超える文をほぼそのまま写していて、しかも「四人づれで」を「四人ずつ」に変えて意味がずれている"}
+{"id": "q026", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文では長屋で金を持っていたのは佐の市だけなので問いの前提が逆で、模範の答えの母親の役目は木戸を締めることで金と関係が無い"}
+{"id": "q027", "verdict": "good", "categories": [], "note": ""}
+{"id": "q028", "verdict": "good", "categories": [], "note": ""}
+{"id": "q029", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「厳格な身分の決まり」は本文に無く (本文は「身の処分」)、模範の答えも理由になっていない"}
+{"id": "q030", "verdict": "bad", "categories": ["answerNotInText", "answerFormMismatch", "wrongModelAnswer"], "note": "18％を占める理由は本文に無く、正解の「高いとの報告があり」は文の断片で理由になっていない"}
+{"id": "q031", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "問いの文に答えがそのまま書いてあり、はい・いいえで済む問いを記述で答えさせている"}
+{"id": "q032", "verdict": "good", "categories": [], "note": ""}
+{"id": "q033", "verdict": "good", "categories": [], "note": ""}
+{"id": "q034", "verdict": "good", "categories": [], "note": ""}
+{"id": "q035", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "本文では穢いものとして疎外されていなかったから神事にも使われたのに、正解の「役に使われたから」は使われたことの言い直しで、正しい理由の選択肢が無い"}
+{"id": "q036", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「この神様」がどの神様か分からず、空欄に入る語も「美しい」のほかにいくつも当てはまって決まらない"}
+{"id": "q037", "verdict": "bad", "categories": ["copiedText"], "note": "本文の 50 文字を超える文を、文頭の「現在、全国では」を除いてそのまま写している"}
+{"id": "q038", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "理由は女を手に入れると仲間全部を敵にまわすことなのに、模範の答えは危険であることの言い直しで理由になっていない"}
+{"id": "q039", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "選択肢の 2 つが「どんな魚の姿を見るか。」という疑問文で、問いの文の答えになっていない"}
+{"id": "q040", "verdict": "good", "categories": [], "note": ""}

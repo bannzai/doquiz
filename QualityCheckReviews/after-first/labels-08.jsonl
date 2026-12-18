@@ -1,0 +1,40 @@
+{"id": "q281", "verdict": "good", "categories": [], "note": ""}
+{"id": "q282", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "ほかの 3 つの選択肢が正解の人物の妻・兄弟・父母で、「男は誰か」と聞いているため、正解だけが目立ち読まずに選べる"}
+{"id": "q283", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "悲鳴の理由は絞殺された死骸を見つけたことなのに、模範の答えが「驚いたのも無理はありません」からだ、となっていて理由になっていない"}
+{"id": "q284", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "「およそ十名」と「およそ十人」が同じ意味で正解が 2 つあり、巡講師を「職人」と呼んでいて何の人数かも分からない"}
+{"id": "q285", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "「なぜ」と聞いているのに選択肢が本文の断片で、正解の「心ぐるしそうに」も理由ではなく様子になっている"}
+{"id": "q286", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「木の葉の層の事故で声を聞かせる」は本文の「層の事故 (ことゆえ)」を取り違えた壊れた文で、何を聞いているか分からない"}
+{"id": "q287", "verdict": "good", "categories": [], "note": ""}
+{"id": "q288", "verdict": "good", "categories": [], "note": ""}
+{"id": "q289", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "文脈の無い短いせりふの 1 語を抜いただけで、何を答えればよいか決まらず理解も確かめない"}
+{"id": "q290", "verdict": "good", "categories": [], "note": ""}
+{"id": "q291", "verdict": "good", "categories": [], "note": ""}
+{"id": "q292", "verdict": "good", "categories": [], "note": ""}
+{"id": "q293", "verdict": "good", "categories": [], "note": ""}
+{"id": "q294", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "「はい」「いいえ」で答える問いで、模範の答えが問いの文にそのまま書いてある"}
+{"id": "q295", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「何かがあるのか」では何を答えればよいかが決まらない"}
+{"id": "q296", "verdict": "bad", "categories": ["copiedText"], "note": "前に読んだ本文の 1 文を一字も変えずに写していて、要点をつかめたかを確かめていない"}
+{"id": "q297", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "叫んだ理由を聞いているのに、模範の答えが叫んだこと自体になっていて、理由に当たる唸り声の選択肢が不正解になっている"}
+{"id": "q298", "verdict": "bad", "categories": ["unclearQuestion", "answerNotInText"], "note": "予が釣りに夢中にならないという話は本文に無く、模範の答えは帰る理由である"}
+{"id": "q299", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本を読んだ後は稲田の風に吹かれながら釣りに歩いて出たのに、模範の答えがその頃の暮らしぶり全般の文になっている"}
+{"id": "q300", "verdict": "good", "categories": [], "note": ""}
+{"id": "q301", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「国際的なルール形成をリードすることで、国内外一体的な資源循環施策を促進します」をほぼそのまま写している"}
+{"id": "q302", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "4℃上昇を仮定した計算の結果を実際に増えたことのように聞き、「なぜ」に対して「場合です」と答えていて噛み合わない"}
+{"id": "q303", "verdict": "good", "categories": [], "note": ""}
+{"id": "q304", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文は昼間も鳴くと書いているのに鳴かない理由を聞き、模範の答えは風が吹くと鳴く理由になっている"}
+{"id": "q305", "verdict": "good", "categories": [], "note": ""}
+{"id": "q306", "verdict": "good", "categories": [], "note": ""}
+{"id": "q307", "verdict": "good", "categories": [], "note": ""}
+{"id": "q308", "verdict": "bad", "categories": ["trivialDetail"], "note": "せりふの中の言い回し「モノにする」の 1 語を抜いただけで、本文の理解を確かめない"}
+{"id": "q309", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "誰のどの場面の言葉かが分からず、本文に出るせりふの選択肢がどれも当てはまる"}
+{"id": "q310", "verdict": "bad", "categories": ["trivialDetail", "answerableWithoutReading"], "note": "「何所」の「所」の 1 字を抜いただけで、同じ文の後ろに「何所」が出ていて理解を確かめない"}
+{"id": "q311", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "舌が鋭敏な理由を聞いているのに、模範の答えが母のせりふの断片で理由になっていない"}
+{"id": "q312", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「誰が、どこだと言ったか」では場面が決まらず、「折枝さん、どこだい」と言ったのは大野さんなのに模範の答えが折枝になっている"}
+{"id": "q313", "verdict": "good", "categories": [], "note": ""}
+{"id": "q314", "verdict": "good", "categories": [], "note": ""}
+{"id": "q315", "verdict": "good", "categories": [], "note": ""}
+{"id": "q316", "verdict": "bad", "categories": ["trivialDetail"], "note": "名前を伏せた「某官衙」を答えさせるだけで、本文の理解を確かめない"}
+{"id": "q317", "verdict": "bad", "categories": ["wrongModelAnswer", "multipleCorrectAnswers"], "note": "模範の答えが「過ぎない」を「過ぎる」と書いて意味が壊れていて、「批難でも反駁でも何でもない」の選択肢も本文に合う"}
+{"id": "q318", "verdict": "good", "categories": [], "note": ""}
+{"id": "q319", "verdict": "good", "categories": [], "note": ""}
+{"id": "q320", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "「なぜ説明したのか」と聞いているのに選択肢がすべてせりふで、理由を答えられない"}

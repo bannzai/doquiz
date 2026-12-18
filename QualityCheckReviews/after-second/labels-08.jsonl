@@ -1,0 +1,39 @@
+{"id": "q274", "verdict": "good", "categories": [], "note": ""}
+{"id": "q275", "verdict": "good", "categories": [], "note": ""}
+{"id": "q276", "verdict": "good", "categories": [], "note": ""}
+{"id": "q277", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文は火だるまの三人が火を消そうと追い合う場面で、「女が炎を抱えている」という描写は本文に無く、正しいか誤りかを決められない"}
+{"id": "q278", "verdict": "good", "categories": [], "note": ""}
+{"id": "q279", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は国・地方公共団体・企業・生活者一人一人のどれもライフスタイルを変える必要があるとしており、4 つの選択肢がすべて本文に合う"}
+{"id": "q280", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "使命が何かを聞いているのに、模範の答えが「ここに在った」で使命の中身 (怪奇美・醜悪美を暴露して戦慄すること) を答えていない"}
+{"id": "q281", "verdict": "good", "categories": [], "note": ""}
+{"id": "q282", "verdict": "good", "categories": [], "note": ""}
+{"id": "q283", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "どのような夢かを聞いているのに、正解が「予、かつて夢む。」で夢の中身を答えておらず、夢の語がある選択肢を選ぶだけで読まずに当たる"}
+{"id": "q284", "verdict": "good", "categories": [], "note": ""}
+{"id": "q285", "verdict": "good", "categories": [], "note": ""}
+{"id": "q286", "verdict": "bad", "categories": ["trivialDetail"], "note": "「三界万霊」という言い回しの後半を書かせるだけで、話の理解を確かめていない"}
+{"id": "q287", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は「循環・高付加価値型」へこれから転換するとしており、現在の経済システムがそうであるという文は誤りなのに「正しい」としている"}
+{"id": "q288", "verdict": "good", "categories": [], "note": ""}
+{"id": "q289", "verdict": "good", "categories": [], "note": ""}
+{"id": "q290", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "どのガイドラインかを聞いているのに、選択肢がガイドラインの名前でなく本文の文の切り抜きで、問いの文と噛み合わない"}
+{"id": "q291", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄には「白」なども同じく入り、腸の色の形容の一部を書かせるだけで話の理解を確かめていない"}
+{"id": "q292", "verdict": "good", "categories": [], "note": ""}
+{"id": "q293", "verdict": "good", "categories": [], "note": ""}
+{"id": "q294", "verdict": "good", "categories": [], "note": ""}
+{"id": "q295", "verdict": "good", "categories": [], "note": ""}
+{"id": "q296", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "筆跡を比べていたのは堅吉で、細君はそれを見てじれったがっていた側なのに「正しい」としている"}
+{"id": "q297", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「健全」「善良」なども同じ意味で入り、「立派」に決まらない"}
+{"id": "q298", "verdict": "good", "categories": [], "note": ""}
+{"id": "q299", "verdict": "good", "categories": [], "note": ""}
+{"id": "q300", "verdict": "good", "categories": [], "note": ""}
+{"id": "q301", "verdict": "good", "categories": [], "note": ""}
+{"id": "q302", "verdict": "good", "categories": [], "note": ""}
+{"id": "q303", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「この神様」がどの神様かが問いの文から分からず、空欄には「幻想的だ」「面白い」なども入り答えが決まらない"}
+{"id": "q304", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "直前に「思い出ばなし」とあり「思い出」も同じく空欄に入るうえ、言い回しを書かせるだけで話の理解を確かめていない"}
+{"id": "q305", "verdict": "good", "categories": [], "note": ""}
+{"id": "q306", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "理由の形をした選択肢が正解だけで読まずに選べるうえ、本文の予は「まだ釣れるかも知れない」と言っており、続けられないと感じたという前提が本文と合わない"}
+{"id": "q307", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "比喩の 1 語を書かせており、「香り」「雰囲気」「面白さ」なども空欄に入って「匂い」に決まらない"}
+{"id": "q308", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "誰が何について言ったかの手がかりが無い短い会話文の空欄で、何を答えればよいかが決まらない"}
+{"id": "q309", "verdict": "good", "categories": [], "note": ""}
+{"id": "q310", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "問いの文に答えがそのまま書いてあり「はい」で済むうえ、「この句」がどの句かも示していない"}
+{"id": "q311", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は美術の形が小さくなければならないとしているのに、文は「小ならず」と逆の意味になっていて「正しい」が誤り"}
+{"id": "q312", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "土地にいられない始末になったこと・奥州路に身を隠すことも本文のとおりで、正解のほかに 2 つの選択肢が本文に合う"}

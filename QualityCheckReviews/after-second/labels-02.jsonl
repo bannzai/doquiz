@@ -1,0 +1,39 @@
+{"id": "q040", "verdict": "good", "categories": [], "note": ""}
+{"id": "q041", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "ウ氏が下りたのは深い沢で、模範の答えの「穴のあいた雪の下」は水が流れている所であり本文と合わない"}
+{"id": "q042", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文では少年の気持ちは口ぶりに現れているのに「隠していた」と聞いていて前提が本文と逆で、模範の答えも理由になっていない"}
+{"id": "q043", "verdict": "good", "categories": [], "note": ""}
+{"id": "q044", "verdict": "good", "categories": [], "note": ""}
+{"id": "q045", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の「有機農業は、農業が利活用する土地や水、生物資源などの…持続可能性を保つために有用」という長い文をほぼそのまま写している"}
+{"id": "q046", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文にはインチキの方法がいくつも出てくるのに「その方法」がどれを指すかが問いの文から分からない"}
+{"id": "q047", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文は政治家が生まれ性による行動の違いを理解しているとは述べておらず、「正しい」と決められない"}
+{"id": "q048", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "私は根張りの大きな山を自分の目で見たのであって聞いたのではなく、聞かされていたのは目に立つ山は無いという逆の話で、問いの前提が本文と合わない"}
+{"id": "q049", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で地球環境に限界をもたらしつつあるのは大量生産・大量消費・大量廃棄の経済活動と日常生活で、気候変動問題ではない"}
+{"id": "q050", "verdict": "bad", "categories": ["unclearQuestion"], "note": "誰が話したことを聞いているかが書かれておらず、常吉が女中部屋にいたという話も答えになり得るため、何を答えればよいかが決まらない"}
+{"id": "q051", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "面倒臭そうだったことはお六の家へ行こうとする理由ではなく、本文に理由は書かれていない"}
+{"id": "q052", "verdict": "good", "categories": [], "note": ""}
+{"id": "q053", "verdict": "good", "categories": [], "note": ""}
+{"id": "q054", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「その設計」の指す先が無く、複雑さをどの規模と比べるかという問いも成り立たず、模範の答えは比べる相手を答えていない"}
+{"id": "q055", "verdict": "good", "categories": [], "note": ""}
+{"id": "q056", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "理由を聞いているのに、模範の答えが問いの文を繰り返しているだけで理由になっていない"}
+{"id": "q057", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "山百合の花が浮き出して見える理由は本文に無く、模範の答えは時間の感じ方についての別の文である"}
+{"id": "q058", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "食と環境が密接に関係していることは11％という割合から言えることで、11％を占める理由ではない"}
+{"id": "q059", "verdict": "good", "categories": [], "note": ""}
+{"id": "q060", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この神社」の指す先が問いの文に無く、本文には鵜戸神宮と狭野神社が出てくるためどの神社のことか分からない"}
+{"id": "q061", "verdict": "good", "categories": [], "note": ""}
+{"id": "q062", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄には「はず」などの語も同じように入り、本文の内容ではなく言い回しの語を当てさせている"}
+{"id": "q063", "verdict": "good", "categories": [], "note": ""}
+{"id": "q064", "verdict": "good", "categories": [], "note": ""}
+{"id": "q065", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "世話方が涼しいと言ったのは客が自分で席を取った後で選んだ理由にならず、模範の答えの文も壊れている"}
+{"id": "q066", "verdict": "good", "categories": [], "note": ""}
+{"id": "q067", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の三つ目の講義は良い研究の結果を通俗に砕いて話す金曜の夜の講義で、科学の応用を実証する特別の講義とは書かれていない"}
+{"id": "q068", "verdict": "bad", "categories": ["trivialDetail"], "note": "養育費の金額の数値だけを聞いていて、話の理解を確かめていない"}
+{"id": "q069", "verdict": "good", "categories": [], "note": ""}
+{"id": "q070", "verdict": "good", "categories": [], "note": ""}
+{"id": "q071", "verdict": "good", "categories": [], "note": ""}
+{"id": "q072", "verdict": "bad", "categories": ["trivialDetail"], "note": "陸地と海洋の割合を小数第1位まで覚えているかを聞いていて、本文の理解を確かめていない"}
+{"id": "q073", "verdict": "good", "categories": [], "note": ""}
+{"id": "q074", "verdict": "good", "categories": [], "note": ""}
+{"id": "q075", "verdict": "good", "categories": [], "note": ""}
+{"id": "q076", "verdict": "bad", "categories": ["trivialDetail"], "note": "近い数値の選択肢から割合の数値を選ばせるだけで、本文の理解を確かめていない"}
+{"id": "q077", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "古い語といまの語を対応させる辞書の話なので、空欄には「意味」なども同じように本文に合う"}
+{"id": "q078", "verdict": "bad", "categories": ["trivialDetail"], "note": "登山の途中で通った植物の名を聞いているだけで、本文の理解を確かめていない"}

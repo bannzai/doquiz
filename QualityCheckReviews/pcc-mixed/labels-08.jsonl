@@ -1,0 +1,75 @@
+{"id": "q526", "verdict": "good", "categories": [], "note": ""}
+{"id": "q527", "verdict": "good", "categories": [], "note": ""}
+{"id": "q528", "verdict": "good", "categories": [], "note": ""}
+{"id": "q529", "verdict": "good", "categories": [], "note": ""}
+{"id": "q530", "verdict": "good", "categories": [], "note": ""}
+{"id": "q531", "verdict": "good", "categories": [], "note": ""}
+{"id": "q532", "verdict": "bad", "categories": ["trivialDetail"], "note": "手紙の中で触れた玉子の値段の数値を聞くだけで、本文の理解を確かめない"}
+{"id": "q533", "verdict": "good", "categories": [], "note": ""}
+{"id": "q534", "verdict": "good", "categories": [], "note": ""}
+{"id": "q535", "verdict": "good", "categories": [], "note": ""}
+{"id": "q536", "verdict": "good", "categories": [], "note": ""}
+{"id": "q537", "verdict": "good", "categories": [], "note": ""}
+{"id": "q538", "verdict": "good", "categories": [], "note": ""}
+{"id": "q539", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "問いの文が「運命を破滅させ、世の決まりを無視する」と悪い行いとして書いているため読まずに「違う」を選べ、正しいかを問う文に「避けられない現実だ」などの選択肢が噛み合わない"}
+{"id": "q540", "verdict": "good", "categories": [], "note": ""}
+{"id": "q541", "verdict": "good", "categories": [], "note": ""}
+{"id": "q542", "verdict": "good", "categories": [], "note": ""}
+{"id": "q543", "verdict": "bad", "categories": ["trivialDetail"], "note": "三つ並んだ遥拝所の名前の一つを埋めさせるだけで、尚家が遥拝所を建てさせた理由などの理解を確かめない"}
+{"id": "q544", "verdict": "good", "categories": [], "note": ""}
+{"id": "q545", "verdict": "good", "categories": [], "note": ""}
+{"id": "q546", "verdict": "good", "categories": [], "note": ""}
+{"id": "q547", "verdict": "good", "categories": [], "note": ""}
+{"id": "q548", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の「環境省では…2024年3月に「ESG地域金融実践ガイド3.0」として公表しました」の文をほぼそのまま写している"}
+{"id": "q549", "verdict": "good", "categories": [], "note": ""}
+{"id": "q550", "verdict": "good", "categories": [], "note": ""}
+{"id": "q551", "verdict": "good", "categories": [], "note": ""}
+{"id": "q552", "verdict": "good", "categories": [], "note": ""}
+{"id": "q553", "verdict": "good", "categories": [], "note": ""}
+{"id": "q554", "verdict": "bad", "categories": ["trivialDetail"], "note": "本の部と章の数という書誌の情報を確かめるだけで、本文の論旨の理解を確かめない"}
+{"id": "q555", "verdict": "good", "categories": [], "note": ""}
+{"id": "q556", "verdict": "good", "categories": [], "note": ""}
+{"id": "q557", "verdict": "good", "categories": [], "note": ""}
+{"id": "q558", "verdict": "good", "categories": [], "note": ""}
+{"id": "q559", "verdict": "good", "categories": [], "note": ""}
+{"id": "q560", "verdict": "good", "categories": [], "note": ""}
+{"id": "q561", "verdict": "good", "categories": [], "note": ""}
+{"id": "q562", "verdict": "good", "categories": [], "note": ""}
+{"id": "q563", "verdict": "good", "categories": [], "note": ""}
+{"id": "q564", "verdict": "good", "categories": [], "note": ""}
+{"id": "q565", "verdict": "good", "categories": [], "note": ""}
+{"id": "q566", "verdict": "good", "categories": [], "note": ""}
+{"id": "q567", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の場面描写の一文を短く写しただけで、要点をつかめたかを確かめていない"}
+{"id": "q568", "verdict": "bad", "categories": ["trivialDetail"], "note": "釣れた魚の名前を埋めさせるだけの細部で、「魚」など他の語も空欄に入る"}
+{"id": "q569", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "空欄に入る「重要」は文の形だけで決まり、本文を読まずに答えられる"}
+{"id": "q570", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "見出しの一語を埋めさせるだけで理解を確かめず、「我々」など他の語も同じく入る"}
+{"id": "q571", "verdict": "good", "categories": [], "note": ""}
+{"id": "q572", "verdict": "bad", "categories": ["trivialDetail"], "note": "引用された漢文の一節から「二位」の語を埋めさせるだけで、神コデの仕組みの理解を確かめない"}
+{"id": "q573", "verdict": "good", "categories": [], "note": ""}
+{"id": "q574", "verdict": "bad", "categories": ["answerFormMismatch", "trivialDetail"], "note": "答えの「急流の鮎」が 1 語でなく、登場人物の一覧の比喩の細部を聞いている"}
+{"id": "q575", "verdict": "bad", "categories": ["trivialDetail"], "note": "国民運動を始めた年月だけを聞いており、運動の目的などの理解を確かめない"}
+{"id": "q576", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "佐野坂は農具川と姫川の分水嶺で日本海側の盆地の水は姫川に入るため、「姫川へ流れていく」も本文に合う"}
+{"id": "q577", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "村人の感想の空欄には「驚いた」なども同じく入り、答えが 1 つに決まらない"}
+{"id": "q578", "verdict": "good", "categories": [], "note": ""}
+{"id": "q579", "verdict": "good", "categories": [], "note": ""}
+{"id": "q580", "verdict": "good", "categories": [], "note": ""}
+{"id": "q581", "verdict": "bad", "categories": ["trivialDetail"], "note": "孫四郎が座ぶとんを投げて座った動作の細部を確かめるだけで、本文の要点の理解を確かめない"}
+{"id": "q582", "verdict": "good", "categories": [], "note": ""}
+{"id": "q583", "verdict": "good", "categories": [], "note": ""}
+{"id": "q584", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "正解のほかの選択肢が水質基準や鳥獣の被害などエコチル調査と関係の無い話で、正解の選択肢だけが目立つ"}
+{"id": "q585", "verdict": "good", "categories": [], "note": ""}
+{"id": "q586", "verdict": "bad", "categories": ["trivialDetail"], "note": "演壇に立った回数の数値だけを答えさせ、帰国後に非難された話などの理解を確かめない"}
+{"id": "q587", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄の「マーク」は言い回しの一語で、「画する」「示す」なども同じく入り、理解を確かめない"}
+{"id": "q588", "verdict": "good", "categories": [], "note": ""}
+{"id": "q589", "verdict": "good", "categories": [], "note": ""}
+{"id": "q590", "verdict": "good", "categories": [], "note": ""}
+{"id": "q591", "verdict": "good", "categories": [], "note": ""}
+{"id": "q592", "verdict": "good", "categories": [], "note": ""}
+{"id": "q593", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "答えの「虫けら同然なる町人の手」が 1 語でなく、空欄に 1 語で入らない"}
+{"id": "q594", "verdict": "good", "categories": [], "note": ""}
+{"id": "q595", "verdict": "bad", "categories": ["trivialDetail"], "note": "長い一文を写して乗り物の種類「幌車」を埋めさせるだけで、漱石と楠緒子の出会いの話の理解を確かめない"}
+{"id": "q596", "verdict": "good", "categories": [], "note": ""}
+{"id": "q597", "verdict": "good", "categories": [], "note": ""}
+{"id": "q598", "verdict": "good", "categories": [], "note": ""}
+{"id": "q599", "verdict": "good", "categories": [], "note": ""}
+{"id": "q600", "verdict": "good", "categories": [], "note": ""}

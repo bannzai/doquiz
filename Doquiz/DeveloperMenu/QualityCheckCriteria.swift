@@ -112,27 +112,69 @@
         .joined(separator: "\n")
     }
 
-    /// 問いの文が、問いの種類の答えの形と合わない理由を返す。合っている時と、規則で決まらない種類 (四択・記述) は nil。
+    /// 問いの文・選択肢・模範の答えが、問いの種類の答えの形と合わない理由を返す。合っている時は nil。
     ///
-    /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」のうち、文の形だけで決まるもの。
+    /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」と、品質チェックで本文から作った問いを読んで見つけた悪い問いの類型
+    /// (`documents/quality-check-macos.md` の「問いを読んで良し悪しを付ける」。issue https://github.com/bannzai/doquiz/issues/186 ) のうち、問いと本文の文字だけで決まるもの。
     /// 見分け方は、アプリが問いを捨てる検査 (`questionRejectionReason`) と同じ関数を使う (品質チェックと検査で、同じ問いの形の判定が食い違わないようにするため):
     /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が疑問文 (`isInterrogativeSentence`) か、
     ///   答えを書くよう頼む文 (`isAnswerRequestSentence`。issue https://github.com/bannzai/doquiz/issues/185 ) だと、正しい・誤りで答えられない
-    /// - 穴埋めの問いは、空欄を 1 つ含む文を出す (`QuizPrompt.swift`)。空欄 (`fillInTheBlankBlankCount`) が 1 つでないと、何を答えるかが決まらない
+    /// - 穴埋めの問いは、空欄を 1 つ含む文を出す (`QuizPrompt.swift`)。空欄 (`fillInTheBlankBlankCount`) が 1 つでないと、何を答えるかが決まらない。
+    ///   模範の答えが区切りを含む (`isFillInTheBlankAnswerSeparated`) と、空欄に入るのが 1 語でない。
+    ///   模範の答えが活用する言葉の形 (`isInflectedWord`) だと、ほかの言葉でも文が成り立つ。
+    ///   模範の答えが 1 文字・ひらがなだけ・数 (`isMinorWord`) だと、文の要点を確かめられない
+    /// - 四択で正解の選択肢だけが目立って長い (`isCorrectChoiceStandingOut`) と、本文を読まずに答えられる
+    /// - 四択・穴埋め・記述で模範の答えが問いの文にある (`isModelAnswerInQuestionText`) と、本文を読まずに答えられる
+    /// - 四択・記述の模範の答え (`isCopiedFromReadingText`) と要約の正誤の文 (`isSummaryCopiedFromReadingText`) が本文の写しだと、読んで分かったかを確かめられない
     /// - Parameters:
     ///   - questionKind: 問いの種類 (`QuestionKind` の生の値)
     ///   - questionText: 問いの文
-    func qualityCheckQuestionFormProblem(questionKind: String, questionText: String) -> String? {
+    ///   - choices: 選択肢
+    ///   - modelAnswer: 模範の答え
+    ///   - readingText: 問いを作った本文 (録画から足したページの本文を続けたもの)。写しかを比べる
+    func qualityCheckQuestionFormProblem(questionKind: String, questionText: String, choices: [String], modelAnswer: String, readingText: String) -> String? {
         switch QuestionKind(rawValue: questionKind) {
         case .summaryTrueFalse:
-            isInterrogativeSentence(text: questionText)
-                ? "正誤の問いの文が疑問文 (正しい・誤りで答えられない)"
-                : isAnswerRequestSentence(text: questionText) ? "正誤の問いの文が答えを書くよう頼む文 (正しい・誤りで答えられない)" : nil
+            if isInterrogativeSentence(text: questionText) {
+                "正誤の問いの文が疑問文 (正しい・誤りで答えられない)"
+            } else if isAnswerRequestSentence(text: questionText) {
+                "正誤の問いの文が答えを書くよう頼む文 (正しい・誤りで答えられない)"
+            } else {
+                isSummaryCopiedFromReadingText(text: questionText, readingTexts: [readingText]) ? "正誤の問いの文が本文の写し" : nil
+            }
         case .fillInTheBlank:
-            fillInTheBlankBlankCount(text: questionText) == 1 ? nil : "穴埋めの問いの文の空欄が 1 つでない"
-        default:
+            if fillInTheBlankBlankCount(text: questionText) != 1 {
+                "穴埋めの問いの文の空欄が 1 つでない"
+            } else if isFillInTheBlankAnswerSeparated(modelAnswer: modelAnswer) {
+                "穴埋めの模範の答えが 1 語でない"
+            } else if isInflectedWord(text: modelAnswer) {
+                "穴埋めの模範の答えが活用する言葉 (ほかの言葉でも文が成り立つ)"
+            } else if isMinorWord(text: modelAnswer) {
+                "穴埋めの模範の答えが 1 文字・ひらがなだけ・数 (文の要点でない)"
+            } else {
+                modelAnswerInQuestionTextProblem(questionText: questionText, modelAnswer: modelAnswer)
+            }
+        case .comprehension:
+            if isCorrectChoiceStandingOut(choices: choices, modelAnswer: modelAnswer) {
+                "四択の正解の選択肢だけが目立って長い"
+            } else {
+                copiedModelAnswerProblem(modelAnswer: modelAnswer, readingText: readingText) ?? modelAnswerInQuestionTextProblem(questionText: questionText, modelAnswer: modelAnswer)
+            }
+        case .written:
+            copiedModelAnswerProblem(modelAnswer: modelAnswer, readingText: readingText) ?? modelAnswerInQuestionTextProblem(questionText: questionText, modelAnswer: modelAnswer)
+        case nil:
             nil
         }
+    }
+
+    /// 模範の答え `modelAnswer` が本文 `readingText` の写しの時 (`isCopiedFromReadingText`) の、形が合わない理由を返す。写しでない時は nil。
+    private func copiedModelAnswerProblem(modelAnswer: String, readingText: String) -> String? {
+        isCopiedFromReadingText(text: modelAnswer, readingTexts: [readingText], characterCount: copiedModelAnswerCharacterCount) ? "模範の答えが本文の写し" : nil
+    }
+
+    /// 模範の答え `modelAnswer` が問いの文 `questionText` にある時 (`isModelAnswerInQuestionText`) の、形が合わない理由を返す。無い時は nil。
+    private func modelAnswerInQuestionTextProblem(questionText: String, modelAnswer: String) -> String? {
+        isModelAnswerInQuestionText(questionText: questionText, modelAnswer: modelAnswer) ? "模範の答えが問いの文に書いてある" : nil
     }
 
     /// 引用 `evidenceQuote` が、ページの文 `pageText` の中の引用と同じ長さの部分のどれかとどれだけ一致するかを、0 から 1 の値で返す
@@ -196,7 +238,14 @@
             let sameModelGradedQuestionCount = combinationRuns.flatMap { run in
                 run.questions.compactMap(\.grade).filter { $0.graderModel == run.quizGenerationModel }
             }.count
-            let formProblemQuestionCount = questions.filter { qualityCheckQuestionFormProblem(questionKind: $0.kind, questionText: $0.text) != nil }.count
+            let formProblemQuestionCount = combinationRuns.map { run in
+                run.questions.filter {
+                    qualityCheckQuestionFormProblem(
+                        questionKind: $0.kind, questionText: $0.text, choices: $0.choices, modelAnswer: $0.modelAnswer, readingText: run.capturedPages.map(\.text).joined()
+                    ) != nil
+                }.count
+            }
+            .reduce(0, +)
             return QualityCheckCriteriaResult(
                 quizGenerationInput: combinationRuns[0].quizGenerationInput,
                 quizGenerationModel: combinationRuns[0].quizGenerationModel,

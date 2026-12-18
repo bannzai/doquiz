@@ -1,0 +1,39 @@
+{"id": "q157", "verdict": "good", "categories": [], "note": ""}
+{"id": "q158", "verdict": "bad", "categories": ["answerNotInText", "answerFormMismatch"], "note": "少年が黙っている理由は本文に無く、選択肢も「自分も黙っている。」のように理由になっていない"}
+{"id": "q159", "verdict": "good", "categories": [], "note": ""}
+{"id": "q160", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「どこで」と場所を聞いているのに、正解が「二ヶ所ばかり」という数で場所の答えになっていない"}
+{"id": "q161", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "模範の答えは別の拷問法の欠点を述べた文で、腸管拷問法が理想に近い理由 (犯人でない者に苦痛を与えない) と逆になっている"}
+{"id": "q162", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "畑の場所を聞いて正解が「うちの畑」では場所の答えにならず (本文では玄関のわき)、家のある「中央線沿いの町」も本文に合う"}
+{"id": "q163", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "晒されている男が自分で百姓だと主張した記述は無く、百姓だと言ったのは見物人なので「正しい」は誤りで、「その男」が誰かも決まらない"}
+{"id": "q164", "verdict": "good", "categories": [], "note": ""}
+{"id": "q165", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「咬んで」と「噛んで」の字だけが違う同じ意味の選択肢があり、正解が 1 つに決まらない"}
+{"id": "q166", "verdict": "good", "categories": [], "note": ""}
+{"id": "q167", "verdict": "bad", "categories": ["trivialDetail"], "note": "侵略的外来種の記録数の数値を書かせるだけで、本文の理解を確かめていない"}
+{"id": "q168", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「この時代」がいつを指すかが問いの文に無く、本文は複数の時代を述べているため何を答えればよいかが決まらない"}
+{"id": "q169", "verdict": "good", "categories": [], "note": ""}
+{"id": "q170", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄が「積り」という内容の無い語で、「折枝」「彼女」なども入り、本文の理解を確かめていない"}
+{"id": "q171", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の「自分の登った山は今度はその近くを通るとき、…親しみをもって眺めるものだ」をほぼそのまま写している"}
+{"id": "q172", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「火事よ」の声を聞いて驚いたのは男をゆり起こそうとした家の人たちで、男は起こされて驚愕しており、模範の答えは主体を取り違えている"}
+{"id": "q173", "verdict": "good", "categories": [], "note": ""}
+{"id": "q174", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「面白い」のほかに「京都らしい」「楽しい」なども入り、答えが 1 語に決まらない"}
+{"id": "q175", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "どの法律かを聞いているのに選択肢は成立の年月だけが違い、問いの文の「2023年5月」がそのまま正解になっている"}
+{"id": "q176", "verdict": "good", "categories": [], "note": ""}
+{"id": "q177", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿的に受け入れる」には「白熱」のほかに「熱狂」なども同じく本文に合い、答えが 1 語に決まらない"}
+{"id": "q178", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "いつ・どこから帰ったかが問いに無く、本文では「お由利もかえってまいりました」とあるため「お由利が帰った。」も合う"}
+{"id": "q179", "verdict": "good", "categories": [], "note": ""}
+{"id": "q180", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「無理をさせないため」は周りが早稲田を勧めた理由で、主人が勉強をしない理由 (体が悪く落第を重ねて諦めた) になっていない"}
+{"id": "q181", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の長い文の語句をほぼそのままつないだ文で、何を脱炭素電源に置き換えるのかが抜けて文も壊れている"}
+{"id": "q182", "verdict": "good", "categories": [], "note": ""}
+{"id": "q183", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "理解できたかを聞いているのに、模範の答えは手もとの論文を読みかえしたという文で、問いの答えになっていない"}
+{"id": "q184", "verdict": "good", "categories": [], "note": ""}
+{"id": "q185", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文のプロフェッサーは芝刈り機を横に置いて椅子でパイプをくわえており、実験が途切れなかったのは「私」なので「正しい」は誤り"}
+{"id": "q186", "verdict": "good", "categories": [], "note": ""}
+{"id": "q187", "verdict": "good", "categories": [], "note": ""}
+{"id": "q188", "verdict": "good", "categories": [], "note": ""}
+{"id": "q189", "verdict": "good", "categories": [], "note": ""}
+{"id": "q190", "verdict": "good", "categories": [], "note": ""}
+{"id": "q191", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "理牌せずに置くのは和りの間違いをごまかすためなのに、模範の答えは大きく和られずに喜ぶ別の人の話になっている"}
+{"id": "q192", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "およそ十名なのは六十四校を巡回する巡講師の総数で、「各校にいる専門の教員」の人数ではなく、問いの前提が本文と合わない"}
+{"id": "q193", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "寂しさが身に沁みるのは夜に静かな松並木で町の灯を見ながら鐘を聞く時で、模範の答えの「夜の賑いが昼と変わらないくらい」は町の様子で答えになっていない"}
+{"id": "q194", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の最初の長い文をほぼそのまま写していて、要点をつかめたかを確かめていない"}
+{"id": "q195", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "会話の一言の形容詞を書かせるだけで理解を確かめておらず、問いの文だけでは「暖かい」「まし」なども入る"}

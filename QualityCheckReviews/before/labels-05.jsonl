@@ -1,0 +1,40 @@
+{"categories": [], "id": "q161", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion"], "id": "q162", "note": "「その絵」の指す先が問いの文に無く、本文で見せたのは七福神を描いた米粒と豆で、見せに行ったのではなく人を集めて覗かせたため、正誤が決めにくい", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q163", "note": "腫物がもりあがったのは金釧を置いて押し揉んだからなのに、模範の答えはその後に刀で切った場面の文を写している", "verdict": "bad"}
+{"categories": [], "id": "q164", "note": "", "verdict": "good"}
+{"categories": ["answerableWithoutReading", "trivialDetail"], "id": "q165", "note": "「いまだ＿＿洋学の命脈を断やしたことはない」の空欄は慣用の「曾て」で、本文を読まずに埋まり理解を確かめない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "answerFormMismatch"], "id": "q166", "note": "岩吉が話を始めたのは親分に問われたからなのに、模範の答えは伝七が通夜にいた事情の文で、選択肢も本文の文を並べただけで問いと噛み合わない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "unclearQuestion"], "id": "q167", "note": "「不思議な性格」「特別な性格」「複雑な性格」も「不可解な性格」と同じく合ってしまい、「彼ら」が誰かも問いの文に無い", "verdict": "bad"}
+{"categories": ["answerableWithoutReading", "copiedText"], "id": "q168", "note": "問いの文が仮定の答えを含んだはい・いいえの形で、模範の答えは本文の 40 文字を超える文を写しただけで、著者がそうはならないと述べた要点を確かめない", "verdict": "bad"}
+{"categories": [], "id": "q169", "note": "", "verdict": "good"}
+{"categories": ["multipleCorrectAnswers", "answerFormMismatch"], "id": "q170", "note": "「一つの仕事に徹底したい」も正解と同じく本文に合い、選択肢の一つが疑問文になっている", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q171", "note": "空欄の答えの「婢僕」が同じ文の後半に書いてあり、対の形から読まずに埋まる", "verdict": "bad"}
+{"categories": ["copiedText", "unclearQuestion"], "id": "q172", "note": "本文の 60 文字を超える文をほぼ写したうえ、異議が無いのは二人の浪人なのに米友が主語のように読める文になっている", "verdict": "bad"}
+{"categories": ["copiedText", "answerableWithoutReading"], "id": "q173", "note": "要約の文が本文の有機農業の 50 文字を超える文をほぼそのまま写しており、一般の知識でも正しいと分かる", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q174", "note": "模範の答えが本文の 90 文字ほどの文をそのまま写しただけで、理由を要約できたかを確かめない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q175", "note": "図を入れた・索引を附した・四冊にした・リボーに献ずる由を書いたの 4 つとも本文に書かれた作業で、正解が 1 つに決まらない", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "unclearQuestion"], "id": "q176", "note": "「なぜ」と理由を聞いているのに選択肢がすべて「その席を準備した」の言い換えで理由になっておらず、「その席」の指す先も問いの文に無い", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q177", "note": "模範の答えが読点から始まる本文の 80 文字ほどの文をそのまま写している", "verdict": "bad"}
+{"categories": [], "id": "q178", "note": "", "verdict": "good"}
+{"categories": ["unclearQuestion", "multipleCorrectAnswers"], "id": "q179", "note": "前後の無い台詞「どうしても＿＿じゃない」だけでは何を問うか分からず、空欄に入る語も一つに決まらない", "verdict": "bad"}
+{"categories": ["answerNotInText", "answerableWithoutReading"], "id": "q180", "note": "気温上昇と気象災害が生物多様性や健康への影響を大きくしているという因果は本文に書かれておらず、一般の知識で正しいと答えさせている", "verdict": "bad"}
+{"categories": ["copiedText", "unclearQuestion"], "id": "q181", "note": "地の文の言い回しをそのまま問いにして何を答えるか分かりにくく、模範の答えは本文の長い台詞と地の文を写して途中で切れている", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q182", "note": "模範の答えが本文の WOTABOX の説明の 80 文字ほどの文をほぼそのまま写している", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "unclearQuestion"], "id": "q183", "note": "選択肢がすべて同じ文の断片で、1 番目と模範の答えはほぼ同じ文であり、本文に無い「書き表す必要」の理由を問うている", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "multipleCorrectAnswers"], "id": "q184", "note": "吉原へ行くと言ったのは勧誘者を追い払うための出まかせなのに、模範の答えは古本屋を訪ねる理由で、3 番目と 4 番目の選択肢も同じ内容", "verdict": "bad"}
+{"categories": [], "id": "q185", "note": "", "verdict": "good"}
+{"categories": ["answerableWithoutReading"], "id": "q186", "note": "「どのように区別されるか」に答える形の選択肢が正解だけで、ほかは「個物は…」の文のため読まずに選べる", "verdict": "bad"}
+{"categories": ["unclearQuestion", "copiedText"], "id": "q187", "note": "「どこが変わったか」は何の変化を問うか書いておらず、模範の答えは本文の 60 文字を超える文をそのまま写している", "verdict": "bad"}
+{"categories": ["answerFormMismatch"], "id": "q188", "note": "模範の答えが「黒く錆びた肌の山女魚」という句で、空欄に 1 語で入らない", "verdict": "bad"}
+{"categories": [], "id": "q189", "note": "", "verdict": "good"}
+{"categories": ["trivialDetail", "unclearQuestion"], "id": "q190", "note": "文の途中の「で＋1.7℃」から始まる統計の順位の数値を聞いており、続く「1位タイ」から読まずにも推せる", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q191", "note": "理由は人々が水草を追って移動する小部隊で国籍も住所も無かったことなのに、模範の答えは観念が無かったという結論の文を繰り返しているだけ", "verdict": "bad"}
+{"categories": ["answerableWithoutReading", "trivialDetail"], "id": "q192", "note": "空欄は「〜ない心算（つもり）だが」の文法の語で、本文の内容を読まずに埋まり理解を確かめない", "verdict": "bad"}
+{"categories": [], "id": "q193", "note": "", "verdict": "good"}
+{"categories": [], "id": "q194", "note": "", "verdict": "good"}
+{"categories": [], "id": "q195", "note": "", "verdict": "good"}
+{"categories": ["trivialDetail"], "id": "q196", "note": "長い文の「エタ頭」の 1 字を埋めさせるだけで、本文の要点の理解を確かめない", "verdict": "bad"}
+{"categories": [], "id": "q197", "note": "", "verdict": "good"}
+{"categories": ["answerFormMismatch"], "id": "q198", "note": "答えの「地形や気候、歴史や文化」は 4 語を並べたもので空欄に 1 語で入らない", "verdict": "bad"}
+{"categories": [], "id": "q199", "note": "", "verdict": "good"}
+{"categories": ["wrongModelAnswer", "copiedText"], "id": "q200", "note": "本文は二つの因子で成り立つと統計から見たと書くだけで理由を述べておらず、模範の答えはその結論の文を写して理由になっていない", "verdict": "bad"}

@@ -1,0 +1,51 @@
+{"id": "q154", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の冒頭の 2 文から一節を抜いただけでほぼそのまま写しており、情景の細部で理解を確かめていない"}
+{"id": "q155", "verdict": "good", "categories": [], "note": ""}
+{"id": "q156", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「他の手跡」が何を指すか決まらず、本文ではＫ市の姉の手跡の或るものは小包のあて名と似ているとも書かれている"}
+{"id": "q157", "verdict": "good", "categories": [], "note": ""}
+{"id": "q158", "verdict": "good", "categories": [], "note": ""}
+{"id": "q159", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "五年間集めたのは妖怪一般の事実で狐狗狸の事例ではなく、その結果として狐狗狸を妖怪の一種と考えるようになったとも書かれていない"}
+{"id": "q160", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文が述べる姉妹の関係は仲の好い姉妹で、妹は気性者 (気が強い) とあるだけで気難しいとは書かれていない"}
+{"id": "q161", "verdict": "bad", "categories": ["copiedText"], "note": "裸になって飛び込み下着を干すまでの本文の 40 文字を超える一続きの文をほぼそのまま写している"}
+{"id": "q162", "verdict": "bad", "categories": ["unclearQuestion"], "note": "新聞記事の中の話であることを書いておらず、物語の庭の穴から掘り出したものと読めるため正誤に迷う"}
+{"id": "q163", "verdict": "good", "categories": [], "note": ""}
+{"id": "q164", "verdict": "good", "categories": [], "note": ""}
+{"id": "q165", "verdict": "bad", "categories": ["answerNotInText"], "note": "家庭と友情を大切にしたとは本文に書かれておらず、幸福な家庭の女王という形容などからの推測が要る"}
+{"id": "q166", "verdict": "good", "categories": [], "note": ""}
+{"id": "q167", "verdict": "good", "categories": [], "note": ""}
+{"id": "q168", "verdict": "good", "categories": [], "note": ""}
+{"id": "q169", "verdict": "good", "categories": [], "note": ""}
+{"id": "q170", "verdict": "good", "categories": [], "note": ""}
+{"id": "q171", "verdict": "good", "categories": [], "note": ""}
+{"id": "q172", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "江戸にいたと話されているのは晒されている別の男で、話している旅の男自身のことのように読めるため正誤が決まらない"}
+{"id": "q173", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は本能による適応の限界と、知性・技術による媒介的な適応を説いており、人間の適応が本能によって行われると言い切る文は合わない"}
+{"id": "q174", "verdict": "bad", "categories": ["unclearQuestion", "answerNotInText"], "note": "「心の決意が試される場面」が何を指すか決まらず、本文で決意が語られているのは彼女ではなく馬介である"}
+{"id": "q175", "verdict": "good", "categories": [], "note": ""}
+{"id": "q176", "verdict": "bad", "categories": ["copiedText"], "note": "本文の長い文から「関連産業を含めた」を抜いただけで、ほぼそのまま写している"}
+{"id": "q177", "verdict": "good", "categories": [], "note": ""}
+{"id": "q178", "verdict": "bad", "categories": ["unclearQuestion", "copiedText"], "note": "何が自然の供給力を上回って使用しているのかの主語が無く、本文の文の後半をそのまま切り出しただけの文である"}
+{"id": "q179", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は叫び声を闇に求めて滑る場面で「雪をかけながら」とは書かれておらず、塊が何かも分からない"}
+{"id": "q180", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "公式を導き出すための下準備とされているのは最初の文章「性格概念の理論的使命」で、この書物の全体ではない"}
+{"id": "q181", "verdict": "good", "categories": [], "note": ""}
+{"id": "q182", "verdict": "bad", "categories": ["unclearQuestion", "trivialDetail"], "note": "「その服装」が誰の服装か書かれておらず、目撃者と記録者という出典の細部を聞いている"}
+{"id": "q183", "verdict": "bad", "categories": ["trivialDetail"], "note": "虎が生んだ子の頭数という細部を本文の言葉のまま聞くだけで、話の理解を確かめていない"}
+{"id": "q184", "verdict": "bad", "categories": ["unclearQuestion", "copiedText"], "note": "何が自然の供給力を上回って使用しているのかの主語が無く、本文の文の後半をそのまま切り出しただけの文である"}
+{"id": "q185", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "誰が何に注意すべきと感じたのか分からず、本文の筆者は帯紙の文章でも軽く見すごせないと述べている"}
+{"id": "q186", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では女が坡で丁初を追い、諦めて水に飛び込んだ後に正体が河獺と分かるのであり、丘を歩く・河獺に見えて飛び込むという筋は合わない"}
+{"id": "q187", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文の筆者の感想の文をほぼそのまま出していて、誰がそう思うのかが無く、何の正誤を答えるのかが決まらない"}
+{"id": "q188", "verdict": "bad", "categories": ["trivialDetail"], "note": "報告と具体化の年月だけを聞いていて、戦略の内容の理解を確かめていない"}
+{"id": "q189", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "今回の本文ではお光は呼ばれても返事がなく、前の本文では呼ばれて出て来るため、場面の指定が無いと「誤り」に決まらない"}
+{"id": "q190", "verdict": "good", "categories": [], "note": ""}
+{"id": "q191", "verdict": "good", "categories": [], "note": ""}
+{"id": "q192", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "有名な俳句の文句を写した本文の冒頭の 1 文で、読まなくても正しいと答えられ、理解を確かめていない"}
+{"id": "q193", "verdict": "bad", "categories": ["copiedText"], "note": "見出しと、続く本文の文をつないでほぼそのまま写している"}
+{"id": "q194", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で変わったと書かれているのは男女の結婚の仕方で、男同士の関係ではない"}
+{"id": "q195", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "階段を下りたのはならず者で私ではなく、若い女性は息をして眼を開いており死体ではない"}
+{"id": "q196", "verdict": "good", "categories": [], "note": ""}
+{"id": "q197", "verdict": "good", "categories": [], "note": ""}
+{"id": "q198", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "前の晩の約束は福寿院の境内で落ち合う約束で、伊賀井様に上がる約束ではなく、「前の晩の昨夜」も問いの文だけでは意味が取れない"}
+{"id": "q199", "verdict": "good", "categories": [], "note": ""}
+{"id": "q200", "verdict": "good", "categories": [], "note": ""}
+{"id": "q201", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "町の変化に気づく人はいないという極端な文で、本文を読まなくても誤りと分かる"}
+{"id": "q202", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文が鑑定の成功の理由とするのは解剖が叮嚀だったことで、快感の要素が多すぎたためとは書かれていない"}
+{"id": "q203", "verdict": "good", "categories": [], "note": ""}
+{"id": "q204", "verdict": "good", "categories": [], "note": ""}

@@ -1,0 +1,40 @@
+{"id": "q121", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "行動が不十分な理由は本文に無く、模範の答えは「更なる対策が必要」と述べるだけで、なぜの答えになっていない"}
+{"id": "q122", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄には「案配」のほかに「配慮」「反映」「加味」なども同じように入り、言い回しを丸ごと覚えていないと 1 語に決まらない"}
+{"id": "q123", "verdict": "good", "categories": [], "note": ""}
+{"id": "q124", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "重要な理由を聞いているのに、模範の答えは「状態にしていくためには」で始まる途切れた文で、必要な視点を述べていて理由になっていない"}
+{"id": "q125", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「女史は…誰でしたか」が何を聞いているか分からず、模範の答えも「あの方だと思ってお目にかかりました」で答えになっていない"}
+{"id": "q126", "verdict": "good", "categories": [], "note": ""}
+{"id": "q127", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "主語が無いうえ、本文は昼間も鳴くと書いていて前提が合わず、模範の答えは鳴く理由を述べている"}
+{"id": "q128", "verdict": "good", "categories": [], "note": ""}
+{"id": "q129", "verdict": "good", "categories": [], "note": ""}
+{"id": "q130", "verdict": "good", "categories": [], "note": ""}
+{"id": "q131", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "「突然に自殺したのか」は、はい・いいえで答える問いで、問いの文に答えが書いてある"}
+{"id": "q132", "verdict": "good", "categories": [], "note": ""}
+{"id": "q133", "verdict": "bad", "categories": ["multipleCorrectAnswers", "wrongModelAnswer"], "note": "本文に合うのは「一つの道に徹底する」なのに、模範の答えは何にかを述べない「徹底する。」になっている"}
+{"id": "q134", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「その一心もここにある」の「その」「ここ」が指すものが無く、文の意味が決まらないため正誤を判断できない"}
+{"id": "q135", "verdict": "good", "categories": [], "note": ""}
+{"id": "q136", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "性格を述べた選択肢が正解の 1 つだけで本文を読まずに選べ、問いの文の「彼ら」が誰かも分からない"}
+{"id": "q137", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "場所を聞いているのに、模範の答えは動作の「大刀宙へ刎ねた。」で、場所として本文に合うのは別の選択肢の「小梅田圃。」である"}
+{"id": "q138", "verdict": "good", "categories": [], "note": ""}
+{"id": "q139", "verdict": "good", "categories": [], "note": ""}
+{"id": "q140", "verdict": "good", "categories": [], "note": ""}
+{"id": "q141", "verdict": "good", "categories": [], "note": ""}
+{"id": "q142", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "音を聞いた人を聞いているのに、模範の答えは人ではない「疲れし機関車のあえぎ」で、選択肢も問いと噛み合わない"}
+{"id": "q143", "verdict": "good", "categories": [], "note": ""}
+{"id": "q144", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "循環経済が資源の効率的な利用と環境負荷の低減に役立つことは、言葉の意味と一般の知識だけで「正しい」と分かる"}
+{"id": "q145", "verdict": "bad", "categories": ["trivialDetail"], "note": "島の周囲の長さの数値を聞いていて、本文の理解を確かめていない"}
+{"id": "q146", "verdict": "good", "categories": [], "note": ""}
+{"id": "q147", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "誰がを聞いているのに選択肢が「立法者である。」のような文で噛み合わず、「日本人は仏学を解釈した。」「立法者が仏学を解釈した。」も本文に合う"}
+{"id": "q148", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "4 つの選択肢がどれも幸福・喜びの大きさを言い換えただけで、模範の答えのほかも本文に合う"}
+{"id": "q149", "verdict": "good", "categories": [], "note": ""}
+{"id": "q150", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では意を決して駐在所へ行っており、愕然としたのは駐在所で警官の話を聞いた後である"}
+{"id": "q151", "verdict": "bad", "categories": ["answerableWithoutReading", "answerFormMismatch"], "note": "「2019年2月から開催しているか」は、はい・いいえで答える問いで、問いの文に答えが書いてある"}
+{"id": "q152", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で裕佐は侍に「だれだ。」「何者だ。」と尋ねられているので、模範の答えの「誤り」が誤っている"}
+{"id": "q153", "verdict": "good", "categories": [], "note": ""}
+{"id": "q154", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は本能を「最も単純な仕方」とも書いていて、「単純である」も正解になる"}
+{"id": "q155", "verdict": "bad", "categories": ["trivialDetail"], "note": "登場人物の年齢の数値を確かめるだけで、本文の理解を確かめていない"}
+{"id": "q156", "verdict": "good", "categories": [], "note": ""}
+{"id": "q157", "verdict": "good", "categories": [], "note": ""}
+{"id": "q158", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「景色はどうだったか」だけでは、どの景色の何を答えればよいかが決まらず、本文には景色の描写がいくつもある"}
+{"id": "q159", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "寂しさを感じさせる理由を聞いているのに、模範の答えは寂しさが身に沁みると繰り返すだけで理由を述べていない"}
+{"id": "q160", "verdict": "bad", "categories": ["copiedText"], "note": "本文の「大衆の知恵を、どう測定し、どの角度から、その懐ろに飛び込んでいくか」の長い文をほぼそのまま写している"}

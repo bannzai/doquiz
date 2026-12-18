@@ -1,0 +1,40 @@
+{"id": "q241", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "血の跡が天井のどこにあるかを聞いているのに、正解の選択肢は天井の塗りの説明で、場所 (女の屍体の真上) の答えになっていない"}
+{"id": "q242", "verdict": "good", "categories": [], "note": ""}
+{"id": "q243", "verdict": "good", "categories": [], "note": ""}
+{"id": "q244", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は、この児 (ファラデー) が後に大科学者になるとは誰も思わなかったと述べていて、大科学者にならなかったという文を「正しい」とするのは誤り"}
+{"id": "q245", "verdict": "good", "categories": [], "note": ""}
+{"id": "q246", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "必要かどうかを聞く問いに、正解の選択肢が「科学的に行なわれぬ点がある」で、問いの文と選択肢が噛み合わない"}
+{"id": "q247", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "不安を感じた理由を聞いているのに、正解の選択肢は「不安を感じた」と繰り返すだけで、理由の選択肢が 1 つも無い"}
+{"id": "q248", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は廃棄物の発生量の推計と処理の支援策を述べるだけで、廃棄物の処理が進んだとは書いていない"}
+{"id": "q249", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "会話文の言い回しの穴埋めで、「惨い」「酷い」など模範の答えのほかの語も同じく入る"}
+{"id": "q250", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文が「間接の勢は直接の力よりも強い」という答えをそのまま含んでいて、うなずくだけで答えられる"}
+{"id": "q251", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文では弘道館は旧式な朱子学を教えていて、教えないという問いの前提も、弘道館が改革が必要だと言ったという答えも本文と合わない"}
+{"id": "q252", "verdict": "good", "categories": [], "note": ""}
+{"id": "q253", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は胸の轟く時期が過ぎ去って心が落ち着いていたと述べていて、胸の轟く時に落ち着いていたという文は意味が矛盾し本文と合わない"}
+{"id": "q254", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の「その工夫が積り積って…横着心の発達した便法に過ぎない」の長い文をほぼそのまま写している"}
+{"id": "q255", "verdict": "good", "categories": [], "note": ""}
+{"id": "q256", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文で草雲が案じているのは格太郎が享けた母の血統で、父の血統という問いの前提が本文に無く、答えも「それ」が何を指すか分からない"}
+{"id": "q257", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "模範の答えに挙げた署長・郡長・村長・写真班などは、本文では人里を後にする前に引き返した人たちである"}
+{"id": "q258", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "理由を聞いているのに模範の答えは「用いないのである」と繰り返すだけで、何を用いないのかも問いに書かれていない"}
+{"id": "q259", "verdict": "bad", "categories": ["unclearQuestion"], "note": "本文に芝居は出てこず、話の場面が変わることを芝居の暗転にたとえただけなので、芝居の展開を聞かれても何を答えるか決まらない"}
+{"id": "q260", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では女は丁初を追いかけて諦めて水に飛び込み、正体が河獺だったので、丘を歩いている時に河獺に見えたという文は本文と合わない"}
+{"id": "q261", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は島津氏が琉球を支配して貿易の機関に使ったと述べていて、「薩摩の政治家」のほかに「島津氏」も正解になる"}
+{"id": "q262", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "正解の選択肢が問いの文の「不思議な商業のお稲荷だった」の繰り返しで、猫の訴をきく場所・猫の絵馬の選択肢も本文に合う"}
+{"id": "q263", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で「火事よ」の声に驚いたのは家の人たちで、男はうなされていて起こされた時に驚いており、声を聞いたからとは書いていない"}
+{"id": "q264", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "1 番目と 2 番目の選択肢が同じ連携先を挙げていて、どちらも正解になる"}
+{"id": "q265", "verdict": "good", "categories": [], "note": ""}
+{"id": "q266", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文はきりぎりすは昼間もなくと述べていて、鳴かないという前提が誤りで、模範の答えは鳴く理由になっている"}
+{"id": "q267", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文に兄弟が狩と漁の仕事を交換する話があるのに模範の答えは登場しないとしていて、交換の理由も本文に無い"}
+{"id": "q268", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "保護地域を広げた時に絶滅リスクが減るとする選択肢が 1 つだけで、ほかは全部増加なので、読まずに選べる"}
+{"id": "q269", "verdict": "bad", "categories": ["answerNotInText"], "note": "本文は汗を直ちに気体にする下襦袢はないかと願っているだけで、方法が無かったとは述べておらず、正誤が決まらない"}
+{"id": "q270", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文の長い文をほぼそのまま写していて、途中を削ったため「機能は…その機能をいかに…かかっている」と文のつながりも壊れている"}
+{"id": "q271", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に「身体が悪いと休みたい」と答えが書いてあり、模範の答えはその繰り返しである"}
+{"id": "q272", "verdict": "good", "categories": [], "note": ""}
+{"id": "q273", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "適切さの程度を聞く問いに「最も要領を得ている」だけが形の違う選択肢で、読まなくても正解が目立つ"}
+{"id": "q274", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "模範の答えが本文の長い文をほぼそのまま写して「彼らは…彼らを要した」と壊れていて、問いの「彼ら」も誰を指すか書かれていない"}
+{"id": "q275", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「二人」が誰を指すか書かれておらず、「絶え間なく走り回った」かどうかも本文からはっきり決められない"}
+{"id": "q276", "verdict": "good", "categories": [], "note": ""}
+{"id": "q277", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は道路が交番の前で二筋に分かれ大通と交叉すると述べていて、「交わらない道に向かって歩いている」という文は意味が通らず本文とも合わない"}
+{"id": "q278", "verdict": "good", "categories": [], "note": ""}
+{"id": "q279", "verdict": "good", "categories": [], "note": ""}
+{"id": "q280", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は C・I・E と参議院の文部委員会の両方を挙げていて、「参議院で」「文部委員会で」「C・I・E で」がどれも正解になる"}

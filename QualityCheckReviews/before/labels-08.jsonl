@@ -1,0 +1,40 @@
+{"categories": ["unclearQuestion", "multipleCorrectAnswers", "answerFormMismatch"], "id": "q281", "note": "棺桶は埋めるために穴を掘っている場面で「掘り起こされている」という前提が本文と合わず、選択肢も同じ台詞の語尾違いばかりで「なぜ」への答えになっていない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q282", "note": "「なぜおびやかすのか」に対し模範の答えが本文の文をそのまま繰り返すだけで理由を答えておらず、本文にも理由が書かれていない", "verdict": "bad"}
+{"categories": ["answerFormMismatch"], "id": "q283", "note": "「どれくらい」を聞く問いに「実証されていない」「ではない」という否定文の選択肢が混じって噛み合わず、実質は5.1%と3.1%の二択になっている", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "trivialDetail"], "id": "q284", "note": "客層を形容する語の穴埋めで、「綺麗な」なども本文の対比に同じく合い、本文の理解を確かめない細部になっている", "verdict": "bad"}
+{"categories": [], "id": "q285", "note": "", "verdict": "good"}
+{"categories": ["copiedText"], "id": "q286", "note": "要約の正誤の文が本文の最後の文をほぼそのまま写しており、少年の素直さや「自分」の心の動きといった要点をつかめたかを確かめていない", "verdict": "bad"}
+{"categories": ["answerFormMismatch", "trivialDetail"], "id": "q287", "note": "空欄の答え「船舶航行の障害」は1語でなく、問題の列挙の1項目を覚えているかを聞くだけになっている", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q288", "note": "模範の答えが本文の100文字ほどの文をそのまま写している", "verdict": "bad"}
+{"categories": [], "id": "q289", "note": "", "verdict": "good"}
+{"categories": ["answerableWithoutReading"], "id": "q290", "note": "正解の選択肢だけが本文の文語「われを泣かしむ」のままで、ほかの3つは現代語に作り替えてあり、正解だけが目立つ", "verdict": "bad"}
+{"categories": ["trivialDetail"], "id": "q291", "note": "投稿原稿の誤字の例 (「仕事」を「任事」) を聞いており、本文の理解を確かめない", "verdict": "bad"}
+{"categories": [], "id": "q292", "note": "", "verdict": "good"}
+{"categories": ["answerFormMismatch"], "id": "q293", "note": "模範の答えが「葛の葉の裏が白く風に翻る」という句で、空欄に 1 語で入らない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers"], "id": "q294", "note": "選択肢の「急激に」「激しく」「速やかに」「急速に」がどれも同じ意味で、模範の答えのほかも本文に合う", "verdict": "bad"}
+{"categories": ["copiedText", "answerFormMismatch"], "id": "q295", "note": "はい・いいえで答える形の問いに、模範の答えが本文の40文字を超える文をそのまま写しただけで、刑より徳を先にすべきという論の要点を確かめていない", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q296", "note": "模範の答えが本文の80文字ほどの文をそのまま写している", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q297", "note": "「一流の料理屋」は上品で高い店という一般の知識だけで答えられ、下品な味こそうまいという本文の主張の理解を確かめていない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "answerFormMismatch"], "id": "q298", "note": "選択肢が認可状の文の切れ端で、「有用の器械の発明並びに改良を奨め」も王立協会の目的として本文に合う", "verdict": "bad"}
+{"categories": [], "id": "q299", "note": "", "verdict": "good"}
+{"categories": [], "id": "q300", "note": "", "verdict": "good"}
+{"categories": [], "id": "q301", "note": "", "verdict": "good"}
+{"categories": ["answerableWithoutReading"], "id": "q302", "note": "同じ文の中に「脱炭素アドバイザー資格制度」とあり、空欄の「アドバイス」が問いの文から分かる", "verdict": "bad"}
+{"categories": ["wrongModelAnswer"], "id": "q303", "note": "本文では高等学校の試験に度々落第して神経質になり早稲田に入ってから諦めて勉強しなくなったとあり、卒倒するからという模範の答えは理由として本文とずれている", "verdict": "bad"}
+{"categories": [], "id": "q304", "note": "", "verdict": "good"}
+{"categories": ["copiedText"], "id": "q305", "note": "模範の答えが本文の70文字ほどの文をそのまま写し、注目される理由 (一極集中のリスクと分散型社会への関心) を答えていない", "verdict": "bad"}
+{"categories": ["answerNotInText", "copiedText"], "id": "q306", "note": "和錯に罰金が科される理由は本文に無く、模範の答えも理由を答えずに本文の文をそのまま写している", "verdict": "bad"}
+{"categories": ["unclearQuestion"], "id": "q307", "note": "問いの文が本文の途中から切れた「那貿易」で始まる壊れた文で、何の機関の何がなくなるのかが読み取れない", "verdict": "bad"}
+{"categories": ["wrongModelAnswer", "unclearQuestion"], "id": "q308", "note": "本文では光子は夢を見ておらず父に言わされていたので「なぜ夢を見たのか」の前提が本文と違い、模範の答えも問いに答えていない", "verdict": "bad"}
+{"categories": ["copiedText"], "id": "q309", "note": "模範の答えが本文の2文をそのまま写しており、民藝が実用の安い日用品として作られるという理由の理解を確かめていない", "verdict": "bad"}
+{"categories": ["answerableWithoutReading", "copiedText"], "id": "q310", "note": "問いの文が答えをほぼ言っていてはい・いいえで答えられ、浅い信仰から先に除けば深いものも倒れるという論の要点を確かめていない", "verdict": "bad"}
+{"categories": [], "id": "q311", "note": "", "verdict": "good"}
+{"categories": ["copiedText", "unclearQuestion"], "id": "q312", "note": "模範の答えが本文の50文字ほどの文をそのまま写しており、「買うようになった」という問いの文も、いつも派手な花のほうを買っていたという本文と噛み合わない", "verdict": "bad"}
+{"categories": ["multipleCorrectAnswers", "trivialDetail"], "id": "q313", "note": "通りすがりの人の台詞の1語を聞く穴埋めで、「安心」なども同じく合い、他人の災難より金儲けという本文の要点を確かめていない", "verdict": "bad"}
+{"categories": [], "id": "q314", "note": "", "verdict": "good"}
+{"categories": ["copiedText"], "id": "q315", "note": "記述の模範の答えが本文の 60 文字を超える文をそのまま写している", "verdict": "bad"}
+{"categories": [], "id": "q316", "note": "", "verdict": "good"}
+{"categories": ["trivialDetail"], "id": "q317", "note": "低気圧の名前「Daniel」という本文の理解と関係の無い細部を聞いている", "verdict": "bad"}
+{"categories": ["answerableWithoutReading"], "id": "q318", "note": "「地球全体の自然が変化していると報告されている」は一般の知識だけで「正しい」と答えられ、本文を読んだかを確かめない", "verdict": "bad"}
+{"categories": [], "id": "q319", "note": "", "verdict": "good"}
+{"categories": ["copiedText"], "id": "q320", "note": "模範の答えが本文の150文字ほどの文をそのまま写している", "verdict": "bad"}

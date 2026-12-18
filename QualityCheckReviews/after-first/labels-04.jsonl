@@ -1,0 +1,40 @@
+{"id": "q121", "verdict": "bad", "categories": ["unclearQuestion"], "note": "一九は本が売れていい気持だった一方、子供の泣き声に苛立って女房を怒鳴っており、どの時点の気分を聞いているかが決まらない"}
+{"id": "q122", "verdict": "good", "categories": [], "note": ""}
+{"id": "q123", "verdict": "good", "categories": [], "note": ""}
+{"id": "q124", "verdict": "good", "categories": [], "note": ""}
+{"id": "q125", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文で恥かしいのはお豆ではなく雑草だらけの畑で、問いの前提が本文と合わず、模範の答えの「吹聴している様子」も恥かしい理由になっていない"}
+{"id": "q126", "verdict": "bad", "categories": ["trivialDetail"], "note": "登った途中に生えていた植物の名前を本文の文のまま書かせるだけで、本文の理解を確かめていない"}
+{"id": "q127", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は強い意志と英知で慎み深く結末をつけることを芸術と言っており、醜い別れ方は戒めているのに、愛の結合を断つこと自体を芸術的な行為とする文を「正しい」としている"}
+{"id": "q128", "verdict": "bad", "categories": ["trivialDetail"], "note": "奈世が膝に載せていた道具の名前を本文の文のまま書かせるだけで、本文の理解を確かめていない"}
+{"id": "q129", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が、会議の開催を述べた本文の 60 文字ほどの長い文をほぼそのまま写している"}
+{"id": "q130", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "「人物画」とは何かという問いの意図が分からず、選択肢にも問いの文そのものや疑問文が並んでいて答えを選べない"}
+{"id": "q131", "verdict": "good", "categories": [], "note": ""}
+{"id": "q132", "verdict": "good", "categories": [], "note": ""}
+{"id": "q133", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「彼」が誰を指すかが問いの文に無く、本文には何人もの人物が出てくるため、誰の記録のことか分からない"}
+{"id": "q134", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "進歩が遅れる理由を聞いているのに、模範の答えは「進歩はそのために遅れる」と問いを言い直しただけで、理由になる選択肢が無い"}
+{"id": "q135", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「地球全体の自然が変化している」だけでは一般の知識で正しいと分かり、本文の要点の「かつてない速度で」が抜けている"}
+{"id": "q136", "verdict": "good", "categories": [], "note": ""}
+{"id": "q137", "verdict": "good", "categories": [], "note": ""}
+{"id": "q138", "verdict": "bad", "categories": ["trivialDetail"], "note": "多くの気象災害の例の 1 つに出てくる低気圧の名前を書かせるだけで、本文の理解を確かめていない"}
+{"id": "q139", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文は古語を保存する努力と漢字を日本語に移す努力の 2 つを理由に挙げており、両方が選択肢にあるのに片方だけを正解にしている"}
+{"id": "q140", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「トルの高さから」は途中で切れた言葉で意味が通らず、正解の「風景が見られた」は答えになっていない上に、ほかの選択肢も本文に合う"}
+{"id": "q141", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "空欄の「好い」は文の流れだけで埋まり、「十分」などほかの語でも意味が通る"}
+{"id": "q142", "verdict": "good", "categories": [], "note": ""}
+{"id": "q143", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「裸の男」は本文に出てこず、米友が見せつけられたのは自分の首が斬り落とされる運命なので、問いも模範の答えも本文と合わない"}
+{"id": "q144", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "昼に日陰の草の上で食べることにしたのは小屋のみんなで、石川一人のことにした文を「正しい」としている"}
+{"id": "q145", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "「極めて＿＿役割」は本文を読まなくても「重要な」と埋まり、「大きな」などほかの語でも意味が通る"}
+{"id": "q146", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "夫が苦しんでいる理由は渡した本文に書かれておらず、模範の答えの「楽になることを考えていた」も理由の答えになっていない"}
+{"id": "q147", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "部屋の中を引っくり返していたのは孫四郎で、裕佐は客であり、探していたのも絵本ではないのに「正しい」としている"}
+{"id": "q148", "verdict": "bad", "categories": ["trivialDetail"], "note": "養育費の金額の数字を書かせるだけで、本文の理解を確かめていない"}
+{"id": "q149", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "どんな痛みかを聞いていて、痛みに触れた選択肢が正解の 1 つしか無いため、本文を読まずに選べる"}
+{"id": "q150", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "少年が直したのはシカケ (釣りの仕掛け) で、沈子はもともと無かったので、「沈子の置かれた場所を直した」は本文と合わない"}
+{"id": "q151", "verdict": "bad", "categories": ["wrongModelAnswer", "multipleCorrectAnswers"], "note": "成立した時期を聞いているのに施行の時期を正解にしており、本文に合う「第213回国会において成立」と、正解と同じ内容の「2025年4月です」も選択肢にある"}
+{"id": "q152", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "川の流れがゆっくりしている理由は本文に無く、正解の「ゆっくりしています」は理由の答えになっていない"}
+{"id": "q153", "verdict": "good", "categories": [], "note": ""}
+{"id": "q154", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "表彰は食品ロスの削減に先駆的に取り組む団体等を対象にしたもので、環境省と消費者庁が取り組み始めたからという理由は本文に無い"}
+{"id": "q155", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が、木暮武太夫の顔が映ってくるという本文の 40 文字ほどの文をほぼそのまま写している"}
+{"id": "q156", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "冬が「寒い」ことは一般の知識で分かり、問いの文の続きの「北海道」「寒さも」からも答えが分かる"}
+{"id": "q157", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "Ｒ君が手紙を届ける理由を聞いているのに、正解の「用は完全に弁じていた」は理由になっておらず、ほかにも合う選択肢が無い"}
+{"id": "q158", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "犯人は本文で分かっていないのに誰が誰を殺したかを聞く文に読め、模範の答えも雷蔵がちま子を殺したと読めて本文と合わない"}
+{"id": "q159", "verdict": "bad", "categories": ["unclearQuestion", "answerableWithoutReading"], "note": "「それ」が何を指すか問いの文から分からず、空欄の「読む」は「書物を」の続きとして本文を読まずに埋まる"}
+{"id": "q160", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で考えているのは年を取った母と大同江の見える丘に住むことなのに、今までの習慣の移住同胞の笑顔を見ることを正解にしている"}
