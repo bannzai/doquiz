@@ -157,7 +157,7 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
         app.buttons["developer_menu_entrance"].tap()
         XCTAssertTrue(app.buttons["developer_menu_replace_sample_data"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
 
-        let releasedQuestionRow = app.buttons["developer_menu_question_prompt_candidate_answerableQuestion"]
+        let releasedQuestionRow = app.buttons["developer_menu_question_prompt_candidate_balancedSummaryAnswer"]
         let originalQuestionRow = app.buttons["developer_menu_question_prompt_candidate_original"]
         let releasedJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_pointsBeforeVerdictWithParaphraseExamples"]
         let originalJudgementRow = app.buttons["developer_menu_judgement_prompt_candidate_original"]

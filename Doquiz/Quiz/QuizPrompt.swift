@@ -1,5 +1,43 @@
 /// 要約の正誤の問いの選択肢。画面に出す順。端末内のモデルは、模範の答えとしてこのどちらかを返す。
-let summaryTrueFalseChoices = ["正しい", "誤り"]
+nonisolated let summaryTrueFalseChoices = ["正しい", "誤り"]
+
+/// 要約の正誤の問い 1 問で、本文と合っている文を出すか、本文と食い違う文を出すか。アプリが問いを作る前に決め、模範の答えもアプリが付ける
+/// (候補が `decidesSummaryStatementTruth` の時だけ。ほかの候補はモデルが文と答えを決める)。
+///
+/// アプリが決めるのは、モデルに文と答えを任せると、答えがほとんど「正しい」になったため (PCC で 209 問中 209 問。issue https://github.com/bannzai/doquiz/issues/242 )。
+nonisolated enum SummaryStatementTruth: CaseIterable {
+    /// 本文と合っている文。答えは「正しい」
+    case matching
+    /// 本文と食い違う文。答えは「誤り」
+    case contradicting
+
+    /// この文の模範の答え (`summaryTrueFalseChoices` のどちらか)。
+    var modelAnswer: String {
+        switch self {
+        case .matching:
+            summaryTrueFalseChoices[0]
+        case .contradicting:
+            summaryTrueFalseChoices[1]
+        }
+    }
+}
+
+/// 要約の正誤の問い 1 問ごとに、本文と合っている文と食い違う文のどちらを出すかを、同じ確からしさで選んで返す。
+///
+/// 冪等ではない: 呼ぶたびに乱数で選ぶ。番号の順や交互で決めない (問いの種類を決まった順に繰り返すため、要約の正誤がいつも同じ番号に来て、毎回同じ答えになるため)。
+nonisolated func randomSummaryStatementTruth() -> SummaryStatementTruth {
+    Bool.random() ? .matching : .contradicting
+}
+
+/// 種類 `questionKind` の問いを、候補 `questionPromptCandidate` で作る時に、アプリが決める要約の文の向きを返す。
+/// 要約の正誤で、候補が `decidesSummaryStatementTruth` の時だけ `chooseSummaryStatementTruth` で選び、ほかの時は nil (モデルが答えを決める) を返す。
+func plannedSummaryStatementTruth(
+    questionKind: QuestionKind,
+    questionPromptCandidate: QuestionPromptCandidate,
+    chooseSummaryStatementTruth: () -> SummaryStatementTruth
+) -> SummaryStatementTruth? {
+    questionKind == .summaryTrueFalse && questionPromptCandidate.decidesSummaryStatementTruth ? chooseSummaryStatementTruth() : nil
+}
 
 /// 端末内のモデルに渡す、出題への希望の文 (`Book.questionGuidance`) の文字数の上限。
 ///
@@ -52,15 +90,25 @@ nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
     /// 正解だけが長く目立つ・正解が 2 つある四択、句や数・固有名を空欄にした穴埋めが多いと分かったため
     /// (悪い問いの割合と類型ごとの数は issue 186 の PR の本文)
     case answerableQuestion
+    /// `answerableQuestion` の文で、要約の正誤だけ、本文と合っている文と食い違う文のどちらを出すかをアプリが決めて頼み、模範の答えもアプリが付ける
+    /// (`SummaryStatementTruth`)。2026-12-18 に PCC で作った要約の正誤の答えが 209 問中 209 問「正しい」で、読まずに「正しい」を選べば当たったため
+    /// (issue https://github.com/bannzai/doquiz/issues/242 )
+    case balancedSummaryAnswer
+
+    /// 要約の正誤で、本文と合っている文と食い違う文のどちらを出すかをアプリが決めるか (`plannedSummaryStatementTruth`)。
+    var decidesSummaryStatementTruth: Bool {
+        self == .balancedSummaryAnswer
+    }
 }
 
 /// 配るビルドが使う、問いを作るモデルへの指示の文の候補。
 ///
-/// `answerableQuestion` にした理由: 2026-12-14 の品質チェックで、同じ 234 回分の本文から作った、利用者に出る問いを agent が読み、悪い問いの割合が、
+/// `balancedSummaryAnswer` にした理由: 要約の正誤の答えを「正しい」に偏らせないため (issue https://github.com/bannzai/doquiz/issues/242 。悪い問いの割合の比べは同じ issue の PR の本文)。
+/// その元の `answerableQuestion` にした理由: 2026-12-14 の品質チェックで、同じ 234 回分の本文から作った、利用者に出る問いを agent が読み、悪い問いの割合が、
 /// `QuestionRejectionReason` の検査と合わせて、直す前の `readableQuestion` より全体と四択・穴埋め・記述で下がったため。要約の正誤は、頼む文が
 /// `readableQuestion` と同じで、下がっていない
 /// (割合の表は issue https://github.com/bannzai/doquiz/issues/186 の PR の本文、読んだ結果は `QualityCheckReviews/`)。
-nonisolated let releasedQuestionPromptCandidate = QuestionPromptCandidate.answerableQuestion
+nonisolated let releasedQuestionPromptCandidate = QuestionPromptCandidate.balancedSummaryAnswer
 
 /// 候補 `questionPromptCandidate` の、問いを作るモデルへの指示の文を返す。どのモデル・入力でも同じ文を使う (入力とモデルの組み合わせを比べる時に、指示の違いを混ぜないため)。
 func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> String {
@@ -80,27 +128,41 @@ func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> S
             """
     case .answerableQuestion:
         questionInstructions(questionPromptCandidate: .readableQuestion)
+    case .balancedSummaryAnswer:
+        questionInstructions(questionPromptCandidate: .answerableQuestion)
     }
 }
 
 /// 種類 `questionKind` の問いの作り方を、候補 `questionPromptCandidate` の文でモデルに頼む文を返す。
 ///
+/// `summaryStatementTruth` は、アプリが決めた要約の文の向き (`plannedSummaryStatementTruth`)。要約の正誤で nil でない時は、候補によらず
+/// `makeSummaryStatementRequest` の文を返す。nil の時と、ほかの種類では使わない。
+///
 /// 文の中の `questionText`・`modelAnswer`・`wrongChoices` は、モデルの出力の型 (`GeneratedQuestion`・`GeneratedChoiceQuestion`) の値の名前。
 /// `singleQuestion` は、`original` の文の後ろに問いの文の長さの指定を足す (穴埋めは本文の 1 文を写す形と決まっているため足さない。issue 183 の「手段を選ぶ時の制約」)。
 /// `readableQuestion` は、`singleQuestion` の文の後ろに、四択と記述を疑問文にすることと、要約・選択肢・模範の答えに本文の文を写さないことの指定を足す (穴埋めは同じ理由で足さない)。
 /// `answerableQuestion` は、`readableQuestion` の文に、種類ごとに、本文から答えが 1 つに決まる問いにするための指定を足す。
+/// `balancedSummaryAnswer` は `answerableQuestion` と同じ文 (違うのは、要約の正誤で `summaryStatementTruth` を決めて渡すことだけ)。
 /// 四択は理由を聞かないよう頼み、問いの言葉の例から「なぜ」を外す: 2026-12-13 の品質チェックで、読んだ agent が、理由を聞く四択 86 問のうち 83 問を悪い問いとしたため
 /// (本文に理由が無く、模範の答えが本文の別の文になる。記述では、理由を聞く問いとほかの問いの悪い問いの割合がほぼ同じだったため外さない)。
 /// 要約の正誤は `readableQuestion` の文のまま: 主語を本文のとおりに書くことなどの指定を足した文で作った問いは、悪い問いの割合が上がったため (同じ品質チェック)。
 /// 記述の模範の答えを `copiedModelAnswerCharacterCount` 文字までと頼むのは、本文の長い続きを写した模範の答えを検査 (`modelAnswerCopiedFromReadingText`) が捨て、
 /// 利用者に出る問いが減るのを防ぐため。
-func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate: QuestionPromptCandidate) -> String {
-    switch (questionPromptCandidate, questionKind) {
+func makeQuestionKindRequest(
+    questionKind: QuestionKind,
+    questionPromptCandidate: QuestionPromptCandidate,
+    // 既定で nil なのは、アプリが文の向きを決めるのは要約の正誤の一部の候補だけで、ほかの種類と候補では渡す値が無いため
+    summaryStatementTruth: SummaryStatementTruth? = nil
+) -> String {
+    if questionKind == .summaryTrueFalse, let summaryStatementTruth {
+        return makeSummaryStatementRequest(summaryStatementTruth: summaryStatementTruth)
+    }
+    return switch (questionPromptCandidate, questionKind) {
     case (.original, .comprehension):
         "本文の内容の理解を確かめる四択の問いを 1 問作る。modelAnswer に正しい選択肢を、wrongChoices に誤りの選択肢を 3 つ書く。"
             + "選択肢の先頭に「A.」「1)」のような記号を付けない。"
     case (.original, .summaryTrueFalse):
-        "本文の内容を要約した平叙文を 1 つ questionText に書く。疑問文にしない (「…か。」「…は何ですか？」で終えない)。答えを書くよう頼む文にしない (「…てください。」「…なさい。」で終えない)。要約は、本文と合っている文でも、合っていない文でもよい。"
+        "本文の内容を要約した平叙文を 1 つ questionText に書く。" + summarySentenceFormRequest + "要約は、本文と合っている文でも、合っていない文でもよい。"
             + "本文と合っていれば modelAnswer に「\(summaryTrueFalseChoices[0])」、合っていなければ「\(summaryTrueFalseChoices[1])」と書く。"
     case (.original, .fillInTheBlank):
         "本文の 1 文を選び、その中の大事な言葉 1 つを「＿＿」に置き換えた文を questionText に書く。置き換えた言葉を modelAnswer に書く。"
@@ -110,8 +172,7 @@ func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate
     case (.singleQuestion, .fillInTheBlank):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
     case (.singleQuestion, .summaryTrueFalse):
-        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
-            + "要約は \(verboseQuestionTextSentenceLimit) 文まで、\(verboseQuestionTextCharacterLimit) 文字までにする。"
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original) + summaryLengthRequest
     case (.singleQuestion, .comprehension), (.singleQuestion, .written):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .original)
             + "questionText は、聞きたいこと 1 つだけを問う 1 文にし、\(verboseQuestionTextCharacterLimit) 文字までにする。"
@@ -120,7 +181,7 @@ func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
     case (.readableQuestion, .summaryTrueFalse):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
-            + "要約は、本文の文をそのまま写さず、自分の言葉でまとめた 1 文にする。"
+            + summaryOwnWordsRequest
             + readableQuestionWordingRequest
     case (.readableQuestion, .comprehension):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .singleQuestion)
@@ -145,6 +206,39 @@ func makeQuestionKindRequest(questionKind: QuestionKind, questionPromptCandidate
             + "空欄にする言葉は、その文の要点を表す 1 語にし、句や文にしない。同じ文のほかの所にも出てくる言葉と、数字・人名・地名は空欄にしない。"
     case (.answerableQuestion, .summaryTrueFalse):
         makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .readableQuestion)
+    case (.balancedSummaryAnswer, _):
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: .answerableQuestion)
+    }
+}
+
+/// 要約の正誤の文の形の指定 (疑問文と、答えを書くよう頼む文にしない)。全部の候補と、アプリが文の向きを決める時の頼む文に入れる。
+private let summarySentenceFormRequest =
+    "疑問文にしない (「…か。」「…は何ですか？」で終えない)。答えを書くよう頼む文にしない (「…てください。」「…なさい。」で終えない)。"
+
+/// `singleQuestion` から後の候補の、要約の正誤の文の長さの指定。
+private let summaryLengthRequest = "要約は \(verboseQuestionTextSentenceLimit) 文まで、\(verboseQuestionTextCharacterLimit) 文字までにする。"
+
+/// `readableQuestion` から後の候補の、要約の正誤の文を本文の写しにしない指定。
+private let summaryOwnWordsRequest = "要約は、本文の文をそのまま写さず、自分の言葉でまとめた 1 文にする。"
+
+/// アプリが決めた向き `summaryStatementTruth` の要約の文を、モデルに頼む文を返す。形・長さ・言葉づかいの指定は `answerableQuestion` の要約の正誤と同じにする。
+///
+/// 本文と合っている文は、出力の形を `GeneratedQuestion` のままにし (`answerableQuestion` で PCC が作った要約の正誤と同じ形で頼むため)、modelAnswer に「正しい」と書くよう頼む。
+/// 食い違う文は `GeneratedContradictingSummary` で頼み、本文と合っている文を先に書かせてから大事な点を 1 つだけ変えさせる。
+/// issue https://github.com/bannzai/doquiz/issues/186 で端末内のモデルで試した時に、この形で作った食い違う文は、読んだ agent が悪い問いとした割合が低かったため (16.7%・24.3%)。
+/// 変える点の例を挙げ、本文を読まなくてもおかしいと分かる文にしないよう頼むのは、読まずに「誤り」と分かる問いにしないため。
+func makeSummaryStatementRequest(summaryStatementTruth: SummaryStatementTruth) -> String {
+    switch summaryStatementTruth {
+    case .matching:
+        "本文の内容を要約した、本文と合っている平叙文を 1 つ questionText に書く。" + summarySentenceFormRequest
+            + "modelAnswer に「\(SummaryStatementTruth.matching.modelAnswer)」と書く。"
+            + summaryLengthRequest + summaryOwnWordsRequest + readableQuestionWordingRequest
+    case .contradicting:
+        "本文の大事なことを 1 つ選び、本文と合っている要約の平叙文を matchingStatement に書く。"
+            + "次に、matchingStatement の大事な点を 1 つだけ、本文と反対のことか本文と違うことに変えた平叙文を contradictingStatement に書く。"
+            + "変える点は、した人・起きたこと・順番・原因・増えるか減るか、のような、本文を読んだ人なら違うと分かる点にする。本文を読まなくてもおかしいと分かる文にしない。"
+            + "どちらの文も" + summarySentenceFormRequest + summaryLengthRequest + summaryOwnWordsRequest
+            + "本文が古い言葉づかい (「なり」「べからず」「ございます」など) でも、2 つの文は今の話し言葉に近い言葉で書く。文に空欄「＿＿」を入れない。"
     }
 }
 
@@ -167,16 +261,19 @@ private let readableQuestionWordingRequest =
 ///
 /// `questionKind` は作る問いの種類、`currentReadingText` と `previousReadingText` は `planQuestions` が選んだ本文、
 /// `questionGuidance` は本の出題への希望。`previousReadingText` が空なら前の読書の節を、`questionGuidance` が nil か空なら希望の行を入れない。
-/// `questionGuidance` は先頭から `questionGuidanceCharacterLimit` 文字までを入れる。`questionPromptCandidate` は種類ごとの依頼の文の候補。
+/// `questionGuidance` は先頭から `questionGuidanceCharacterLimit` 文字までを入れる。`questionPromptCandidate` と `summaryStatementTruth` は種類ごとの依頼の文の候補と、
+/// アプリが決めた要約の文の向き (`makeQuestionKindRequest` に渡す)。
 func makeQuestionPrompt(
     questionKind: QuestionKind,
     currentReadingText: String,
     previousReadingText: String,
     questionGuidance: String?,
-    questionPromptCandidate: QuestionPromptCandidate
+    questionPromptCandidate: QuestionPromptCandidate,
+    // 既定で nil の理由は `makeQuestionKindRequest` の同じ引数と同じ
+    summaryStatementTruth: SummaryStatementTruth? = nil
 ) -> String {
     ([
-        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate),
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate, summaryStatementTruth: summaryStatementTruth),
         questionGuidanceLine(questionGuidance: questionGuidance),
         previousReadingText.isEmpty ? nil : "前に読んだ本文:\n" + previousReadingText,
         "今回読んだ本文:\n" + currentReadingText,
@@ -196,10 +293,16 @@ private func questionGuidanceLine(questionGuidance: String?) -> String? {
 ///
 /// `questionKind` は作る問いの種類、`questionGuidance` は本の出題への希望 (nil か空なら希望の行を入れない。先頭から `questionGuidanceCharacterLimit` 文字までを入れる)。
 /// 依頼の文は本文の文字列の入力 (`makeQuestionPrompt`) と同じ「本文」の言葉を使い、画像に写っている文を本文として扱うよう頼む。
-/// `questionPromptCandidate` は種類ごとの依頼の文の候補。
-func makePageImageQuestionPrompt(questionKind: QuestionKind, questionGuidance: String?, questionPromptCandidate: QuestionPromptCandidate) -> String {
+/// `questionPromptCandidate` と `summaryStatementTruth` は種類ごとの依頼の文の候補と、アプリが決めた要約の文の向き (`makeQuestionKindRequest` に渡す)。
+func makePageImageQuestionPrompt(
+    questionKind: QuestionKind,
+    questionGuidance: String?,
+    questionPromptCandidate: QuestionPromptCandidate,
+    // 既定で nil の理由は `makeQuestionKindRequest` の同じ引数と同じ
+    summaryStatementTruth: SummaryStatementTruth? = nil
+) -> String {
     ([
-        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate),
+        makeQuestionKindRequest(questionKind: questionKind, questionPromptCandidate: questionPromptCandidate, summaryStatementTruth: summaryStatementTruth),
         questionGuidanceLine(questionGuidance: questionGuidance),
         "今回読んだページの画像を添える。画像に写っている文を本文として扱う。",
     ] as [String?])
