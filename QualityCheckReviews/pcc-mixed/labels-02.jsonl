@@ -1,0 +1,75 @@
+{"id": "q076", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文が「肉筆画」「肉筆美人画」と「板下派」を並べており、空欄の「肉筆派」が本文を読まずに決まる"}
+{"id": "q077", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文は「もとよりこれを信ぜず」とだけ書き理由が無く、しかもこの言は著者でなく寄稿者の言で、模範の答えの「弊害を危惧していたから」は信じなかった理由ではない"}
+{"id": "q078", "verdict": "good", "categories": [], "note": ""}
+{"id": "q079", "verdict": "good", "categories": [], "note": ""}
+{"id": "q080", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "問いの文に既に「連携」があり空欄の語が本文を読まずに推せ、「協力」なども同じく入る"}
+{"id": "q081", "verdict": "good", "categories": [], "note": ""}
+{"id": "q082", "verdict": "good", "categories": [], "note": ""}
+{"id": "q083", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「気候変動問題は今や『気候危機』とも言われ」は一般に知られた言い回しで、本文を読まずに埋められる"}
+{"id": "q084", "verdict": "good", "categories": [], "note": ""}
+{"id": "q085", "verdict": "good", "categories": [], "note": ""}
+{"id": "q086", "verdict": "good", "categories": [], "note": ""}
+{"id": "q087", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「熊への対策として紙帳を使うのは何のためか」に「寒さを防ぐため」が正解となり、熊の対策という前提と答えが噛み合わず何を答えればよいかが決まらない"}
+{"id": "q088", "verdict": "good", "categories": [], "note": ""}
+{"id": "q089", "verdict": "good", "categories": [], "note": ""}
+{"id": "q090", "verdict": "bad", "categories": ["unclearQuestion"], "note": "問いの文「方向が違うのか、それともどう考えられているのか」が壊れていて、何を聞いているかが分からない"}
+{"id": "q091", "verdict": "good", "categories": [], "note": ""}
+{"id": "q092", "verdict": "good", "categories": [], "note": ""}
+{"id": "q093", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「水凍結して＿＿のごとく」には「玉」「水晶」なども入り、逸話の比喩の 1 字は本文の論旨の理解を確かめない"}
+{"id": "q094", "verdict": "good", "categories": [], "note": ""}
+{"id": "q095", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "「訳は可なり立派な＿＿になっている」の「日本語」は読まずに分かり、書評の付け足しの細部で理解を確かめない"}
+{"id": "q096", "verdict": "good", "categories": [], "note": ""}
+{"id": "q097", "verdict": "good", "categories": [], "note": ""}
+{"id": "q098", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の結びの文「熱心な製作者と、聡明な指導者と、二者相待つならきっと未来を切り開くことが出来よう」をほぼそのまま写している"}
+{"id": "q099", "verdict": "good", "categories": [], "note": ""}
+{"id": "q100", "verdict": "good", "categories": [], "note": ""}
+{"id": "q101", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文で地域金融機関は取引先と対応を考えることを期待される側で、国の支援の手段として挙げた要約は本文と合わず「正しい」と決まらない"}
+{"id": "q102", "verdict": "good", "categories": [], "note": ""}
+{"id": "q103", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に「子供に与える影響への懸念から」と答えが書いてあり、模範の答えはそれを言い直しただけ"}
+{"id": "q104", "verdict": "good", "categories": [], "note": ""}
+{"id": "q105", "verdict": "good", "categories": [], "note": ""}
+{"id": "q106", "verdict": "good", "categories": [], "note": ""}
+{"id": "q107", "verdict": "good", "categories": [], "note": ""}
+{"id": "q108", "verdict": "good", "categories": [], "note": ""}
+{"id": "q109", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の「大衆が入り代り立ち代り問い詰めても、昭青年はただ『鯉魚』と答えるだけでした」をほぼそのまま写している"}
+{"id": "q110", "verdict": "good", "categories": [], "note": ""}
+{"id": "q111", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「何について行われたのか」に対し、問いの文にある「除去土壌の埋立処分」でなく節の見出しの「最終処分に関する基準の検討」を答えさせており、何を答えればよいかが決まらない"}
+{"id": "q112", "verdict": "good", "categories": [], "note": ""}
+{"id": "q113", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「誰でも＿＿で利用できます」の「無料」は本文を読まずに埋められる"}
+{"id": "q114", "verdict": "good", "categories": [], "note": ""}
+{"id": "q115", "verdict": "good", "categories": [], "note": ""}
+{"id": "q116", "verdict": "good", "categories": [], "note": ""}
+{"id": "q117", "verdict": "good", "categories": [], "note": ""}
+{"id": "q118", "verdict": "good", "categories": [], "note": ""}
+{"id": "q119", "verdict": "good", "categories": [], "note": ""}
+{"id": "q120", "verdict": "bad", "categories": ["copiedText"], "note": "記述の模範の答えが本文の「伝説はこれを伝説だけのものとして受けとるのが健全だ。先祖の残した文化的遺産として軽く受けとれば足る」をほぼそのまま写している"}
+{"id": "q121", "verdict": "good", "categories": [], "note": ""}
+{"id": "q122", "verdict": "good", "categories": [], "note": ""}
+{"id": "q123", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "水俣病問題が終わっていないことは一般に知られており、選択肢も正解以外がすべて「終わった」の言い換えで正解だけが目立つ"}
+{"id": "q124", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "空欄の答え「大事な語」は 1 語でなく句で、ダッシュの挿入句のため「古語」「歌ことば」なども入る"}
+{"id": "q125", "verdict": "good", "categories": [], "note": ""}
+{"id": "q126", "verdict": "good", "categories": [], "note": ""}
+{"id": "q127", "verdict": "good", "categories": [], "note": ""}
+{"id": "q128", "verdict": "good", "categories": [], "note": ""}
+{"id": "q129", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文が「新しく作るために態度や方法をどうしようと考えたか」と聞いており、模範の答え「一変させて新しくやってみる」が問いの文からほぼ決まる"}
+{"id": "q130", "verdict": "good", "categories": [], "note": ""}
+{"id": "q131", "verdict": "good", "categories": [], "note": ""}
+{"id": "q132", "verdict": "good", "categories": [], "note": ""}
+{"id": "q133", "verdict": "good", "categories": [], "note": ""}
+{"id": "q134", "verdict": "good", "categories": [], "note": ""}
+{"id": "q135", "verdict": "good", "categories": [], "note": ""}
+{"id": "q136", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「誰でも＿＿で利用できます」の「無料」は本文を読まずに埋められる"}
+{"id": "q137", "verdict": "good", "categories": [], "note": ""}
+{"id": "q138", "verdict": "good", "categories": [], "note": ""}
+{"id": "q139", "verdict": "good", "categories": [], "note": ""}
+{"id": "q140", "verdict": "good", "categories": [], "note": ""}
+{"id": "q141", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "「鼻の先へ落ちかかる＿＿をたよりに読んでいる」の「眼鏡」は本文を読まずに埋められ、情景の細部で理解を確かめない"}
+{"id": "q142", "verdict": "good", "categories": [], "note": ""}
+{"id": "q143", "verdict": "good", "categories": [], "note": ""}
+{"id": "q144", "verdict": "good", "categories": [], "note": ""}
+{"id": "q145", "verdict": "good", "categories": [], "note": ""}
+{"id": "q146", "verdict": "good", "categories": [], "note": ""}
+{"id": "q147", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文では主人が一家の事を清吉に任せており、「御隠居に任せる形で一家を支える主人」は本文と合わないのに模範の答えが「正しい」になっている"}
+{"id": "q148", "verdict": "good", "categories": [], "note": ""}
+{"id": "q149", "verdict": "good", "categories": [], "note": ""}
+{"id": "q150", "verdict": "good", "categories": [], "note": ""}

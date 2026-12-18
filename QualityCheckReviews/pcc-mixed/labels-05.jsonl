@@ -1,0 +1,75 @@
+{"id": "q301", "verdict": "good", "categories": [], "note": ""}
+{"id": "q302", "verdict": "good", "categories": [], "note": ""}
+{"id": "q303", "verdict": "good", "categories": [], "note": ""}
+{"id": "q304", "verdict": "good", "categories": [], "note": ""}
+{"id": "q305", "verdict": "good", "categories": [], "note": ""}
+{"id": "q306", "verdict": "good", "categories": [], "note": ""}
+{"id": "q307", "verdict": "bad", "categories": ["trivialDetail", "answerFormMismatch"], "note": "300 文字近い文を写した問いで、空欄は取りまとめた文書の見出しの「取組の進め方」という句で 1 語でなく、内容の理解を確かめない"}
+{"id": "q308", "verdict": "good", "categories": [], "note": ""}
+{"id": "q309", "verdict": "good", "categories": [], "note": ""}
+{"id": "q310", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「警戒しながらも見合うものを見られたのか」と問いの文が答えを示しており、はい・いいえで済む上に何を見たかも問わず理解を確かめない"}
+{"id": "q311", "verdict": "good", "categories": [], "note": ""}
+{"id": "q312", "verdict": "good", "categories": [], "note": ""}
+{"id": "q313", "verdict": "good", "categories": [], "note": ""}
+{"id": "q314", "verdict": "good", "categories": [], "note": ""}
+{"id": "q315", "verdict": "good", "categories": [], "note": ""}
+{"id": "q316", "verdict": "good", "categories": [], "note": ""}
+{"id": "q317", "verdict": "good", "categories": [], "note": ""}
+{"id": "q318", "verdict": "good", "categories": [], "note": ""}
+{"id": "q319", "verdict": "good", "categories": [], "note": ""}
+{"id": "q320", "verdict": "good", "categories": [], "note": ""}
+{"id": "q321", "verdict": "good", "categories": [], "note": ""}
+{"id": "q322", "verdict": "good", "categories": [], "note": ""}
+{"id": "q323", "verdict": "good", "categories": [], "note": ""}
+{"id": "q324", "verdict": "good", "categories": [], "note": ""}
+{"id": "q325", "verdict": "good", "categories": [], "note": ""}
+{"id": "q326", "verdict": "good", "categories": [], "note": ""}
+{"id": "q327", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "何時にどこへ着いたかという行程の細部を聞いており、空欄には「飴ノ茶屋」も同じく本文に合う"}
+{"id": "q328", "verdict": "good", "categories": [], "note": ""}
+{"id": "q329", "verdict": "good", "categories": [], "note": ""}
+{"id": "q330", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "立ち尽くす様子の擬態語「ポカン」を聞くだけで理解を確かめず、「ぼんやり」「呆然」なども同じく本文の様子に合う"}
+{"id": "q331", "verdict": "good", "categories": [], "note": ""}
+{"id": "q332", "verdict": "good", "categories": [], "note": ""}
+{"id": "q333", "verdict": "good", "categories": [], "note": ""}
+{"id": "q334", "verdict": "good", "categories": [], "note": ""}
+{"id": "q335", "verdict": "good", "categories": [], "note": ""}
+{"id": "q336", "verdict": "good", "categories": [], "note": ""}
+{"id": "q337", "verdict": "good", "categories": [], "note": ""}
+{"id": "q338", "verdict": "good", "categories": [], "note": ""}
+{"id": "q339", "verdict": "good", "categories": [], "note": ""}
+{"id": "q340", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "本文の長い一文の動作の並び (一息かけ・敷居に投げ・茶を飲み・眼鏡をこする) をほぼ写しただけで、要点の理解を確かめない"}
+{"id": "q341", "verdict": "good", "categories": [], "note": ""}
+{"id": "q342", "verdict": "good", "categories": [], "note": ""}
+{"id": "q343", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文では天保三年が鼠小僧次郎吉の捕まった年なので、「鼠小僧次郎吉が捕まった年」の選択肢も本文に合う"}
+{"id": "q344", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "本文は悪魔の正体を「新聞記者」とも書いており同じく空欄に合い、模範の答え「生命の親様」も 1 語でない"}
+{"id": "q345", "verdict": "bad", "categories": ["trivialDetail"], "note": "講演で読んだ初期の作品の題名という書誌の細部を聞くだけで、本文の理解を確かめない"}
+{"id": "q346", "verdict": "good", "categories": [], "note": ""}
+{"id": "q347", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "冒頭の「大町で何をしていたか覚えていない」という 2 文をほぼ写した文で、話の要点の理解を確かめない"}
+{"id": "q348", "verdict": "good", "categories": [], "note": ""}
+{"id": "q349", "verdict": "bad", "categories": ["trivialDetail"], "note": "冒頭 1 行の「三十余年前」という時期を聞くだけで、本文の理解を確かめない"}
+{"id": "q350", "verdict": "good", "categories": [], "note": ""}
+{"id": "q351", "verdict": "good", "categories": [], "note": ""}
+{"id": "q352", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "空欄の答え「現行の省エネルギー基準」は句で、1 語で入らない"}
+{"id": "q353", "verdict": "good", "categories": [], "note": ""}
+{"id": "q354", "verdict": "good", "categories": [], "note": ""}
+{"id": "q355", "verdict": "good", "categories": [], "note": ""}
+{"id": "q356", "verdict": "good", "categories": [], "note": ""}
+{"id": "q357", "verdict": "good", "categories": [], "note": ""}
+{"id": "q358", "verdict": "bad", "categories": ["trivialDetail"], "note": "調達額「約3.0兆円」という数値だけを聞いており、本文の理解を確かめない"}
+{"id": "q359", "verdict": "good", "categories": [], "note": ""}
+{"id": "q360", "verdict": "good", "categories": [], "note": ""}
+{"id": "q361", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の句は「火燵」の句で要約の文の「火鉢の句」は本文と合わないのに、模範の答えが「正しい」になっている"}
+{"id": "q362", "verdict": "good", "categories": [], "note": ""}
+{"id": "q363", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "本文冒頭の 60 文字ほどの文をほぼ写しただけで、何のプロジェクトかという主語も無い"}
+{"id": "q364", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「旧日本の＿＿でありココアでもあった」と続くため、本文を読まなくても「珈琲」と決まる"}
+{"id": "q365", "verdict": "good", "categories": [], "note": ""}
+{"id": "q366", "verdict": "bad", "categories": ["trivialDetail", "copiedText"], "note": "殿下が荷物をどう背負ったかという細部を聞き、模範の答えも本文の 1 文をほぼ写しただけで理解を確かめない"}
+{"id": "q367", "verdict": "good", "categories": [], "note": ""}
+{"id": "q368", "verdict": "good", "categories": [], "note": ""}
+{"id": "q369", "verdict": "good", "categories": [], "note": ""}
+{"id": "q370", "verdict": "good", "categories": [], "note": ""}
+{"id": "q371", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「せしめるのはうまい」と「せしめる腕前はすごい」がほぼ同じ意味で、どちらも母の「息子さんの腕も大したもんやな」に合う"}
+{"id": "q372", "verdict": "good", "categories": [], "note": ""}
+{"id": "q373", "verdict": "good", "categories": [], "note": ""}
+{"id": "q374", "verdict": "good", "categories": [], "note": ""}
+{"id": "q375", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「どう述べられているか」が本文の言い回し「厳かにある」を当てさせる形で何を聞くかが定まらず、直後の「結末をつける事は芸術」から「芸術である」も合うと読める"}

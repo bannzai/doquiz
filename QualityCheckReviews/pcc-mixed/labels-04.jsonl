@@ -1,0 +1,75 @@
+{"id": "q226", "verdict": "good", "categories": [], "note": ""}
+{"id": "q227", "verdict": "good", "categories": [], "note": ""}
+{"id": "q228", "verdict": "bad", "categories": ["trivialDetail", "unclearQuestion"], "note": "コックリの別の表記「告理」という細部を聞き、問いの文だけでは何の語の言い換えかも分からない"}
+{"id": "q229", "verdict": "good", "categories": [], "note": ""}
+{"id": "q230", "verdict": "good", "categories": [], "note": ""}
+{"id": "q231", "verdict": "good", "categories": [], "note": ""}
+{"id": "q232", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「まったく夢のようだ」は親分が源兵衛に言った言葉で、模範の答えはそれを両親の受け止め方として書いている"}
+{"id": "q233", "verdict": "good", "categories": [], "note": ""}
+{"id": "q234", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文に「どちらが本当なのか」とあり、答えの「どちらが本当か決めようとして迷っていた」がほぼ問いから決まり、二つの世界の中身の理解を確かめない"}
+{"id": "q235", "verdict": "good", "categories": [], "note": ""}
+{"id": "q236", "verdict": "good", "categories": [], "note": ""}
+{"id": "q237", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「今の人は…＿＿の人は」の対比から「むかし」が本文を読まずに決まる"}
+{"id": "q238", "verdict": "good", "categories": [], "note": ""}
+{"id": "q239", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文が「踊りの調子に合わせてどう動くか」と聞いており、選択肢の「おもしろく踊る」だけが問いと合って目立つ"}
+{"id": "q240", "verdict": "bad", "categories": ["trivialDetail", "copiedText"], "note": "帯の模様を鳳凰模様に変えたという制作の細部を、本文の長い文をそのまま写した問いで聞いている"}
+{"id": "q241", "verdict": "good", "categories": [], "note": ""}
+{"id": "q242", "verdict": "good", "categories": [], "note": ""}
+{"id": "q243", "verdict": "good", "categories": [], "note": ""}
+{"id": "q244", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "帰ったのは物語の時点の半月前で、その時点は一九一二年頃のため「一九一二年頃」も合い、何を基準の「いつごろ」かが決まらない"}
+{"id": "q245", "verdict": "good", "categories": [], "note": ""}
+{"id": "q246", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の冒頭の 1 文をほぼそのまま写しており、フランス哲学の特徴という要点をつかめたかを確かめていない"}
+{"id": "q247", "verdict": "bad", "categories": ["copiedText"], "note": "模範の答えが本文の 1 文 (50 文字ほど) をほぼそのまま写している"}
+{"id": "q248", "verdict": "good", "categories": [], "note": ""}
+{"id": "q249", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "空欄の「DSI」が同じ問いの文の前半に書いてあり、読まずに答えられる"}
+{"id": "q250", "verdict": "bad", "categories": ["answerableWithoutReading", "multipleCorrectAnswers"], "note": "「女のような＿＿」から男だと推せて、本文が言う「稚児」も同じく当てはまる"}
+{"id": "q251", "verdict": "good", "categories": [], "note": ""}
+{"id": "q252", "verdict": "good", "categories": [], "note": ""}
+{"id": "q253", "verdict": "good", "categories": [], "note": ""}
+{"id": "q254", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が本文の 1 文を短く写しただけで、公表の時期と名前の確認に留まり要点をつかめたかを確かめていない"}
+{"id": "q255", "verdict": "good", "categories": [], "note": ""}
+{"id": "q256", "verdict": "good", "categories": [], "note": ""}
+{"id": "q257", "verdict": "good", "categories": [], "note": ""}
+{"id": "q258", "verdict": "good", "categories": [], "note": ""}
+{"id": "q259", "verdict": "good", "categories": [], "note": ""}
+{"id": "q260", "verdict": "bad", "categories": ["answerFormMismatch", "trivialDetail"], "note": "答えの「後の驢馬」は 1 語でなく、詩の 1 行の言葉をそのまま埋めさせるだけで理解を確かめない"}
+{"id": "q261", "verdict": "good", "categories": [], "note": ""}
+{"id": "q262", "verdict": "good", "categories": [], "note": ""}
+{"id": "q263", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "問いは「何をしていたか」と聞くのに、選択肢はすべて「〜だったから」という理由の形で噛み合わない"}
+{"id": "q264", "verdict": "good", "categories": [], "note": ""}
+{"id": "q265", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "「それはまたその＿＿であった」の空欄は慣用の「はず」で、本文を読まずに決まり理解を確かめない"}
+{"id": "q266", "verdict": "good", "categories": [], "note": ""}
+{"id": "q267", "verdict": "good", "categories": [], "note": ""}
+{"id": "q268", "verdict": "good", "categories": [], "note": ""}
+{"id": "q269", "verdict": "bad", "categories": ["trivialDetail"], "note": "アランを知った経緯の前置きにある九鬼周造の着任の時期という、本文の理解と関係の無い細部を聞いている"}
+{"id": "q270", "verdict": "good", "categories": [], "note": ""}
+{"id": "q271", "verdict": "good", "categories": [], "note": ""}
+{"id": "q272", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄の「実証実験」は一般的な語で、「実験」「取組」なども同じく入り、内容の理解を確かめない"}
+{"id": "q273", "verdict": "good", "categories": [], "note": ""}
+{"id": "q274", "verdict": "good", "categories": [], "note": ""}
+{"id": "q275", "verdict": "good", "categories": [], "note": ""}
+{"id": "q276", "verdict": "good", "categories": [], "note": ""}
+{"id": "q277", "verdict": "good", "categories": [], "note": ""}
+{"id": "q278", "verdict": "good", "categories": [], "note": ""}
+{"id": "q279", "verdict": "good", "categories": [], "note": ""}
+{"id": "q280", "verdict": "good", "categories": [], "note": ""}
+{"id": "q281", "verdict": "bad", "categories": ["trivialDetail"], "note": "先代が傍に置いた本の書名「省諐録」という書誌の細部を聞いている"}
+{"id": "q282", "verdict": "good", "categories": [], "note": ""}
+{"id": "q283", "verdict": "good", "categories": [], "note": ""}
+{"id": "q284", "verdict": "bad", "categories": ["unclearQuestion"], "note": "問いの文の「この紙」に指す先が無く、何の紙の呼び名を聞いているかが問いから分からない"}
+{"id": "q285", "verdict": "good", "categories": [], "note": ""}
+{"id": "q286", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「どうして…か、その＿＿を明らかに」の空欄は「理由」と文の形だけで決まる"}
+{"id": "q287", "verdict": "bad", "categories": ["trivialDetail"], "note": "雲霧が湧いた谷の川の名という地名の細部を聞いている"}
+{"id": "q288", "verdict": "good", "categories": [], "note": ""}
+{"id": "q289", "verdict": "good", "categories": [], "note": ""}
+{"id": "q290", "verdict": "good", "categories": [], "note": ""}
+{"id": "q291", "verdict": "good", "categories": [], "note": ""}
+{"id": "q292", "verdict": "good", "categories": [], "note": ""}
+{"id": "q293", "verdict": "good", "categories": [], "note": ""}
+{"id": "q294", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文は用をねらうと正しくなる理由を「不思議であるが」と述べず、模範の答えは「用をねらうと正しくなるから」と問いを繰り返すだけになっている"}
+{"id": "q295", "verdict": "good", "categories": [], "note": ""}
+{"id": "q296", "verdict": "good", "categories": [], "note": ""}
+{"id": "q297", "verdict": "good", "categories": [], "note": ""}
+{"id": "q298", "verdict": "good", "categories": [], "note": ""}
+{"id": "q299", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "浴室に立ち込めるものは「湯気」も同じく入り、情景の細部で理解を確かめない"}
+{"id": "q300", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "「江戸邸で受取る＿＿なのだ」の空欄は文の形から「役人」と推せて、理解を確かめない"}
