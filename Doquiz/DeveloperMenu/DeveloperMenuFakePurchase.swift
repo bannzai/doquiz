@@ -174,7 +174,7 @@
     /// アプリの画面が今使っている偽の購入と、それを作った時の動き。まだ作っていない時と、開発者メニューで動きを切り替えた後は nil。
     ///
     /// 画面ごとに作らず 1 つを使い回すのは、偽の購入が購入の状態を自分の中に覚えているため。ある画面 (ホーム・本の画面・設定の画面) で購入した結果を、
-    /// ほかの画面からも読めるようにする (実物の購入の境界 `RevenueCatPurchaseService` も、どの画面から作っても同じ `Purchases.shared` に問い合わせる)。
+    /// ほかの画面からも読めるようにする (実物の購入の境界 `RevenueCatPurchaseService` も、画面ごとに作っても購入の状態が 1 つになる。根拠は `RevenueCatPurchaseService` の説明)。
     private var developerMenuFakePurchaseInUse: (behavior: DeveloperMenuFakePurchaseBehavior, purchaseService: DeveloperMenuFakePurchaseService)?
 
     /// アプリの画面が使う、動き `behavior` をする偽の購入を返す。前に返した偽の購入が同じ動きで作ったものならそれを返し、
