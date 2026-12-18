@@ -95,6 +95,8 @@
                                 // 失敗は問いごとに recordQuestionAttempt で受け取るため、全部の問いが失敗した時に投げるエラーは読まない
                                 _ = try? await FoundationModelsQuizEngine(
                                     quizGenerationModel: options.corpusQuizGenerationModel,
+                                    // 品質チェックは選んだモデルの出来を測るため、作り直さない
+                                    fallbackQuizGenerationModel: nil,
                                     questionPromptCandidate: questionPromptCandidate,
                                     recordQuestionAttempt: { questionAttempt in
                                         if case .failed(let error) = questionAttempt, let usageLimit = qualityCheckModelUsageLimit(error: error) {
