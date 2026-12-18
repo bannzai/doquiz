@@ -321,8 +321,8 @@ func questionTextSentenceCount(text: String) -> Int {
 
 /// 英語の文の途中に来る敬称と略語 (「Mr.」「Dr.」「e.g.」等) と、大文字を「.」でつないだ略語 (「U.S.」「U.K.」) の 1 つ。1 つ目の取り出しは、末尾の「.」を除いた語。
 /// 大文字の略語は、CodeRabbit のレビュー (PR https://github.com/bannzai/doquiz/pull/184) で「What distinguishes the U.S. from the U.K. in this passage?」を 3 文と数えると指摘された形。
-/// 大文字 1 字の後に「.」・空白・大文字が続く形は、空白で区切った名前のイニシャル (「J. K. Rowling」「George R. R. Martin」) として区切らない
-/// (夜間のマージ後レビューで、「What did J. K. Rowling write?」を 3 文と数えて捨てると指摘された。issue https://github.com/bannzai/doquiz/issues/192 )。
+/// 大文字 1 字の後に「.」・空白・大文字が続く形は、空白で区切った名前のイニシャル (「P. Q. Writer」の「P.」「Q.」) として区切らない
+/// (夜間のマージ後レビューで、イニシャルを 2 つ含む人名を聞く 1 文の英語の問いを 3 文と数えて捨てると指摘された。issue https://github.com/bannzai/doquiz/issues/192 )。
 /// 「plan B. Why?」のように大文字 1 字で終わる文の後の区切りも数えなくなるが、文の数を少なく数える側は回りくどい問いを残すだけで、正しい問いを捨てないため、こちらを選ぶ。
 ///
 /// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。

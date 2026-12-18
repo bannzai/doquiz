@@ -561,10 +561,13 @@ import Testing
         ("Name a tool, e.g. a hammer. Why is it useful? How is it used?", 3),
         // 空白で区切った名前のイニシャル (大文字 1 字と「.」の後に空白と大文字が続く形) の「.」では区切らない (夜間のマージ後レビューで指摘された。issue https://github.com/bannzai/doquiz/issues/192 )。
         // 大文字 1 字で終わる文の後に大文字で始まる文が続く形 (「plan B. Why?」) も 1 文と数える (問いを捨てない側に倒す。区切りは「?」で数える)
-        ("What did J. K. Rowling write?", 1),
-        ("Who is George R. R. Martin?", 1),
+        ("What did P. Q. Writer write?", 1),
+        ("Who is Agent R. R. Code?", 1),
         ("Why did they choose plan B. Why not plan A?", 1),
-        ("Who wrote it? J. K. Rowling did. Why?", 3),
+        ("Who wrote it? P. Q. Writer did. Why?", 3),
+        // 大文字 1 字の「.」の後に大文字でない文字が続く時は、今までどおり区切る
+        ("He chose plan B. then he left. Why?", 3),
+        ("He chose plan B. 2 days passed. Why?", 3),
         ("Is the answer B? Why? What changed?", 3),
     ])
     func 文の数は括弧の中では区切らない(text: String, sentenceCount: Int) {
@@ -657,7 +660,10 @@ import Testing
         ("蜘蛛を助けたのはだれ", true),
         ("御釈迦様が池のふちに立っていたのはいつ。", true),
         ("犍陀多が登ったものは何。", true),
-        ("犍陀多が登ったものはなに？", true),
+        ("犍陀多が登ったものはなに。", true),
+        ("犍陀多が地獄に落ちたのは何故。", true),
+        // 同じ字で終わる言葉の平叙文も問いの形と見なす (問いを捨てない側に倒す。documents/DIRECTION.md の 2026-12-18 の行)
+        ("山の斜面で起きたのはなだれ。", true),
         ("罪人がいた場所はどこ。", true),
         ("その後の犍陀多の様子はどう。", true),
         ("蓮の花はいくつ。", true),
@@ -669,6 +675,12 @@ import Testing
         ("いつも通り。", false),
         ("どこにもない。", false),
         ("どうしても登れなかった。", false),
+        ("どちらでもよかった。", false),
+        ("なにもない。", false),
+        ("何故か笑った。", false),
+        ("だれもいない。", false),
+        ("いくつもあった。", false),
+        ("いくらでもある。", false),
     ])
     func 問いの形は疑問文か答えを求める文末で見分ける(text: String, isQuestion: Bool) {
         #expect(isQuestionSentence(text: text) == isQuestion)
@@ -687,7 +699,7 @@ import Testing
     /// 疑問の言葉で終わる四択の問いと、空白で区切ったイニシャルを含む英語の 1 文の問いは捨てない (issue https://github.com/bannzai/doquiz/issues/192 の再現の入力)。
     @Test func 疑問の言葉で終わる問いとイニシャルを含む英語の問いは捨てない() {
         #expect(rejectionReason(question: makeQuestion(kind: .comprehension, text: "この文章の内容と合うものはどれ。"), selectedQuestionKinds: [.comprehension]) == nil)
-        #expect(rejectionReason(question: makeQuestion(kind: .written, text: "What did J. K. Rowling write?"), selectedQuestionKinds: [.written]) == nil)
+        #expect(rejectionReason(question: makeQuestion(kind: .written, text: "What did P. Q. Writer write?"), selectedQuestionKinds: [.written]) == nil)
     }
 
     /// 疑問の言葉の文末 (`questionWordEndings`) は四択・記述の問いの形の判定だけに使い、要約の正誤の疑問文の判定には使わない
