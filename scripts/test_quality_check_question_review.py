@@ -97,6 +97,40 @@ class SampleTests(unittest.TestCase):
                 question_review.sample(attempts_path, review_directory, "other-seed", per_kind=2, kind_counts={}, batch_size=3)
             self.assertEqual(question_review.read_jsonl(review_directory / "key.jsonl"), keys)
 
+    def test_付けた結果がある出力先では同じ読書と候補でも問いの文が変わる選び直しを止める(self):
+        with tempfile.TemporaryDirectory() as directory:
+            attempts_path = Path(directory) / "attempts.jsonl"
+            review_directory = Path(directory) / "review"
+            attempts = [attempt("a#%d" % index, kind) for index in range(3) for kind in question_review.QUESTION_KINDS]
+            question_review.write_jsonl(attempts_path, attempts)
+            question_review.sample(attempts_path, review_directory, "seed", per_kind=2, kind_counts={}, batch_size=3)
+            batch = question_review.read_jsonl(review_directory / "batch-01.jsonl")
+            question_review.write_jsonl(review_directory / "labels-01.jsonl", [{"id": "q001", "verdict": "good", "categories": []}])
+            question_review.write_jsonl(attempts_path, [dict(row, questionText=row["questionText"] + " 作り直し") for row in attempts])
+            with self.assertRaises(SystemExit):
+                question_review.sample(attempts_path, review_directory, "seed", per_kind=2, kind_counts={}, batch_size=3)
+            self.assertEqual(question_review.read_jsonl(review_directory / "batch-01.jsonl"), batch)
+
+    def test_付けた結果がある出力先ではbatchの分け方が変わる選び直しを止める(self):
+        with tempfile.TemporaryDirectory() as directory:
+            attempts_path = Path(directory) / "attempts.jsonl"
+            review_directory = Path(directory) / "review"
+            question_review.write_jsonl(attempts_path, [attempt("a#%d" % index, kind) for index in range(3) for kind in question_review.QUESTION_KINDS])
+            question_review.sample(attempts_path, review_directory, "seed", per_kind=2, kind_counts={}, batch_size=3)
+            question_review.write_jsonl(review_directory / "labels-01.jsonl", [{"id": "q001", "verdict": "good", "categories": []}])
+            with self.assertRaises(SystemExit):
+                question_review.sample(attempts_path, review_directory, "seed", per_kind=2, kind_counts={}, batch_size=8)
+
+    def test_付けた結果が無い出力先でbatchの数が減る選び直しは前の末尾のbatchを残さない(self):
+        with tempfile.TemporaryDirectory() as directory:
+            attempts_path = Path(directory) / "attempts.jsonl"
+            review_directory = Path(directory) / "review"
+            question_review.write_jsonl(attempts_path, [attempt("a#%d" % index, kind) for index in range(3) for kind in question_review.QUESTION_KINDS])
+            question_review.sample(attempts_path, review_directory, "seed", per_kind=2, kind_counts={}, batch_size=3)
+            question_review.sample(attempts_path, review_directory, "seed", per_kind=2, kind_counts={}, batch_size=8)
+            self.assertEqual([path.name for path in sorted(review_directory.glob("batch-*.jsonl"))], ["batch-01.jsonl"])
+            self.assertEqual(len(question_review.read_jsonl(review_directory / "batch-01.jsonl")), 8)
+
 
 class ValidatedLabelsTests(unittest.TestCase):
     """付けた結果が、選んだ問いに 1 つずつ、定義どおりの値で付いている時だけ通ることを確かめる。"""

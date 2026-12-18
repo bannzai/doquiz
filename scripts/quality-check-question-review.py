@@ -6,7 +6,9 @@
       利用者に出る問い (status が accepted) から、問いの種類ごとに --per-kind 問ずつ (足りない種類は全部) を、--seed で決まる順に選ぶ。
       前との差が小さい種類だけ多く読む時は、--kind-count でその種類の数を変える。
       出力のディレクトリに、読む人に渡す batch-NN.jsonl (どの指示の文の候補・どの読書が作ったかを伏せたもの) と、
-      伏せた値を引く key.jsonl を書く。読む人は batch-NN.jsonl を読み、labels-NN.jsonl に 1 問 1 行で付ける
+      伏せた値を引く key.jsonl を書く。読む人は batch-NN.jsonl を読み、labels-NN.jsonl に 1 問 1 行で付ける。
+      同じ出力先で選び直すと、前の batch-NN.jsonl を置き換え、使わなくなった batch-NN.jsonl を消す。
+      labels-*.jsonl がある出力先では、key.jsonl と batch-NN.jsonl が 1 字も変わらない選び直しだけを通し、変わる時は書かずに止まる
   python3 scripts/quality-check-question-review.py summarize <corpus-attempts.jsonl> <ディレクトリ>
       ディレクトリの key.jsonl と labels-*.jsonl から、問いの種類ごと・類型ごとの悪い問いの割合の表を Markdown で出す。
       全体の割合は、種類ごとの割合を、corpus-attempts.jsonl の利用者に出る問いの種類ごとの数で重み付けして求める
@@ -103,15 +105,25 @@ def sample(attempts_path: Path, output_directory: Path, seed: str, per_kind: int
         }
         for question_id, attempt in zip(question_ids, selected)
     ]
-    # 付けた結果は問いの ID で鍵に結び付くため、選び直して ID と問いの対応が変わると、前の問いに付けた結果を別の問いの結果として数えてしまう
-    if any(output_directory.glob("labels-*.jsonl")) and (not (output_directory / "key.jsonl").exists() or read_jsonl(output_directory / "key.jsonl") != keys):
-        raise SystemExit("付けた結果 (labels-*.jsonl) がある出力先で、問いの ID と問いの対応を変えて選び直そうとした: " + str(output_directory))
+    batches = {
+        "batch-%02d.jsonl" % (batch_start // batch_size + 1): [
+            blinded_question(question_id, attempt)
+            for question_id, attempt in zip(question_ids[batch_start : batch_start + batch_size], selected[batch_start : batch_start + batch_size])
+        ]
+        for batch_start in range(0, len(selected), batch_size)
+    }
+    written_batches = {path.name: read_jsonl(path) for path in output_directory.glob("batch-*.jsonl")}
+    # 付けた結果は問いの ID で読んだ問いに結び付くため、選び直して ID の指す問い (読書・候補だけでなく、作り直して変わった問いの文・答え・本文も) や batch の分け方が変わると、前の問いに付けた結果を別の問いの結果として数えてしまう
+    if any(output_directory.glob("labels-*.jsonl")) and (
+        not (output_directory / "key.jsonl").exists() or read_jsonl(output_directory / "key.jsonl") != keys or written_batches != batches
+    ):
+        raise SystemExit("付けた結果 (labels-*.jsonl) がある出力先で、問いの ID が指す問いか batch の分け方を変えて選び直そうとした: " + str(output_directory))
+    # 前より batch の数が減る選び直しで前の末尾の batch が残ると、同じ問いが 2 つの batch に入り、集計が重複の ID で止まるため
+    for stale_batch_name in written_batches.keys() - batches.keys():
+        (output_directory / stale_batch_name).unlink()
     write_jsonl(output_directory / "key.jsonl", keys)
-    for batch_start in range(0, len(selected), batch_size):
-        write_jsonl(
-            output_directory / ("batch-%02d.jsonl" % (batch_start // batch_size + 1)),
-            [blinded_question(question_id, attempt) for question_id, attempt in zip(question_ids[batch_start : batch_start + batch_size], selected[batch_start : batch_start + batch_size])],
-        )
+    for batch_name, batch_questions in batches.items():
+        write_jsonl(output_directory / batch_name, batch_questions)
     print(json.dumps({"selectedCount": len(selected), "byKind": {kind: sum(1 for attempt in selected if attempt["questionKind"] == kind) for kind in QUESTION_KINDS}}, ensure_ascii=False))
 
 
