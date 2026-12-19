@@ -1,9 +1,9 @@
 name: ci
 
 # build-and-test と quality-check-macos は macOS の runner を 5 分以上使うため、PR の push では動かさない (PR の push では script-tests だけが動く)。
-# 次の行の印がある workflow は、auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめる (文書だけの PR を除く)。
+# 次の行の印がある workflow は、auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめる (ビルドとテストの入力にならないファイルだけの PR を除く。決め方は bannzai/castle の setup-ci skill の references/ci-design.md の 12)。
 # 手で起動する時: gh workflow run ci.yml --ref <ブランチ>
-# dispatch-before-merge: paths-ignore=\.md$|^docs/|^documents/
+# dispatch-before-merge: paths-ignore=\.md$|^docs/|^documents/|^\.claude/|^fastlane/|^QualityCheckReviews/|^Makefile$|^scripts/claude-quiz-benchmark/|^scripts/check-store-metadata\.sh$
 concurrency:
   # PR は PR 番号で、手動起動 (workflow_dispatch) は起動したブランチ (github.ref) でまとめ、新しい push・起動で前の実行を止める。
   # main への push は commit ごとに別のグループにし、止めない・待たせない
