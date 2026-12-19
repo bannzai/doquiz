@@ -177,6 +177,7 @@ func currentReleasedQuizGenerationModel() -> QuizGenerationModel {
                     await channel.send(
                         .response(
                             action: .updateUsage(
+                                // 0: キャッシュ分と考える過程の内訳は読まない (費用は入力と出力の合計の数だけで求め、内訳は出力の合計に含まれるため)
                                 input: .init(totalTokenCount: usage.inputTokenCount, cachedTokenCount: 0),
                                 output: .init(totalTokenCount: usage.outputTokenCount, reasoningTokenCount: 0)
                             )

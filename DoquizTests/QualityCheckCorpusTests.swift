@@ -1,3 +1,4 @@
+import DoquizClaude
 import Foundation
 import Testing
 
@@ -288,12 +289,13 @@ struct QualityCheckCorpusTests {
     }
 
     #if compiler(>=6.4)
-        /// Claude の 2 つのモデルの時だけ、アクセストークンで呼ぶ Claude のモデルを返し、ほかのモデルの時は nil を返すことを確かめる。
+        /// Claude の 2 つのモデルの時だけ、それぞれのモデルの名前の Claude のモデルを返し、ほかのモデルの時は nil を返すことを確かめる
+        /// (Haiku と Opus を取り違えると、比べた表の 2 つのモデルの値が入れ替わるため)。
         @Test func 二つのClaudeのモデルだけアクセストークンで呼ぶモデルを返す() {
             for quizGenerationModel in QuizGenerationModel.allCases {
                 #expect(
-                    (qualityCheckClaudeLanguageModel(quizGenerationModel: quizGenerationModel, authToken: "token") != nil)
-                        == [.claudeHaiku, .claudeOpus].contains(quizGenerationModel)
+                    (qualityCheckClaudeLanguageModel(quizGenerationModel: quizGenerationModel, authToken: "token") as? ClaudeLanguageModel)?.model.id
+                        == [QuizGenerationModel.claudeHaiku: "claude-haiku-5-5", .claudeOpus: "claude-opus-5-5"][quizGenerationModel]
                 )
             }
         }

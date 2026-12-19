@@ -12,6 +12,7 @@ sample = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sample)
 review = sample.review
 
+# 表の列に並べる問いの種類 (`QuestionKind` の rawValue)。並びは表の列の順
 KINDS = ["comprehension", "fillInTheBlank", "written", "summaryTrueFalse"]
 # 100 万トークンあたりのドル (入力, 出力)。値と出典は Doquiz/Quiz/QuizLanguageModel.swift のモデルの名前の隣のコメント
 # (Claude は https://platform.claude.com/docs/en/about-claude/pricing を 2026-12-14 に、OpenAI と Gemini は poppo のセッションが 2026-11-20・21 に読んだ値)。
@@ -32,6 +33,7 @@ def percent(numerator, denominator):
 
 
 def main():
+    """sys.argv[1] の model-comparison のフォルダを読み、表と種類ごとの読んだ数を標準出力に書く。labels に抜け・重複があれば AssertionError で止まる。"""
     folder = Path(sys.argv[1])
     attempts_by_model = {model: review.read_jsonl(folder / model / "corpus-attempts.jsonl") for model in sample.MODELS}
     readings = sample.compared_readings(attempts_by_model)
@@ -64,9 +66,6 @@ def main():
         shown = collections.Counter(attempt["questionKind"] for attempt in attempts if attempt["status"] == "accepted")
         # 種類ごとの悪い割合を、利用者に出る問いの種類ごとの数で重み付けする (issue 186 の pcc-mixed/aggregate.py と同じ)。読んでいない種類は重みから外す
         weighted_kinds = [kind for kind in KINDS if read_counts[model][kind] > 0]
-        weighted = sum(Fraction(bad_counts[model][kind], read_counts[model][kind]) * shown[kind] for kind in weighted_kinds) / max(
-            1, sum(shown[kind] for kind in weighted_kinds)
-        )
         token_attempts = [attempt for attempt in attempts if attempt.get("inputTokenCount") is not None]
         input_price, output_price = PRICES_USD_PER_MILLION_TOKENS[model]
         cost = sum(Fraction(attempt["inputTokenCount"]) * input_price + Fraction(attempt["outputTokenCount"]) * output_price for attempt in token_attempts) / 1_000_000
@@ -75,11 +74,20 @@ def main():
             % (
                 model,
                 sum(read_counts[model].values()),
-                "%.1f%%" % (100 * float(weighted)),
+                "%.1f%%"
+                % (
+                    100
+                    * float(
+                        sum(Fraction(bad_counts[model][kind], read_counts[model][kind]) * shown[kind] for kind in weighted_kinds)
+                        / max(1, sum(shown[kind] for kind in weighted_kinds))
+                    )
+                ),
                 *(percent(bad_counts[model][kind], read_counts[model][kind]) for kind in KINDS),
                 percent(sum(shown.values()), len(attempts)),
                 sum(shown.values()),
                 len(attempts),
+                # FoundationModels の安全の検査 (guardrailViolation) の説明の文に共通する部分。端末内のモデルと PCC の corpus-attempts.jsonl の
+                # errorDescription に「Response may contain sensitive or unsafe content」と「Streamed response may contain sensitive or unsafe content」で出る
                 sum(1 for attempt in attempts if "sensitive or unsafe" in json.dumps(attempt, ensure_ascii=False)),
                 sum(attempt["seconds"] for attempt in attempts) / max(1, len(attempts)),
                 "0 円 (従量課金でない)"
