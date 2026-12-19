@@ -140,11 +140,12 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
         assertSnapshot(
             of: hostingController,
             // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。変えたら基準画像を撮り直す。
-            // perceptualPrecision 0.98 は、人の目で見分けられない程度の色の差 (material の半透明の描画の揺れ) を一致とみなすため。
-            // 文言・余白・アイコンの変化はこれより大きな差になる
+            // perceptualPrecision 0.9 (画素ごとの色の差 ΔE 10 まで) は、ナビゲーションバーの半透明のボタンの縁の描画の揺れを一致とみなすため。
+            // 揺れは同じ head の run で ΔE 約 7.06 (precision 0.929) まで出て、0.98 では落ちた (CI の run 50479876494・50481579856 の 2 回目)。
+            // 文言・余白・アイコンの変化は文字と背景の差 (ΔE 数十以上) になり、これでも落ちる (見出しを 1 文字変えた run 50479963544)
             // drawHierarchyInKeyWindow はアプリの key window に置いて描くため。layer をそのまま描く既定の撮り方では、
             // ナビゲーションバーのボタン (ホームの設定の入口) が写らなかった (CI の run 50473294290)
-            as: .image(on: .iPhone13, drawHierarchyInKeyWindow: true, perceptualPrecision: 0.98),
+            as: .image(on: .iPhone13, drawHierarchyInKeyWindow: true, perceptualPrecision: 0.9),
             file: file,
             testName: testName,
             line: line
