@@ -18,17 +18,17 @@ import XCTest
 nonisolated final class DoquizSnapshotTests: XCTestCase {
     /// 本が 1 冊も無いホーム (本を選ぶ画面)。
     @MainActor func testHomeWithoutBooks() throws {
-        assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookListView() }, bookTitles: []))
+        try assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookListView() }, bookTitles: []))
     }
 
     /// 読んでいない本が 2 冊あるホーム。読書の記録がある本は最後に読んだ時期を今の日時から求めて出すため、読書の記録の無い本だけにして描画を固定する。
     @MainActor func testHomeWithBooks() throws {
-        assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookListView() }, bookTitles: ["学問のすすめ", "蜘蛛の糸"]))
+        try assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookListView() }, bookTitles: ["学問のすすめ", "蜘蛛の糸"]))
     }
 
     /// 端末内のモデルが使えない時の案内を出したホーム。
     @MainActor func testHomeWithQuizUnavailableGuide() throws {
-        assertScreenSnapshot(
+        try assertScreenSnapshot(
             of: try withAppEnvironment(
                 NavigationStack { BookListView() }
                     .environment(\.quizUnavailableGuide, quizUnavailableGuide(availability: .unavailable(.deviceNotEligible))),
@@ -40,12 +40,12 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
     /// 読んでいない本の画面 (読書を始める前)。
     @MainActor func testBook() throws {
         let book = Book(id: UUID(), createdDateTime: Date(timeIntervalSince1970: 0), title: "学問のすすめ", questionKinds: [.comprehension], questionGuidance: nil)
-        assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookView(book: book) }, bookTitles: [], insertedBook: book))
+        try assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookView(book: book) }, bookTitles: [], insertedBook: book))
     }
 
     /// 四択の問いに答える前のクイズの画面 (4 問中の 1 問目)。
     @MainActor func testQuizQuestion() throws {
-        assertScreenSnapshot(
+        try assertScreenSnapshot(
             of: try withAppEnvironment(
                 NavigationStack {
                     QuizQuestionView(
@@ -75,32 +75,32 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
     }
 
     /// 商品を取得できた購入の画面 (購入もトライアルもしていない利用者)。
-    @MainActor func testPurchase() {
-        assertScreenSnapshot(of: PurchaseView(purchaseService: makeDeveloperMenuFakePurchaseService(behavior: .returnsPackages)))
+    @MainActor func testPurchase() throws {
+        try assertScreenSnapshot(of: PurchaseView(purchaseService: makeDeveloperMenuFakePurchaseService(behavior: .returnsPackages)))
     }
 
     /// 設定の画面。
-    @MainActor func testSettings() {
-        assertScreenSnapshot(of: NavigationStack { SettingsView() })
+    @MainActor func testSettings() throws {
+        try assertScreenSnapshot(of: NavigationStack { SettingsView() })
     }
 
     /// 見本の読書の画面を横書きで開いた直後 (1 ページ目)。
-    @MainActor func testSampleReadingHorizontal() {
-        assertScreenSnapshot(
+    @MainActor func testSampleReadingHorizontal() throws {
+        try assertScreenSnapshot(
             of: SampleReadingView(book: sampleReadingMisakiBook, writingDirection: .horizontal, showsRuby: true, showsPageNumber: true)
         )
     }
 
     /// 見本の読書の画面を縦書きで開いた直後 (1 ページ目)。
-    @MainActor func testSampleReadingVertical() {
-        assertScreenSnapshot(
+    @MainActor func testSampleReadingVertical() throws {
+        try assertScreenSnapshot(
             of: SampleReadingView(book: sampleReadingMisakiBook, writingDirection: .vertical, showsRuby: true, showsPageNumber: true)
         )
     }
 
     /// 読書アプリの操作中の画面に似た表示 (見本の読書の画面と、読書アプリを模倣した見た目の画面のメニュー)。
-    @MainActor func testSampleReadingAppControlsOverlay() {
-        assertScreenSnapshot(
+    @MainActor func testSampleReadingAppControlsOverlay() throws {
+        try assertScreenSnapshot(
             of: SampleReadingAppControlsOverlay(
                 lines: sampleReadingReadingAppControlsLines(book: sampleReadingMisakiBook, pageNumber: 3, pageCount: 10),
                 progress: 0.3,
@@ -111,8 +111,8 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
     }
 
     /// iOS の通知に似た表示 (見本の読書の画面と、読書アプリを模倣した見た目の画面の台本)。
-    @MainActor func testSampleReadingNotificationOverlay() {
-        assertScreenSnapshot(
+    @MainActor func testSampleReadingNotificationOverlay() throws {
+        try assertScreenSnapshot(
             of: SampleReadingNotificationOverlay(systemImageName: "calendar", lines: sampleReadingSystemNotificationLines)
                 .background(Color(red: 0.98, green: 0.97, blue: 0.94))
         )
@@ -124,24 +124,27 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
-    ) {
+    ) throws {
+        let hostingController = UIHostingController(rootView: view.environment(\.locale, Locale(identifier: "ja_JP")))
+        // 先に自分の window に置いて 1 秒だけ main の run loop を回すのは、画面が出た時に変わる状態 (クイズの進み具合の線が伸びる・
+        // 偽の購入から商品を取得する) を描き終えてから撮るため。assertSnapshot は画面を window に置いた直後に同期で撮り、
+        // その時点ではまだ変わる前の状態が写った (CI の run 50475238792・50476803576)。1 秒は進み具合の線の動き (0.5 秒) より長い時間
+        // window scene に繋いだ window でないと画面が出た扱いにならず、onAppear と task が始まらないため、アプリの scene を使う
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        window.frame = CGRect(origin: .zero, size: try XCTUnwrap(ViewImageConfig.iPhone13.size))
+        window.rootViewController = hostingController
+        window.isHidden = false
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 1))
+        // assertSnapshot が key window に置き直せるよう、自分の window から外す
+        window.rootViewController = nil
         assertSnapshot(
-            of: UIHostingController(
-                rootView: view.environment(\.locale, Locale(identifier: "ja_JP"))
-                    // 動きを止めるのは、画面を key window に置いた直後に撮るため。動きのままだと、画面が出た時に始まる動き
-                    // (クイズの進み具合の線が伸びる) の始まりの状態が写る (CI の run 50475238792)。止めると動いた後の状態がすぐに描かれる
-                    .transaction { $0.disablesAnimations = true }
-            ),
-            // 1 秒待つのは、偽の購入から商品を取得し終えた後の購入の画面を撮るため (待たない撮り方と比べておらず、待ちが要るかは確かめていない)
-            as: Snapshotting<UIViewController, UIImage>.wait(
-                for: 1,
-                // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。変えたら基準画像を撮り直す。
-                // perceptualPrecision 0.98 は、人の目で見分けられない程度の色の差 (material の半透明の描画の揺れ) を一致とみなすため。
-                // 文言・余白・アイコンの変化はこれより大きな差になる
-                // drawHierarchyInKeyWindow はアプリの key window に置いて描くため。layer をそのまま描く既定の撮り方では、
-                // ナビゲーションバーのボタン (ホームの設定の入口) が写らなかった (CI の run 50473294290)
-                on: .image(on: .iPhone13, drawHierarchyInKeyWindow: true, perceptualPrecision: 0.98)
-            ),
+            of: hostingController,
+            // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。変えたら基準画像を撮り直す。
+            // perceptualPrecision 0.98 は、人の目で見分けられない程度の色の差 (material の半透明の描画の揺れ) を一致とみなすため。
+            // 文言・余白・アイコンの変化はこれより大きな差になる
+            // drawHierarchyInKeyWindow はアプリの key window に置いて描くため。layer をそのまま描く既定の撮り方では、
+            // ナビゲーションバーのボタン (ホームの設定の入口) が写らなかった (CI の run 50473294290)
+            as: .image(on: .iPhone13, drawHierarchyInKeyWindow: true, perceptualPrecision: 0.98),
             file: file,
             testName: testName,
             line: line
