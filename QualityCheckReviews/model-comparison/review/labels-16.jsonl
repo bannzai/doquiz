@@ -1,0 +1,75 @@
+{"id": "q1126", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1127", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1128", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1129", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄に「頼もし気」のほか「立派」「感心」など意味の通る語が入り、人物描写の語の言い回しを問うだけ"}
+{"id": "q1130", "verdict": "bad", "categories": ["answerableWithoutReading", "trivialDetail"], "note": "「深く掘る＿＿はなかった」は文法だけで埋まり、本文の理解を確かめない"}
+{"id": "q1131", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1132", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1133", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1134", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1135", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1136", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1137", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「三日間を＿＿とする」に「基準」「限度」「目安」なども入り、「定例」に決まらない"}
+{"id": "q1138", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1139", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1140", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1141", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1142", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1143", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1144", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1145", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1146", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1147", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1148", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1149", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1150", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1151", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "蕪村の句として知られる一文を正誤にしただけで、本文を読まなくても「正しい」と答えられる"}
+{"id": "q1152", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1153", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1154", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1155", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1156", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1157", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1158", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1159", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1160", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1161", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1162", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1163", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿にまちがった牌を」は「わざと」「意図的」なども入り、「故意」に決まらない"}
+{"id": "q1164", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "本文は三畳間での食事で、「部屋で」も「家で」も合い、「平和な食事」も本文は「うわべは」としている"}
+{"id": "q1165", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1166", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1167", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1168", "verdict": "bad", "categories": ["copiedText"], "note": "正解の選択肢が本文の文をそのまま写していて、ほかの選択肢と文面を照らすだけで選べる"}
+{"id": "q1169", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1170", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1171", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1172", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1173", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1174", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1175", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1176", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1177", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1178", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1179", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "絵の細部の場所を問い、「街頭」のほか「往来」「路上」なども入る"}
+{"id": "q1180", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1181", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1182", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿なもので」に「不実」「冷酷」「不忠」なども入り、「薄情」に決まらない"}
+{"id": "q1183", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1184", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1185", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1186", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1187", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1188", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "転換の理由として本文が引くのはパークスの高圧的な態度への不快で、模範の答えの米英抗争の激化は理由として書かれていない"}
+{"id": "q1189", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「これに一番近い言葉」の「これ」が問いの文に無く、何を指すか決まらない"}
+{"id": "q1190", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1191", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1192", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1193", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "情景の飛ぶ虫を問い、「赤蜻蛉」のほか「蜻蛉」「燕」なども入り、理解と関係しない"}
+{"id": "q1194", "verdict": "bad", "categories": ["trivialDetail"], "note": "風呂に持って出た小物を問うだけで、本文の理解を確かめない"}
+{"id": "q1195", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1196", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "嫌うのは奥さんなのに「清吉さんは奥さんにどんな話を嫌うのか」と問い、選択肢の二つ目と四つ目も本文に合う"}
+{"id": "q1197", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「官を＿＿させられた」に「辞め」「退め」なども入り、「罷め」に決まらない"}
+{"id": "q1198", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1199", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1200", "verdict": "good", "categories": [], "note": ""}

@@ -1,0 +1,75 @@
+{"id": "q0451", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0452", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0453", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0454", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch", "unclearQuestion"], "note": "問いは西洋の芸術への評価の仕方を聞くが、正解の選択肢は浮世絵を喜ぶという一節で噛み合わず、本文とも合わない"}
+{"id": "q0455", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0456", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄は「小舎」のほか「家」「小屋」でも本文に合い、答えが 1 語に決まらない"}
+{"id": "q0457", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "「どこへ行ったか」は、駐在所のほか、あとの文で行く西堀の助次郎の舟も本文に合い、根拠の引用も「うむ……」で答えを支えていない"}
+{"id": "q0458", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0459", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0460", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0461", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0462", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「猟の＿＿となった」は「好時節」のほか「季節」「時期」なども入り、語の言い回しを当てるだけで理解を確かめない"}
+{"id": "q0463", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0464", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0465", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0466", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0467", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0468", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0469", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0470", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0471", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0472", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0473", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0474", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0475", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0476", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0477", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0478", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0479", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0480", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0481", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0482", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0483", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0484", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0485", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0486", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0487", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0488", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0489", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0490", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0491", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0492", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0493", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0494", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0495", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "問いは時期を聞くのに選択肢は引用文で、正解以外の選択肢も同じ文のほぼ写しで 2 つ以上が本文に合う"}
+{"id": "q0496", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "記述の問いが「違うと説明しているのか」という是非の形で、問いの文に答えが書いてあり模範の答えもその言い換え"}
+{"id": "q0497", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「ずっと＿＿じゃ」は「傑作」のほか「上等」「出来がよい」など多くの語が入り、本文から 1 語に決まらない"}
+{"id": "q0498", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0499", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0500", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0501", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0502", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0503", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0504", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0505", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0506", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0507", "verdict": "bad", "categories": ["answerNotInText", "unclearQuestion"], "note": "蟹が登っている理由は本文に書かれておらず、模範の答えも様子を言い換えただけで理由になっていない"}
+{"id": "q0508", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0509", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "「誰を泣かせたか」に対し選択肢が本文の断片で、正解の「われを泣かしむ。」は問いの答えの形になっておらず、ほかの選択肢と噛み合わない"}
+{"id": "q0510", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0511", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0512", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0513", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0514", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0515", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0516", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0517", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0518", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0519", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0520", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0521", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0522", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0523", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0524", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0525", "verdict": "good", "categories": [], "note": ""}

@@ -1,0 +1,75 @@
+{"id": "q1801", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1802", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1803", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1804", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1805", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1806", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1807", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1808", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1809", "verdict": "bad", "categories": ["copiedText", "unclearQuestion"], "note": "要約の文が本文の市太郎の発言の長い文をほぼそのまま写しており、「それ」「お前」の指す先も問いの文だけでは決まらない"}
+{"id": "q1810", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1811", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1812", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1813", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1814", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1815", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1816", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1817", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「御話をする＿＿」には題目のほか話題・主題など本文に合う語が複数入り、1 語に決まらない"}
+{"id": "q1818", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1819", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1820", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1821", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿の色が上った」には反抗のほか怒り・不満など本文の様子に合う語が複数入り、1 語に決まらない"}
+{"id": "q1822", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿のために眠ることも食事もできなかった」には苦痛のほか痛み・病気など本文に合う語が複数入る"}
+{"id": "q1823", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1824", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1825", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1826", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1827", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1828", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1829", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1830", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1831", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1832", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1833", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1834", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1835", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1836", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1837", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1838", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1839", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "はい・いいえで答える問いなのに選択肢が言い換えの重なる文で、「釣り合っていないと思った。」と「どちらの家も釣り合っていないと思った。」が両方合い、トシエ自身の考えも本文にない"}
+{"id": "q1840", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1841", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1842", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1843", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1844", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1845", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1846", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1847", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "鍛冶・番匠が賤しいと見られた理由は本文に書かれておらず、模範の答えは理由になっていない"}
+{"id": "q1848", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1849", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1850", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1851", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1852", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1853", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1854", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1855", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1856", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1857", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1858", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1859", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1860", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「一つ一つ＿＿を覚えた」には家政のほか家事・作法など本文に合う語が入り、1 語に決まらない"}
+{"id": "q1861", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1862", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1863", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1864", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "時勢の解釈者にふさわしい理由は問いを念頭に多くを読み知識を消化した点なのに、模範の答えは偶然でないことを挙げており、問いの「彼れ」も誰か分からない"}
+{"id": "q1865", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1866", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1867", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "洗濯を続けられなくなった理由は夫がいじらしく胸が一ぱいになったためなのに、模範の答えは父が大酒家だったことを挙げている"}
+{"id": "q1868", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1869", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1870", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "問いの文に主語がなく誰がどこへ行ったか決まらず、選択肢も本文の長い文の写しで問いと噛み合わない"}
+{"id": "q1871", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1872", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿の色が上った」には反抗のほか怒り・不満など本文の様子に合う語が複数入り、1 語に決まらない"}
+{"id": "q1873", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1874", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1875", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "「知識がなかった。」と「知識はなかった。」が同じ意味で重なり、「知識があったが、役立たなかった。」も本文に合うため正解が決まらない"}

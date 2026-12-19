@@ -3,6 +3,12 @@
 同じ本文 (`QualityCheckCorpus/` の先頭 87 回の読書) から、6 つのモデル (端末内・PCC・Claude Haiku・Claude Opus・OpenAI・Gemini) で今の頼み方の問いを作り、
 作り手を伏せて読んだ結果 (issue https://github.com/bannzai/doquiz/issues/244 )。数え方と読む数は issue 186 (`../pcc-mixed`) と同じ。
 
+## 2026-12-20 の測定
+
+- 比べた読書は 55 回。PCC は bannzai-mbp-3 で 24 読書、作業用の Mac で続きの 31 読書を作った所で、2 台とも PCC の利用の上限 (`Usage quota reached`) に当たった。上限は翌日まで戻らず、6 つのモデルの全部に結果のある 55 読書で比べた (ほかの 5 つのモデルの 87 読書分の問いも各フォルダに残している)
+- 読み手は Claude Sonnet 5.5 (6 つのモデルのどれでもない)。batch 1 つに 1 つの読み手を当てた
+- 読んだ数は issue 186 と同じ上限 (四択・記述 85、要約の正誤 170、穴埋め 100) で、利用者に出る問いがそれより少ない種類は全部を読んだ。結果は `aggregate.md`
+
 ## もう一度測る手順
 
 1. 問いを作る。どのモデルも品質チェックの macOS アプリの `--corpus` で、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` を通して作る。本文の区切りは `--corpus-character-limit 2048` (bannzai-mbp-3 の端末内のモデルの量 4096 の半分) でそろえる

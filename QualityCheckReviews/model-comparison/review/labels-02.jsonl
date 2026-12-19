@@ -1,0 +1,75 @@
+{"id": "q0076", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0077", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0078", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0079", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0080", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0081", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0082", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0083", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0084", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0085", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0086", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0087", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文に理由が書かれておらず、模範の答えも「本文にはその理由はない」で、問いとして成り立たない"}
+{"id": "q0088", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "「団扇を上げる」は迷路の方が複雑という意味なのに、模範の答えは「似ている」としており、問いの「その設計」の指す先も不明"}
+{"id": "q0089", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0090", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0091", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0092", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0093", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0094", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0095", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0096", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0097", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0098", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0099", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0100", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0101", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0102", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0103", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0104", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0105", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0106", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0107", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0108", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0109", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0110", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "3 つの誤答が「ただの」で揃い、正解の選択肢だけが目立って本文を読まずに選べる"}
+{"id": "q0111", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は小雛が丑年なら因縁話になるが実録はそうでないとしており、二人が因縁話の対象になったとは言えず、模範の「正しい」は誤り"}
+{"id": "q0112", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0113", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0114", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "芸を変えたのはかな女で加代ではなく、模範の答えも質問文の写しで理由になっていない"}
+{"id": "q0115", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0116", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0117", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は高麗焼を無名の多くの職人の合作とするので「名を残さず作られた」は合うが、「個人の作者」と合作が食い違い、模範の「誤り」は決められない"}
+{"id": "q0118", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0119", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0120", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0121", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0122", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0123", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄に「機会」など「便宜」以外の語も入り、旅の細かい言い回しの記憶を問うだけ"}
+{"id": "q0124", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0125", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0126", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0127", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0128", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0129", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0130", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0131", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0132", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0133", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0134", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0135", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0136", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0137", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0138", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0139", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "少年は弟子にならないとは言っておらず、むしろ弟子になると申し出ており、問いの前提が本文と合わず選択肢も噛み合わない"}
+{"id": "q0140", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0141", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0142", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "逃げ出したのは尾崎士郎と語り手の二人で、森マネージャーではなく、模範の「正しい」は誤り"}
+{"id": "q0143", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "文脈の無い短い文で、空欄に「崩壊」「滅亡」など複数の語が入り、模範の 1 語に決まらない"}
+{"id": "q0144", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0145", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0146", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "明らかにしたかったのは高知などで夕凪が著しく東京で夕風が発達する理由で、模範の答えは調べ方を答えている"}
+{"id": "q0147", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0148", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0149", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0150", "verdict": "good", "categories": [], "note": ""}

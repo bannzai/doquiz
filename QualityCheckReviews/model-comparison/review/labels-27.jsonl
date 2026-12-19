@@ -1,0 +1,63 @@
+{"id": "q1951", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1952", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1953", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1954", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1955", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1956", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1957", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1958", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1959", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "問いが「あなたのいる場所はどこか」で何を答えるかが決まらず、模範の答えも場所を答えていない"}
+{"id": "q1960", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1961", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1962", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1963", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1964", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1965", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1966", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1967", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "要約の正誤の文が「どこに遺された」という疑問文で、「正しい」「誤り」で答えられず、模範の答えの「正しい」も噛み合わない"}
+{"id": "q1968", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄に「雰囲気」「匂い」なども入り、「空気」だけが正解とは決まらず、理解も確かめない"}
+{"id": "q1969", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1970", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1971", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1972", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1973", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1974", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1975", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1976", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1977", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1978", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1979", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1980", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1981", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1982", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「さすがに＿＿しました」には「沈黙」「躊躇」なども入り、「絶句」に決まらず、本文の理解を確かめない"}
+{"id": "q1983", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1984", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1985", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1986", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1987", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1988", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1989", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1990", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「人生の＿＿」に「意義」「目的」なども入り、「真意義」に決まらない"}
+{"id": "q1991", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1992", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1993", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1994", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1995", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1996", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1997", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1998", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1999", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2000", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2001", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2002", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2003", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2004", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2005", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2006", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2007", "verdict": "bad", "categories": ["answerNotInText", "trivialDetail"], "note": "巡査の行き先は本文に書かれておらず、模範の答えも「何処へか行ってしまった」と本文を写しただけで理解を確かめない"}
+{"id": "q2008", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2009", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2010", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2011", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q2013", "verdict": "good", "categories": [], "note": ""}

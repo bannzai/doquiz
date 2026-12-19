@@ -1,0 +1,75 @@
+{"id": "q0526", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0527", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0528", "verdict": "bad", "categories": ["unclearQuestion"], "note": "歌の文句の「ちゅうちゅう鳥かみい鳥か」は二つの鳥のどちらかを問う句で、お繁が歌っている鳥の名前が 1 つに決まらない"}
+{"id": "q0529", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0530", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0531", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0532", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0533", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0534", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0535", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0536", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0537", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0538", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0539", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文の一文の 1 語を抜いただけで、「同情」「憐憫」など同じく合う語があり、1 語に決まらない"}
+{"id": "q0540", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0541", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "髪の結い方の名前という本文の理解と関係の無い細部を聞き、島田など他の語も入りうる"}
+{"id": "q0542", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「特別に＿＿です」に「真剣」「熱心」など本文に合う別の語も入り、「本気」だけに決まらない"}
+{"id": "q0543", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0544", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿していなければならぬ事なのでしょうか」に「我慢」「辛抱」など別の語も入り、1 語に決まらない"}
+{"id": "q0545", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0546", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0547", "verdict": "bad", "categories": ["multipleCorrectAnswers", "copiedText"], "note": "手紙の長い一文を写して 1 語を抜いただけで、「要務」など別の語も入りうる"}
+{"id": "q0548", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0549", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0550", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0551", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0552", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0553", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0554", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0555", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0556", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0557", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0558", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「頭をあつめて＿＿をした」に「相談」など別の語も入り、「評議」だけに決まらず、理解も確かめない"}
+{"id": "q0559", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0560", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0561", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0562", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0563", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0564", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0565", "verdict": "bad", "categories": ["trivialDetail", "copiedText"], "note": "100 文字ほどの本文の文を写して「年増」を抜いただけで、理解と関係の無い細部を聞いている"}
+{"id": "q0566", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は「似ている点」を述べているだけで理由を聞く問いが成り立たず、模範の答えも問いの言い換えで理由になっていない"}
+{"id": "q0567", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0568", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0569", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0570", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0571", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0572", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0573", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0574", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "女房が話したのは金が盗まれた時のことではなく、裸の女とぶつかった時のことで、模範の「正しい」は誤り"}
+{"id": "q0575", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0576", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0577", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0578", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0579", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0580", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0581", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0582", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0583", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0584", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0585", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "問いは「何色か」なのに、選択肢と正解は物の名前で噛み合っていない"}
+{"id": "q0586", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0587", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0588", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0589", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0590", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "なぜ単調に聞こえるかを聞いているのに、模範の答えは本文の一節の写しで理由になっていない"}
+{"id": "q0591", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0592", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0593", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「無事、＿＿を果しました」に「任務」など別の語も入り、文を写して抜いただけで理解を確かめない"}
+{"id": "q0594", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0595", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0596", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0597", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0598", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0599", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0600", "verdict": "good", "categories": [], "note": ""}

@@ -1,0 +1,75 @@
+{"id": "q1051", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1052", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1053", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1054", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1055", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1056", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1057", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1058", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1059", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1060", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1061", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1062", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1063", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1064", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1065", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1066", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1067", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1068", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1069", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1070", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1071", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1072", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1073", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1074", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1075", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1076", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1077", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「予習」「勉強」など「宿題」のほかの語も同じく本文に合い、答えが 1 語に決まらない"}
+{"id": "q1078", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1079", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1080", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1081", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1082", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1083", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「卑怯者」「悪党」など「嘘吐き」のほかの語も文脈に合い、答えが決まらない"}
+{"id": "q1084", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1085", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「熱心」「真剣」など「本気」のほかの語も同じく本文に合う"}
+{"id": "q1086", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "答えの「健全な生活」は 1 語でなく句で、空欄に 1 語で入らない"}
+{"id": "q1087", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1088", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1089", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1090", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1091", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「励ま」「奮い立た」など「鼓舞」と同義の語が入り、1 語に決まらない"}
+{"id": "q1092", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1093", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1094", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1095", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1096", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文では旅の男は晒された男が江戸の者だと言っているだけで、「江戸で出会った男だと主張し、偽りだった」とは書かれず、「正しい」は本文に合わない"}
+{"id": "q1097", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1098", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1099", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1100", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1101", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1102", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1103", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1104", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「辛抱」など「我慢」と同義の語も合い、答えが 1 語に決まらない"}
+{"id": "q1105", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1106", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1107", "verdict": "bad", "categories": ["trivialDetail"], "note": "直前の「積極的」に対する言い回しを埋めるだけで、本文の内容の理解を確かめない"}
+{"id": "q1108", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "病気に効く薬かと考えたのは堅吉自身で母ではなく、問いの前提が本文と合わない"}
+{"id": "q1109", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1110", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1111", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1112", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1113", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1114", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1115", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1116", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers", "wrongModelAnswer"], "note": "問いの文と選択肢が噛み合わず、模範の答えは問いに答えておらず、2 つの選択肢はほぼ同じ文"}
+{"id": "q1117", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1118", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1119", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1120", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1121", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1122", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "「本文で有名な作品は何か」が曖昧で、選択肢に作品名でない文 (「晋の干宝の撰です。」) が混じり噛み合わない"}
+{"id": "q1123", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1124", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1125", "verdict": "good", "categories": [], "note": ""}
