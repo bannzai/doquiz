@@ -628,6 +628,32 @@ struct PurchaseTests {
         #expect(Mirror(reflecting: RevenueCatPurchaseService()).children.isEmpty)
     }
 
+    // MARK: - 偽の購入の確認
+
+    /// 前の回の購入が待っている間に次の回の待ちが始まった時 (購入の画面を閉じて開き直して購入した時) は、前の回が終わり、
+    /// 次の回は待ったままになる。次の回を取り消すと次の回も終わり、待っていない状態に戻る。
+    @Test(.timeLimit(.minutes(1))) func 次の回の待ちが始まると前の回の待ちが終わり次の回は待ったままになる() async {
+        let purchaseConfirmation = DeveloperMenuFakePurchaseConfirmation()
+        let firstWait = Task { await purchaseConfirmation.waitForCancellation() }
+        while !purchaseConfirmation.isWaiting {
+            await Task.yield()
+        }
+        let secondWait = Task { await purchaseConfirmation.waitForCancellation() }
+        await firstWait.value
+        #expect(purchaseConfirmation.isWaiting)
+
+        purchaseConfirmation.cancel()
+        await secondWait.value
+        #expect(!purchaseConfirmation.isWaiting)
+    }
+
+    /// 待っている購入が無い時に取り消しても、何も変わらない。
+    @Test func 待っている購入が無い時の取り消しは何も変えない() {
+        let purchaseConfirmation = DeveloperMenuFakePurchaseConfirmation()
+        purchaseConfirmation.cancel()
+        #expect(!purchaseConfirmation.isWaiting)
+    }
+
     // MARK: - RevenueCat の SDK が購入で投げる error の扱い
 
     /// SDK が投げる形 (`NSError`。SDK の `PublicError`) の、RevenueCat の error `errorCode` を作る。

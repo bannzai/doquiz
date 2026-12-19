@@ -203,22 +203,30 @@
     final class DeveloperMenuFakePurchaseConfirmation {
         /// 購入が、取り消されるのを待っているか。
         private(set) var isWaiting = false
-        /// 待っている購入に、取り消されたことを知らせる流れの終わらせ口。待っていなければ nil。
-        @ObservationIgnored private var cancellationContinuation: AsyncStream<Void>.Continuation?
+        /// 待っている購入の回を見分ける値と、その回に取り消されたことを知らせる流れの終わらせ口。待っていなければ nil。
+        @ObservationIgnored private var waitingPurchase: (id: UUID, cancellationContinuation: AsyncStream<Void>.Continuation)?
 
-        /// `cancel` が呼ばれるか、呼んだタスクが取り消されるまで待つ。
+        /// `cancel` が呼ばれるか、呼んだタスクが取り消されるか、次の回の待ちが始まるまで待つ。
+        ///
+        /// 前の回の購入がまだ待っている時は (購入の画面を閉じて開き直した時)、前の回を取り消したことにしてから待つ。
+        /// 終わる時は、自分の回がまだ待っている回である時だけ、待っていない状態に戻す (後から終わった前の回が、次の回の待ちを消さないため)。
         func waitForCancellation() async {
+            let id = UUID()
             let (cancellation, cancellationContinuation) = AsyncStream<Void>.makeStream()
-            self.cancellationContinuation = cancellationContinuation
+            waitingPurchase?.cancellationContinuation.finish()
+            waitingPurchase = (id: id, cancellationContinuation: cancellationContinuation)
             isWaiting = true
             for await _ in cancellation {}
+            guard waitingPurchase?.id == id else {
+                return
+            }
+            waitingPurchase = nil
             isWaiting = false
-            self.cancellationContinuation = nil
         }
 
         /// 待っている購入を、利用者が取り消したことにする。待っていなければ何もしない。
         func cancel() {
-            cancellationContinuation?.finish()
+            waitingPurchase?.cancellationContinuation.finish()
         }
     }
 

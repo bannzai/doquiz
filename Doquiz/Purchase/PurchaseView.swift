@@ -208,6 +208,12 @@ struct PurchaseView: View {
                 }
             }
         }
+        #if DEBUG
+            // 購入の task は画面が閉じても取り消されないため、偽の購入の確認を待っている間に閉じた時は、その購入を取り消したことにして終わらせる。
+            .onDisappear {
+                (purchaseService as? DeveloperMenuFakePurchaseService)?.purchaseConfirmation.cancel()
+            }
+        #endif
         // 取得と、その後の状態の変化の受け取りを、1 つの task の中で順に行う。「もう一度取得する」は `loadRequestCount` を増やしてこの task を始め直すため、
         // 取得している間に別の task が画面の中身を変えることが無い (取得し終えた古い中身で、知らされた新しい状態を上書きしない)。
         .task(id: loadRequestCount) {
