@@ -9,6 +9,7 @@ import XCTest
 // XCTestCase の nonisolated な init を main actor の init で上書きする扱いになりコンパイルできないため。
 // 画面を描く各メソッドは @MainActor にしている
 /// 主要な画面を描いて基準画像 (`__Snapshots__/DoquizSnapshotTests/`) と比べ、見た目 (文言・色・余白・アイコン) の変化を検出する。
+/// 色は画素ごとの差が ΔE 10 以上の変化だけを検出する (`assertScreenSnapshot` の perceptualPrecision)。紙の色を白に変える程度の淡い背景色の変化は ΔE 10 未満と見積もっており (未実測)、検出しない。
 ///
 /// 画面の文言は日本語だけのため (`documents/DIRECTION.md`「決めたこと」の 2026-11-28 の行)、日本語の 1 枚だけを撮る。
 /// 基準画像は CI (`.github/workflows/snapshot-testing.yml`) の simulator で撮ったものだけを使う (機種・OS で描画が変わるため)。
