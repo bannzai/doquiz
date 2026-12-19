@@ -128,12 +128,12 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
         assertSnapshot(
             of: UIHostingController(rootView: view.environment(\.locale, Locale(identifier: "ja_JP"))),
             // 1 秒待つのは、画面が出た時に始まる動き (クイズの進み具合の線は 0.5 秒) と、偽の購入からの取得を終えた後の画面を撮るため
-            as: .wait(
+            as: Snapshotting<UIViewController, UIImage>.wait(
                 for: 1,
                 // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。変えたら基準画像を撮り直す。
                 // perceptualPrecision 0.98 は、人の目で見分けられない程度の色の差 (material の半透明の描画の揺れ) を一致とみなすため。
                 // 文言・余白・アイコンの変化はこれより大きな差になる
-                on: .image(perceptualPrecision: 0.98, layout: .device(config: .iPhone13))
+                on: .image(on: .iPhone13, perceptualPrecision: 0.98)
             ),
             file: file,
             testName: testName,
