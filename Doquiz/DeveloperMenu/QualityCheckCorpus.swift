@@ -107,7 +107,8 @@
         let previousReadingText: String
         /// この問いを作るのにかかった秒数 (前の問いの結果を受け取ってから、この問いの結果を受け取るまで)。
         let seconds: Double
-        /// この問いを作るのにモデルが使った入力のトークンの数 (`LanguageModelSession.usage`)。モデルが数を返さない時と偽のモデルの時は nil。
+        /// この問いを作るのにモデルが使った入力のトークンの数 (`LanguageModelSession.usage`)。問いを作るセッションを受け取れなかった時と偽のモデルの時は nil。
+        /// モデルが数を返さない時は nil にならず、セッションの `usage` の値をそのまま書く (2026-12-20 の測定の 4 つの従量課金のモデルでは、703 問の全部が 0 でない数だった)。
         /// 問い 1 問の費用を求めるため (issue https://github.com/bannzai/doquiz/issues/244 )。
         var inputTokenCount: Int?
         /// この問いを作るのにモデルが使った出力のトークンの数 (考える過程のトークンを含む)。nil の時は `inputTokenCount` と同じ。

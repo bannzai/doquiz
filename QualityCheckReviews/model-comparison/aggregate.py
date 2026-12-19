@@ -26,6 +26,20 @@ PRICES_USD_PER_MILLION_TOKENS = {
     "gemini": (Fraction("0.30"), Fraction("2.50")),
 }
 
+# FoundationModels の安全の検査 (guardrailViolation) で問いを作れなかった時の errorDescription。端末内のモデルと PCC の corpus-attempts.jsonl に出た文の全部
+# (2026-12-20 の測定。外部の API のモデルには出ていない)
+SAFETY_ERROR_DESCRIPTIONS = (
+    "Response may contain sensitive or unsafe content",
+    "Streamed response may contain sensitive or unsafe content",
+    "May contain unsafe content",
+    "Safety guardrail was triggered.",
+)
+
+
+def is_safety_failure(attempt):
+    """attempt (corpus-attempts.jsonl の 1 行) が、モデルの安全の検査で問いを作れなかった結果なら True を返す。"""
+    return attempt.get("errorDescription") in SAFETY_ERROR_DESCRIPTIONS
+
 
 def percent(numerator, denominator):
     """numerator / denominator を小数 1 桁の百分率の文字列で返す。denominator が 0 の時は「-」。"""
@@ -86,9 +100,7 @@ def main():
                 percent(sum(shown.values()), len(attempts)),
                 sum(shown.values()),
                 len(attempts),
-                # FoundationModels の安全の検査 (guardrailViolation) の説明の文に共通する部分。端末内のモデルと PCC の corpus-attempts.jsonl の
-                # errorDescription に「Response may contain sensitive or unsafe content」と「Streamed response may contain sensitive or unsafe content」で出る
-                sum(1 for attempt in attempts if "sensitive or unsafe" in json.dumps(attempt, ensure_ascii=False)),
+                sum(1 for attempt in attempts if is_safety_failure(attempt)),
                 sum(attempt["seconds"] for attempt in attempts) / max(1, len(attempts)),
                 "0 円 (従量課金でない)"
                 if input_price == 0

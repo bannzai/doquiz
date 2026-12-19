@@ -2,11 +2,11 @@
 quality-check-question-review.py の sample と同じ選び方 (利用者に出る問いから種類ごとに無作為) でモデルごとに選び、
 混ぜて作り手を伏せた batch と、問いの ID から作り手を引く key を書く (issue https://github.com/bannzai/doquiz/issues/244 )。
 引数: <model-comparison のフォルダ> <seed>
-冪等: 同じ入力と seed なら同じ batch と key を書く (上書き)。"""
+冪等: 同じ入力と seed なら同じ batch と key を書く (上書き)。読んだ結果 (labels-*.jsonl) がある時は、key と batch が変わる選び直しを止める。"""
 import hashlib, importlib.util, json, sys
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("review", "scripts/quality-check-question-review.py")
+spec = importlib.util.spec_from_file_location("review", Path(__file__).resolve().parents[2] / "scripts" / "quality-check-question-review.py")
 review = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(review)
 
@@ -40,26 +40,33 @@ def main():
     review_folder = folder / "review"
     review_folder.mkdir(parents=True, exist_ok=True)
     ids = ["q%04d" % (index + 1) for index in range(len(selected))]
-    review.write_jsonl(
-        review_folder / "key.jsonl",
-        [
-            {"id": question_id, "model": model, "readingID": attempt["readingID"], "questionPlanIndex": attempt["questionPlanIndex"], "questionKind": attempt["questionKind"]}
-            for question_id, (model, attempt) in zip(ids, selected)
-        ],
-    )
-    batch_count = -(-len(selected) // BATCH_SIZE)
+    keys = [
+        {"id": question_id, "model": model, "readingID": attempt["readingID"], "questionPlanIndex": attempt["questionPlanIndex"], "questionKind": attempt["questionKind"]}
+        for question_id, (model, attempt) in zip(ids, selected)
+    ]
     pairs = list(zip(ids, selected))
-    for batch_index in range(batch_count):
-        review.write_jsonl(
-            review_folder / ("batch-%02d.jsonl" % (batch_index + 1)),
-            [review.blinded_question(question_id, attempt) for question_id, (_, attempt) in pairs[batch_index * BATCH_SIZE : (batch_index + 1) * BATCH_SIZE]],
-        )
+    batches = {
+        "batch-%02d.jsonl" % (batch_index + 1): [
+            review.blinded_question(question_id, attempt) for question_id, (_, attempt) in pairs[batch_index * BATCH_SIZE : (batch_index + 1) * BATCH_SIZE]
+        ]
+        for batch_index in range(-(-len(selected) // BATCH_SIZE))
+    }
+    # 読んだ結果は問いの ID で key に結び付くため、選び直して ID の指す問いや batch の分け方が変わると、前の問いに付けた結果を別のモデルの問いの結果として数えてしまう
+    if any(review_folder.glob("labels-*.jsonl")) and (
+        not (review_folder / "key.jsonl").exists()
+        or review.read_jsonl(review_folder / "key.jsonl") != keys
+        or {path.name: review.read_jsonl(path) for path in review_folder.glob("batch-*.jsonl")} != batches
+    ):
+        raise SystemExit("読んだ結果 (labels-*.jsonl) がある出力先で、問いの ID が指す問いか batch の分け方を変えて選び直そうとした: " + str(review_folder))
+    review.write_jsonl(review_folder / "key.jsonl", keys)
+    for batch_name, batch_questions in batches.items():
+        review.write_jsonl(review_folder / batch_name, batch_questions)
     print(
         json.dumps(
             {
                 "readings": len(readings),
                 "selected": {model: {kind: sum(1 for m, a in selected if m == model and a["questionKind"] == kind) for kind in KIND_COUNTS} for model in MODELS},
-                "batches": batch_count,
+                "batches": len(batches),
             },
             ensure_ascii=False,
         )

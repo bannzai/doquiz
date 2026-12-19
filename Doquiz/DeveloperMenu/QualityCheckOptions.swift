@@ -40,7 +40,8 @@
         /// 指定した時は録画と判定の見本を動かさず、本文の文字列から `corpusQuizGenerationModel` (`--fake-model` の時は偽のモデル) だけで問いを作り、採点しない
         /// (従量課金の外部の API を、問いを作るモデルとして名指しした時のほかに大量に呼ばないため。issue https://github.com/bannzai/doquiz/issues/186 の「手段を選ぶ時の制約」)。
         var corpusDirectoryURL: URL?
-        /// 本文から問いを作るモデル。`qualityCheckCorpusQuizGenerationModels` のどれか。
+        /// 本文から問いを作るモデル。全部のモデルを選べる (同じ本文から 6 つのモデルで問いを作って比べるため。issue https://github.com/bannzai/doquiz/issues/244 )。
+        /// 従量課金の外部の API (OpenAI・Gemini・Claude) は、`--corpus-model` で名指しした時だけ呼ぶ。
         /// 既定は端末内のモデル (署名の無いビルドでも使え、従量課金でないため。PCC は開発用の署名をしたビルドでしか使えない。`documents/quality-check-macos.md` の「署名」)。
         var corpusQuizGenerationModel = QuizGenerationModel.onDevice
         /// 本文から問いを作る読書の数の上限 (`qualityCheckCorpusReadings` の並びの先頭から)。nil の時は全部。所要時間を測る試しの実行で使う。
@@ -72,7 +73,7 @@
     ///   外部の LLM を呼ばないため、モデル・採点・入力・録画・判定の見本の引数 (`--models`・`--grader-model`・`--inputs`・`--recordings`・`--skip-recordings`・
     ///   `--skip-judgement-samples`・`--judgement-prompt-candidates`・`--judgement-repetitions`) と、フィードバックの動画 (`--feedback`) とは同時に指定できない
     /// - `--corpus-reading-limit <数>`: 本文から問いを作る読書の数の上限 (1 以上。`--corpus` と一緒に指定する)
-    /// - `--corpus-model <名前>`: 本文から問いを作るモデルを `QuizGenerationModel` の生の値で選ぶ (`qualityCheckCorpusQuizGenerationModels` のどれか。`--corpus` と一緒に指定する)
+    /// - `--corpus-model <名前>`: 本文から問いを作るモデルを `QuizGenerationModel` の生の値で選ぶ (`--corpus` と一緒に指定する)
     /// - `--corpus-character-limit <数>`: 本文から問いを作る時に 1 回に渡す本文の文字数の上限 (1 以上。`--corpus` と一緒に指定する)
     /// - `--feedback <zip かディレクトリ>`: 実機から送られたフィードバックの動画から問いを作り直す (見本の録画と判定の見本は動かさない)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
@@ -139,11 +140,9 @@
                 case "--corpus-character-limit":
                     options.corpusCharacterLimit = try qualityCheckPositiveInteger(argument: argument, value: value)
                 case "--corpus-model":
-                    guard let corpusQuizGenerationModel = QuizGenerationModel(rawValue: value),
-                        qualityCheckCorpusQuizGenerationModels.contains(corpusQuizGenerationModel)
-                    else {
+                    guard let corpusQuizGenerationModel = QuizGenerationModel(rawValue: value) else {
                         throw QualityCheckArgumentError(
-                            description: "\(argument) は \(qualityCheckCorpusQuizGenerationModels.map(\.rawValue).sorted().joined(separator: "・")) のどれかにしてください: \(value)"
+                            description: "\(argument) は \(QuizGenerationModel.allCases.map(\.rawValue).sorted().joined(separator: "・")) のどれかにしてください: \(value)"
                         )
                     }
                     options.corpusQuizGenerationModel = corpusQuizGenerationModel
@@ -175,10 +174,6 @@
         }
         return options
     }
-
-    /// 本文から問いを作る時に選べるモデル。全部のモデルを選べる (同じ本文から 6 つのモデルで問いを作って比べるため。issue https://github.com/bannzai/doquiz/issues/244 )。
-    /// 従量課金の外部の API (OpenAI・Gemini・Claude) は、`--corpus-model` で名指しした時だけ呼ぶ。
-    nonisolated let qualityCheckCorpusQuizGenerationModels = Set(QuizGenerationModel.allCases)
 
     /// `--corpus` と同時に指定できない引数 (理由は `QualityCheckOptions.corpusDirectoryURL`)。
     nonisolated let qualityCheckArgumentsConflictingWithCorpus: Set<String> = [
