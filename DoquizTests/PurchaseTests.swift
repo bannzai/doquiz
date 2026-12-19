@@ -273,13 +273,23 @@ struct PurchaseTests {
     }
 
     /// 利用者が購入を取り消した時は、状態が購入していないままで、結果は「変わらなかった」になり、購入の失敗の文を出さない。
-    @Test func 購入を取り消した時は変わらなかった結果になり文を出さない() async throws {
+    /// 偽の購入は、偽の購入の確認で取り消されるまで終わらない (待っている間は、確認が待っていることを返す)。
+    @Test(.timeLimit(.minutes(1))) func 購入を取り消した時は変わらなかった結果になり文を出さない() async throws {
         let purchaseService = makeDeveloperMenuFakePurchaseService(behavior: .cancelsPurchase)
+        #expect(!purchaseService.purchaseConfirmation.isWaiting)
 
-        let result = await purchaseOperationResult {
-            try await purchaseService.purchase(package: makeDeveloperMenuFakePurchasePackages()[0])
+        let purchaseTask = Task {
+            await purchaseOperationResult {
+                try await purchaseService.purchase(package: makeDeveloperMenuFakePurchasePackages()[0])
+            }
         }
+        while !purchaseService.purchaseConfirmation.isWaiting {
+            await Task.yield()
+        }
+        purchaseService.purchaseConfirmation.cancel()
+        let result = await purchaseTask.value
 
+        #expect(!purchaseService.purchaseConfirmation.isWaiting)
         #expect(result == .unchanged)
         #expect(purchaseFailureMessage(result: result) == nil)
         #expect(try await purchaseService.state() == .notPurchased)
@@ -616,6 +626,214 @@ struct PurchaseTests {
     /// どれも SDK の `Purchases.shared` だけに問い合わせ、購入の状態がアプリの中で 1 つになる前提を確かめる。
     @Test func 実物の購入は自分の中に状態を持たない() {
         #expect(Mirror(reflecting: RevenueCatPurchaseService()).children.isEmpty)
+    }
+
+    // MARK: - RevenueCat の SDK が購入で投げる error の扱い
+
+    /// SDK が投げる形 (`NSError`。SDK の `PublicError`) の、RevenueCat の error `errorCode` を作る。
+    /// SDK 5.103.2 の `PurchasesError.asPublicError` と同じく、domain は `ErrorCode.errorDomain`、code は `errorCode` の値にする。
+    private func makeRevenueCatPublicError(errorCode: ErrorCode) -> NSError {
+        NSError(domain: ErrorCode.errorDomain, code: errorCode.rawValue)
+    }
+
+    /// 購入が終わった時は、購入の後の状態をそのまま返し、今の状態を取得し直さない。
+    @Test func 実物の購入が終わった時は購入の後の状態を返す() async throws {
+        var stateCallCount = 0
+        #expect(
+            try await revenueCatPurchaseState(
+                purchase: { .inTrial },
+                state: {
+                    stateCallCount += 1
+                    return .notPurchased
+                }
+            ) == .inTrial
+        )
+        #expect(stateCallCount == 0)
+    }
+
+    /// SDK が、利用者が取り消した時の error を投げた時は、error を投げずに、取得し直した今の状態を返す。
+    @Test func 実物の購入が取り消しのerrorを投げた時は今の状態を返す() async throws {
+        var stateCallCount = 0
+        #expect(
+            try await revenueCatPurchaseState(
+                purchase: { throw makeRevenueCatPublicError(errorCode: .purchaseCancelledError) },
+                state: {
+                    stateCallCount += 1
+                    return .purchased
+                }
+            ) == .purchased
+        )
+        #expect(stateCallCount == 1)
+    }
+
+    /// 取り消しの後に今の状態を取得できない時は、取得の error を投げる。
+    @Test func 実物の購入が取り消しのerrorを投げた後に今の状態を取得できない時は取得のerrorを投げる() async {
+        await #expect(throws: DeveloperMenuFakePurchaseFailure.self) {
+            try await revenueCatPurchaseState(
+                purchase: { throw makeRevenueCatPublicError(errorCode: .purchaseCancelledError) },
+                state: { throw DeveloperMenuFakePurchaseFailure() }
+            )
+        }
+    }
+
+    /// SDK が、購入が保留になった時の error を投げた時は、`PurchasePendingError` を投げ、今の状態を取得し直さない。
+    /// 購入の画面はこの error で保留の案内を出す (`purchaseOperationResult(operation:)` が `.pending` を返す)。
+    @Test func 実物の購入が保留のerrorを投げた時はPurchasePendingErrorを投げる() async {
+        var stateCallCount = 0
+        await #expect(throws: PurchasePendingError.self) {
+            try await revenueCatPurchaseState(
+                purchase: { throw makeRevenueCatPublicError(errorCode: .paymentPendingError) },
+                state: {
+                    stateCallCount += 1
+                    return .notPurchased
+                }
+            )
+        }
+        #expect(stateCallCount == 0)
+        #expect(
+            await purchaseOperationResult {
+                try await revenueCatPurchaseState(
+                    purchase: { throw makeRevenueCatPublicError(errorCode: .paymentPendingError) },
+                    state: { .notPurchased }
+                )
+            } == .pending
+        )
+    }
+
+    /// SDK が、取り消しと保留のほかの error (App Store の不具合・通信の失敗) を投げた時は、同じ error をそのまま投げ、今の状態を取得し直さない。
+    /// 購入の画面は、この error で購入できなかった文を出す。
+    @Test(arguments: [ErrorCode.storeProblemError, ErrorCode.networkError, ErrorCode.productAlreadyPurchasedError])
+    func 実物の購入がほかのerrorを投げた時はそのまま投げる(errorCode: ErrorCode) async {
+        var stateCallCount = 0
+        let thrownError = await #expect(throws: NSError.self) {
+            try await revenueCatPurchaseState(
+                purchase: { throw makeRevenueCatPublicError(errorCode: errorCode) },
+                state: {
+                    stateCallCount += 1
+                    return .notPurchased
+                }
+            )
+        }
+        #expect(thrownError?.domain == ErrorCode.errorDomain)
+        #expect(thrownError?.code == errorCode.rawValue)
+        #expect(stateCallCount == 0)
+        #expect(
+            await purchaseOperationResult {
+                try await revenueCatPurchaseState(
+                    purchase: { throw makeRevenueCatPublicError(errorCode: errorCode) },
+                    state: { .notPurchased }
+                )
+            } == .failed
+        )
+    }
+
+    // MARK: - 取得している間に取り消された取得
+
+    /// 呼ばれた回数を数える箱。取得の task の中から数え、task の外で読むため、参照の型にしている。
+    private final class CallCount {
+        /// 呼ばれた回数。
+        var value = 0
+    }
+
+    /// 購入の状態の取得 (`state()`) を、`releaseState()` が呼ばれるまで止めておく、単体テストだけで使う `PurchaseService`。
+    /// 取得し終えると購入済みを返す (購入済みの時は商品を取得しないため、`packages()` は呼ばれない)。
+    ///
+    /// 取得している間に task が取り消される場面を作るためのもの (偽の購入 `DeveloperMenuFakePurchaseService` は取得ですぐ返り、止まらない)。
+    private final class HeldStatePurchaseService: PurchaseService {
+        /// `state()` が呼ばれた回数。
+        private(set) var stateCallCount = 0
+        /// `state()` が取得を始めたことを流す stream と、その流し口。
+        let (stateStarted, stateStartedContinuation) = AsyncStream<Void>.makeStream()
+        /// 止めている `state()` を進めることを知らせる stream と、その終わらせ口。
+        private let (stateRelease, stateReleaseContinuation) = AsyncStream<Void>.makeStream()
+
+        /// 止めている `state()` を進める。
+        func releaseState() {
+            stateReleaseContinuation.finish()
+        }
+
+        /// このテストの取得では呼ばれない。呼ばれた時は `DeveloperMenuFakePurchaseFailure` を投げる。
+        func packages() async throws -> [Package] {
+            throw DeveloperMenuFakePurchaseFailure()
+        }
+
+        /// このテストの取得では呼ばれない。どの商品も返さない。
+        func introEligibilityStatuses(packages: [Package]) async -> [Package: IntroEligibilityStatus] {
+            [:]
+        }
+
+        /// このテストでは呼ばれない。`DeveloperMenuFakePurchaseFailure` を投げる。
+        func purchase(package: Package) async throws -> PurchaseState {
+            throw DeveloperMenuFakePurchaseFailure()
+        }
+
+        /// このテストでは呼ばれない。`DeveloperMenuFakePurchaseFailure` を投げる。
+        func restore() async throws -> PurchaseState {
+            throw DeveloperMenuFakePurchaseFailure()
+        }
+
+        /// 取得を始めたことを `stateStarted` に流し、`releaseState()` が呼ばれるか、呼んだ task が取り消されるまで待ってから、購入済みを返す。
+        func state() async throws -> PurchaseState {
+            stateCallCount += 1
+            stateStartedContinuation.yield()
+            for await _ in stateRelease {}
+            return .purchased
+        }
+
+        /// 何も流さずに終わる stream を返す。
+        func stateUpdates() -> AsyncStream<PurchaseState> {
+            AsyncStream { $0.finish() }
+        }
+    }
+
+    /// 取り消されていない取得は、取得の前に `willLoad` を呼び、取得した中身を返す。
+    @Test(.timeLimit(.minutes(1))) func 取り消されていない取得は取得した中身を返す() async {
+        let purchaseService = HeldStatePurchaseService()
+        let willLoadCallCount = CallCount()
+        let loadTask = Task {
+            await loadPurchaseContentUnlessCancelled(purchaseService: purchaseService, willLoad: { willLoadCallCount.value += 1 })
+        }
+        for await _ in purchaseService.stateStarted {
+            break
+        }
+        #expect(willLoadCallCount.value == 1)
+        purchaseService.releaseState()
+
+        #expect(await loadTask.value.map { purchaseContentName(purchaseContent: $0) } == "purchased")
+        #expect(purchaseService.stateCallCount == 1)
+    }
+
+    /// 取得を始める前に task が取り消されている時は、`willLoad` も取得もせずに nil を返す (画面を読み込み中に戻さない)。
+    @Test func 取得の前に取り消された取得は何もせずにnilを返す() async {
+        let purchaseService = HeldStatePurchaseService()
+        let willLoadCallCount = CallCount()
+        #expect(
+            await Task {
+                withUnsafeCurrentTask { $0?.cancel() }
+                return await loadPurchaseContentUnlessCancelled(purchaseService: purchaseService, willLoad: { willLoadCallCount.value += 1 })
+            }.value == nil
+        )
+        #expect(willLoadCallCount.value == 0)
+        #expect(purchaseService.stateCallCount == 0)
+    }
+
+    /// 取得している間に task が取り消された時 (「もう一度取得する」で取得を始め直した時の古い取得) は、取得し終えた中身 (購入済み) を捨てて nil を返す。
+    /// 古い取得の結果で、始め直した側の取得の結果を上書きしないため。
+    @Test(.timeLimit(.minutes(1))) func 取得している間に取り消された取得は取得した中身を捨ててnilを返す() async {
+        let purchaseService = HeldStatePurchaseService()
+        let willLoadCallCount = CallCount()
+        let loadTask = Task {
+            await loadPurchaseContentUnlessCancelled(purchaseService: purchaseService, willLoad: { willLoadCallCount.value += 1 })
+        }
+        for await _ in purchaseService.stateStarted {
+            break
+        }
+        loadTask.cancel()
+        purchaseService.releaseState()
+
+        #expect(await loadTask.value == nil)
+        #expect(willLoadCallCount.value == 1)
+        #expect(purchaseService.stateCallCount == 1)
     }
 
     // MARK: - 開発者メニューの切り替え
