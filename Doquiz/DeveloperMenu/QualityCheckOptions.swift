@@ -70,7 +70,7 @@
     /// - `--skip-recordings`: 見本の録画から問いを作らない
     /// - `--skip-judgement-samples`: 答えの判定の見本を判定しない (`--skip-recordings` と同時には指定できない)
     /// - `--corpus <ディレクトリ>`: 録画と判定の見本の代わりに、本文の一覧と本文のディレクトリ (例: `QualityCheckCorpus`) から問いを作る。
-    ///   外部の LLM を呼ばないため、モデル・採点・入力・録画・判定の見本の引数 (`--models`・`--grader-model`・`--inputs`・`--recordings`・`--skip-recordings`・
+    ///   外部の LLM を `--corpus-model` で名指しした時のほかに呼ばないため、モデル・採点・入力・録画・判定の見本の引数 (`--models`・`--grader-model`・`--inputs`・`--recordings`・`--skip-recordings`・
     ///   `--skip-judgement-samples`・`--judgement-prompt-candidates`・`--judgement-repetitions`) と、フィードバックの動画 (`--feedback`) とは同時に指定できない
     /// - `--corpus-reading-limit <数>`: 本文から問いを作る読書の数の上限 (1 以上。`--corpus` と一緒に指定する)
     /// - `--corpus-model <名前>`: 本文から問いを作るモデルを `QuizGenerationModel` の生の値で選ぶ (`--corpus` と一緒に指定する)
