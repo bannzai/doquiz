@@ -45,6 +45,27 @@ func configureRevenueCat(publicAPIKey: String?) {
     Purchases.configure(withAPIKey: publicAPIKey)
 }
 
+/// RevenueCat の SDK の購入 `purchase` (購入の後の購入の状態を返す) を実行して、購入の後の購入の状態を返す。
+///
+/// `purchase` が、利用者が取り消した時の error (`ErrorCode.purchaseCancelledError`) を投げた時は、`state` で取得した今の状態を返す。
+/// 購入が保留になった時の error (`ErrorCode.paymentPendingError`) を投げた時は `PurchasePendingError` を投げる。ほかの error はそのまま投げる。
+/// SDK は error を `NSError` (SDK の `PublicError`) で投げる。SDK から切り離して、SDK が投げる形の error で単体テストを書けるよう、関数にしている。
+func revenueCatPurchaseState(
+    purchase: () async throws -> PurchaseState,
+    state: () async throws -> PurchaseState
+) async throws -> PurchaseState {
+    do {
+        return try await purchase()
+    } catch ErrorCode.purchaseCancelledError {
+        // 取り消した時に customerInfo を取得できないと、SDK はこの error を投げる。
+        return try await state()
+    } catch ErrorCode.paymentPendingError {
+        // App Store が購入を保留にした時 (保護者の承認待ち等)、SDK はこの error を投げる
+        // (SDK 5.103.2 の `StoreKit2TransactionListener` が `.pending` の結果で `ErrorUtils.paymentDeferredError()` を投げる)。
+        throw PurchasePendingError()
+    }
+}
+
 /// RevenueCat の SDK を呼ぶ、実物の `PurchaseService`。
 ///
 /// SDK を初期化していない時 (`configureRevenueCat(publicAPIKey:)` に nil を渡した時) は、どの処理も SDK を呼ばない。
@@ -80,20 +101,16 @@ struct RevenueCatPurchaseService: PurchaseService {
         guard Purchases.isConfigured else {
             throw RevenueCatNotConfiguredError()
         }
-        do {
-            // 利用者が取り消した時、SDK は購入の前と同じ customerInfo を返すため、返す状態は変わらない。
-            return purchaseState(
-                premiumEntitlementInfo: try await Purchases.shared.purchase(package: package).customerInfo
-                    .entitlements[revenueCatPremiumEntitlementIdentifier]
-            )
-        } catch ErrorCode.purchaseCancelledError {
-            // 取り消した時に customerInfo を取得できないと、SDK はこの error を投げる。
-            return try await state()
-        } catch ErrorCode.paymentPendingError {
-            // App Store が購入を保留にした時 (保護者の承認待ち等)、SDK はこの error を投げる
-            // (SDK 5.103.2 の `StoreKit2TransactionListener` が `.pending` の結果で `ErrorUtils.paymentDeferredError()` を投げる)。
-            throw PurchasePendingError()
-        }
+        return try await revenueCatPurchaseState(
+            purchase: {
+                // 利用者が取り消した時、SDK は購入の前と同じ customerInfo を返すため、返す状態は変わらない。
+                purchaseState(
+                    premiumEntitlementInfo: try await Purchases.shared.purchase(package: package).customerInfo
+                        .entitlements[revenueCatPremiumEntitlementIdentifier]
+                )
+            },
+            state: state
+        )
     }
 
     /// SDK を初期化していない時は `RevenueCatNotConfiguredError` を投げる。

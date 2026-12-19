@@ -53,6 +53,22 @@ func loadPurchaseContent(purchaseService: any PurchaseService) async -> Purchase
     }
 }
 
+/// 呼んだ task が取り消されていなければ、`willLoad` を呼んでから、`purchaseService` から購入の画面に出す中身を取得して返す。
+///
+/// 呼んだ task が取得の前に取り消されている時は、`willLoad` も取得もせずに nil を返す。取得している間に取り消された時は、取得した中身を捨てて nil を返す
+/// (購入の画面は「もう一度取得する」で取得を始め直すため、始め直した側の取得の結果を、遅れて終わった古い取得の結果で上書きしないように、取得の前と後の両方で確かめる)。
+func loadPurchaseContentUnlessCancelled(purchaseService: any PurchaseService, willLoad: () -> Void) async -> PurchaseContent? {
+    guard !Task.isCancelled else {
+        return nil
+    }
+    willLoad()
+    let loadedContent = await loadPurchaseContent(purchaseService: purchaseService)
+    guard !Task.isCancelled else {
+        return nil
+    }
+    return loadedContent
+}
+
 /// 画面を出している間に、購入の状態が変わったと知らされた時の、画面の扱い。
 enum PurchaseStateUpdateAction: Equatable {
     /// 画面を変えない。
@@ -192,6 +208,12 @@ struct PurchaseView: View {
                 }
             }
         }
+        #if DEBUG
+            // 購入の task は画面が閉じても取り消されないため、偽の購入の確認を待っている間に閉じた時は、その購入を取り消したことにして終わらせる。
+            .onDisappear {
+                (purchaseService as? DeveloperMenuFakePurchaseService)?.purchaseConfirmation.cancel()
+            }
+        #endif
         // 取得と、その後の状態の変化の受け取りを、1 つの task の中で順に行う。「もう一度取得する」は `loadRequestCount` を増やしてこの task を始め直すため、
         // 取得している間に別の task が画面の中身を変えることが無い (取得し終えた古い中身で、知らされた新しい状態を上書きしない)。
         .task(id: loadRequestCount) {
@@ -315,6 +337,19 @@ struct PurchaseView: View {
             // 保留の間は長く押せないままになるため、押せないことが見て分かるように薄くする (処理の途中は短いため薄くしない)。
             .opacity(isPurchasePending ? 0.4 : 1)
             .accessibilityIdentifier("purchase_button")
+            #if DEBUG
+                // 開発者メニューの偽の購入で、利用者が取り消す購入が取り消されるのを待っている間だけ出す。押すと購入が取り消される。
+                if let fakePurchaseConfirmation = (purchaseService as? DeveloperMenuFakePurchaseService)?.purchaseConfirmation,
+                    fakePurchaseConfirmation.isWaiting
+                {
+                    Button {
+                        fakePurchaseConfirmation.cancel()
+                    } label: {
+                        Text(verbatim: "偽の購入の確認で取り消す")
+                    }
+                    .accessibilityIdentifier("developer_menu_cancel_fake_purchase")
+                }
+            #endif
             if let renewalNote = purchaseRenewalNote(package: package, introEligibilityStatus: introEligibilityStatus) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: renewalNote)
@@ -427,17 +462,19 @@ struct PurchaseView: View {
 
     /// 購入の状態と商品を取得し直して、画面の中身を入れ替える。商品を出す時は、並びの最初の商品を選んだ状態にする。
     ///
-    /// 呼んだ task が取り消されている時 (「もう一度取得する」で始め直された・画面が閉じられた) は、画面を変えない。
-    /// 取り消されたことは、取得の前と後の両方で確かめる (始め直した側の取得の結果を、遅れて動いた古い取得で上書きしないため)。
+    /// 呼んだ task が取り消されている時 (「もう一度取得する」で始め直された・画面が閉じられた) は、画面を変えない
+    /// (`loadPurchaseContentUnlessCancelled(purchaseService:willLoad:)`)。
     private func load() async {
-        guard !Task.isCancelled else {
-            return
-        }
-        content = .loading
-        failureMessage = nil
-        isPurchasePending = false
-        let loadedContent = await loadPurchaseContent(purchaseService: purchaseService)
-        guard !Task.isCancelled else {
+        guard
+            let loadedContent = await loadPurchaseContentUnlessCancelled(
+                purchaseService: purchaseService,
+                willLoad: {
+                    content = .loading
+                    failureMessage = nil
+                    isPurchasePending = false
+                }
+            )
+        else {
             return
         }
         content = loadedContent

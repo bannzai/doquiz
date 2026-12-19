@@ -1,5 +1,6 @@
 #if DEBUG
     import Foundation
+    import Observation
     import RevenueCat
 
     /// 開発者メニューの「偽の購入」の切り替えを保存する、UserDefaults のキー。値が無い時は、実物 (RevenueCat の SDK) で購入する。
@@ -33,7 +34,7 @@
     enum DeveloperMenuFakePurchaseResult {
         /// 購入できる。
         case succeeds
-        /// 利用者が購入を取り消す。
+        /// 利用者が購入を取り消す。取り消すのは、偽の購入の確認 (`DeveloperMenuFakePurchaseConfirmation`) で取り消した時。
         case isCancelled
         /// 購入に失敗する。
         case fails
@@ -194,6 +195,41 @@
         developerMenuFakePurchaseInUse = nil
     }
 
+    /// 偽の購入で利用者が取り消す購入の、App Store の購入の確認の代わり。購入はこの確認で取り消されるまで終わらない。購入の画面は、待っている間だけ取り消すボタンを出す。
+    ///
+    /// 取り消しの購入はすぐ終わると画面が何も変わらず、UI テストが購入の処理が終わったことを画面から待てないため、
+    /// 処理の途中 (購入のボタンを押せない) と、取り消した後 (押せるに戻る) を順に確かめられるように止めている。
+    @Observable
+    final class DeveloperMenuFakePurchaseConfirmation {
+        /// 購入が、取り消されるのを待っているか。
+        private(set) var isWaiting = false
+        /// 待っている購入の回を見分ける値と、その回に取り消されたことを知らせる流れの終わらせ口。待っていなければ nil。
+        @ObservationIgnored private var waitingPurchase: (id: UUID, cancellationContinuation: AsyncStream<Void>.Continuation)?
+
+        /// `cancel` が呼ばれるか、呼んだタスクが取り消されるか、次の回の待ちが始まるまで待つ。
+        ///
+        /// 前の回の購入がまだ待っている時は (購入の画面を閉じて開き直した時)、前の回を取り消したことにしてから待つ。
+        /// 終わる時は、自分の回がまだ待っている回である時だけ、待っていない状態に戻す (後から終わった前の回が、次の回の待ちを消さないため)。
+        func waitForCancellation() async {
+            let id = UUID()
+            let (cancellation, cancellationContinuation) = AsyncStream<Void>.makeStream()
+            waitingPurchase?.cancellationContinuation.finish()
+            waitingPurchase = (id: id, cancellationContinuation: cancellationContinuation)
+            isWaiting = true
+            for await _ in cancellation {}
+            guard waitingPurchase?.id == id else {
+                return
+            }
+            waitingPurchase = nil
+            isWaiting = false
+        }
+
+        /// 待っている購入を、利用者が取り消したことにする。待っていなければ何もしない。
+        func cancel() {
+            waitingPurchase?.cancellationContinuation.finish()
+        }
+    }
+
     /// 偽の購入が、商品の取得・購入・復元を失敗させる時に投げる error。
     struct DeveloperMenuFakePurchaseFailure: Error {}
 
@@ -215,6 +251,8 @@
         private let purchaseStateAfterGettingPackages: PurchaseState?
         /// 復元した後の購入の状態。nil の時は、復元に失敗する。
         private let restoredPurchaseState: PurchaseState?
+        /// 利用者が取り消す購入 (`DeveloperMenuFakePurchaseResult.isCancelled`) が、取り消されるのを待つ確認。
+        let purchaseConfirmation = DeveloperMenuFakePurchaseConfirmation()
         /// いちばん新しく返した `stateUpdates()` の stream の流し口。まだ 1 度も返していない時は nil。
         private var stateUpdatesContinuation: AsyncStream<PurchaseState>.Continuation?
         /// 商品の取得に、あと何回失敗するか。作る時に決めた回数から、失敗するたびに 1 ずつ減る。
@@ -268,7 +306,7 @@
         }
 
         /// 購入できる時は、購入の状態を、`package` のトライアルを使える時はトライアル中に、使えない時は購入済みに変えて返す。
-        /// 利用者が取り消す時は、状態を変えずに今の状態を返す。購入に失敗する時は、状態を変えずに `DeveloperMenuFakePurchaseFailure` を投げる。保留になる時は、状態を変えずに `PurchasePendingError` を投げる。
+        /// 利用者が取り消す時は、`purchaseConfirmation` で取り消されるまで待ってから、状態を変えずに今の状態を返す。購入に失敗する時は、状態を変えずに `DeveloperMenuFakePurchaseFailure` を投げる。保留になる時は、状態を変えずに `PurchasePendingError` を投げる。
         /// App Store の購入の確認は出さない。
         func purchase(package: Package) async throws -> PurchaseState {
             switch purchaseResult {
@@ -277,7 +315,7 @@
                     newPurchaseState: purchaseTrialLengthText(package: package, introEligibilityStatus: introEligibilityStatus) == nil ? .purchased : .inTrial
                 )
             case .isCancelled:
-                break
+                await purchaseConfirmation.waitForCancellation()
             case .fails:
                 throw DeveloperMenuFakePurchaseFailure()
             case .isPending:
