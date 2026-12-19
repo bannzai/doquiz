@@ -117,6 +117,8 @@
     /// 規則にするのは、owner が実機で見た「問いと答えの選び方が合わない問い」と、品質チェックで本文から作った問いを読んで見つけた悪い問いの類型
     /// (`documents/quality-check-macos.md` の「問いを読んで良し悪しを付ける」。issue https://github.com/bannzai/doquiz/issues/186 ) のうち、問いと本文の文字だけで決まるもの。
     /// 見分け方は、アプリが問いを捨てる検査 (`questionRejectionReason`) と同じ関数を使う (品質チェックと検査で、同じ問いの形の判定が食い違わないようにするため):
+    /// - 穴埋めでない問いの文に全角の空欄がある (`isQuestionTextBlankOutsideFillInTheBlank`) と、空欄に何を入れるかを答える形にならない
+    /// - 四択・記述の問いの文が問いの形でない (`isQuestionTextNotQuestion`) と、何を聞かれているか分からない
     /// - 正誤の問いは、本文の要約の文を出して正しいか誤りかを選ばせる (`QuizPrompt.swift`)。文が疑問文 (`isInterrogativeSentence`) か、
     ///   答えを書くよう頼む文 (`isAnswerRequestSentence`。issue https://github.com/bannzai/doquiz/issues/185 ) だと、正しい・誤りで答えられない
     /// - 穴埋めの問いは、空欄を 1 つ含む文を出す (`QuizPrompt.swift`)。空欄 (`fillInTheBlankBlankCount`) が 1 つでないと、何を答えるかが決まらない。
@@ -133,7 +135,16 @@
     ///   - modelAnswer: 模範の答え
     ///   - readingText: 問いを作った本文 (録画から足したページの本文を続けたもの)。写しかを比べる
     func qualityCheckQuestionFormProblem(questionKind: String, questionText: String, choices: [String], modelAnswer: String, readingText: String) -> String? {
-        switch QuestionKind(rawValue: questionKind) {
+        guard let kind = QuestionKind(rawValue: questionKind) else {
+            return nil
+        }
+        if isQuestionTextBlankOutsideFillInTheBlank(questionKind: kind, questionText: questionText) {
+            return "穴埋めでない問いの文に空欄がある (空欄に何を入れるかを答える形にならない)"
+        }
+        if isQuestionTextNotQuestion(questionKind: kind, questionText: questionText) {
+            return "四択・記述の問いの文が問いの形でない (何を聞かれているか分からない)"
+        }
+        return switch kind {
         case .summaryTrueFalse:
             if isInterrogativeSentence(text: questionText) {
                 "正誤の問いの文が疑問文 (正しい・誤りで答えられない)"
@@ -162,8 +173,6 @@
             }
         case .written:
             copiedModelAnswerProblem(modelAnswer: modelAnswer, readingText: readingText) ?? modelAnswerInQuestionTextProblem(questionText: questionText, modelAnswer: modelAnswer)
-        case nil:
-            nil
         }
     }
 

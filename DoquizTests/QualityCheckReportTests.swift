@@ -92,11 +92,11 @@ struct QualityCheckReportTests {
         #expect(
             run.rejectedQuestions == [
                 QualityCheckRejectedQuestion(
-                    question: QualityCheckQuestion(kind: "written", text: "捨てた問いの文", choices: [], modelAnswer: "猫", evidenceQuote: "本文に無い引用", evidenceQuoteIsInCorrectText: false, evidenceQuoteIsOnlyInNonBodyText: false, grade: nil, gradingError: nil),
+                    question: QualityCheckQuestion(kind: "written", text: "捨てた問いの文は何か。", choices: [], modelAnswer: "猫", evidenceQuote: "本文に無い引用", evidenceQuoteIsInCorrectText: false, evidenceQuoteIsOnlyInNonBodyText: false, grade: nil, gradingError: nil),
                     rejectionReason: .evidenceQuoteNotInReadingText
                 ),
                 QualityCheckRejectedQuestion(
-                    question: QualityCheckQuestion(kind: "comprehension", text: "捨てた問いの文", choices: [], modelAnswer: "猫", evidenceQuote: "猫が来た", evidenceQuoteIsInCorrectText: true, evidenceQuoteIsOnlyInNonBodyText: false, grade: nil, gradingError: nil),
+                    question: QualityCheckQuestion(kind: "comprehension", text: "捨てた問いの文は何か。", choices: [], modelAnswer: "猫", evidenceQuote: "猫が来た", evidenceQuoteIsInCorrectText: true, evidenceQuoteIsOnlyInNonBodyText: false, grade: nil, gradingError: nil),
                     rejectionReason: .choicesNotDistinct
                 ),
             ]
@@ -132,7 +132,7 @@ struct QualityCheckReportTests {
 
     /// 検査で捨てた、保存しない問いを作る。
     private func makeRejectedQuestion(kind: QuestionKind, evidenceQuote: String) -> Question {
-        Question(id: UUID(), createdDateTime: .now, kind: kind, text: "捨てた問いの文", choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote, readingSession: nil)
+        Question(id: UUID(), createdDateTime: .now, kind: kind, text: "捨てた問いの文は何か。", choices: [], modelAnswer: "猫", evidenceQuote: evidenceQuote, readingSession: nil)
     }
 
     /// 問いを作れなかった結果は failed で、失敗の説明を理由に入れ、抽出したページは残すことを確かめる。
@@ -279,8 +279,8 @@ struct QualityCheckReportTests {
             )
         ).split(separator: "\n", omittingEmptySubsequences: false)
         #expect(lines.contains("| misaki | vertical | pageImage | onDevice | answerableQuestion | ok | 1 | 0 | 0 | 4 | 1 | evidenceQuoteNotInReadingText 2, choicesNotDistinct 1 | 1 | 1 | 0 | 1.5 | 2 |  |"))
-        #expect(lines.contains("- 捨てた問い 1 (理由: evidenceQuoteNotInReadingText) [written] 捨てた問いの文 / 選択肢:  / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: false、本文でない画面にだけある: false): 本文に無い 引用"))
-        #expect(lines.contains("- 捨てた問い 3 (理由: choicesNotDistinct) [comprehension] 捨てた問いの文 / 選択肢:  / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: true、本文でない画面にだけある: false): 猫が来た"))
+        #expect(lines.contains("- 捨てた問い 1 (理由: evidenceQuoteNotInReadingText) [written] 捨てた問いの文は何か。 / 選択肢:  / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: false、本文でない画面にだけある: false): 本文に無い 引用"))
+        #expect(lines.contains("- 捨てた問い 3 (理由: choicesNotDistinct) [comprehension] 捨てた問いの文は何か。 / 選択肢:  / 模範の答え: 猫 / 根拠の引用 (正解に含まれる: true、本文でない画面にだけある: false): 猫が来た"))
         #expect(lines.contains { $0.hasPrefix("- 失敗 1: ") && $0.contains("失敗の 説明") })
     }
 
