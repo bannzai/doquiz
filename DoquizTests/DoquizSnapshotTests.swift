@@ -126,15 +126,20 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
         line: UInt = #line
     ) {
         assertSnapshot(
-            of: UIHostingController(rootView: view.environment(\.locale, Locale(identifier: "ja_JP"))),
-            // 1 秒待つのは、画面が出た時に始まる動き (クイズの進み具合の線は 0.5 秒) と、偽の購入からの取得を終えた後の画面を撮るため
+            of: UIHostingController(
+                rootView: view.environment(\.locale, Locale(identifier: "ja_JP"))
+                    // 動きを止めるのは、画面を key window に置いた直後に撮るため。動きのままだと、画面が出た時に始まる動き
+                    // (クイズの進み具合の線が伸びる) の始まりの状態が写る (CI の run 50475238792)。止めると動いた後の状態がすぐに描かれる
+                    .transaction { $0.disablesAnimations = true }
+            ),
+            // 1 秒待つのは、偽の購入から商品を取得し終えた後の購入の画面を撮るため (待たない撮り方と比べておらず、待ちが要るかは確かめていない)
             as: Snapshotting<UIViewController, UIImage>.wait(
                 for: 1,
                 // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。変えたら基準画像を撮り直す。
                 // perceptualPrecision 0.98 は、人の目で見分けられない程度の色の差 (material の半透明の描画の揺れ) を一致とみなすため。
                 // 文言・余白・アイコンの変化はこれより大きな差になる
                 // drawHierarchyInKeyWindow はアプリの key window に置いて描くため。layer をそのまま描く既定の撮り方では、
-                // ナビゲーションバーのボタン (ホームの設定の入口) が写らず、画面が出た時の動き (クイズの進み具合の線) も進まなかった (CI の run 50473294290)
+                // ナビゲーションバーのボタン (ホームの設定の入口) が写らなかった (CI の run 50473294290)
                 on: .image(on: .iPhone13, drawHierarchyInKeyWindow: true, perceptualPrecision: 0.98)
             ),
             file: file,
