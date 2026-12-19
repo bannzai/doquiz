@@ -1,0 +1,16 @@
+# 本文から作った問いの数
+
+commit: 50185cb595d7505668147b4f83e507b60256b671 / OS: Version 27.0 (Build 26A428) / モデル: privateCloudCompute / 1 回に渡す本文: 2048 文字まで
+## 指示の文の候補: answerableQuestion
+
+読書: 55 回 / 問い 1 問の平均: 5.982 秒
+
+| 問いの種類 | 予定した問い | モデルが返した問い | 検査で捨てた問い | 利用者に出る問い | 失敗 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| comprehension | 123 | 92 | 7 | 85 | 31 |
+| summaryTrueFalse | 120 | 72 | 16 | 56 | 48 |
+| fillInTheBlank | 120 | 101 | 41 | 60 | 19 |
+| written | 123 | 90 | 4 | 86 | 33 |
+| 全部 | 486 | 355 | 68 | 287 | 131 |
+
+検査で捨てた理由: evidenceQuoteNotInReadingText 24, fillInTheBlankAnswerMinor 16, fillInTheBlankBlankCountNotOne 10, fillInTheBlankFilledTextNotInReadingText 9, fillInTheBlankAnswerInflected 5, questionTextVerbose 3, modelAnswerInQuestionText 1
