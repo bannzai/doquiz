@@ -156,6 +156,8 @@ jobs:
             selection+=("-only-testing:DoquizTests/SampleReadingScenarioRecordingTests")
           else
             selection+=("-skip-testing:DoquizTests/SampleReadingScenarioRecordingTests")
+            # 画面の基準画像との比較は snapshot-testing.yml が受け持つ (基準画像を撮った simulator と同じ条件で比べるため)
+            selection+=("-skip-testing:DoquizTests/DoquizSnapshotTests")
             if [ "$TESTS" = separated-ui-tests ]; then
               selection+=("-only-testing:DoquizTests")
             fi
