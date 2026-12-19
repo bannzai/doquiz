@@ -21,7 +21,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # PR は PR 番号で、手動起動は起動したブランチでまとめて前の実行を止める。main への push は commit ごとに別のグループにする
+  # (同じグループにすると、続けてマージした時に前の commit の実行が止められ、その commit の比較の結果が残らないため)
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.ref) || github.sha }}
   cancel-in-progress: true
 
 env:
