@@ -31,7 +31,7 @@ struct BookListView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(verbatim: "何を読みますか")
+                        Text(verbatim: "何を読みますか？")
                             .font(.largeTitle.bold())
                             .foregroundStyle(doquizTextColor)
                         Text(verbatim: "読む本を選ぶと読書を始められます")
