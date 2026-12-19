@@ -59,7 +59,16 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && steps.compare.outcome != 'success' }}
         env:
           TEST_RUNNER_SNAPSHOT_TESTING_RECORD: all
-        run: xcodebuild test -project Doquiz.xcodeproj -scheme 'Doquiz' -destination "$SNAPSHOT_DESTINATION" -only-testing:'DoquizTests/DoquizSnapshotTests' CODE_SIGNING_ALLOWED=NO || true
+        # 撮り直したテストは失敗で終わるため xcodebuild の終了の状態では成否を決めず、全部の基準画像が書き直されたかで決める
+        # (ビルドや simulator の失敗で撮れなかった時に、リポジトリにある古い画像を撮り直した画像として上げないため)
+        run: |
+          touch "$RUNNER_TEMP/record-start"
+          xcodebuild test -project Doquiz.xcodeproj -scheme 'Doquiz' -destination "$SNAPSHOT_DESTINATION" -only-testing:'DoquizTests/DoquizSnapshotTests' CODE_SIGNING_ALLOWED=NO || true
+          not_recorded=$(find "$SNAPSHOT_BASELINE_DIR" -name '*.png' ! -newer "$RUNNER_TEMP/record-start")
+          if [ -z "$(find "$SNAPSHOT_BASELINE_DIR" -name '*.png' -newer "$RUNNER_TEMP/record-start")" ] || [ -n "$not_recorded" ]; then
+            echo "撮り直せなかった基準画像があります: ${not_recorded:-(1 枚も撮れていない)}" >&2
+            exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.record.outcome == 'success' }}
         with:

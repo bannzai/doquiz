@@ -18,19 +18,19 @@ import XCTest
 nonisolated final class DoquizSnapshotTests: XCTestCase {
     /// 本が 1 冊も無いホーム (本を選ぶ画面)。
     @MainActor func testHomeWithoutBooks() throws {
-        try assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookListView() }, bookTitles: []))
+        try assertScreenSnapshot(of: try withAppEnvironment(view: NavigationStack { BookListView() }, bookTitles: []))
     }
 
     /// 読んでいない本が 2 冊あるホーム。読書の記録がある本は最後に読んだ時期を今の日時から求めて出すため、読書の記録の無い本だけにして描画を固定する。
     @MainActor func testHomeWithBooks() throws {
-        try assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookListView() }, bookTitles: ["学問のすすめ", "蜘蛛の糸"]))
+        try assertScreenSnapshot(of: try withAppEnvironment(view: NavigationStack { BookListView() }, bookTitles: ["学問のすすめ", "蜘蛛の糸"]))
     }
 
     /// 端末内のモデルが使えない時の案内を出したホーム。
     @MainActor func testHomeWithQuizUnavailableGuide() throws {
         try assertScreenSnapshot(
             of: try withAppEnvironment(
-                NavigationStack { BookListView() }
+                view: NavigationStack { BookListView() }
                     .environment(\.quizUnavailableGuide, quizUnavailableGuide(availability: .unavailable(.deviceNotEligible))),
                 bookTitles: []
             )
@@ -40,14 +40,14 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
     /// 読んでいない本の画面 (読書を始める前)。
     @MainActor func testBook() throws {
         let book = Book(id: UUID(), createdDateTime: Date(timeIntervalSince1970: 0), title: "学問のすすめ", questionKinds: [.comprehension], questionGuidance: nil)
-        try assertScreenSnapshot(of: try withAppEnvironment(NavigationStack { BookView(book: book) }, bookTitles: [], insertedBook: book))
+        try assertScreenSnapshot(of: try withAppEnvironment(view: NavigationStack { BookView(book: book) }, bookTitles: [], insertedBook: book))
     }
 
     /// 四択の問いに答える前のクイズの画面 (4 問中の 1 問目)。
     @MainActor func testQuizQuestion() throws {
         try assertScreenSnapshot(
             of: try withAppEnvironment(
-                NavigationStack {
+                view: NavigationStack {
                     QuizQuestionView(
                         question: Question(
                             id: UUID(),
@@ -157,7 +157,7 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
     /// 保存先はメモリ内で、本の名前 `bookTitles` の本 (読書の記録は無し) と `insertedBook` を入れる。
     /// 購入の状態は開発者メニューの偽の購入 (商品を返す = 購入していない) で確かめさせ、RevenueCat に触れない。
     /// アプリの設定はテストのための UserDefaults に置き、端末の設定と前のテストの値を読まない。
-    @MainActor private func withAppEnvironment(_ view: some View, bookTitles: [String], insertedBook: Book? = nil) throws -> some View {
+    @MainActor private func withAppEnvironment(view: some View, bookTitles: [String], insertedBook: Book? = nil) throws -> some View {
         let modelContainer = try makeModelContainer(isStoredInMemoryOnly: true)
         for (index, title) in bookTitles.enumerated() {
             // 登録の日時を本ごとにずらすのは、一覧が登録の新しい順に並ぶため。並びを bookTitles の順にする
