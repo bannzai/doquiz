@@ -39,6 +39,7 @@ jobs:
       - run: bash scripts/test/test-fetch-sample-reading-scenario-recordings.sh
       - run: bash scripts/test/test-install-quality-check-signing-profile.sh
       - run: bash scripts/test/test-design-screenshot-scripts.sh
+      - run: bash scripts/test/test-snapshot-testing-workflow-steps.sh
 
   # public リポジトリのため macOS runner は無料。
   # iOS 27 の SDK が要るため、Xcode 27 が入っている xcode-27 の image を使う (macos-26 の image は Xcode 26 まで)。

@@ -18,18 +18,18 @@ import XCTest
 nonisolated final class DoquizSnapshotTests: XCTestCase {
     /// 本が 1 冊も無いホーム (本を選ぶ画面)。
     @MainActor func testHomeWithoutBooks() throws {
-        try assertScreenSnapshot(of: try withAppEnvironment(view: NavigationStack { BookListView() }, bookTitles: []))
+        try assertScreenSnapshot(view: try withAppEnvironment(view: NavigationStack { BookListView() }, bookTitles: []))
     }
 
     /// 読んでいない本が 2 冊あるホーム。読書の記録がある本は最後に読んだ時期を今の日時から求めて出すため、読書の記録の無い本だけにして描画を固定する。
     @MainActor func testHomeWithBooks() throws {
-        try assertScreenSnapshot(of: try withAppEnvironment(view: NavigationStack { BookListView() }, bookTitles: ["学問のすすめ", "蜘蛛の糸"]))
+        try assertScreenSnapshot(view: try withAppEnvironment(view: NavigationStack { BookListView() }, bookTitles: ["学問のすすめ", "蜘蛛の糸"]))
     }
 
     /// 端末内のモデルが使えない時の案内を出したホーム。
     @MainActor func testHomeWithQuizUnavailableGuide() throws {
         try assertScreenSnapshot(
-            of: try withAppEnvironment(
+            view: try withAppEnvironment(
                 view: NavigationStack { BookListView() }
                     .environment(\.quizUnavailableGuide, quizUnavailableGuide(availability: .unavailable(.deviceNotEligible))),
                 bookTitles: []
@@ -40,13 +40,13 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
     /// 読んでいない本の画面 (読書を始める前)。
     @MainActor func testBook() throws {
         let book = Book(id: UUID(), createdDateTime: Date(timeIntervalSince1970: 0), title: "学問のすすめ", questionKinds: [.comprehension], questionGuidance: nil)
-        try assertScreenSnapshot(of: try withAppEnvironment(view: NavigationStack { BookView(book: book) }, bookTitles: [], insertedBook: book))
+        try assertScreenSnapshot(view: try withAppEnvironment(view: NavigationStack { BookView(book: book) }, bookTitles: [], insertedBook: book))
     }
 
     /// 四択の問いに答える前のクイズの画面 (4 問中の 1 問目)。
     @MainActor func testQuizQuestion() throws {
         try assertScreenSnapshot(
-            of: try withAppEnvironment(
+            view: try withAppEnvironment(
                 view: NavigationStack {
                     QuizQuestionView(
                         question: Question(
@@ -76,51 +76,51 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
 
     /// 商品を取得できた購入の画面 (購入もトライアルもしていない利用者)。
     @MainActor func testPurchase() throws {
-        try assertScreenSnapshot(of: PurchaseView(purchaseService: makeDeveloperMenuFakePurchaseService(behavior: .returnsPackages)))
+        try assertScreenSnapshot(view: PurchaseView(purchaseService: makeDeveloperMenuFakePurchaseService(behavior: .returnsPackages)))
     }
 
     /// 設定の画面。
     @MainActor func testSettings() throws {
-        try assertScreenSnapshot(of: NavigationStack { SettingsView() })
+        try assertScreenSnapshot(view: NavigationStack { SettingsView() })
     }
 
     /// 見本の読書の画面を横書きで開いた直後 (1 ページ目)。
     @MainActor func testSampleReadingHorizontal() throws {
         try assertScreenSnapshot(
-            of: SampleReadingView(book: sampleReadingMisakiBook, writingDirection: .horizontal, showsRuby: true, showsPageNumber: true)
+            view: SampleReadingView(book: sampleReadingMisakiBook, writingDirection: .horizontal, showsRuby: true, showsPageNumber: true)
         )
     }
 
     /// 見本の読書の画面を縦書きで開いた直後 (1 ページ目)。
     @MainActor func testSampleReadingVertical() throws {
         try assertScreenSnapshot(
-            of: SampleReadingView(book: sampleReadingMisakiBook, writingDirection: .vertical, showsRuby: true, showsPageNumber: true)
+            view: SampleReadingView(book: sampleReadingMisakiBook, writingDirection: .vertical, showsRuby: true, showsPageNumber: true)
         )
     }
 
     /// 読書アプリの操作中の画面に似た表示 (見本の読書の画面と、読書アプリを模倣した見た目の画面のメニュー)。
     @MainActor func testSampleReadingAppControlsOverlay() throws {
         try assertScreenSnapshot(
-            of: SampleReadingAppControlsOverlay(
+            view: SampleReadingAppControlsOverlay(
                 lines: sampleReadingReadingAppControlsLines(book: sampleReadingMisakiBook, pageNumber: 3, pageCount: 10),
                 progress: 0.3,
                 close: {}
             )
-            .background(Color(red: 0.98, green: 0.97, blue: 0.94))
+            .background(sampleReadingPaperColor)
         )
     }
 
     /// iOS の通知に似た表示 (見本の読書の画面と、読書アプリを模倣した見た目の画面の台本)。
     @MainActor func testSampleReadingNotificationOverlay() throws {
         try assertScreenSnapshot(
-            of: SampleReadingNotificationOverlay(systemImageName: "calendar", lines: sampleReadingSystemNotificationLines)
-                .background(Color(red: 0.98, green: 0.97, blue: 0.94))
+            view: SampleReadingNotificationOverlay(systemImageName: "calendar", lines: sampleReadingSystemNotificationLines)
+                .background(sampleReadingPaperColor)
         )
     }
 
     /// `view` を iPhone の画面の大きさで描き、テストの名前の基準画像と比べる。基準画像が無い時は撮って失敗する。
     @MainActor private func assertScreenSnapshot(
-        of view: some View,
+        view: some View,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
@@ -175,8 +175,9 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
             modelContainer.mainContext.insert(insertedBook)
         }
         try modelContainer.mainContext.save()
-        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: "DoquizSnapshotTests"))
-        userDefaults.removePersistentDomain(forName: "DoquizSnapshotTests")
+        let userDefaultsSuiteName = "DoquizSnapshotTests"
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: userDefaultsSuiteName))
+        userDefaults.removePersistentDomain(forName: userDefaultsSuiteName)
         userDefaults.set(DeveloperMenuFakePurchaseBehavior.returnsPackages.rawValue, forKey: developerMenuFakePurchaseBehaviorKey)
         return
             view

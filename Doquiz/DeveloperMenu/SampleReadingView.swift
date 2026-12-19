@@ -207,8 +207,7 @@
 
         var body: some View {
             ZStack {
-                // 白より少し黄みのある紙の色。電子書籍のアプリの初期の背景に近い色にしている。
-                Color(red: 0.98, green: 0.97, blue: 0.94).ignoresSafeArea()
+                sampleReadingPaperColor.ignoresSafeArea()
                 TabView(selection: $pageIndex) {
                     ForEach(pages.indices, id: \.self) { index in
                         Group {
@@ -491,4 +490,7 @@
             ] as CFDictionary
         )
     }
+
+    /// 見本の読書の画面の紙の色。白より少し黄みのある色で、電子書籍のアプリの初期の背景に近い色にしている。
+    let sampleReadingPaperColor = Color(red: 0.98, green: 0.97, blue: 0.94)
 #endif
