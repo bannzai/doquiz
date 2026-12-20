@@ -5,7 +5,7 @@
 #   画像は <出力先>/design-<資料のディレクトリ名>-<名前の末尾>.png に置く。
 # 前提: 環境変数 PLAYWRIGHT_VERSION (使う playwright の版)。資料の配信と playwright のブラウザの用意は呼び出し側が行う。
 # 何回実行しても同じ結果になる (ページを読むだけで、画像は同じ名前で上書きする)。
-set -uo pipefail
+set -euo pipefail
 
 base_url="$1"
 output_directory="$2"
