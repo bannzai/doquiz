@@ -207,7 +207,7 @@
                     quizEngine: FoundationModelsQuizEngine(
                         quizGenerationModel: quizGenerationModel,
                         // 品質チェックは選んだモデルの出来を測るため、作り直さない
-                        fallbackQuizGenerationModel: nil,
+                        fallbackQuizGenerationModels: [],
                         apiKey: apiKeys[quizGenerationModel],
                         judgementPromptCandidate: judgementPromptCandidate
                     )

@@ -102,20 +102,20 @@ nonisolated struct GeneratedParaphraseAwareJudgement {
     var isCorrect: Bool
 }
 
-/// `FoundationModelsQuizEngine.availability` が返す値。`quizGenerationModel` か `fallbackQuizGenerationModel` が端末内のモデルの時は
+/// `FoundationModelsQuizEngine.availability` が返す値。`quizGenerationModel` か `fallbackQuizGenerationModels` のどれかが端末内のモデルの時は
 /// `onDeviceAvailability` (端末内のモデルが使えるか) を、ほかの時は `.available` を返す (理由は `FoundationModelsQuizEngine.availability`)。
 nonisolated func quizEngineAvailability(
     quizGenerationModel: QuizGenerationModel,
-    fallbackQuizGenerationModel: QuizGenerationModel?,
+    fallbackQuizGenerationModels: [QuizGenerationModel],
     onDeviceAvailability: SystemLanguageModel.Availability
 ) -> SystemLanguageModel.Availability {
-    quizGenerationModel == .onDevice || fallbackQuizGenerationModel == .onDevice ? onDeviceAvailability : .available
+    ([quizGenerationModel] + fallbackQuizGenerationModels).contains(.onDevice) ? onDeviceAvailability : .available
 }
 
 /// Foundation Models のモデルで問いを作り、回答を判定する、実物の `QuizEngine`。
 ///
-/// 配るビルドは、本文の文字列を、PCC を使える時は PCC に、使えない時は端末内のモデルに渡して作り、本文を Apple の外に出さない
-/// (`quizGenerationSelection`。`documents/adr/0003-allow-private-cloud-compute.md`)。
+/// 配るビルドは、本文の文字列を、Claude Haiku・PCC・端末内のモデルの順に使えるものへ渡して作る
+/// (`quizGenerationSelection`。`documents/adr/0005-use-claude-haiku-in-released-build.md`)。
 /// 開発用のビルドでは、開発者メニューで選んだ入力とモデル (`quizGenerationSelection`) で作る。
 /// PCC では Apple の、OpenAI では OpenAI の、Gemini では Google の、Claude では Anthropic のサーバーへ、本文か画像が送られる。
 /// GitHub Actions の iOS Simulator で実物のモデルが動くかは確かめておらず、自動テストでは動かさない (`documents/adr/0001-verify-on-external-machines.md`)。
@@ -124,12 +124,12 @@ struct FoundationModelsQuizEngine: QuizEngine {
     var quizGenerationInput = QuizGenerationInput.pageText
     /// 問いを作り、穴埋めと記述の答えを判定するモデル。既定は端末内のモデル (開発者メニューで選んでいない時の作り方と同じにするため)。
     var quizGenerationModel = QuizGenerationModel.onDevice
-    /// `quizGenerationModel` が上限・通信で失敗した時 (`isPrivateCloudComputeServiceFailure`) に、問い 1 問・判定 1 回を作り直すモデル
-    /// (`quizGenerationSelection` の `fallbackModel`。作り直さない時は nil)。
+    /// `quizGenerationModel` が上限・通信などで失敗した時 (`isModelServiceFailure`) に、問い 1 問・判定 1 回を作り直すモデル。使う順に並べる
+    /// (`quizGenerationSelection` の `fallbackModels`。作り直さない時は空)。
     /// 問いを作り直すのは本文の文字列の入力の時だけ (作り直すモデルを持つのは本文の文字列だけを使う配るビルドのため、ページの画像の入力では使わない)。
-    /// 既定値を置かない (配るビルドの画面が渡し忘れると、PCC が上限・通信で失敗した時に作り直さないビルドになり、テストが DEBUG で動くため気づけないので、
+    /// 既定値を置かない (配るビルドの画面が渡し忘れると、Claude や PCC が上限・通信で失敗した時に作り直さないビルドになり、テストが DEBUG で動くため気づけないので、
     /// Release のビルドのコンパイルで落とす)。
-    let fallbackQuizGenerationModel: QuizGenerationModel?
+    let fallbackQuizGenerationModels: [QuizGenerationModel]
     /// 今回の読書のページの画像。読んだ順で、`makeQuestions` の `currentReadingPageTexts` と同じ数・同じ順にする。
     /// 画像の入力の時だけ使う。メモリの中にだけ置き、保存データに書かない。既定は空 (画像の入力を選ばない配るビルドは画像を持たないため)。
     var currentReadingPageImages: [CGImage] = []
@@ -157,7 +157,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
         var receiveQuestionLanguageModelSession: (LanguageModelSession) -> Void = { _ in }
     #endif
 
-    /// 端末内のモデルを選んでいる時と、作り直すモデルが端末内のモデルの時 (配るビルドで PCC を使う時) は、端末内のモデルが使えるか
+    /// 端末内のモデルを選んでいる時と、作り直すモデルに端末内のモデルがある時 (配るビルドで Claude か PCC を使う時) は、端末内のモデルが使えるか
     /// ( https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models )。
     ///
     /// ほかの時は使えると返す。この値は「読書を始める」を押せるかを決めるためのもので、開発者メニューで選んだほかのモデルは端末内のモデルを使わず、
@@ -165,7 +165,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
     var availability: SystemLanguageModel.Availability {
         quizEngineAvailability(
             quizGenerationModel: quizGenerationModel,
-            fallbackQuizGenerationModel: fallbackQuizGenerationModel,
+            fallbackQuizGenerationModels: fallbackQuizGenerationModels,
             onDeviceAvailability: SystemLanguageModel.default.availability
         )
     }
@@ -188,27 +188,18 @@ struct FoundationModelsQuizEngine: QuizEngine {
         questionGuidance: String?
     ) async throws -> [Question] {
         #if compiler(>=6.4)
-            let languageModel = languageModelForQuizGenerationModel(quizGenerationModel, apiKey)
             switch quizGenerationInput {
             case .pageText:
                 return try await makePageTextQuestions(
-                    makeLanguageModelSession: {
+                    quizGenerationModel: quizGenerationModel,
+                    fallbackQuizGenerationModels: fallbackQuizGenerationModels,
+                    makeLanguageModelSession: { quizGenerationModel in
                         let languageModelSession = makeLanguageModelSession(
-                            languageModel: languageModel,
+                            languageModel: languageModelForQuizGenerationModel(quizGenerationModel, apiKey),
                             instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
                         )
                         receiveQuestionLanguageModelSession(languageModelSession)
                         return languageModelSession
-                    },
-                    makeFallbackLanguageModelSession: fallbackQuizGenerationModel.map { fallbackQuizGenerationModel in
-                        {
-                            let languageModelSession = makeLanguageModelSession(
-                                languageModel: languageModelForQuizGenerationModel(fallbackQuizGenerationModel, apiKey),
-                                instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
-                            )
-                            receiveQuestionLanguageModelSession(languageModelSession)
-                            return languageModelSession
-                        }
                     },
                     currentReadingPageTexts: currentReadingPageTexts,
                     previousReadingPageTexts: previousReadingPageTexts,
@@ -222,6 +213,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
                     recordQuestionAttempt: recordQuestionAttempt
                 )
             case .pageImage:
+                let languageModel = languageModelForQuizGenerationModel(quizGenerationModel, apiKey)
                 return try await makePageImageQuestions(
                     makeLanguageModelSession: {
                         makeLanguageModelSession(
@@ -243,7 +235,8 @@ struct FoundationModelsQuizEngine: QuizEngine {
                 throw QuizGenerationUnavailableError(reason: quizGenerationNotInSDKReason)
             }
             return try await makePageTextQuestions(
-                makeLanguageModelSession: {
+                quizGenerationModel: quizGenerationModel,
+                makeLanguageModelSession: { _ in
                     LanguageModelSession(instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate))
                 },
                 currentReadingPageTexts: currentReadingPageTexts,
@@ -265,26 +258,20 @@ struct FoundationModelsQuizEngine: QuizEngine {
     /// 判定する時の `quizGenerationModel` で判定する。開発者メニューと品質チェックでは問いを作ったのと同じ組み合わせになる (作り方を比べる時に、判定のモデルの違いを混ぜないため)。
     /// 配るビルドでは、問いを作り直したモデルを保存しないため、作り直した問いも判定する時のモデルで判定する (`documents/DIRECTION.md` の 2026-12-16 の行)。
     /// 入力は選んだ入力に関わらず文字列にする (答えは文のため)。
-    /// `quizGenerationModel` が上限・通信で失敗した時は、`fallbackQuizGenerationModel` があればそのモデルで判定し直す。
+    /// `quizGenerationModel` が上限・通信などで失敗した時は、`fallbackQuizGenerationModels` のモデルで順に判定し直す。
     /// 判定のしかたは `judgeFallingBackOnGuardrailViolation` と `judgeAnswer` に従う (安全の検査で判定を返せなかった時に別の候補で判定し直す場合と、答えの形が合わずにモデルを呼ばず合っていないとする場合がある)。
     /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。判定し直しても (別の候補・別のモデルで) モデルが判定を返せなかった時は、そのエラーを投げる。
     func judgeWithModel(question: Question, answerText: String) async throws -> Bool {
         #if compiler(>=6.4)
             try await judgeFallingBackOnGuardrailViolation(judgementPromptCandidate: judgementPromptCandidate) { judgedPromptCandidate in
-                try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                    makeLanguageModelSession: {
+                try await respondFallingBackOnModelServiceFailure(
+                    quizGenerationModel: quizGenerationModel,
+                    fallbackQuizGenerationModels: fallbackQuizGenerationModels,
+                    makeLanguageModelSession: { quizGenerationModel in
                         makeLanguageModelSession(
                             languageModel: languageModelForQuizGenerationModel(quizGenerationModel, apiKey),
                             instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)
                         )
-                    },
-                    makeFallbackLanguageModelSession: fallbackQuizGenerationModel.map { fallbackQuizGenerationModel in
-                        {
-                            makeLanguageModelSession(
-                                languageModel: languageModelForQuizGenerationModel(fallbackQuizGenerationModel, apiKey),
-                                instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)
-                            )
-                        }
                     }
                 ) { languageModelSession in
                     try await judgeAnswer(
@@ -333,19 +320,20 @@ func pageTextCharacterLimit(onDeviceContextSize: Int, quizGenerationModel: QuizG
     private let quizGenerationNotInSDKReason = "この SDK では使えない"
 #endif
 
-/// `planQuestions` が決めた問い 1 問ごとに、`makeLanguageModelSession` が返す新しいセッションでモデルを 1 回呼んで、本文の文字列から問いを作る。
+/// `planQuestions` が決めた問い 1 問ごとに、`makeLanguageModelSession` が返す、モデル `quizGenerationModel` の新しいセッションでモデルを 1 回呼んで、本文の文字列から問いを作る。
 ///
-/// `makeFallbackLanguageModelSession` は、1 問のセッションが上限・通信で失敗した時に、その 1 問を作り直す新しいセッションを返す
-/// (`respondFallingBackOnPrivateCloudComputeServiceFailure`。nil の時は作り直さない)。
+/// `fallbackQuizGenerationModels` は、1 問のセッションが上限・通信などで失敗した時に、その 1 問を作り直すモデル。使う順に並べる
+/// (`respondFallingBackOnModelServiceFailure`。空の時は作り直さない)。
 /// `chooseSummaryStatementTruth` は、要約の正誤で候補が `decidesSummaryStatementTruth` の時に、問い 1 問ごとに文の向きを選ぶ (`plannedSummaryStatementTruth`)。
-/// 選ぶのは作り直しの前の 1 回だけで、PCC が失敗して作り直す時も同じ向きで頼む。
+/// 選ぶのは作り直しの前の 1 回だけで、モデルが失敗して作り直す時も同じ向きで頼む。
 /// `characterLimit` は 1 回に渡す本文の文字数の上限 (`planQuestions` に渡す)。`recordQuestionAttempt` は `collectAcceptableQuestions` に渡す。そのほかの引数は `QuizEngine.makeQuestions` と同じ。
 /// 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ。
 /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
 func makePageTextQuestions(
-    makeLanguageModelSession: () -> LanguageModelSession,
+    quizGenerationModel: QuizGenerationModel,
     // 既定で作り直さないのは、開発者メニューで選んだモデルと品質チェックは、選んだモデルの失敗をそのまま出すため
-    makeFallbackLanguageModelSession: (() -> LanguageModelSession)? = nil,
+    fallbackQuizGenerationModels: [QuizGenerationModel] = [],
+    makeLanguageModelSession: (QuizGenerationModel) -> LanguageModelSession,
     currentReadingPageTexts: [String],
     previousReadingPageTexts: [String],
     questionKinds: [QuestionKind],
@@ -371,9 +359,10 @@ func makePageTextQuestions(
                 questionPromptCandidate: questionPromptCandidate,
                 chooseSummaryStatementTruth: chooseSummaryStatementTruth
             )
-            return try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                makeLanguageModelSession: makeLanguageModelSession,
-                makeFallbackLanguageModelSession: makeFallbackLanguageModelSession
+            return try await respondFallingBackOnModelServiceFailure(
+                quizGenerationModel: quizGenerationModel,
+                fallbackQuizGenerationModels: fallbackQuizGenerationModels,
+                makeLanguageModelSession: makeLanguageModelSession
             ) { languageModelSession in
                 try await makeQuestion(
                     languageModelSession: languageModelSession,
@@ -509,25 +498,56 @@ func makeQuestion(
     }
 }
 
-/// `makeLanguageModelSession` が返す新しいセッションで `respond` を呼んだ結果を返す。PCC が上限・通信で失敗した時
-/// (`isPrivateCloudComputeServiceFailure`) だけ、`makeFallbackLanguageModelSession` が返す新しいセッションで `respond` を呼び直した結果を返す
-/// (配るビルドで、PCC の利用の上限に当たった後と通信できない時も、端末内のモデルで問いを作り判定するため。`documents/DIRECTION.md` の 2026-12-16 の行)。
+/// モデル `quizGenerationModel` の新しいセッション (`makeLanguageModelSession` が返す) で `respond` を呼んだ結果を返す。モデルが上限・通信などで失敗した時
+/// (`isModelServiceFailure`) だけ、`fallbackQuizGenerationModels` の先頭のモデルから順に、新しいセッションで `respond` を呼び直した結果を返す
+/// (配るビルドで、Claude か PCC の上限に当たった後と通信できない時も、残りのモデルで問いを作り判定するため。`documents/DIRECTION.md` の 2026-12-21 の行)。
 ///
-/// `makeFallbackLanguageModelSession` が nil の時と、ほかのエラー (安全の検査・中止など) の時は、呼び直さずにそのエラーを投げる。呼び直しのエラーもそのまま投げる。
+/// 呼び直すモデルが残っていない時と、ほかのエラー (安全の検査・中止など) の時は、呼び直さずにそのエラーを投げる。
 /// 冪等ではない: 呼ぶたびにモデルの出力が変わる。
-func respondFallingBackOnPrivateCloudComputeServiceFailure<Response>(
-    makeLanguageModelSession: () -> LanguageModelSession,
-    makeFallbackLanguageModelSession: (() -> LanguageModelSession)?,
+func respondFallingBackOnModelServiceFailure<Response>(
+    quizGenerationModel: QuizGenerationModel,
+    fallbackQuizGenerationModels: [QuizGenerationModel],
+    makeLanguageModelSession: (QuizGenerationModel) -> LanguageModelSession,
     respond: (LanguageModelSession) async throws -> Response
 ) async throws -> Response {
     do {
-        return try await respond(makeLanguageModelSession())
-    } catch let error where isPrivateCloudComputeServiceFailure(error: error) {
-        guard let makeFallbackLanguageModelSession else {
+        return try await respond(makeLanguageModelSession(quizGenerationModel))
+    } catch let error where isModelServiceFailure(error: error, quizGenerationModel: quizGenerationModel) {
+        guard let nextQuizGenerationModel = fallbackQuizGenerationModels.first else {
             throw error
         }
-        return try await respond(makeFallbackLanguageModelSession())
+        return try await respondFallingBackOnModelServiceFailure(
+            quizGenerationModel: nextQuizGenerationModel,
+            fallbackQuizGenerationModels: Array(fallbackQuizGenerationModels.dropFirst()),
+            makeLanguageModelSession: makeLanguageModelSession,
+            respond: respond
+        )
     }
+}
+
+/// モデル `quizGenerationModel` が投げた `error` が、本文と関係なくそのモデルだけが使えない失敗 (上限・通信・認証・サービスの失敗) かを返す。
+///
+/// Claude は、`isPrivateCloudComputeServiceFailure` が見分ける形 (呼ぶ頻度の上限・混雑・時間切れ) に加えて、Foundation Models のエラー
+/// (安全の検査・拒否・長すぎる本文・出力の形が合わない) と中止のほかを全部含める。ClaudeForFoundationModels は、圏外を `URLError`、App Attest の失敗を `ClaudeError`、
+/// 残高不足・権限・サーバーの失敗を package の外から型を参照できない `APIError` のまま投げ、型を並べて見分けられないため
+/// ( https://github.com/anthropics/ClaudeForFoundationModels の `ErrorMapper.swift` )。
+nonisolated func isModelServiceFailure(error: any Error, quizGenerationModel: QuizGenerationModel) -> Bool {
+    if isPrivateCloudComputeServiceFailure(error: error) {
+        return true
+    }
+    #if compiler(>=6.4)
+        switch quizGenerationModel {
+        case .claudeHaiku, .claudeOpus:
+            return
+                !(error is LanguageModelError || error is LanguageModelSession.GenerationError || error is CancellationError
+                || (error as? URLError)?.code == .cancelled)
+        case .onDevice, .privateCloudCompute, .openAI, .gemini:
+            return false
+        }
+    #else
+        // この SDK (iOS 26) では Claude を呼べないため
+        return false
+    #endif
 }
 
 /// `error` が、PCC の利用の上限 (1 日の上限か、呼ぶ頻度の上限) か、PCC への通信・PCC のサービスの失敗かを返す。

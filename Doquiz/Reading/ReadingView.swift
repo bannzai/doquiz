@@ -63,7 +63,7 @@ struct ReadingView: View {
                     Text(verbatim: "ページが変わるたびに本文だけを残します")
                     Text(verbatim: "画面の画像は保存しません")
                 }
-                Text(verbatim: "本文を Apple の外に送りません")
+                Text(verbatim: "クイズを作る時に、本文を Anthropic か Apple のサーバーへ送ることがあります")
             }
             .font(.subheadline)
             .foregroundStyle(doquizSecondaryTextColor)

@@ -83,7 +83,7 @@
                         }
                     }
                 case .privacy:
-                    AppStoreScreenshotCanvas(title: "本文を\nApple の外に送らない", subtitle: "画像を残さずクイズも Apple のモデルで作る") {
+                    AppStoreScreenshotCanvas(title: "画面の画像を\n保存しない", subtitle: "残すのは抽出した本文だけ") {
                         AppStoreScreenshotPrivacyCards()
                     }
                 case .history:
@@ -131,7 +131,7 @@
     /// 撮影では問いを作り直さず、見本のデータの問いに答えるだけのため、作る問いは空にする。`modelJudgement` の値は `quizQuestionView(questionKind:)` の前提により使われない。
     private let appStoreScreenshotQuizEngine = FixedQuizEngine(availability: .available, questions: [], modelJudgement: true)
 
-    /// 本文の扱いの 3 つの約束を並べた絵。文は紹介のページ (`docs/index.html`) の「本文を Apple の外に送りません」の節と同じ内容を、画像の面に収まるよう短くしたもの。
+    /// 本文の扱いの 3 つの約束を並べた絵。文は紹介のページ (`docs/index.html`) の「画面の画像を保存しません」の節と同じ内容を、画像の面に収まるよう短くしたもの。
     ///
     /// 余白・文字の大きさ・角の丸みの値は、3 枚の面が画像の中に収まり、文が途中で折れ過ぎないよう、CI で撮った画像 (run 46085769046) を目で見て決めた。
     struct AppStoreScreenshotPrivacyCards: View {
@@ -144,8 +144,8 @@
                 )
                 privacyCard(
                     systemImage: "lock.shield",
-                    title: "クイズは Apple のモデルで作る",
-                    description: "Apple のサーバーのモデルを使える時は本文をそこへ送り、使えない時は端末内のモデルで作ります。Apple 以外には送りません。"
+                    title: "本文はクイズ作りにだけ送る",
+                    description: "Anthropic の Claude か Apple のサーバーのモデルに送り、使えない時は端末内のモデルで作ります。"
                 )
                 privacyCard(
                     systemImage: "person.crop.circle.badge.xmark",

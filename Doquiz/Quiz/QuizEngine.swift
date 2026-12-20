@@ -3,8 +3,8 @@ import FoundationModels
 /// クイズの操作 (端末内のモデルが使えるかを返す・問いを作る・回答を判定する)。
 ///
 /// 呼び出し側はこの protocol だけを使い、Foundation Models を使う実物 (`FoundationModelsQuizEngine`) と、
-/// 決めた値を返す偽物 (`FixedQuizEngine`) を差し替える。配るビルドは本文を Apple の外に送らない
-/// (PCC を使える時は本文が Apple のサーバーへ送られる。OpenAI・Gemini・Claude へは、開発者メニューで選んだ開発用のビルドだけが送る。`quizGenerationSelection`)。
+/// 決めた値を返す偽物 (`FixedQuizEngine`) を差し替える。配るビルドは、同意の説明に同意した後に、
+/// 本文を Anthropic (Claude) か Apple (PCC) のサーバーへ送る (OpenAI・Gemini へは、開発者メニューで選んだ開発用のビルドだけが送る。`quizGenerationSelection`)。
 protocol QuizEngine {
     /// 端末内のモデルが使えるか。使えない時は `.unavailable` が理由を持つ。
     ///

@@ -5,38 +5,55 @@ import Testing
 
 @testable import Doquiz
 
-/// 配るビルドが問いを作るモデル (PCC を使える時は PCC、使えない時は端末内のモデル) の選び方と、
+/// Claude を呼べない時に配るビルドが問いを作るモデル (PCC を使える時は PCC、使えない時は端末内のモデル) の選び方と、
 /// PCC が上限・通信で失敗した時に端末内のモデルで作り直すことを、実物のモデルを呼ばずに確かめる (issue https://github.com/bannzai/doquiz/issues/196 )。
+/// Claude を呼べる時は `ClaudeFallbackTests` が確かめる。
 @MainActor struct PrivateCloudComputeFallbackTests {
     /// entitlement があり、PCC が使えると答え、端末内のモデルも使える時は、PCC を選ぶ。
     @Test func 配るビルドはPCCを使える時にPCCを選ぶ() {
         #expect(
-            releasedQuizGenerationModel(hasEntitlement: true, isPrivateCloudComputeLanguageModelAvailable: true, isOnDeviceModelAvailable: true)
-                == .privateCloudCompute
+            releasedQuizGenerationModels(
+                isClaudeAvailable: false,
+                hasEntitlement: true,
+                isPrivateCloudComputeLanguageModelAvailable: true,
+                isOnDeviceModelAvailable: true
+            ) == (model: .privateCloudCompute, fallbackModels: [.onDevice])
         )
     }
 
     /// ビルドに PCC の entitlement が無い時は、PCC が使えると答えても端末内のモデルを選ぶ (entitlement が無いと問いを作る時に失敗するため)。
     @Test func entitlementが無い時は配るビルドが端末内のモデルを選ぶ() {
         #expect(
-            releasedQuizGenerationModel(hasEntitlement: false, isPrivateCloudComputeLanguageModelAvailable: true, isOnDeviceModelAvailable: true)
-                == .onDevice
+            releasedQuizGenerationModels(
+                isClaudeAvailable: false,
+                hasEntitlement: false,
+                isPrivateCloudComputeLanguageModelAvailable: true,
+                isOnDeviceModelAvailable: true
+            ) == (model: .onDevice, fallbackModels: [])
         )
     }
 
     /// Apple Intelligence が使えない時 (端末内のモデルが使えない時) は、PCC が使えると答えても端末内のモデルを選ぶ。
     @Test func 配るビルドはAppleIntelligenceが使えない時に端末内のモデルを選ぶ() {
         #expect(
-            releasedQuizGenerationModel(hasEntitlement: true, isPrivateCloudComputeLanguageModelAvailable: true, isOnDeviceModelAvailable: false)
-                == .onDevice
+            releasedQuizGenerationModels(
+                isClaudeAvailable: false,
+                hasEntitlement: true,
+                isPrivateCloudComputeLanguageModelAvailable: true,
+                isOnDeviceModelAvailable: false
+            ) == (model: .onDevice, fallbackModels: [])
         )
     }
 
     /// PCC が使えないと答えた時 (端末が対応していない・準備中) は、端末内のモデルを選ぶ。
     @Test func 配るビルドはPCCが使えないと答えた時に端末内のモデルを選ぶ() {
         #expect(
-            releasedQuizGenerationModel(hasEntitlement: true, isPrivateCloudComputeLanguageModelAvailable: false, isOnDeviceModelAvailable: true)
-                == .onDevice
+            releasedQuizGenerationModels(
+                isClaudeAvailable: false,
+                hasEntitlement: true,
+                isPrivateCloudComputeLanguageModelAvailable: false,
+                isOnDeviceModelAvailable: true
+            ) == (model: .onDevice, fallbackModels: [])
         )
     }
 
@@ -48,18 +65,18 @@ import Testing
                 storedInput: nil,
                 storedModel: nil,
                 hasDeveloperMenu: false,
-                releasedQuizGenerationModel: .privateCloudCompute,
+                releasedQuizGenerationModels: (model: .privateCloudCompute, fallbackModels: [.onDevice]),
                 hasAgreedToScreenCapture: true
-            ).fallbackModel == .onDevice
+            ).fallbackModels == [.onDevice]
         )
         #expect(
             quizGenerationSelection(
                 storedInput: nil,
                 storedModel: nil,
                 hasDeveloperMenu: false,
-                releasedQuizGenerationModel: .onDevice,
+                releasedQuizGenerationModels: (model: .onDevice, fallbackModels: []),
                 hasAgreedToScreenCapture: true
-            ).fallbackModel == nil
+            ).fallbackModels.isEmpty
         )
         for quizGenerationModel in QuizGenerationModel.allCases {
             #expect(
@@ -67,9 +84,9 @@ import Testing
                     storedInput: nil,
                     storedModel: quizGenerationModel,
                     hasDeveloperMenu: true,
-                    releasedQuizGenerationModel: .privateCloudCompute,
+                    releasedQuizGenerationModels: (model: .privateCloudCompute, fallbackModels: [.onDevice]),
                     hasAgreedToScreenCapture: true
-                ).fallbackModel == nil
+                ).fallbackModels.isEmpty
             )
         }
     }
@@ -81,27 +98,21 @@ import Testing
             storedInput: nil,
             storedModel: nil,
             hasDeveloperMenu: false,
-            releasedQuizGenerationModel: .privateCloudCompute,
+            releasedQuizGenerationModels: (model: .privateCloudCompute, fallbackModels: [.onDevice]),
             hasAgreedToScreenCapture: false
         )
 
         #expect(notAgreedSelection.model == .onDevice)
-        #expect(notAgreedSelection.fallbackModel == nil)
+        #expect(notAgreedSelection.fallbackModels.isEmpty)
         #expect(
             quizGenerationSelection(
                 storedInput: nil,
                 storedModel: nil,
                 hasDeveloperMenu: false,
-                releasedQuizGenerationModel: .privateCloudCompute,
+                releasedQuizGenerationModels: (model: .privateCloudCompute, fallbackModels: [.onDevice]),
                 hasAgreedToScreenCapture: true
             ).model == .privateCloudCompute
         )
-    }
-
-    /// 同意を保存するキーは、前の版の「本文をサーバーに送りません」の説明への同意を保存したキー (`hasAgreedToScreenCapture`) と違う
-    /// (前の版で同意した端末にも、本文を Apple のサーバーへ送ることがあると書いた今の説明を一度出すため)。
-    @Test func 同意を保存するキーは前の版の説明への同意のキーと違う() {
-        #expect(hasAgreedToScreenCaptureKey != "hasAgreedToScreenCapture")
     }
 
     /// 「読書を始める」を押せるかは、問いを作るモデルか作り直すモデルが端末内のモデルの時は端末内のモデルが使えるかで決め、ほかの時は使えると返す
@@ -109,19 +120,19 @@ import Testing
     @Test func 端末内のモデルを使い得る時だけ端末内のモデルが使えるかを返す() {
         let onDeviceAvailability = SystemLanguageModel.Availability.unavailable(.deviceNotEligible)
         #expect(
-            quizEngineAvailability(quizGenerationModel: .privateCloudCompute, fallbackQuizGenerationModel: .onDevice, onDeviceAvailability: onDeviceAvailability)
+            quizEngineAvailability(quizGenerationModel: .privateCloudCompute, fallbackQuizGenerationModels: [.onDevice], onDeviceAvailability: onDeviceAvailability)
                 == onDeviceAvailability
         )
         #expect(
-            quizEngineAvailability(quizGenerationModel: .onDevice, fallbackQuizGenerationModel: nil, onDeviceAvailability: onDeviceAvailability)
+            quizEngineAvailability(quizGenerationModel: .onDevice, fallbackQuizGenerationModels: [], onDeviceAvailability: onDeviceAvailability)
                 == onDeviceAvailability
         )
         #expect(
-            quizEngineAvailability(quizGenerationModel: .privateCloudCompute, fallbackQuizGenerationModel: nil, onDeviceAvailability: onDeviceAvailability)
+            quizEngineAvailability(quizGenerationModel: .privateCloudCompute, fallbackQuizGenerationModels: [], onDeviceAvailability: onDeviceAvailability)
                 == .available
         )
         #expect(
-            quizEngineAvailability(quizGenerationModel: .openAI, fallbackQuizGenerationModel: nil, onDeviceAvailability: onDeviceAvailability) == .available
+            quizEngineAvailability(quizGenerationModel: .openAI, fallbackQuizGenerationModels: [], onDeviceAvailability: onDeviceAvailability) == .available
         )
     }
 
@@ -142,16 +153,14 @@ import Testing
         @Test func 上限か通信で失敗した時は作り直すセッションの結果を返す() async throws {
             for privateCloudComputeServiceFailure in privateCloudComputeServiceFailures {
                 #expect(isPrivateCloudComputeServiceFailure(error: privateCloudComputeServiceFailure))
-                let madeSessionLabels = Mutex<[String]>([])
+                let madeSessionModels = Mutex<[QuizGenerationModel]>([])
                 var respondedCount = 0
                 #expect(
-                    try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                        makeLanguageModelSession: {
-                            madeSessionLabels.withLock { $0.append("PCC") }
-                            return makeFakeLanguageModelSession()
-                        },
-                        makeFallbackLanguageModelSession: {
-                            madeSessionLabels.withLock { $0.append("端末内のモデル") }
+                    try await respondFallingBackOnModelServiceFailure(
+                        quizGenerationModel: .privateCloudCompute,
+                        fallbackQuizGenerationModels: [.onDevice],
+                        makeLanguageModelSession: { quizGenerationModel in
+                            madeSessionModels.withLock { $0.append(quizGenerationModel) }
                             return makeFakeLanguageModelSession()
                         },
                         respond: { _ in
@@ -163,7 +172,7 @@ import Testing
                         }
                     ) == "作り直した結果"
                 )
-                #expect(madeSessionLabels.withLock { $0 } == ["PCC", "端末内のモデル"])
+                #expect(madeSessionModels.withLock { $0 } == [.privateCloudCompute, .onDevice])
             }
         }
 
@@ -171,10 +180,11 @@ import Testing
         @Test func 失敗しなかった時は作り直さない() async throws {
             let madeFallbackSessionCount = Mutex(0)
             #expect(
-                try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                    makeLanguageModelSession: { makeFakeLanguageModelSession() },
-                    makeFallbackLanguageModelSession: {
-                        madeFallbackSessionCount.withLock { $0 += 1 }
+                try await respondFallingBackOnModelServiceFailure(
+                    quizGenerationModel: .privateCloudCompute,
+                    fallbackQuizGenerationModels: [.onDevice],
+                    makeLanguageModelSession: { quizGenerationModel in
+                        madeFallbackSessionCount.withLock { $0 += quizGenerationModel == .onDevice ? 1 : 0 }
                         return makeFakeLanguageModelSession()
                     },
                     respond: { _ in "最初の結果" }
@@ -199,10 +209,11 @@ import Testing
                 #expect(!isPrivateCloudComputeServiceFailure(error: notFallbackError))
                 let madeFallbackSessionCount = Mutex(0)
                 await #expect {
-                    _ = try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                        makeLanguageModelSession: { makeFakeLanguageModelSession() },
-                        makeFallbackLanguageModelSession: {
-                            madeFallbackSessionCount.withLock { $0 += 1 }
+                    _ = try await respondFallingBackOnModelServiceFailure(
+                        quizGenerationModel: .privateCloudCompute,
+                        fallbackQuizGenerationModels: [.onDevice],
+                        makeLanguageModelSession: { quizGenerationModel in
+                            madeFallbackSessionCount.withLock { $0 += quizGenerationModel == .onDevice ? 1 : 0 }
                             return makeFakeLanguageModelSession()
                         },
                         respond: { _ -> String in
@@ -219,9 +230,10 @@ import Testing
         /// 作り直すセッションが無い時 (開発者メニューで PCC を選んだ時) は、PCC が上限に当たっても作り直さず、そのエラーを投げる。
         @Test func 作り直すセッションが無い時は上限のエラーを投げる() async throws {
             await #expect(throws: PrivateCloudComputeLanguageModel.Error.self) {
-                _ = try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                    makeLanguageModelSession: { makeFakeLanguageModelSession() },
-                    makeFallbackLanguageModelSession: nil,
+                _ = try await respondFallingBackOnModelServiceFailure(
+                    quizGenerationModel: .privateCloudCompute,
+                    fallbackQuizGenerationModels: [],
+                    makeLanguageModelSession: { _ in makeFakeLanguageModelSession() },
                     respond: { _ -> String in
                         throw PrivateCloudComputeLanguageModel.Error.quotaLimitReached(.init(debugDescription: "quota"))
                     }
@@ -235,9 +247,10 @@ import Testing
             struct FallbackError: Error {}
             let respondedCount = Mutex(0)
             await #expect(throws: FallbackError.self) {
-                _ = try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                    makeLanguageModelSession: { makeFakeLanguageModelSession() },
-                    makeFallbackLanguageModelSession: { makeFakeLanguageModelSession() },
+                _ = try await respondFallingBackOnModelServiceFailure(
+                    quizGenerationModel: .privateCloudCompute,
+                    fallbackQuizGenerationModels: [.onDevice],
+                    makeLanguageModelSession: { _ in makeFakeLanguageModelSession() },
                     respond: { _ -> String in
                         if respondedCount.withLock({ count in
                             count += 1
@@ -262,11 +275,13 @@ import Testing
 
             // 問いを作る処理は MainActor の外へ値を返すため、#expect の中で呼ばずに一度受ける (QuizGenerationTests の同じ形のテストと同じ理由)
             let questions = try await makePageTextQuestions(
-                makeLanguageModelSession: {
-                    makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: "問いを作る")
-                },
-                makeFallbackLanguageModelSession: {
-                    makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: "問いを作る")
+                quizGenerationModel: .privateCloudCompute,
+                fallbackQuizGenerationModels: [.onDevice],
+                makeLanguageModelSession: { quizGenerationModel in
+                    makeLanguageModelSession(
+                        languageModel: quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel,
+                        instructions: "問いを作る"
+                    )
                 },
                 currentReadingPageTexts: ["一枚目の本文"],
                 previousReadingPageTexts: [],
@@ -288,7 +303,8 @@ import Testing
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
                 _ = try await makePageTextQuestions(
-                    makeLanguageModelSession: {
+                    quizGenerationModel: .privateCloudCompute,
+                    makeLanguageModelSession: { _ in
                         makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: "問いを作る")
                     },
                     currentReadingPageTexts: ["一枚目の本文"],
@@ -310,9 +326,15 @@ import Testing
                 responseJSON: #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
             )
             #expect(
-                try await respondFallingBackOnPrivateCloudComputeServiceFailure(
-                    makeLanguageModelSession: { makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: "判定する") },
-                    makeFallbackLanguageModelSession: { makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: "判定する") },
+                try await respondFallingBackOnModelServiceFailure(
+                    quizGenerationModel: .privateCloudCompute,
+                    fallbackQuizGenerationModels: [.onDevice],
+                    makeLanguageModelSession: { quizGenerationModel in
+                        makeLanguageModelSession(
+                            languageModel: quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel,
+                            instructions: "判定する"
+                        )
+                    },
                     respond: { languageModelSession in
                         try await judgeAnswer(
                             languageModelSession: languageModelSession,
@@ -336,7 +358,7 @@ import Testing
             // 理由は「問いを作るモデルが上限に当たると作り直すモデルで問いを作る」と同じ
             let questions = try await FoundationModelsQuizEngine(
                 quizGenerationModel: .privateCloudCompute,
-                fallbackQuizGenerationModel: .onDevice,
+                fallbackQuizGenerationModels: [.onDevice],
                 onDeviceContextSize: { 2000 },
                 languageModelForQuizGenerationModel: { quizGenerationModel, _ in
                     quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel
@@ -359,7 +381,7 @@ import Testing
             // 本文を 1 回で渡せる量は「問いを作るモデルが上限に当たると作り直すモデルで問いを作る」と同じ理由
             var engine = FoundationModelsQuizEngine(
                 quizGenerationModel: .privateCloudCompute,
-                fallbackQuizGenerationModel: .onDevice,
+                fallbackQuizGenerationModels: [.onDevice],
                 onDeviceContextSize: { 2000 },
                 languageModelForQuizGenerationModel: { quizGenerationModel, _ in
                     quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel
@@ -389,7 +411,7 @@ import Testing
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
                 _ = try await FoundationModelsQuizEngine(
                     quizGenerationModel: .privateCloudCompute,
-                    fallbackQuizGenerationModel: nil,
+                    fallbackQuizGenerationModels: [],
                     onDeviceContextSize: { 2000 },
                     languageModelForQuizGenerationModel: { quizGenerationModel, _ in
                         quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel
@@ -420,7 +442,7 @@ import Testing
             #expect(
                 try await FoundationModelsQuizEngine(
                     quizGenerationModel: .privateCloudCompute,
-                    fallbackQuizGenerationModel: .onDevice,
+                    fallbackQuizGenerationModels: [.onDevice],
                     languageModelForQuizGenerationModel: languageModelForQuizGenerationModel
                 ).judgeWithModel(question: writtenQuestion, answerText: "覚えていやすい")
             )
@@ -428,7 +450,7 @@ import Testing
             await #expect {
                 try await FoundationModelsQuizEngine(
                     quizGenerationModel: .privateCloudCompute,
-                    fallbackQuizGenerationModel: nil,
+                    fallbackQuizGenerationModels: [],
                     languageModelForQuizGenerationModel: languageModelForQuizGenerationModel
                 ).judgeWithModel(question: writtenQuestion, answerText: "覚えていやすい")
             } throws: { error in
