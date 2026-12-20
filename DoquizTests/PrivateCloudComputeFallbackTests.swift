@@ -278,10 +278,9 @@ import Testing
                 quizGenerationModel: .privateCloudCompute,
                 fallbackQuizGenerationModels: [.onDevice],
                 makeLanguageModelSession: { quizGenerationModel in
-                    makeLanguageModelSession(
-                        languageModel: quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel,
-                        instructions: "問いを作る"
-                    )
+                    quizGenerationModel == .onDevice
+                        ? makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: "問いを作る")
+                        : makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: "問いを作る")
                 },
                 currentReadingPageTexts: ["一枚目の本文"],
                 previousReadingPageTexts: [],
@@ -330,10 +329,9 @@ import Testing
                     quizGenerationModel: .privateCloudCompute,
                     fallbackQuizGenerationModels: [.onDevice],
                     makeLanguageModelSession: { quizGenerationModel in
-                        makeLanguageModelSession(
-                            languageModel: quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel,
-                            instructions: "判定する"
-                        )
+                        quizGenerationModel == .onDevice
+                            ? makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: "判定する")
+                            : makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: "判定する")
                     },
                     respond: { languageModelSession in
                         try await judgeAnswer(

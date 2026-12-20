@@ -182,10 +182,9 @@ import Testing
                 quizGenerationModel: .privateCloudCompute,
                 fallbackQuizGenerationModels: [.onDevice],
                 makeLanguageModelSession: { quizGenerationModel in
-                    makeLanguageModelSession(
-                        languageModel: quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel,
-                        instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer)
-                    )
+                    quizGenerationModel == .onDevice
+                        ? makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
+                        : makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
                 },
                 currentReadingPageTexts: ["猫は魚を好む。"],
                 previousReadingPageTexts: [],
