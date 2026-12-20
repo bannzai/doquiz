@@ -144,8 +144,8 @@
                 )
                 privacyCard(
                     systemImage: "lock.shield",
-                    title: "本文はクイズ作りにだけ送る",
-                    description: "Anthropic の Claude か Apple のサーバーのモデルに送り、使えない時は端末内のモデルで作ります。"
+                    title: "本文はクイズの作成と判定にだけ送る",
+                    description: "Anthropic の Claude か Apple のサーバーのモデルに送り、使えない時は端末内のモデルで作って判定します。"
                 )
                 privacyCard(
                     systemImage: "person.crop.circle.badge.xmark",
