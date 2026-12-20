@@ -20,4 +20,4 @@
 2. `python3 QualityCheckReviews/model-comparison/sample.py QualityCheckReviews/model-comparison 244` で、6 つのモデルの全部が作り終えた読書から問いを選び、作り手を伏せた `review/batch-*.jsonl` と `review/key.jsonl` を書く
 3. batch ごとに、6 つのモデルのどれでもない読み手が `../reviewer-prompt.md` に従って読み、`review/labels-*.jsonl` に書く
 4. 同じ入力の問い (`review/batch-*.jsonl` で `id` のほかが同じ行) に違う判定が付いた組と、判定の誤りを指摘された問いは、組の代表 1 問ずつを `review/reread-input.jsonl` に集め、別の読み手が同じ `../reviewer-prompt.md` で `review/reread-labels.jsonl` に読み直し、その判定を組の全員の `labels-*.jsonl` の行に写す (2026-12-20 の測定では 13 組と 4 問を読み直した。同じ問いを 2 回読み直した時は後の判定を使う)
-5. `python3 QualityCheckReviews/model-comparison/aggregate.py QualityCheckReviews/model-comparison > QualityCheckReviews/model-comparison/aggregate.md` で表を書く
+5. `python3 QualityCheckReviews/model-comparison/aggregate.py QualityCheckReviews/model-comparison > QualityCheckReviews/model-comparison/aggregate.md` で表を書く。新しいフォルダで測る時は、入力と出力先の両方をそのフォルダにする (`python3 QualityCheckReviews/model-comparison/aggregate.py <新しいフォルダ> > <新しいフォルダ>/aggregate.md`。出力先をこのフォルダのままにすると、今の `aggregate.md` を上書きする)
