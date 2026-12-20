@@ -12,7 +12,7 @@
 
 ## もう一度測る手順
 
-新しく作った問いで測る時は、このフォルダではなく新しいフォルダ (例: `QualityCheckReviews/model-comparison-<日付>`) に 6 つのモデルのフォルダを置き、下の手順のフォルダの引数をそのフォルダにする。このフォルダには読んだ結果 (`review/labels-*.jsonl`) があるため、問いが変わると `sample.py` は選び直しを止め、Claude の workflow も結果を作った条件が違うと止まる。Claude の workflow は出力先 (`env` の `OUTPUT`) がこのフォルダの `claudeHaiku/`・`claudeOpus/` のため、新しいフォルダで作る時は `OUTPUT` を新しいフォルダに変えて push する
+新しく作った問いで測る時は、このフォルダではなく新しいフォルダ (例: `QualityCheckReviews/model-comparison-<日付>`) に 6 つのモデルのフォルダを置き、下の手順のフォルダの引数をそのフォルダにする。このフォルダには読んだ結果 (`review/labels-*.jsonl`) があるため、問いが変わると `sample.py` は選び直しを止め、Claude の workflow も結果を作った条件が違うと止まる。Claude の workflow は出力先 (`env` の `OUTPUT`) がこのフォルダの `claudeHaiku/`・`claudeOpus/` のため、新しいフォルダで作る時は `OUTPUT` を新しいフォルダに変え、`claude-request.json` を変える commit と一緒に push する (workflow は `claude-request.json` を変えた push でだけ動く)
 
 1. 問いを作る。どのモデルも品質チェックの macOS アプリの `--corpus` で、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` を通して作る。本文の区切りは `--corpus-character-limit 2048` (bannzai-mbp-3 の端末内のモデルの量 4096 の半分) でそろえる
    - 端末内・PCC・OpenAI・Gemini: bannzai-mbp-3 で `--corpus-model <onDevice|privateCloudCompute|openAI|gemini> --corpus-reading-limit 87 --corpus-character-limit 2048`。OpenAI と Gemini は `OPENAI_API_KEY`・`GEMINI_API_KEY` の環境変数で呼ぶ。PCC は開発用の署名 (`QUALITY_CHECK_SIGNING=Development`) が要り、上限 (終了コード 3) で止まったら翌日に同じ引数で続ける
