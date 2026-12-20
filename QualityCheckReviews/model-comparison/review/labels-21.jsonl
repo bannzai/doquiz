@@ -30,7 +30,7 @@
 {"id": "q1530", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1531", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1532", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1533", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1533", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「猪作の＿＿」には「死骸」のほか「死体」「屍」も同じく合う"}
 {"id": "q1534", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1535", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1536", "verdict": "good", "categories": [], "note": ""}
@@ -42,7 +42,7 @@
 {"id": "q1542", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1543", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "トシエは悲しむどころか晴れやかな顔をしており、文は本文に合うので模範の「誤り」が誤り"}
 {"id": "q1544", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1545", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1545", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「三日間を＿＿とする」は「定例」のほか「原則」「基準」なども合う"}
 {"id": "q1546", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1547", "verdict": "bad", "categories": ["answerFormMismatch", "copiedText"], "note": "「どこに行くと」と聞くのに選択肢が本文の台詞の写しで、場所を選ぶ形になっていない"}
 {"id": "q1548", "verdict": "good", "categories": [], "note": ""}

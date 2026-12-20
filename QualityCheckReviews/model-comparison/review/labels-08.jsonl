@@ -11,7 +11,7 @@
 {"id": "q0536", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0537", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0538", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0539", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "本文の一文の 1 語を抜いただけで、「同情」「憐憫」など同じく合う語があり、1 語に決まらない"}
+{"id": "q0539", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0540", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0541", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "髪の結い方の名前という本文の理解と関係の無い細部を聞き、島田など他の語も入りうる"}
 {"id": "q0542", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「特別に＿＿です」に「真剣」「熱心」など本文に合う別の語も入り、「本気」だけに決まらない"}

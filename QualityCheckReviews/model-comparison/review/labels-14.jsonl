@@ -6,7 +6,7 @@
 {"id": "q0981", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0982", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0983", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0984", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0984", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「何を読んでも＿＿であった」は「空虚」のほか「無意味」「退屈」なども文脈に合う"}
 {"id": "q0985", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0986", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0987", "verdict": "good", "categories": [], "note": ""}

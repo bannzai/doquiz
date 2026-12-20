@@ -38,7 +38,7 @@
 {"id": "q1088", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1089", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1090", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1091", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「励ま」「奮い立た」など「鼓舞」と同義の語が入り、1 語に決まらない"}
+{"id": "q1091", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿された」は「鼓舞」のほか「激励」なども本文に合う"}
 {"id": "q1092", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1093", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1094", "verdict": "good", "categories": [], "note": ""}

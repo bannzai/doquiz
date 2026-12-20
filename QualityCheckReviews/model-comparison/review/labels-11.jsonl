@@ -24,7 +24,7 @@
 {"id": "q0774", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0775", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0776", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0777", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0777", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿された」は「鼓舞」のほか「激励」なども本文に合う"}
 {"id": "q0778", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0779", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0780", "verdict": "good", "categories": [], "note": ""}

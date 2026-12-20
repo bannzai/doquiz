@@ -20,7 +20,7 @@
 {"id": "q0695", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0696", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0697", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0698", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0698", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「制度文物を＿＿した」は「輸入」のほか「導入」「摂取」なども本文に合う"}
 {"id": "q0699", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0700", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「退いて」のほか「どいて」「離れて」など本文に合う語が入り、答えが決まらない"}
 {"id": "q0701", "verdict": "good", "categories": [], "note": ""}

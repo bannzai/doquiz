@@ -58,6 +58,10 @@ def main():
         or {path.name: review.read_jsonl(path) for path in review_folder.glob("batch-*.jsonl")} != batches
     ):
         raise SystemExit("読んだ結果 (labels-*.jsonl) がある出力先で、問いの ID が指す問いか batch の分け方を変えて選び直そうとした: " + str(review_folder))
+    # 選び直しで batch の数が減った時、前の batch が残ると、key に無い問いを読み手に渡してしまう
+    for stale_batch in review_folder.glob("batch-*.jsonl"):
+        if stale_batch.name not in batches:
+            stale_batch.unlink()
     review.write_jsonl(review_folder / "key.jsonl", keys)
     for batch_name, batch_questions in batches.items():
         review.write_jsonl(review_folder / batch_name, batch_questions)

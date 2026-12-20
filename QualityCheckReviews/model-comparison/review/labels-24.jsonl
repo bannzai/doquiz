@@ -19,7 +19,7 @@
 {"id": "q1744", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1745", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1746", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1747", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1747", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「大衆は＿＿されてたじたじとなる」は「威圧」のほか「圧倒」も本文に合う"}
 {"id": "q1748", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文が答えを書いており、はい・いいえの形で記述の問いになっていない"}
 {"id": "q1749", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1750", "verdict": "good", "categories": [], "note": ""}

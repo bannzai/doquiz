@@ -9,7 +9,7 @@
 {"id": "q1134", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1135", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1136", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1137", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「三日間を＿＿とする」に「基準」「限度」「目安」なども入り、「定例」に決まらない"}
+{"id": "q1137", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「三日間を＿＿とする」は「定例」のほか「原則」「基準」なども合う"}
 {"id": "q1138", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1139", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1140", "verdict": "good", "categories": [], "note": ""}
@@ -35,7 +35,7 @@
 {"id": "q1160", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1161", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1162", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1163", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿にまちがった牌を」は「わざと」「意図的」なども入り、「故意」に決まらない"}
+{"id": "q1163", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1164", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "本文は三畳間での食事で、「部屋で」も「家で」も合い、「平和な食事」も本文は「うわべは」としている"}
 {"id": "q1165", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1166", "verdict": "good", "categories": [], "note": ""}
@@ -66,7 +66,7 @@
 {"id": "q1191", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1192", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1193", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "情景の飛ぶ虫を問い、「赤蜻蛉」のほか「蜻蛉」「燕」なども入り、理解と関係しない"}
-{"id": "q1194", "verdict": "bad", "categories": ["trivialDetail"], "note": "風呂に持って出た小物を問うだけで、本文の理解を確かめない"}
+{"id": "q1194", "verdict": "bad", "categories": ["answerNotInText", "unclearQuestion"], "note": "「糠袋」は空欄の文にしか出ず、手拭と一緒に持つ物としては他の物も入り、本文から決められない"}
 {"id": "q1195", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1196", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "嫌うのは奥さんなのに「清吉さんは奥さんにどんな話を嫌うのか」と問い、選択肢の二つ目と四つ目も本文に合う"}
 {"id": "q1197", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「官を＿＿させられた」に「辞め」「退め」なども入り、「罷め」に決まらない"}

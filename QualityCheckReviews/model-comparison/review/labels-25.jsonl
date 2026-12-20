@@ -18,7 +18,7 @@
 {"id": "q1818", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1819", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1820", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1821", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿の色が上った」には反抗のほか怒り・不満など本文の様子に合う語が複数入り、1 語に決まらない"}
+{"id": "q1821", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「明らかに＿＿の色」は「反抗」のほか「不服」「拒絶」なども文脈に合う"}
 {"id": "q1822", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿のために眠ることも食事もできなかった」には苦痛のほか痛み・病気など本文に合う語が複数入る"}
 {"id": "q1823", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1824", "verdict": "good", "categories": [], "note": ""}
@@ -69,7 +69,7 @@
 {"id": "q1869", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1870", "verdict": "bad", "categories": ["unclearQuestion", "answerFormMismatch"], "note": "問いの文に主語がなく誰がどこへ行ったか決まらず、選択肢も本文の長い文の写しで問いと噛み合わない"}
 {"id": "q1871", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1872", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿の色が上った」には反抗のほか怒り・不満など本文の様子に合う語が複数入り、1 語に決まらない"}
+{"id": "q1872", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「明らかに＿＿の色」は「反抗」のほか「不服」「拒絶」なども文脈に合う"}
 {"id": "q1873", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1874", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1875", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerFormMismatch"], "note": "「知識がなかった。」と「知識はなかった。」が同じ意味で重なり、「知識があったが、役立たなかった。」も本文に合うため正解が決まらない"}

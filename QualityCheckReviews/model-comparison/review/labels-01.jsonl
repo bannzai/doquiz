@@ -1,13 +1,13 @@
-{"id": "q0001", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「山中」のほか「山地」「高地」なども本文に合い、1 語に決まらない"}
+{"id": "q0001", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0002", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0003", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0004", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0005", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「優待」のほか「優遇」「歓待」も同じく合う"}
+{"id": "q0005", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「為政者から＿＿せられ」には「優待」のほか「優遇」も本文に合い、答えが決まらない"}
 {"id": "q0006", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0007", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0008", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0009", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0010", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄は「死骸」のほか「死体」「遺体」も合い、理解を確かめない"}
+{"id": "q0010", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「猪作の＿＿」には「死骸」のほか「死体」「屍」も同じく合う"}
 {"id": "q0011", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0012", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0013", "verdict": "good", "categories": [], "note": ""}
@@ -70,6 +70,6 @@
 {"id": "q0070", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0071", "verdict": "bad", "categories": ["unclearQuestion", "answerNotInText"], "note": "駄洒落のお経の文句を習慣があるかと問うており、何を答えるか決まらず本文に習慣の記述も無い"}
 {"id": "q0072", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0073", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「空虚」のほか「無意味」「退屈」なども合う"}
+{"id": "q0073", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「何を読んでも＿＿であった」は「空虚」のほか「無意味」「退屈」なども文脈に合う"}
 {"id": "q0074", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0075", "verdict": "good", "categories": [], "note": ""}

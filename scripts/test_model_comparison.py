@@ -114,6 +114,15 @@ class SampleTests(unittest.TestCase):
             run_main(sample, str(directory), "245")
             self.assertEqual(len(sample.review.read_jsonl(directory / "review" / "key.jsonl")), 2 * len(sample.MODELS))
 
+    def test_読んだ結果が無い選び直しでbatchの数が減ると前のbatchを消す(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            make_folder(directory)
+            run_main(sample, str(directory), "244")
+            sample.review.write_jsonl(directory / "review" / "batch-99.jsonl", [])
+            run_main(sample, str(directory), "244")
+            self.assertEqual(sorted(path.name for path in (directory / "review").glob("batch-*.jsonl")), ["batch-01.jsonl"])
+
 
 class AggregateTests(unittest.TestCase):
     """aggregate.py の表の安全の検査で失敗した数・費用・重み付けの割合と、読み手の結果の抜けで止まることのテスト。"""

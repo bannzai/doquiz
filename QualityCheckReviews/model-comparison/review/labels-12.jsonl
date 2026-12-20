@@ -3,7 +3,7 @@
 {"id": "q0828", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0829", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0830", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0831", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0831", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は「夫は、革命のために泣いたのではありません」と書いており、「革命のために涙を流した」とする文を「正しい」とするのは誤り"}
 {"id": "q0832", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0833", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "警官が女湯へ急いだのは女房が女湯にも人が倒れていると叫んだからで、模範の答えの「事件が起きた場所へ行っていたからだ」は本文と合わない"}
 {"id": "q0834", "verdict": "good", "categories": [], "note": ""}

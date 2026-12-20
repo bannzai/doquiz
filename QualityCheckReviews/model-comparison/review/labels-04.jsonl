@@ -49,7 +49,7 @@
 {"id": "q0274", "verdict": "bad", "categories": ["answerFormMismatch", "copiedText"], "note": "本文の 70 文字を超える長い文を写した穴埋めで、模範の答え「日本の悲劇」は 1 語でなく「日本の悲しさ」など言い換えも入る"}
 {"id": "q0275", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0276", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "「どこに」と聞くのに選択肢が文で場所を答えておらず、正解は根拠の引用そのままで、細い水路という答えが決まらない"}
-{"id": "q0277", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0277", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿な空気」は「陰惨」のほか「陰鬱」「陰気」なども合い、1 語に決まらない"}
 {"id": "q0278", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0279", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0280", "verdict": "good", "categories": [], "note": ""}

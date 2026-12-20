@@ -34,7 +34,7 @@
 {"id": "q1309", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1310", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1311", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1312", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1312", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿な空気」は「陰惨」のほか「陰鬱」「陰気」なども合い、1 語に決まらない"}
 {"id": "q1313", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1314", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1315", "verdict": "good", "categories": [], "note": ""}

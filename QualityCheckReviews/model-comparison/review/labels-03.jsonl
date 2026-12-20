@@ -43,7 +43,7 @@
 {"id": "q0193", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0194", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0195", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0196", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0196", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「大衆は＿＿されてたじたじとなる」は「威圧」のほか「圧倒」も本文に合う"}
 {"id": "q0197", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0198", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0199", "verdict": "good", "categories": [], "note": ""}
@@ -60,7 +60,7 @@
 {"id": "q0210", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0211", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "話をしているのは岩吉で、伝七は聞き手のため、「伝七から」は逆で誤り"}
 {"id": "q0212", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0213", "verdict": "bad", "categories": ["copiedText", "answerableWithoutReading"], "note": "本文の長い文をそのまま写し、空欄は慣用句「難中の難事」で本文を読まずに埋まる"}
+{"id": "q0213", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0214", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0215", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文では金を持っているのは佐の市だけ (五両か八両) で、佐の市の家に金がなかったという前提が誤り"}
 {"id": "q0216", "verdict": "good", "categories": [], "note": ""}

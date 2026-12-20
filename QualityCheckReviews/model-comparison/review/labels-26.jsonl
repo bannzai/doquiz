@@ -36,11 +36,11 @@
 {"id": "q1911", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1912", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1913", "verdict": "good", "categories": [], "note": ""}
-{"id": "q1914", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1914", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「明らかに＿＿の色」は「反抗」のほか「不服」「拒絶」なども文脈に合う"}
 {"id": "q1915", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1916", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "どこかを聞く問いの選択肢が条件の文で噛み合わず、「環境のよい住宅地」と「良い住宅地域」の 2 つが同じ内容で正解になる"}
 {"id": "q1917", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「いつ訪れると決まった挨拶をする」が壊れた文で、何が正しいか決まらない"}
-{"id": "q1918", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1918", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は平次が一応頼まれたくらいでは容易に動かないと書いており、文は本文に合うので模範の「誤り」が誤っている"}
 {"id": "q1919", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1920", "verdict": "good", "categories": [], "note": ""}
 {"id": "q1921", "verdict": "good", "categories": [], "note": ""}

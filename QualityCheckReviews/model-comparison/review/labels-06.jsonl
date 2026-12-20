@@ -4,7 +4,7 @@
 {"id": "q0379", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0380", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0381", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0382", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「制度文物を＿＿した」の空欄に導入・摂取・採用など輸入以外の語も同じく本文に合う"}
+{"id": "q0382", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「制度文物を＿＿した」は「輸入」のほか「導入」「摂取」なども本文に合う"}
 {"id": "q0383", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0384", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0385", "verdict": "good", "categories": [], "note": ""}
@@ -47,11 +47,11 @@
 {"id": "q0422", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0423", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0424", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0425", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「大衆は＿＿されて」の空欄に威圧のほか圧倒などの語も同じく本文に合う"}
+{"id": "q0425", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「大衆は＿＿されてたじたじとなる」は「威圧」のほか「圧倒」も本文に合う"}
 {"id": "q0426", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0427", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0428", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0429", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0429", "verdict": "bad", "categories": ["answerNotInText", "unclearQuestion"], "note": "「糠袋」は空欄の文にしか出ず、手拭と一緒に持つ物としては他の物も入り、本文から決められない"}
 {"id": "q0430", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0431", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0432", "verdict": "good", "categories": [], "note": ""}

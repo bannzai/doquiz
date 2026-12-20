@@ -5,7 +5,7 @@
 {"id": "q0305", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0306", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0307", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0308", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に入る語が「陰惨」に決まらず、「陰鬱」「不気味」など本文に合う語が複数ある"}
+{"id": "q0308", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿な空気」は「陰惨」のほか「陰鬱」「陰気」なども合い、1 語に決まらない"}
 {"id": "q0309", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0310", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0311", "verdict": "good", "categories": [], "note": ""}

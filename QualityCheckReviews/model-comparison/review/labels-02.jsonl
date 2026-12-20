@@ -38,7 +38,7 @@
 {"id": "q0113", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0114", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "芸を変えたのはかな女で加代ではなく、模範の答えも質問文の写しで理由になっていない"}
 {"id": "q0115", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0116", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0116", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「為政者から＿＿せられ」には「優待」のほか「優遇」も本文に合い、答えが決まらない"}
 {"id": "q0117", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は高麗焼を無名の多くの職人の合作とするので「名を残さず作られた」は合うが、「個人の作者」と合作が食い違い、模範の「誤り」は決められない"}
 {"id": "q0118", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0119", "verdict": "good", "categories": [], "note": ""}

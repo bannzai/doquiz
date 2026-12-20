@@ -41,30 +41,45 @@ jobs:
             echo "commit=$(jq -r .commit QualityCheckReviews/model-comparison/claude-request.json)"
             echo "reading-limit=$(jq -r .readingLimit QualityCheckReviews/model-comparison/claude-request.json)"
             echo "character-limit=$(jq -r .characterLimit QualityCheckReviews/model-comparison/claude-request.json)"
-            # 結果がリポジトリにある読書の数。作る数に届いていれば、ビルドもモデルの呼び出しもしない
-            if [ -f "$OUTPUT/corpus-attempts.jsonl" ]; then
-              echo "done-readings=$(jq -r .readingID "$OUTPUT/corpus-attempts.jsonl" | sort -u | wc -l | tr -d ' ')"
-            else
-              echo "done-readings=0"
-            fi
           } >> "$GITHUB_OUTPUT"
+          # 結果がリポジトリにある時、その結果を作った条件が今の作る条件と違えば、作り終えたと数えずに止める
+          # (アプリも条件の違う出力先を断るが、下の数の比べで作り終えたと見なすとアプリまで届かないため)
+          if [ -f "$OUTPUT/corpus-conditions.json" ]; then
+            stored="$(jq -c '{commit: .commitHash, characterLimit}' "$OUTPUT/corpus-conditions.json")"
+            requested="$(jq -c '{commit, characterLimit}' QualityCheckReviews/model-comparison/claude-request.json)"
+            if [ "$stored" != "$requested" ]; then
+              echo "::error::$OUTPUT の結果を作った条件 $stored が、今の作る条件 $requested と違う。新しい条件で測る時は別の出力先にする"
+              exit 1
+            fi
+          fi
+          # 結果がリポジトリにある読書の数。作る数に届いていれば、ビルドもモデルの呼び出しもしない。
+          # step の出力は文字列のため、数としての比べは if の式に任せず、ここで済ませる
+          done_readings=0
+          if [ -f "$OUTPUT/corpus-attempts.jsonl" ]; then
+            done_readings="$(jq -r .readingID "$OUTPUT/corpus-attempts.jsonl" | sort -u | wc -l | tr -d ' ')"
+          fi
+          if [ "$done_readings" -lt "$(jq -r .readingLimit QualityCheckReviews/model-comparison/claude-request.json)" ]; then
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          fi
       # ほかの 4 つのモデルと同じ問いの作り方 (指示の文・検査・本文の区切り方) で作るため。違えば止める
       - name: 問いを作るコードが作る条件の commit と同じかを確かめる
-        if: steps.request.outputs.done-readings < steps.request.outputs.reading-limit
+        if: steps.request.outputs.generate == 'true'
         run: git diff --exit-code "${{ steps.request.outputs.commit }}" HEAD -- Doquiz DoquizQualityCheck Packages Doquiz.xcodeproj QualityCheckCorpus
       - name: Build
-        if: steps.request.outputs.done-readings < steps.request.outputs.reading-limit
+        if: steps.request.outputs.generate == 'true'
         run: |
           set -o pipefail
           xcodebuild -project Doquiz.xcodeproj -target DoquizQualityCheck -configuration Debug \
             SYMROOT="$PWD/tmp/build" build
       - run: npm ci
-        if: steps.request.outputs.done-readings < steps.request.outputs.reading-limit
+        if: steps.request.outputs.generate == 'true'
         working-directory: scripts/claude-quiz-benchmark
       # アクセストークンは短い時間で切れるため、読書 5 回ごとに交換し直し、--corpus-reading-limit を増やしながら同じ出力先で続ける
       # (アプリは結果のある読書を飛ばす)。上限 (終了コード 3) とほかの失敗は、その場で止める
       - name: 問いを作る
-        if: steps.request.outputs.done-readings < steps.request.outputs.reading-limit
+        if: steps.request.outputs.generate == 'true'
         run: |
           reading_limit="${{ steps.request.outputs.reading-limit }}"
           limit=0
@@ -79,7 +94,7 @@ jobs:
               --output "$OUTPUT" --commit "${{ steps.request.outputs.commit }}"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && steps.request.outputs.done-readings < steps.request.outputs.reading-limit
+        if: always() && steps.request.outputs.generate == 'true'
         with:
           name: quality-check-corpus-${{ matrix.model }}
           path: ${{ env.OUTPUT }}
