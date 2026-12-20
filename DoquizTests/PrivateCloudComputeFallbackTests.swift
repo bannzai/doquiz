@@ -57,9 +57,9 @@ import Testing
         )
     }
 
-    /// 作り直すモデルは、配るビルドで PCC を使う時だけ端末内のモデルにする。配るビルドで端末内のモデルを使う時と、
+    /// Claude を呼べない時、作り直すモデルは、配るビルドで PCC を使う時だけ端末内のモデルにする。配るビルドで端末内のモデルを使う時と、
     /// 開発者メニューのあるビルドでは、どのモデルを選んでも作り直さない (開発者メニューで選んだ PCC の失敗は、失敗として出すため)。
-    @Test func 作り直すのは配るビルドでPCCを使う時だけ() {
+    @Test func 配るビルドがClaudeを呼べない時に作り直すのはPCCを使う時だけ() {
         #expect(
             quizGenerationSelection(
                 storedInput: nil,
@@ -270,7 +270,7 @@ import Testing
         /// 本文の文字列から問いを作る時に、モデルが PCC の上限のエラーを投げると、その問いを作り直すモデルで作る。
         /// 上限のエラーは偽のモデルの実行側から投げ、LanguageModelSession を通しても作り直す対象として見分けられることを確かめる。
         @Test func 問いを作るモデルが上限に当たると作り直すモデルで問いを作る() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
             let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "一枚目の本文")
 
             // 問いを作る処理は MainActor の外へ値を返すため、#expect の中で呼ばずに一度受ける (QuizGenerationTests の同じ形のテストと同じ理由)
@@ -298,7 +298,7 @@ import Testing
 
         /// 作り直すモデルが無い時は、問いを作るモデルが上限に当たると、問いを作れずに失敗する (開発者メニューで PCC を選んだ時の振る舞い)。
         @Test func 作り直すモデルが無い時は上限に当たると問いを作れない() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
 
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
@@ -321,7 +321,7 @@ import Testing
 
         /// 判定のモデルが上限に当たると、作り直すモデルで判定した結果を返す。
         @Test func 判定のモデルが上限に当たると作り直すモデルの判定を返す() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
             let fallbackLanguageModel = FakeJudgementLanguageModel(
                 responseJSON: #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
             )
@@ -352,7 +352,7 @@ import Testing
         /// 実物のクイズは、配るビルドと同じ本文の文字列の入力で、問いを作るモデル (PCC) が上限に当たると、作り直すモデル (端末内のモデル) で問いを作る。
         /// 端末内のモデルが受け取れる量は CI の Simulator で決まらないため、本文を 1 回で渡せる量 (2000) に差し替える。
         @Test func 実物のクイズは問いを作るモデルが上限に当たると作り直すモデルで問いを作る() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
             let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "根拠の文")
 
             // 理由は「問いを作るモデルが上限に当たると作り直すモデルで問いを作る」と同じ
@@ -373,7 +373,7 @@ import Testing
         /// 実物のクイズは、問いを作るモデルのセッションと、上限に当たった後に作り直すモデルのセッションの両方を、モデルを呼ぶ前に
         /// receiveQuestionLanguageModelSession へ 1 回ずつ渡す (品質チェックが、問い 1 問に使ったトークンの数をこのセッションから読むため)。
         @Test func 実物のクイズは問いを作るたびにモデルを呼ぶ前のセッションを渡す() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
             let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "根拠の文")
             // 受け取った時点で、そのセッションのモデルがまだ呼ばれていないかを、作るモデルと作り直すモデルの呼ばれた回数で記録する
             let receivedRequestCounts = Mutex<[[Int]]>([])
@@ -405,7 +405,7 @@ import Testing
 
         /// 作り直すモデルを持たない実物のクイズ (開発者メニューで PCC を選んだ時) は、問いを作るモデルが上限に当たると、問いを作れずに失敗する。
         @Test func 作り直すモデルを持たない実物のクイズは上限に当たると問いを作れない() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
             let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "根拠の文")
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
@@ -431,7 +431,7 @@ import Testing
         /// 実物のクイズは、判定のモデル (PCC) が上限に当たると、作り直すモデル (端末内のモデル) で判定した結果を返す。
         /// 作り直すモデルを持たない時は、上限のエラーを投げる。
         @Test func 実物のクイズは判定のモデルが上限に当たると作り直すモデルで判定する() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
             let fallbackLanguageModel = FakeJudgementLanguageModel(
                 responseJSON: #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
             )
@@ -460,7 +460,7 @@ import Testing
         }
 
         /// 判定のテストで使う記述の問い。
-        private var writtenQuestion: Question {
+        var writtenQuestion: Question {
             Question(
                 id: UUID(),
                 createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
@@ -475,7 +475,7 @@ import Testing
 
         /// テストで渡すだけの、呼ばれないセッションを返す (呼び直すかどうかを、セッションの中身でなく作った回数で確かめるため)。
         private func makeFakeLanguageModelSession() -> LanguageModelSession {
-            makeLanguageModelSession(languageModel: QuotaLimitReachedLanguageModel(), instructions: "使わない")
+            makeLanguageModelSession(languageModel: FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError), instructions: "使わない")
         }
     #endif
 }
@@ -484,8 +484,15 @@ import Testing
     /// PCC の 1 日の上限に当たった時の error の説明。bannzai-mbp-3 の品質チェックで PCC から出た文言 ( https://github.com/bannzai/doquiz/pull/194 の commit 4618a3b )。
     nonisolated let privateCloudComputeQuotaLimitReachedDebugDescription = "Usage quota reached (userDeviceRateLimit)"
 
-    /// 呼ばれると、PCC の 1 日の上限に当たった時と同じ error を投げる偽のモデル。呼ばれた回数を数える。
-    nonisolated struct QuotaLimitReachedLanguageModel: LanguageModel {
+    /// PCC の 1 日の上限に当たった時に `PrivateCloudComputeLanguageModel` が投げる error。
+    nonisolated var privateCloudComputeQuotaLimitReachedError: PrivateCloudComputeLanguageModel.Error {
+        .quotaLimitReached(.init(debugDescription: privateCloudComputeQuotaLimitReachedDebugDescription))
+    }
+
+    /// 呼ばれると、決めた error を投げる偽のモデル。呼ばれた回数を数える。
+    nonisolated struct FailingLanguageModel: LanguageModel {
+        /// 呼ばれた時に投げる error。
+        let error: any Error
         /// 呼ばれた回数を数える入れ物。同じ偽のモデルのセッションどうしで共有する。
         let recorder = FakeJudgementLanguageModelRecorder()
 
@@ -499,19 +506,19 @@ import Testing
             0
         }
 
-        /// 呼ばれた回数を 1 増やし、PCC の 1 日の上限の error を投げる実行側。
+        /// 呼ばれた回数を 1 増やし、モデルが持つ error を投げる実行側。
         nonisolated struct Executor: LanguageModelExecutor {
             /// 実行側を作る。LanguageModelExecutor が init(configuration:) を求めるため書く。設定は使わない。
             init(configuration: Int) {}
 
-            /// 呼ばれた回数を 1 増やし、PCC の 1 日の上限の error を投げる。
+            /// 呼ばれた回数を 1 増やし、モデルが持つ error を投げる。
             nonisolated(nonsending) func respond(
                 to request: LanguageModelExecutorGenerationRequest,
-                model: QuotaLimitReachedLanguageModel,
+                model: FailingLanguageModel,
                 streamingInto channel: LanguageModelExecutorGenerationChannel
             ) async throws {
                 model.recorder.requestCount.withLock { $0 += 1 }
-                throw PrivateCloudComputeLanguageModel.Error.quotaLimitReached(.init(debugDescription: privateCloudComputeQuotaLimitReachedDebugDescription))
+                throw model.error
             }
         }
     }

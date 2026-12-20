@@ -84,10 +84,12 @@ import Testing
             }
         }
 
-        /// 本文に関わる失敗 (安全の検査・拒否) と中止は、Claude でも作り直す対象にしない。
+        /// 本文に関わる失敗 (安全の検査・長すぎる本文・拒否) と中止は、Claude でも作り直す対象にしない。
         @Test func 本文に関わる失敗と中止はClaudeでも作り直さない() {
             for error in [
                 LanguageModelError.guardrailViolation(.init(debugDescription: "May contain unsafe content")),
+                LanguageModelSession.GenerationError.guardrailViolation(.init(debugDescription: "May contain unsafe content")),
+                LanguageModelSession.GenerationError.exceededContextWindowSize(.init(debugDescription: "too long")),
                 LanguageModelError.refusal(.init(explanation: "拒否", debugDescription: "拒否")),
                 CancellationError(),
                 URLError(.cancelled),
@@ -100,7 +102,7 @@ import Testing
         @Test func 実物のクイズはClaudeとPCCが失敗すると端末内のモデルで問いを作る() async throws {
             for error in [URLError(.notConnectedToInternet), ClaudeError.attestationFailed, UnknownServiceError()] as [any Error] {
                 let failingLanguageModel = FailingLanguageModel(error: error)
-                let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+                let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
                 let onDeviceLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "根拠の文")
 
                 // 問いを作る処理は MainActor の外へ値を返すため、#expect の中で呼ばずに一度受ける (QuizGenerationTests の同じ形のテストと同じ理由)
@@ -129,7 +131,7 @@ import Testing
             let privateCloudComputeLanguageModel = FakeJudgementLanguageModel(
                 responseJSON: #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
             )
-            let onDeviceLanguageModel = QuotaLimitReachedLanguageModel()
+            let onDeviceLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
 
             #expect(
                 try await FoundationModelsQuizEngine(
@@ -143,16 +145,7 @@ import Testing
                         }
                     }
                 ).judgeWithModel(
-                    question: Question(
-                        id: UUID(),
-                        createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
-                        kind: .written,
-                        text: "中断した作業はどうなるか。",
-                        choices: [],
-                        modelAnswer: "記憶に残りやすい",
-                        evidenceQuote: "中断した作業は記憶に残りやすい。",
-                        readingSession: nil
-                    ),
+                    question: PrivateCloudComputeFallbackTests().writtenQuestion,
                     answerText: "覚えていやすい"
                 )
             )
@@ -165,38 +158,4 @@ import Testing
 #if compiler(>=6.4)
     /// ClaudeForFoundationModels の `APIError` (残高不足・権限・サーバーの失敗) のように、アプリから型を参照できない失敗の代わり。
     nonisolated struct UnknownServiceError: Error {}
-
-    /// 呼ばれると、決めた error を投げる偽のモデル。呼ばれた回数を数える。
-    nonisolated struct FailingLanguageModel: LanguageModel {
-        /// 呼ばれた時に投げる error。
-        let error: any Error
-        /// 呼ばれた回数を数える入れ物。同じ偽のモデルのセッションどうしで共有する。
-        let recorder = FakeJudgementLanguageModelRecorder()
-
-        /// 出力の形の指定だけを受け付けると宣言する (問いと判定の出力の形を指定して呼ばれるため)。
-        var capabilities: LanguageModelCapabilities {
-            LanguageModelCapabilities([.guidedGeneration])
-        }
-
-        /// 実行側を作る時の設定。実行側は設定を使わないため、決まった値を渡す。
-        var executorConfiguration: Int {
-            0
-        }
-
-        /// 呼ばれた回数を 1 増やし、モデルが持つ error を投げる実行側。
-        nonisolated struct Executor: LanguageModelExecutor {
-            /// 実行側を作る。LanguageModelExecutor が init(configuration:) を求めるため書く。設定は使わない。
-            init(configuration: Int) {}
-
-            /// 呼ばれた回数を 1 増やし、モデルが持つ error を投げる。
-            nonisolated(nonsending) func respond(
-                to request: LanguageModelExecutorGenerationRequest,
-                model: FailingLanguageModel,
-                streamingInto channel: LanguageModelExecutorGenerationChannel
-            ) async throws {
-                model.recorder.requestCount.withLock { $0 += 1 }
-                throw model.error
-            }
-        }
-    }
 #endif

@@ -139,7 +139,7 @@ final class ReadingTests: XCTestCase {
         assertEventually(element: app.staticTexts["developer_menu_reading_session_count"], predicateFormat: "label == %@", argument: expectedCount)
     }
 
-    /// 初めて「読書を始める」を押すと取り込みの 3 つの手順の案内が出て、「次へ」を押すと同意の説明の 4 項目が出る。
+    /// 初めて「読書を始める」を押すと取り込みの 3 つの手順の案内が出て、「次へ」を押すと同意の説明の 5 項目が出る。
     /// 同意すると取り込み中の表示・読んでいる本の名前・「読書を終える」が出る。
     /// 「読書を終える」を押すとクイズの画面に切り替わり、そこから本の画面に戻ると、読書の回数が 1 回になっている。
     /// 2 回目に「読書を始める」を押した時は、案内も同意の説明も出ずに読書中の画面が出て、終えると読書の記録が 2 件保存されている。

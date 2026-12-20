@@ -173,7 +173,7 @@ import Testing
         /// 問いを作るモデル (PCC) が上限に当たって作り直す時は、向きを選び直さず、最初に選んだ向きで頼んで、その向きの答えを付ける。
         /// 選ぶ関数は 1 回目に食い違う文、2 回目に合っている文を返すため、作り直しで選び直すと合っている文の頼む文と「正しい」の答えになり落ちる。
         @Test func 上限に当たってPCCから作り直す時は最初に選んだ向きで頼む() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
             let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "猫は魚を好む。", responseJSON: summaryResponseJSON(summaryStatementTruth: .contradicting))
             var chosenSummaryStatementTruths: [SummaryStatementTruth] = [.contradicting, .matching]
 
