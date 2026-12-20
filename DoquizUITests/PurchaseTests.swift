@@ -144,7 +144,9 @@ final class PurchaseTests: XCTestCase {
         attachScreenshot(app: app, name: "book-list-after-purchase")
     }
 
-    /// 利用者が購入を取り消した時は、失敗の文を出さず、3 つの商品が出たままである。
+    /// 利用者が購入を取り消した時は、購入の処理を終えた後に、失敗の文を出さず、3 つの商品が出たままである
+    /// (偽の購入の確認で取り消すまでの、購入のボタンを押せない処理の途中の画面を `purchase-awaiting-fake-cancellation` の名前で添付する)。
+    /// 確認を待っている間に画面を閉じて開き直した時は、取り消しのボタンが残らず、購入のボタンを押せる。
     /// 購入に失敗した時と復元に失敗した時は、画面を閉じずに、購入のボタンの上にそれぞれの文を出す。
     /// 購入が保留になった時 (保護者の承認を待っている場面) は、失敗の文ではなく保留の案内を出し、購入のボタンを押せなくする (復元は押せる)。
     /// 購入に失敗した時の画面を `purchase-failed`、保留になった時の画面を `purchase-pending` の名前で添付する。
@@ -154,11 +156,22 @@ final class PurchaseTests: XCTestCase {
         openPurchaseWithFakePurchase(app: app, initialFakePurchaseBehaviorLabel: "実物", tapCount: 5, fakePurchaseBehaviorLabel: "購入を取り消す")
 
         XCTAssertTrue(app.buttons["purchase_button"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        XCTAssertTrue(app.buttons["purchase_button"].isEnabled)
+        XCTAssertFalse(app.buttons["developer_menu_cancel_fake_purchase"].exists)
         app.buttons["purchase_button"].tap()
-        // 取り消した後は画面が変わらないため、変わるのを待てない。偽の購入はすぐ返るので、押した後にボタンが押せる状態へ戻るのを待ってから確かめる。
+        // 偽の購入は、偽の購入の確認で取り消すまで終わらない。確認が待っている間は購入の処理の途中で、購入のボタンを押せない。
+        let cancelFakePurchaseButton = app.buttons["developer_menu_cancel_fake_purchase"]
+        XCTAssertTrue(cancelFakePurchaseButton.waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        XCTAssertFalse(app.buttons["purchase_button"].isEnabled)
+        attachScreenshot(app: app, name: "purchase-awaiting-fake-cancellation")
+        cancelFakePurchaseButton.tap()
+        // 押せない状態から押せる状態へ戻ったことで、取り消しの結果を画面に出し終えたことを確かめてから、出ている文を確かめる。
         XCTAssertEqual(
             XCTWaiter().wait(
-                for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: app.buttons["purchase_button"])],
+                for: [
+                    XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: app.buttons["purchase_button"]),
+                    XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: cancelFakePurchaseButton),
+                ],
                 timeout: sameScreenChangeWaitTimeout
             ),
             .completed
@@ -166,6 +179,16 @@ final class PurchaseTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["purchase_failure_message"].exists)
         XCTAssertFalse(app.staticTexts["purchase_state_title"].exists)
         XCTAssertEqual(app.buttons.matching(identifier: "purchase_package_row").count, 3)
+
+        // 偽の購入の確認を待っている間に画面を閉じて開き直した時は、前の購入の待ちが残らず、取り消しのボタンが出ずに購入のボタンを押せる。
+        app.buttons["purchase_button"].tap()
+        XCTAssertTrue(cancelFakePurchaseButton.waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        app.buttons["purchase_close_button"].tap()
+        XCTAssertTrue(app.buttons["purchase_entrance"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        app.buttons["purchase_entrance"].tap()
+        XCTAssertTrue(app.buttons["purchase_button"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
+        XCTAssertTrue(app.buttons["purchase_button"].isEnabled)
+        XCTAssertFalse(cancelFakePurchaseButton.exists)
         app.buttons["purchase_close_button"].tap()
 
         openPurchaseWithFakePurchase(app: app, initialFakePurchaseBehaviorLabel: "購入を取り消す", tapCount: 1, fakePurchaseBehaviorLabel: "購入と復元に失敗する")

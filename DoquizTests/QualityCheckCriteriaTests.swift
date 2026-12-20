@@ -22,7 +22,7 @@ struct QualityCheckCriteriaTests {
     /// 報告の問い 1 つを作る。
     private func makeQuestion(
         kind: String = "written",
-        text: String = "問い",
+        text: String = "問いは何か。",
         evidenceQuoteIsInCorrectText: Bool = true,
         evidenceQuoteIsOnlyInNonBodyText: Bool = false,
         grade: QualityCheckQuestionGrade?
@@ -140,7 +140,7 @@ struct QualityCheckCriteriaTests {
             qualityCheckCriteriaResults(runs: [
                 makeRun(questions: [
                     QualityCheckQuestion(
-                        kind: "written", text: "問い", choices: [], modelAnswer: "答え", evidenceQuote: "引用", evidenceQuoteIsInCorrectText: true,
+                        kind: "written", text: "問いは何か。", choices: [], modelAnswer: "答え", evidenceQuote: "引用", evidenceQuoteIsInCorrectText: true,
                         evidenceQuoteIsOnlyInNonBodyText: false, grade: nil, gradingError: nil
                     )
                 ])
@@ -256,11 +256,38 @@ struct QualityCheckCriteriaTests {
         }
     }
 
-    /// 四択と記述の問いは、文の形では決めず、疑問文でも空欄が無くても nil を返すことを確かめる。
-    @Test func 四択と記述の問いは文の形で決めない() {
+    /// 四択と記述で、仮名を含む問いの文が問いの形でない時は形が合わないとし、問いの形の文と、仮名を含まない英語の文は通すことを確かめる
+    /// (アプリが捨てる検査 `questionRejectionReason` と同じ判定。issue https://github.com/bannzai/doquiz/issues/193 )。
+    @Test func 四択と記述で問いの形でない問いの文なら形が合わないとする() {
         for questionKind in ["comprehension", "written"] {
-            #expect(qualityCheckQuestionFormProblem(questionKind: questionKind, questionText: "なぜ犍陀多は地獄に落ちたのか。", choices: [], modelAnswer: "", readingText: "") == nil)
+            #expect(
+                qualityCheckQuestionFormProblem(questionKind: questionKind, questionText: "罪人は蜘蛛の糸を細く光っている糸で登る。", choices: [], modelAnswer: "", readingText: "")
+                    == "四択・記述の問いの文が問いの形でない (何を聞かれているか分からない)",
+                "\(questionKind)"
+            )
+            for questionText in ["なぜ犍陀多は地獄に落ちたのか。", "この文章の内容と合うものはどれ。", "The spider saved him."] {
+                #expect(qualityCheckQuestionFormProblem(questionKind: questionKind, questionText: questionText, choices: [], modelAnswer: "", readingText: "") == nil, "\(questionKind) \(questionText)")
+            }
         }
+        #expect(qualityCheckQuestionFormProblem(questionKind: "summaryTrueFalse", questionText: "罪人は蜘蛛の糸を登った。", choices: [], modelAnswer: "", readingText: "") == nil)
+    }
+
+    /// 穴埋めでない問いの文に全角の空欄「＿」がある時は形が合わないとし、半角の「__」と穴埋めの空欄は通すことを確かめる
+    /// (アプリが捨てる検査 `questionRejectionReason` と同じ判定。issue https://github.com/bannzai/doquiz/issues/193 )。
+    @Test func 穴埋めでない問いの文に空欄があれば形が合わないとする() {
+        for (questionKind, questionText) in [
+            ("comprehension", "なぜ大森教授は私に、＿＿について失礼な事を云ったのか。"),
+            ("written", "なぜ大森教授は私に、＿＿について失礼な事を云ったのか。"),
+            ("summaryTrueFalse", "頭のいい学者は＿＿という理由で仕事をやめることが多い。"),
+        ] {
+            #expect(
+                qualityCheckQuestionFormProblem(questionKind: questionKind, questionText: questionText, choices: [], modelAnswer: "", readingText: "")
+                    == "穴埋めでない問いの文に空欄がある (空欄に何を入れるかを答える形にならない)",
+                "\(questionKind)"
+            )
+        }
+        #expect(qualityCheckQuestionFormProblem(questionKind: "written", questionText: "What does the __init__ method do?", choices: [], modelAnswer: "", readingText: "") == nil)
+        #expect(qualityCheckQuestionFormProblem(questionKind: "fillInTheBlank", questionText: "＿＿は猫である。", choices: [], modelAnswer: "吾輩", readingText: "") == nil)
     }
 
     /// 飛ばした録画は基準の結果に入らず、全部を飛ばした問いの作り方は結果を持たないことと、問いの作り方ごとに分けて合算することを確かめる。

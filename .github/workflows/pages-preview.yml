@@ -1,9 +1,8 @@
 name: Pages Preview
 
 # docs/ (GitHub Pages で配信する紹介のページと法務の文書) を、公開と同じ Jekyll でビルドし、
-# 外部マシンのブラウザで開いた画像を artifact に残す。agent は owner の作業用の Mac でブラウザを
-# 起動しない (documents/adr/0001-verify-on-external-machines.md) ため、見た目はこの画像で確かめる。
-# documents/design/ (owner に見せる資料の HTML) も、同じ理由で同じブラウザで開いた画像を残す
+# GitHub Actions の runner のブラウザで開いた画像を artifact に残す。
+# documents/design/ (owner に見せる資料の HTML) も、同じブラウザで開いた画像を残す
 on:
   pull_request:
     paths:

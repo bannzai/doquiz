@@ -1,0 +1,85 @@
+# managed-by: setup-snapshot-testing (bannzai/castle)
+# 画面の画像を基準画像と比べ、見た目 (文言・色・余白・翻訳・アイコン) の変更を検出する (swift-snapshot-testing)。
+# - pull_request・main への push: 基準画像と比べる。一致しない・基準画像が無い時は、撮り直した画像を artifact snapshot-baselines に上げて失敗する
+# - workflow_dispatch (update=true): 比べずに撮り直し、artifact snapshot-baselines に上げる
+# 基準画像は simulator の機種・OS で描画が変わるため、この runner で撮ったものだけを使う。更新は setup-snapshot-testing skill の
+# update-baselines.sh (artifact を取得して commit・push する) で行う
+name: snapshot-testing
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      update:
+        description: 基準画像と比べずに撮り直して artifact に上げる
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  # PR は PR 番号で、手動起動は起動したブランチでまとめて前の実行を止める。main への push は commit ごとに別のグループにする
+  # (同じグループにすると、続けてマージした時に前の commit の実行が止められ、その commit の比較の結果が残らないため)
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.ref) || github.sha }}
+  cancel-in-progress: true
+
+env:
+  SNAPSHOT_BASELINE_DIR: DoquizTests/__Snapshots__/DoquizSnapshotTests
+  # 基準画像を撮った simulator。機種・OS を変えたら基準画像を撮り直す
+  # OS=latest は ci.yml の Test と同じ指定。アプリの最低の版が iOS 27 のため、runner の Xcode 27 に入っている最新の simulator を使う
+  SNAPSHOT_DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=latest
+
+jobs:
+  snapshot-testing:
+    # アプリの最低の版が iOS 27 で Xcode 27 が要るため、ci.yml の build-and-test と同じ runner を使う
+    runs-on: xcode-27
+    # simulator の起動とビルドに 10 分前後かかるため、Flutter・Expo より長く取る
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare
+        id: prepare
+        run: |
+          :
+      - name: Compare with baselines
+        id: compare
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.update) }}
+        # 一致しなかった時に比べた画像を残す置き場所。swift-snapshot-testing は SNAPSHOT_ARTIFACTS を読み、無ければ simulator の中の
+        # 一時ディレクトリに書くため runner から取り出せない
+        env:
+          TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/snapshot-failures
+        run: xcodebuild test -project Doquiz.xcodeproj -scheme 'Doquiz' -destination "$SNAPSHOT_DESTINATION" -only-testing:'DoquizTests/DoquizSnapshotTests' CODE_SIGNING_ALLOWED=NO
+      # swift-snapshot-testing は環境変数 SNAPSHOT_TESTING_RECORD=all で全件を撮り直す。xcodebuild は TEST_RUNNER_ を外した名前で
+      # テストのプロセスに渡す
+      - name: Record baselines
+        id: record
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && steps.compare.outcome != 'success' }}
+        env:
+          TEST_RUNNER_SNAPSHOT_TESTING_RECORD: all
+        # 撮り直したテストは失敗で終わるため xcodebuild の終了の状態では成否を決めず、全部の基準画像が書き直されたかで決める
+        # (ビルドや simulator の失敗で撮れなかった時に、リポジトリにある古い画像を撮り直した画像として上げないため)
+        run: |
+          touch "$RUNNER_TEMP/record-start"
+          xcodebuild test -project Doquiz.xcodeproj -scheme 'Doquiz' -destination "$SNAPSHOT_DESTINATION" -only-testing:'DoquizTests/DoquizSnapshotTests' CODE_SIGNING_ALLOWED=NO || true
+          not_recorded=$(find "$SNAPSHOT_BASELINE_DIR" -name '*.png' ! -newer "$RUNNER_TEMP/record-start")
+          if [ -z "$(find "$SNAPSHOT_BASELINE_DIR" -name '*.png' -newer "$RUNNER_TEMP/record-start")" ] || [ -n "$not_recorded" ]; then
+            echo "撮り直せなかった基準画像があります: ${not_recorded:-(1 枚も撮れていない)}" >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.record.outcome == 'success' }}
+        with:
+          name: snapshot-baselines
+          path: ${{ env.SNAPSHOT_BASELINE_DIR }}
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.compare.outcome == 'failure' }}
+        with:
+          name: snapshot-failures
+          path: ${{ runner.temp }}/snapshot-failures
+          if-no-files-found: ignore

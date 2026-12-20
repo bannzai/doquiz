@@ -30,7 +30,7 @@ assert_equal() {
 # 偽の App Store Connect の API。呼ばれた METHOD と PATH を calls.log に足し、GET /v1/profiles には
 # 環境変数 FAKE_PROFILE_STATE (none・ACTIVE・INVALID) の状態と FAKE_PROFILE_EXPIRATION (既定は先の日付) の期限で、
 # FAKE_PROFILE_CERTIFICATE・FAKE_PROFILE_DEVICE (既定はスクリプトの certificate_id・device_id) の証明書と端末を含む profile を、POST /v1/profiles には新しい profile を返す。
-# profile の中身は FAKE_PROFILE_ENTITLEMENT の鍵を含む文字列。METHOD と PATH が FAKE_FAIL_CALL で始まる呼び出しは、exit 3 で失敗する
+# profile の中身は、本物の profile と同じく FAKE_PROFILE_ENTITLEMENT の鍵と FAKE_PROFILE_ENTITLEMENT_VALUE (既定は <true/>) の値を改行とタブを挟んで並べた文字列。METHOD と PATH が FAKE_FAIL_CALL で始まる呼び出しは、exit 3 で失敗する
 # (asc-api.sh が API の失敗で返す exit code が 1 とは限らないため、1 でない値にする)。
 # FAKE_SIMILAR_PROFILE_STATE がある時は、名前の一部だけが同じ profile (Doquiz.QualityCheck.MacDevelopment.Local) をその状態で先頭に足す
 # (本物の API の filter[name] が名前の一部の一致でも返すため)。
@@ -42,7 +42,7 @@ if [ -n "${FAKE_FAIL_CALL:-}" ] && [[ "$1 $2" == "$FAKE_FAIL_CALL"* ]]; then
   echo "API の失敗: $1 $2" >&2
   exit 3
 fi
-content="$(printf '<key>%s</key><true/>' "$FAKE_PROFILE_ENTITLEMENT" | base64 | tr -d '\n')"
+content="$(printf '<key>%s</key>\n\t\t%s' "$FAKE_PROFILE_ENTITLEMENT" "${FAKE_PROFILE_ENTITLEMENT_VALUE:-<true/>}" | base64 | tr -d '\n')"
 case "$1 $2" in
   "GET /v1/profiles?"*)
     if [ "$FAKE_PROFILE_STATE" = "none" ]; then
@@ -104,7 +104,7 @@ assert_equal "profile が無い時は作る" "$(grep -c '^POST /v1/profiles$' "$
 assert_equal "作る profile は Mac の開発用" "$(jq -r '.data.attributes.profileType' "$work_directory/none/request.json")" "MAC_APP_DEVELOPMENT"
 assert_equal "作る profile は app.bannzai.doquiz の App ID を指す" "$(jq -r '.data.relationships.bundleId.data.id' "$work_directory/none/request.json")" "BUNDLE"
 assert_equal "作った profile を profile の名前で置く" "$(ls "$work_directory/none/remote")" "Doquiz.QualityCheck.MacDevelopment.provisionprofile"
-assert_equal "置いた profile は API が返した中身" "$(cat "$work_directory/none/remote/Doquiz.QualityCheck.MacDevelopment.provisionprofile")" "<key>com.apple.developer.private-cloud-compute</key><true/>"
+assert_equal "置いた profile は API が返した中身" "$(cat "$work_directory/none/remote/Doquiz.QualityCheck.MacDevelopment.provisionprofile")" "$(printf '<key>com.apple.developer.private-cloud-compute</key>\n\t\t<true/>')"
 
 run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/active"
 assert_equal "ACTIVE の profile がある時は exit 0" "$?" "0"
@@ -121,6 +121,12 @@ assert_equal "作り直した profile の UUID を出力に書く" "$(grep -c "U
 run_script ACTIVE com.apple.developer.devicecheck.appattest-environment "$work_directory/no-pcc"
 assert_equal "PCC の entitlement が無い profile では exit 1" "$?" "1"
 assert_equal "PCC の entitlement が無い profile は置かない" "$([ -e "$work_directory/no-pcc/remote" ] && echo exists || echo missing)" "missing"
+
+# PCC の entitlement の鍵があっても値が true でない profile は、使えないため置かないことを確かめる
+FAKE_PROFILE_ENTITLEMENT_VALUE="<false/>" run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/pcc-false"
+assert_equal "PCC の entitlement が false の profile では exit 1" "$?" "1"
+assert_equal "PCC の entitlement が false の profile は置かない" "$([ -e "$work_directory/pcc-false/remote" ] && echo exists || echo missing)" "missing"
+assert_equal "PCC の entitlement が false の時は理由を書く" "$(grep -c 'com.apple.developer.private-cloud-compute が true ではありません' "$work_directory/pcc-false/output.log")" "1"
 
 FAKE_PROFILE_EXPIRATION="2000-01-01T00:00:00.000+00:00" run_script ACTIVE com.apple.developer.private-cloud-compute "$work_directory/expired"
 assert_equal "期限を過ぎた ACTIVE の profile がある時は exit 0" "$?" "0"

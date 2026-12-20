@@ -1,9 +1,9 @@
 name: ci
 
 # build-and-test と quality-check-macos は macOS の runner を 5 分以上使うため、PR の push では動かさない (PR の push では script-tests だけが動く)。
-# 次の行の印がある workflow は、auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめる (文書だけの PR を除く)。
+# 次の行の印がある workflow は、auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめる (ビルドとテストの入力にならないファイルだけの PR を除く。決め方は bannzai/castle の setup-ci skill の references/ci-design.md の 12)。
 # 手で起動する時: gh workflow run ci.yml --ref <ブランチ>
-# dispatch-before-merge: paths-ignore=\.md$|^docs/|^documents/
+# dispatch-before-merge: paths-ignore=\.md$|^docs/|^documents/|^\.claude/|^fastlane/|^QualityCheckReviews/|^Makefile$|^scripts/claude-quiz-benchmark/|^scripts/check-store-metadata\.sh$
 concurrency:
   # PR は PR 番号で、手動起動 (workflow_dispatch) は起動したブランチ (github.ref) でまとめ、新しい push・起動で前の実行を止める。
   # main への push は commit ごとに別のグループにし、止めない・待たせない
@@ -39,6 +39,7 @@ jobs:
       - run: bash scripts/test/test-fetch-sample-reading-scenario-recordings.sh
       - run: bash scripts/test/test-install-quality-check-signing-profile.sh
       - run: bash scripts/test/test-design-screenshot-scripts.sh
+      - run: bash scripts/test/test-snapshot-testing-workflow-steps.sh
 
   # public リポジトリのため macOS runner は無料。
   # iOS 27 の SDK が要るため、Xcode 27 が入っている xcode-27 の image を使う (macos-26 の image は Xcode 26 まで)。
@@ -59,7 +60,7 @@ jobs:
           - separated-ui-tests
           - other-tests
           # 読書アプリを模倣した見た目の台本の録画を Vision の文字認識で通しで動かす単体テスト (DoquizTests/SampleReadingScenarioRecordingTests.swift)。
-          # 録画を取り出して Vision に流すのに 25 本で約 29 分かかり (run 47668371061)、ほかの 2 台の 55 分の上限に足さないため、別の台で動かす。
+          # 録画を取り出して Vision に流すのに 25 本で約 29 分かかり (run 47668371061)、ほかの 2 台の所要時間に足さないため、別の台で動かす。
           - scenario-recordings
     env:
       # 時間のかかる UI テストの class。2 台の所要時間が近くなるように選ぶ。
@@ -75,7 +76,7 @@ jobs:
       SEPARATED_UI_TEST_CLASSES: QuizTests HistoryTests FreeReadingLimitTests SampleReadingTests ReadingTests
       # SampleReadingTests のうち、青空文庫の本を表紙から奥付までめくる 4 本 (録画で 132〜174 秒ずつ、計約 10 分。run 46836877870) と、
       # 読書アプリを模倣した見た目の台本を並べ方ごとに全部再生する 3 本 (台本の数だけ録画し計十数分) は、この job では動かさない。
-      # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) をマージの前に手動起動して全部を動かす。55 分の上限の job に足さないため。
+      # 見本の画面を変えた PR では、録画の workflow (sample-reading-recording.yml) をマージの前に手動起動して全部を動かす。この job の所要時間に足さないため。
       SKIPPED_UI_TESTS: >-
         DoquizUITests/SampleReadingTests/test学問のすすめを最後のページまでめくれる
         DoquizUITests/SampleReadingTests/test科学者とあたまを最後のページまでめくれる
@@ -85,10 +86,15 @@ jobs:
         DoquizUITests/SampleReadingTests/test縦にスクロールする形の台本を全部再生できる
         DoquizUITests/SampleReadingTests/test縦書きでめくる形の台本を全部再生できる
       TESTS: ${{ matrix.tests }}
-    # 55 分は、上の表から見込んだ遅い方の job の約 40 分が、分ける前の job が遅い時間帯に 39 分から 50 分まで伸びた (run 44735398775) のと
-    # 同じ割合 (約 1.28 倍) で伸びた約 51 分に、UI テストが落ちた時の後始末の約 3.5 分 (run 44599776324) を足した値。
+    # 70 分は、separated-ui-tests の job の実測の最も遅い回の約 58.3 分に、落ちたテストのやり直し 2 回分 (最も長い UI テストの約 2.4 分 × 2) と、
+    # UI テストが落ちた時の後始末の約 3.5 分 (run 44599776324) を足した約 66.6 分を切り上げた値。
+    # 最も遅い回は https://github.com/bannzai/doquiz/actions/runs/50284299540 の separated-ui-tests で、11:43:31 に始まり 55 分で打ち切られた時に
+    # 最後の SampleReadingTests が 5.1 分まで進んでいた (この class は 7.2〜7.6 分) ため、打ち切られなければ約 58.3 分。
+    # 成功した回は https://github.com/bannzai/doquiz/actions/runs/50285914460 の separated-ui-tests が 54.5 分 (16:12:48〜17:07:16)、
+    # https://github.com/bannzai/doquiz/actions/runs/50315124820 の 2 回目は UI テスト 29 件が通った後に 55 分で打ち切られた (約 56 分要る)。
+    # 3 台ともこの値を使う。other-tests は 44〜51 分、scenario-recordings は 40〜53 分 (run 50282825746) で、どれも 55 分に近く、class の移し先が無い。
     # 遅い回と速い回の差は、主にテスト開始前と単体テストの時間 (10〜17 分) のばらつきで、class の分け方では縮まらない。
-    timeout-minutes: 55
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,7 +130,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build
       # 配るビルド (Release) は DEBUG の開発者メニューを含まず、TestFlight だけに出す開発者メニューの入口 (Doquiz/DeveloperMenu/DeveloperMenuEntrance.swift) が
       # DEBUG の定義に頼らずにコンパイルできることを確かめる (issue https://github.com/bannzai/doquiz/issues/187 の完了条件)。
-      # 時間の短い scenario-recordings の台で動かす (ほかの 2 台は 55 分の上限に近いため)。
+      # scenario-recordings の台で動かす (ほかの 2 台の所要時間に足さないため)。
       - name: Build (Release・実機向け)
         if: ${{ matrix.tests == 'scenario-recordings' }}
         run: |
@@ -151,6 +157,8 @@ jobs:
             selection+=("-only-testing:DoquizTests/SampleReadingScenarioRecordingTests")
           else
             selection+=("-skip-testing:DoquizTests/SampleReadingScenarioRecordingTests")
+            # 画面の基準画像との比較は snapshot-testing.yml が受け持つ (基準画像を撮った simulator と同じ条件で比べるため)
+            selection+=("-skip-testing:DoquizTests/DoquizSnapshotTests")
             if [ "$TESTS" = separated-ui-tests ]; then
               selection+=("-only-testing:DoquizTests")
             fi

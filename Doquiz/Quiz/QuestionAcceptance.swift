@@ -114,10 +114,10 @@ func questionRejectionReason(
     guard question.kind == .fillInTheBlank || !isVerboseQuestionText(text: question.text) else {
         return .questionTextVerbose
     }
-    guard question.kind == .fillInTheBlank || !question.text.contains("＿") else {
+    guard !isQuestionTextBlankOutsideFillInTheBlank(questionKind: question.kind, questionText: question.text) else {
         return .questionTextHasBlankOutsideFillInTheBlank
     }
-    guard ![.comprehension, .written].contains(question.kind) || !containsKana(text: question.text) || isQuestionSentence(text: question.text) else {
+    guard !isQuestionTextNotQuestion(questionKind: question.kind, questionText: question.text) else {
         return .questionTextNotQuestion
     }
     switch question.kind {
@@ -321,10 +321,13 @@ func questionTextSentenceCount(text: String) -> Int {
 
 /// 英語の文の途中に来る敬称と略語 (「Mr.」「Dr.」「e.g.」等) と、大文字を「.」でつないだ略語 (「U.S.」「U.K.」) の 1 つ。1 つ目の取り出しは、末尾の「.」を除いた語。
 /// 大文字の略語は、CodeRabbit のレビュー (PR https://github.com/bannzai/doquiz/pull/184) で「What distinguishes the U.S. from the U.K. in this passage?」を 3 文と数えると指摘された形。
+/// 大文字 1 字の後に「.」・空白・大文字が続く形は、空白で区切った名前のイニシャル (「P. Q. Writer」の「P.」「Q.」) として区切らない
+/// (夜間のマージ後レビューで、イニシャルを 2 つ含む人名を聞く 1 文の英語の問いを 3 文と数えて捨てると指摘された。issue https://github.com/bannzai/doquiz/issues/192 )。
+/// 「plan B. Why?」のように大文字 1 字で終わる文の後の区切りも数えなくなるが、文の数を少なく数える側は回りくどい問いを残すだけで、正しい問いを捨てないため、こちらを選ぶ。
 ///
 /// 定数ではなく関数にしているのは、`Regex` が `Sendable` でなく、大域の定数に置けないため。
 func englishAbbreviationPattern() -> Regex<(Substring, Substring)> {
-    #/\b(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e|(?:[A-Z]\.)+[A-Z])\./#
+    #/\b(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e|(?:[A-Z]\.)+[A-Z]|[A-Z](?=\.\s+[A-Z]))\./#
 }
 
 /// 穴埋めの空欄 1 つ。依頼の文 (`makeQuestionKindRequest`) が空欄を「＿＿」で頼むため、全角の「＿」の続きを 1 つの空欄とする。
@@ -438,8 +441,15 @@ private func sentenceWithoutEnclosingBracketPair(text: String) -> String {
     return text
 }
 
+/// 「か」も「？」も付けずに問いの形と見なす、疑問の言葉の文末。四択の「この文章の内容と合うものはどれ。」のような、疑問の言葉で終わる問いを捨てないため
+/// (夜間のマージ後レビューで指摘された。issue https://github.com/bannzai/doquiz/issues/192 )。
+/// 問いの形の判定 (`isQuestionSentence`) だけが読み、要約の正誤の疑問文の判定 (`isInterrogativeSentence`) と答えを頼む文の判定 (`isAnswerRequestSentence`) は読まない
+/// (「…はなだれ。」「…はいくら。」のような、正しいか誤りかを判断できる平叙文を捨てないため)。
+/// 「あいつ」「ぶどう」のように同じ字で終わる言葉の平叙文も問いの形になるが、四択・記述では問いを捨てない側に倒す (`isQuestionSentence` の理由と同じ)。
+private let questionWordEndings = ["どれ", "どちら", "何", "なに", "なぜ", "何故", "誰", "だれ", "どこ", "いつ", "どう", "いくつ", "いくら"]
+
 /// `text` が問いの形か (末尾の空白・句点・閉じ括弧を除いた文が、`interrogativeSentenceEndings` のどれかで終わり「かどうか」で終わらないか、
-/// `questionRequestEndings` のどれかで終わるか) を返す。
+/// `questionRequestEndings` か `questionWordEndings` のどれかで終わるか) を返す。
 ///
 /// 疑問文の見分け (`isInterrogativeSentence`) の `declarativeSentenceEndingsWithKa` は使わない。あの一覧は要約の正誤から疑問文を捨てるためのもので、
 /// 広すぎても平叙文を残す側に倒れるだけだが、問いの形の判定に使うと「…をどう生かすか。」「この記述は正確か。」「糸と梯子のどちらか。」のような
@@ -448,7 +458,19 @@ private func sentenceWithoutEnclosingBracketPair(text: String) -> String {
 func isQuestionSentence(text: String) -> Bool {
     let textWithoutTrailingPeriods = sentenceWithoutTrailingPeriods(text: text)
     return (interrogativeSentenceEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) } && !textWithoutTrailingPeriods.hasSuffix("かどうか"))
-        || questionRequestEndings.contains { textWithoutTrailingPeriods.hasSuffix($0) }
+        || (questionRequestEndings + questionWordEndings).contains { textWithoutTrailingPeriods.hasSuffix($0) }
+}
+
+/// 種類が `questionKind` の問いの文 `questionText` が、四択・記述で仮名を含み (`containsKana`)、問いの形でない (`isQuestionSentence`) かを返す。
+/// 問いを捨てる検査 (`questionRejectionReason` の `questionTextNotQuestion`) と品質チェックの形の判定 (`qualityCheckQuestionFormProblem`) が同じ判定を使うため。
+func isQuestionTextNotQuestion(questionKind: QuestionKind, questionText: String) -> Bool {
+    [.comprehension, .written].contains(questionKind) && containsKana(text: questionText) && !isQuestionSentence(text: questionText)
+}
+
+/// 種類が `questionKind` の問いの文 `questionText` が、穴埋めでないのに全角の空欄「＿」を含むかを返す。
+/// 問いを捨てる検査 (`questionRejectionReason` の `questionTextHasBlankOutsideFillInTheBlank`) と品質チェックの形の判定 (`qualityCheckQuestionFormProblem`) が同じ判定を使うため。
+func isQuestionTextBlankOutsideFillInTheBlank(questionKind: QuestionKind, questionText: String) -> Bool {
+    questionKind != .fillInTheBlank && questionText.contains("＿")
 }
 
 /// 根拠の引用を囲んだと見なす括弧の組 (開き, 閉じ)。端末内のモデルが引用の全体を「」で囲んで返すことを、2026-12-01 に品質チェックで観測したため

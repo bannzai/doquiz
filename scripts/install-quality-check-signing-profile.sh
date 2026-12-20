@@ -5,7 +5,7 @@
 # - 名前が同じ profile (名前の一部だけが同じ profile は別のものとして触れない) が ACTIVE で期限 (expirationDate) が先で、
 #   下の certificate_id の証明書と device_id の端末を含むならそれを取り出す。INVALID (App ID の capability を変えると INVALID になる) か、
 #   期限を過ぎているか、証明書か端末が違えば消して作り直す。無ければ作る
-# - 取り出した profile に PCC の entitlement が無い時は置かずに止まる (App ID の capability が外れている)
+# - 取り出した profile で PCC の entitlement が true でない時 (鍵が無いか、値が false) は置かずに止まる (App ID の capability が外れている)
 # - 置き場所は向こうの ~/Library/Developer/Xcode/UserData/Provisioning Profiles/Doquiz.QualityCheck.MacDevelopment.provisionprofile。
 #   xcodebuild は中の名前で探し、ファイル名は問わない (2026-12-15 に bannzai-mbp-3 で、この名前のファイルだけを置いて署名できた)。
 #   UUID ではなく profile の名前をファイル名にするのは、作り直した時に前の profile を上書きし、同じ名前の profile を 2 つ残さないため
@@ -15,7 +15,7 @@
 #   ASC_API_KEY_ID / ASC_API_KEY_ISSUER_ID / ASC_API_KEY_P8_BASE64 (必須。ASC_API_SCRIPT が読む)
 #   ASC_API_SCRIPT   App Store Connect の API を呼ぶスクリプト (既定は ios-deploy-actions skill の asc-api.sh。テストで差し替える)
 #   REMOTE_MAC_HOST  profile を置く Mac の ssh の Host (既定 bannzai-mbp-3)
-# exit code: 0 = 置いた / 1 = API の失敗か、App ID (app.bannzai.doquiz) が無いか、profile に PCC の entitlement が無い / 2 = 必要なコマンドが無い
+# exit code: 0 = 置いた / 1 = API の失敗か、App ID (app.bannzai.doquiz) が無いか、profile で PCC の entitlement が true でない / 2 = 必要なコマンドが無い
 set -euo pipefail
 
 profile_name="Doquiz.QualityCheck.MacDevelopment"
@@ -76,9 +76,11 @@ fi
 profile_path="$work_directory/$profile_name.provisionprofile"
 jq -r '.attributes.profileContent' <<< "$profile_json" | base64 -d > "$profile_path"
 
-# profile は署名した plist (CMS) で、entitlement の鍵は平文のまま中に入っている
-if ! grep -a -q "$required_entitlement" "$profile_path"; then
-  echo "profile に $required_entitlement がありません。App ID ($bundle_identifier) の PCC の capability を確かめてください" >&2
+# profile は署名した plist (CMS) で、entitlement の鍵と値は平文のまま中に入っている。鍵と値の間には改行とタブがある
+# (2026-12-19 に Doquiz.QualityCheck.MacDevelopment.Local で、鍵の次の行が <true/> だった) ため、空白を除いてから鍵と値の並びを探す
+# grep -q は見つけた時点で読むのをやめ、tr が SIGPIPE で止まると pipefail で見つけたのに見つからない扱いになるため、出力を捨てて最後まで読む
+if ! LC_ALL=C tr -d ' \t\r\n' < "$profile_path" | grep -a -F "<key>$required_entitlement</key><true/>" > /dev/null; then
+  echo "profile で $required_entitlement が true ではありません (鍵が無いか、値が false)。App ID ($bundle_identifier) の PCC の capability を確かめてください" >&2
   exit 1
 fi
 
