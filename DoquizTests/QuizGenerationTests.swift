@@ -129,7 +129,7 @@ import Testing
 
     /// Info.plist の client ID の鍵は、ビルド設定 `CLAUDE_APP_ATTEST_CLIENT_ID` を参照し、`Doquiz.xcconfig` がその設定を空で宣言してから `Secrets.xcconfig` を読み込む。
     /// CI のビルドは値が空のため、上の置き換えのテストだけでは、鍵や設定の名前を打ち間違えて配るビルドで Claude を選べなくなっても通る。
-    /// xcconfig は後に書いた代入が前の代入を上書きするため、空の宣言が `#include?` より後ろにあると Secrets.xcconfig の client ID が空で上書きされる
+    /// xcconfig は後に書いた代入が前の代入を上書きするため、`#include?` より後ろに client ID の代入が 1 行でもあると Secrets.xcconfig の client ID が上書きされる
     @Test func infoPlistのclientIDはxcconfigのビルド設定を参照する() throws {
         let repositoryRootURL = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "..")
         #expect(
@@ -143,10 +143,9 @@ import Testing
         let xcconfigLines = try String(contentsOf: repositoryRootURL.appending(path: "Doquiz.xcconfig"), encoding: .utf8)
             .split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
-        #expect(
-            try #require(xcconfigLines.firstIndex(of: "CLAUDE_APP_ATTEST_CLIENT_ID ="))
-                < #require(xcconfigLines.firstIndex(of: "#include? \"Secrets.xcconfig\""))
-        )
+        let includeSecretsLineIndex = try #require(xcconfigLines.firstIndex(of: "#include? \"Secrets.xcconfig\""))
+        #expect(xcconfigLines[..<includeSecretsLineIndex].contains("CLAUDE_APP_ATTEST_CLIENT_ID ="))
+        #expect(!xcconfigLines[includeSecretsLineIndex...].contains { $0.hasPrefix("CLAUDE_APP_ATTEST_CLIENT_ID") })
     }
 
     /// Claude を App Attest で呼べない理由は、client ID・entitlement・端末が App Attest を使えるか、の順に最初に欠けたものを返し、3 つそろった時だけ nil を返す。
