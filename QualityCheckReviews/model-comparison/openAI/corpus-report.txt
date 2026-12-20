@@ -1,0 +1,16 @@
+# 本文から作った問いの数
+
+commit: 50185cb595d7505668147b4f83e507b60256b671 / OS: Version 27.2.1 (Build 26B131) / モデル: openAI / 1 回に渡す本文: 2048 文字まで
+## 指示の文の候補: answerableQuestion
+
+読書: 87 回 / 問い 1 問の平均: 3.666 秒
+
+| 問いの種類 | 予定した問い | モデルが返した問い | 検査で捨てた問い | 利用者に出る問い | 失敗 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| comprehension | 177 | 177 | 2 | 175 | 0 |
+| summaryTrueFalse | 175 | 175 | 33 | 142 | 0 |
+| fillInTheBlank | 175 | 175 | 28 | 147 | 0 |
+| written | 176 | 176 | 3 | 173 | 0 |
+| 全部 | 703 | 703 | 66 | 637 | 0 |
+
+検査で捨てた理由: evidenceQuoteNotInReadingText 37, fillInTheBlankAnswerInflected 12, fillInTheBlankAnswerMinor 12, fillInTheBlankFilledTextNotInReadingText 3, correctChoiceStandsOut 2

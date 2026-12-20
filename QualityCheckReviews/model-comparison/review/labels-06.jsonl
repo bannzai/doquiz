@@ -1,0 +1,75 @@
+{"id": "q0376", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0377", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "静岡へ連れて行かれた理由は徳川に従う幕府瓦解のためなのに、模範の答えが「家財を捨てていったから」になっている"}
+{"id": "q0378", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0379", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0380", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0381", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0382", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「制度文物を＿＿した」は「輸入」のほか「導入」「摂取」なども本文に合う"}
+{"id": "q0383", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0384", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0385", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0386", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0387", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0388", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0389", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "緊張が続く理由を聞くが、模範の答えは本文の一文を写しただけで理由を答えておらず、問いの前提も不明確"}
+{"id": "q0390", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0391", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "一人を殺せば一死で足りる理由を聞くのに、模範の答えが別の話題の「徳を先にして刑を後にする」になっていて噛み合わない"}
+{"id": "q0392", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0393", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0394", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0395", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0396", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0397", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0398", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0399", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0400", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0401", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0402", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0403", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0404", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0405", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0406", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0407", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「ここに＿＿の感情あり」の空欄に崇高・壮大など複数の語が入り得て、本文の理解を確かめない言葉合わせになっている"}
+{"id": "q0408", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0409", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0410", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0411", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0412", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "小刀を磨ぐよう頼まれた理由は本文に無く、模範の答えも問いの言い換えで理由を答えていない"}
+{"id": "q0413", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0414", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "「一度も荒い声を立てなかったのか」と問いの文に答えが書いてあり、本文を読まなくても答えが決まる"}
+{"id": "q0415", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "世間から離れた理由を聞くのに、模範の答えは隔壁が厚くなるのを感じていたからと結果を言い換えただけで、因果が逆になっている"}
+{"id": "q0416", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0417", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0418", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0419", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0420", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "どの要因かを聞くのに、模範の答えは「二つの要因によって成り立っている」で要因を挙げておらず、問いに答えていない"}
+{"id": "q0421", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0422", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0423", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0424", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0425", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「大衆は＿＿されてたじたじとなる」は「威圧」のほか「圧倒」も本文に合う"}
+{"id": "q0426", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0427", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0428", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0429", "verdict": "bad", "categories": ["trivialDetail"], "note": "手に持った物が糠袋かどうかという場面の細部で、本文の理解を確かめず、文脈からも答えが決まらない"}
+{"id": "q0430", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0431", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0432", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0433", "verdict": "bad", "categories": ["answerableWithoutReading", "copiedText"], "note": "本文の長い一文をそのまま写した穴埋めで、文中のヤソ教という語から空欄が決まり、読まなくても答えられる"}
+{"id": "q0434", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0435", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0436", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0437", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0438", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0439", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0440", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「この間＿＿を見に行きました」は文脈が無く、文展のほか展覧会・絵などの語も本文に合う"}
+{"id": "q0441", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0442", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「原始的な＿＿」の空欄に小舎のほか小屋・家などの語も同じく本文に合う"}
+{"id": "q0443", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0444", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「憤激は＿＿にたっした」の空欄に絶頂のほか頂点などの語も同じく合う"}
+{"id": "q0445", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "金儲けの方策を授けた理由を聞くが、選択肢は本文の無関係な抜き書きで、正解とした「程好い道を歩いたに過ぎない」は理由になっていない"}
+{"id": "q0446", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0447", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0448", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0449", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0450", "verdict": "good", "categories": [], "note": ""}

@@ -1,0 +1,75 @@
+{"id": "q0901", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0902", "verdict": "bad", "categories": ["answerableWithoutReading", "copiedText"], "note": "問いの文が答えをほぼ言い換えただけで、正解の選択肢は問いと本文の文をそのまま写し、「浅い」の誤答は一目で外せる"}
+{"id": "q0903", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0904", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0905", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0906", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0907", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0908", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0909", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0910", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0911", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0912", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0913", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0914", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0915", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0916", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄が感情を表す語で、「不愉快」「立腹」など模範の答えの不快のほかにも入る語があり、問いの文も本文の長い文の丸写し"}
+{"id": "q0917", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0918", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0919", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0920", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "袴野が眺めたのは旅人の一行と追手で、すてには「あれを見よ」と促しただけであり、模範の「すて」は誤り。選択肢の「野装束をつけると」「男の眼から」は問いと噛み合わない"}
+{"id": "q0921", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0922", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0923", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0924", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0925", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0926", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0927", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「急に＿＿して」には「変化」「豹変」など模範の答え「一変」以外の語も本文に合って入る"}
+{"id": "q0928", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0929", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0930", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "本文では世話方が涼しいと言うだけで、語り手はその場所をひどく蒸し暑いと感じており、「涼しいと感じられた」という前提と模範の答え(世話方の言葉の繰り返し)が本文に合わない"}
+{"id": "q0931", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0932", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0933", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0934", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0935", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0936", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0937", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0938", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0939", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0940", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0941", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0942", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0943", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0944", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0945", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "記述の問いが「〜のかと思ったのか」というはい・いいえの形で、本文の直輝は「催すかな」と口にしただけであり、模範の答えも問いに答えていない"}
+{"id": "q0946", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "直輝が和歌の話を母にしたのは妻に稽古を続けさせたいからで、「妻を喜ばせるため」とは本文に書かれておらず、正しいとは決まらない"}
+{"id": "q0947", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0948", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0949", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0950", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0951", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0952", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0953", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0954", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0955", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0956", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0957", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0958", "verdict": "bad", "categories": ["answerFormMismatch", "copiedText"], "note": "「いつのことか」と聞くのに、4 つの選択肢はどれも本文の文の言い換えで、時を答える形になっておらず選べない"}
+{"id": "q0959", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0960", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0961", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0962", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文に「声を模倣する」話は無く、小一郎は声の主に会いたくて探しに行くので、問いの前提と模範の答えが誤り"}
+{"id": "q0963", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0964", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0965", "verdict": "bad", "categories": ["unclearQuestion"], "note": "妻は「そんなことはない」と答えており「何も言わなかった」は本文と食い違い、何が正しいかが決まらない"}
+{"id": "q0966", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0967", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0968", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0969", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0970", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0971", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0972", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0973", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0974", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0975", "verdict": "good", "categories": [], "note": ""}

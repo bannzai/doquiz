@@ -1,0 +1,75 @@
+{"id": "q1651", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1652", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1653", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1654", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1655", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1656", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1657", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1658", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1659", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1660", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1661", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1662", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1663", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1664", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1665", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1666", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1667", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1668", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「適した美術に適応すべき美術の欠陥を補う」と文が壊れていて、何が本文に合うかを決められない"}
+{"id": "q1669", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1670", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「意外にも＿＿に、肯いて見せた」には「素直」のほかに「あっさり」なども入り、1 語に決まらない"}
+{"id": "q1671", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1672", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1673", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1674", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1675", "verdict": "bad", "categories": ["multipleCorrectAnswers", "wrongModelAnswer"], "note": "小篠は「どっちがお強うございましょう」と強さで決めると答えており、「強さを見せつけること」の選択肢も本文に合うため、模範の答えだけが正解とは言えない"}
+{"id": "q1676", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「器ではなく何を、そして何を基準に」と同じことを 2 度聞く形で、何を答えればよいかが決まらない"}
+{"id": "q1677", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1678", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1679", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1680", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1681", "verdict": "bad", "categories": ["trivialDetail"], "note": "前書きの謝辞で誰のリポートに拠ったかを聞いていて、本文の理解を確かめない"}
+{"id": "q1682", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1683", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1684", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1685", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「さすがに＿＿しました」には「絶句」のほかにも入る語が多く、1 語に決まらない"}
+{"id": "q1686", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1687", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1688", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "考えがいつからあったかは本文に無く、模範の答えも問いに答えていない"}
+{"id": "q1689", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1690", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1691", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「細工をするから」も平次の発言の理由に合い、模範の答えとの区別がつかない"}
+{"id": "q1692", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1693", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "「誰が」と聞くのに、選択肢は人名でなく「妻になっている。」など別の問いの答えの形で噛み合わない"}
+{"id": "q1694", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1695", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1696", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1697", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1698", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1699", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1700", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1701", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1702", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1703", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1704", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1705", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1706", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1707", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1708", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1709", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「素直に、＿＿見せた」には「肯いて」のほか「頷いて」「笑って」なども入り、語の表記も 1 つに決まらない"}
+{"id": "q1710", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1711", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1712", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1713", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1714", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1715", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1716", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1717", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1718", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1719", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1720", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1721", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1722", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1723", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1724", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1725", "verdict": "good", "categories": [], "note": ""}

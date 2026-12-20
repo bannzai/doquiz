@@ -1,6 +1,6 @@
 # スクリプトと品質チェックのアプリが公開の本文から書き出すファイル。GitHub の差分では畳む
 QualityCheckCorpus/texts/** linguist-generated
-QualityCheckReviews/*/corpus-attempts.jsonl linguist-generated
-QualityCheckReviews/*/batch-*.jsonl linguist-generated
+QualityCheckReviews/**/corpus-attempts.jsonl linguist-generated
+QualityCheckReviews/**/batch-*.jsonl linguist-generated
 QualityCheckCorpus/sources.json linguist-generated
-QualityCheckReviews/*/key.jsonl linguist-generated
+QualityCheckReviews/**/key.jsonl linguist-generated

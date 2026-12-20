@@ -1,0 +1,75 @@
+{"id": "q1426", "verdict": "bad", "categories": ["answerFormMismatch", "copiedText"], "note": "問いは「誰が」を聞くのに選択肢が本文の長い文の写しで、答え方が噛み合わない"}
+{"id": "q1427", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文では牛は散らし髪をおそれて水中に隠れ、その後も姿を現すので、問いの前提と模範の答えが本文に合わない"}
+{"id": "q1428", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1429", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1430", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1431", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1432", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1433", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1434", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1435", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1436", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1437", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1438", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1439", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1440", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1441", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1442", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1443", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1444", "verdict": "bad", "categories": ["answerNotInText", "wrongModelAnswer"], "note": "本文に面倒臭そうだった理由は書かれておらず、模範の答えは理由になっていない"}
+{"id": "q1445", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1446", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1447", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1448", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1449", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion", "multipleCorrectAnswers"], "note": "「男」が誰か不明で、選択肢が本文の文の写しの寄せ集めであり、「古本の為ではない。」も本文に合う"}
+{"id": "q1450", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1451", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1452", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1453", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1454", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1455", "verdict": "bad", "categories": ["multipleCorrectAnswers", "unclearQuestion"], "note": "空欄に「祖父」のほか「外祖父」「老爺さん」「湯川氏」も入り、1 語に決まらない"}
+{"id": "q1456", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1457", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1458", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1459", "verdict": "bad", "categories": ["answerableWithoutReading"], "note": "問いの文の「迷い迷って…出口の見つからぬ」から「迷路」が決まり、読まずに答えられる"}
+{"id": "q1460", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1461", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1462", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1463", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1464", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1465", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1466", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1467", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1468", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1469", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1470", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1471", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1472", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1473", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1474", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1475", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1476", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "金額と期限を話したのは語り手で京子ではなく、金額はぼんやりさせたと本文にあるので「正しい」は誤り"}
+{"id": "q1477", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1478", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1479", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1480", "verdict": "bad", "categories": ["multipleCorrectAnswers", "answerableWithoutReading"], "note": "「一晩中＿＿じまい」は慣用句で「眠らず」「寝ず」のどちらも入り、読まずにも答えられる"}
+{"id": "q1481", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText", "answerFormMismatch"], "note": "本文は圧迫の始まりを書いておらず、選択肢も本文の断片で、示された時期は一例の布告の日付にすぎない"}
+{"id": "q1482", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1483", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1484", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1485", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1486", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1487", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1488", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「つまり、＿＿の草分だ」だけでは何の草分かが決まらず、空欄の答えが定まらない"}
+{"id": "q1489", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1490", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1491", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1492", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1493", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1494", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1495", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1496", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1497", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1498", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1499", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1500", "verdict": "good", "categories": [], "note": ""}

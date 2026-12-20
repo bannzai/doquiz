@@ -151,6 +151,10 @@ struct FoundationModelsQuizEngine: QuizEngine {
         var languageModelForQuizGenerationModel: (QuizGenerationModel, String?) -> any LanguageModel = { quizGenerationModel, apiKey in
             quizLanguageModel(quizGenerationModel: quizGenerationModel, apiKey: apiKey)
         }
+        /// 本文の文字列から問い 1 問を作るたびに、そのために作ったセッションを、モデルを呼ぶ前に受け取る。
+        /// 品質チェックが、問い 1 問に使ったトークンの数 (`LanguageModelSession.usage`) を読んで費用を求めるため。
+        /// 既定は何もしない (配るビルドと開発者メニューの画面は、トークンの数を読まないため)。
+        var receiveQuestionLanguageModelSession: (LanguageModelSession) -> Void = { _ in }
     #endif
 
     /// 端末内のモデルを選んでいる時と、作り直すモデルが端末内のモデルの時 (配るビルドで PCC を使う時) は、端末内のモデルが使えるか
@@ -189,17 +193,21 @@ struct FoundationModelsQuizEngine: QuizEngine {
             case .pageText:
                 return try await makePageTextQuestions(
                     makeLanguageModelSession: {
-                        makeLanguageModelSession(
+                        let languageModelSession = makeLanguageModelSession(
                             languageModel: languageModel,
                             instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
                         )
+                        receiveQuestionLanguageModelSession(languageModelSession)
+                        return languageModelSession
                     },
                     makeFallbackLanguageModelSession: fallbackQuizGenerationModel.map { fallbackQuizGenerationModel in
                         {
-                            makeLanguageModelSession(
+                            let languageModelSession = makeLanguageModelSession(
                                 languageModel: languageModelForQuizGenerationModel(fallbackQuizGenerationModel, apiKey),
                                 instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
                             )
+                            receiveQuestionLanguageModelSession(languageModelSession)
+                            return languageModelSession
                         }
                     },
                     currentReadingPageTexts: currentReadingPageTexts,

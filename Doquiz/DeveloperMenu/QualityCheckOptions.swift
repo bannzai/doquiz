@@ -38,13 +38,17 @@
         /// 本文から大量に問いを作る時の、本文の一覧 (`sources.json`) と本文 (`texts/`) のディレクトリ。nil の時は録画と判定の見本を動かす。
         ///
         /// 指定した時は録画と判定の見本を動かさず、本文の文字列から `corpusQuizGenerationModel` (`--fake-model` の時は偽のモデル) だけで問いを作り、採点しない
-        /// (大量の問いで外部の従量課金の API を呼ばないため。issue https://github.com/bannzai/doquiz/issues/186 の「手段を選ぶ時の制約」)。
+        /// (従量課金の外部の API を、問いを作るモデルとして名指しした時のほかに大量に呼ばないため。issue https://github.com/bannzai/doquiz/issues/186 の「手段を選ぶ時の制約」)。
         var corpusDirectoryURL: URL?
-        /// 本文から問いを作るモデル。`qualityCheckCorpusQuizGenerationModels` のどれか。
-        /// 既定は端末内のモデル (署名の無いビルドでも使え、PCC は開発用の署名をしたビルドでしか使えないため。`documents/quality-check-macos.md` の「署名」)。
+        /// 本文から問いを作るモデル。全部のモデルを選べる (同じ本文から 6 つのモデルで問いを作って比べるため。issue https://github.com/bannzai/doquiz/issues/244 )。
+        /// 従量課金の外部の API (OpenAI・Gemini・Claude) は、`--corpus-model` で名指しした時だけ呼ぶ。
+        /// 既定は端末内のモデル (署名の無いビルドでも使え、従量課金でないため。PCC は開発用の署名をしたビルドでしか使えない。`documents/quality-check-macos.md` の「署名」)。
         var corpusQuizGenerationModel = QuizGenerationModel.onDevice
         /// 本文から問いを作る読書の数の上限 (`qualityCheckCorpusReadings` の並びの先頭から)。nil の時は全部。所要時間を測る試しの実行で使う。
         var corpusReadingLimit: Int?
+        /// 本文から問いを作る時に、1 回にモデルに渡す本文の文字数の上限 (`planQuestions` の `characterLimit`)。nil の時は配るビルドと同じく端末内のモデルの量から決める
+        /// (`pageTextCharacterLimit`)。端末内のモデルの無い Mac (GitHub Actions の runner) で、別の Mac と同じ本文の区切りで作るために指定する。
+        var corpusCharacterLimit: Int?
         /// 実機から送られたフィードバックのファイル (zip) か、それを展開したディレクトリ。指定した時は、見本の録画と判定の見本を動かさず、
         /// フィードバックの動画から問いを作り直して `feedback-report.json`・`feedback-report.txt` を書く。既定は nil (指定しない)。
         var feedbackURL: URL?
@@ -66,10 +70,11 @@
     /// - `--skip-recordings`: 見本の録画から問いを作らない
     /// - `--skip-judgement-samples`: 答えの判定の見本を判定しない (`--skip-recordings` と同時には指定できない)
     /// - `--corpus <ディレクトリ>`: 録画と判定の見本の代わりに、本文の一覧と本文のディレクトリ (例: `QualityCheckCorpus`) から問いを作る。
-    ///   外部の LLM を呼ばないため、モデル・採点・入力・録画・判定の見本の引数 (`--models`・`--grader-model`・`--inputs`・`--recordings`・`--skip-recordings`・
+    ///   外部の LLM を `--corpus-model` で名指しした時のほかに呼ばないため、モデル・採点・入力・録画・判定の見本の引数 (`--models`・`--grader-model`・`--inputs`・`--recordings`・`--skip-recordings`・
     ///   `--skip-judgement-samples`・`--judgement-prompt-candidates`・`--judgement-repetitions`) と、フィードバックの動画 (`--feedback`) とは同時に指定できない
     /// - `--corpus-reading-limit <数>`: 本文から問いを作る読書の数の上限 (1 以上。`--corpus` と一緒に指定する)
-    /// - `--corpus-model <名前>`: 本文から問いを作るモデルを `QuizGenerationModel` の生の値で選ぶ (`qualityCheckCorpusQuizGenerationModels` のどれか。`--corpus` と一緒に指定する)
+    /// - `--corpus-model <名前>`: 本文から問いを作るモデルを `QuizGenerationModel` の生の値で選ぶ (`--corpus` と一緒に指定する)
+    /// - `--corpus-character-limit <数>`: 本文から問いを作る時に 1 回に渡す本文の文字数の上限 (1 以上。`--corpus` と一緒に指定する)
     /// - `--feedback <zip かディレクトリ>`: 実機から送られたフィードバックの動画から問いを作り直す (見本の録画と判定の見本は動かさない)
     func qualityCheckOptions(arguments: [String]) throws -> QualityCheckOptions {
         var options = QualityCheckOptions()
@@ -85,7 +90,7 @@
             case "--skip-judgement-samples":
                 options.runsJudgementSamples = false
             case "--recordings", "--output", "--models", "--grader-model", "--commit", "--question-kinds", "--inputs", "--question-prompt-candidates",
-                "--judgement-prompt-candidates", "--judgement-repetitions", "--corpus", "--corpus-reading-limit", "--corpus-model", "--feedback":
+                "--judgement-prompt-candidates", "--judgement-repetitions", "--corpus", "--corpus-reading-limit", "--corpus-model", "--corpus-character-limit", "--feedback":
                 guard let value = restArguments.popFirst() else {
                     throw QualityCheckArgumentError(description: "\(argument) の値がありません")
                 }
@@ -127,23 +132,17 @@
                 case "--judgement-prompt-candidates":
                     options.judgementPromptCandidates = try qualityCheckRawValues(argument: argument, value: value)
                 case "--judgement-repetitions":
-                    guard let judgementRepetitions = Int(value), judgementRepetitions > 0 else {
-                        throw QualityCheckArgumentError(description: "\(argument) は 1 以上の数にしてください: \(value)")
-                    }
-                    options.judgementRepetitions = judgementRepetitions
+                    options.judgementRepetitions = try qualityCheckPositiveInteger(argument: argument, value: value)
                 case "--corpus":
                     options.corpusDirectoryURL = URL(filePath: value)
                 case "--corpus-reading-limit":
-                    guard let corpusReadingLimit = Int(value), corpusReadingLimit > 0 else {
-                        throw QualityCheckArgumentError(description: "\(argument) は 1 以上の数にしてください: \(value)")
-                    }
-                    options.corpusReadingLimit = corpusReadingLimit
+                    options.corpusReadingLimit = try qualityCheckPositiveInteger(argument: argument, value: value)
+                case "--corpus-character-limit":
+                    options.corpusCharacterLimit = try qualityCheckPositiveInteger(argument: argument, value: value)
                 case "--corpus-model":
-                    guard let corpusQuizGenerationModel = QuizGenerationModel(rawValue: value),
-                        qualityCheckCorpusQuizGenerationModels.contains(corpusQuizGenerationModel)
-                    else {
+                    guard let corpusQuizGenerationModel = QuizGenerationModel(rawValue: value) else {
                         throw QualityCheckArgumentError(
-                            description: "\(argument) は \(qualityCheckCorpusQuizGenerationModels.map(\.rawValue).sorted().joined(separator: "・")) のどれかにしてください: \(value)"
+                            description: "\(argument) は \(QuizGenerationModel.allCases.map(\.rawValue).sorted().joined(separator: "・")) のどれかにしてください: \(value)"
                         )
                     }
                     options.corpusQuizGenerationModel = corpusQuizGenerationModel
@@ -156,11 +155,13 @@
                 throw QualityCheckArgumentError(description: "知らない引数です: \(argument)")
             }
         }
-        if options.corpusDirectoryURL == nil, let corpusOnlyArgument = ["--corpus-reading-limit", "--corpus-model"].first(where: givenArguments.contains) {
+        if options.corpusDirectoryURL == nil,
+            let corpusOnlyArgument = ["--corpus-reading-limit", "--corpus-model", "--corpus-character-limit"].first(where: givenArguments.contains)
+        {
             throw QualityCheckArgumentError(description: "\(corpusOnlyArgument) は --corpus と一緒に指定してください")
         }
         if options.corpusDirectoryURL != nil {
-            // 本文から作る問いは端末内のモデルか偽のモデルだけで作り、採点しない。外部の LLM を呼ぶ引数を受け付けないことで、指定し忘れても呼ばない形にする
+            // 本文から作る問いは `--corpus-model` で名指ししたモデルか偽のモデルだけで作り、採点しない。ほかに外部の LLM を呼ぶ引数を受け付けないことで、指定し忘れても呼ばない形にする
             let conflictingArguments = givenArguments.intersection(qualityCheckArgumentsConflictingWithCorpus).sorted()
             guard conflictingArguments.isEmpty else {
                 throw QualityCheckArgumentError(description: "--corpus と同時に指定できない引数です: \(conflictingArguments.joined(separator: ", "))")
@@ -173,10 +174,6 @@
         }
         return options
     }
-
-    /// 本文から問いを作る時に選べるモデル。端末内のモデルと PCC (Apple の Private Cloud Compute) だけにする。
-    /// どちらも従量課金の外部の API ではないため (OpenAI・Gemini・Claude を除く理由は `QualityCheckOptions.corpusDirectoryURL`)。
-    nonisolated let qualityCheckCorpusQuizGenerationModels: Set<QuizGenerationModel> = [.onDevice, .privateCloudCompute]
 
     /// `--corpus` と同時に指定できない引数 (理由は `QualityCheckOptions.corpusDirectoryURL`)。
     nonisolated let qualityCheckArgumentsConflictingWithCorpus: Set<String> = [
@@ -217,6 +214,24 @@
         /// 組み合わせを動かす直前に呼ぶ (モデルが使えるかを聞くだけで PCC のモデルを作るため、PCC を聞くのを PCC の番まで遅らせ、
         /// それより前の組み合わせの報告を先に書き出す)。
         let checkAvailabilityAndMakeQuizEngineMaker: () -> Result<([CGImage], @escaping (QuestionAttempt) -> Void) -> any QuizEngine, QuizGenerationUnavailableError>
+    }
+
+    /// 引数 `argument` の値 `value` を 1 以上の数として読んで返す。数でない時と 0 以下の時は `QualityCheckArgumentError` を投げる。
+    func qualityCheckPositiveInteger(argument: String, value: String) throws -> Int {
+        guard let positiveInteger = Int(value), positiveInteger > 0 else {
+            throw QualityCheckArgumentError(description: "\(argument) は 1 以上の数にしてください: \(value)")
+        }
+        return positiveInteger
+    }
+
+    /// 環境変数 `environment` から、Claude を呼ぶアクセストークン (`ANTHROPIC_AUTH_TOKEN`) を読んで返す。無いか空の時は nil。
+    ///
+    /// アクセストークンは、GitHub Actions の Workload Identity Federation で交換した、短い時間だけ使える値
+    /// (`.github/workflows/quality-check-corpus-claude.yml`)。アプリは Claude を App Attest で呼び、Mac の品質チェックでは使えないため
+    /// (`documents/quality-check-macos.md` の「bannzai-mbp-3 で本物のモデルで動かす」)、本文から問いを作る比べ (issue https://github.com/bannzai/doquiz/issues/244 ) だけがこの値で呼ぶ。
+    /// 変数の名前は Anthropic の SDK がアクセストークンを読む変数と同じ。
+    func qualityCheckClaudeAuthToken(environment: [String: String]) -> String? {
+        environment["ANTHROPIC_AUTH_TOKEN"].flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// 環境変数 `environment` から、外部の LLM の API キーを読んで返す。キーの無いモデルは含めない。

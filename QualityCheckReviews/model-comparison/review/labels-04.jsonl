@@ -1,0 +1,75 @@
+{"id": "q0226", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0227", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0228", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0229", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0230", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0231", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0232", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0233", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "空欄に「素直に」「率直に」など「正直」のほかの語も同じく入り、本文の理解を確かめない言い回しの穴埋めになっている"}
+{"id": "q0234", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0235", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0236", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0237", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0238", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0239", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0240", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0241", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0242", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0243", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0244", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0245", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0246", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「＿＿しなかった」には「同意」「賛成」など「同調」のほかの語も同じく入り、本文の文末をそのまま空欄にしただけで理解を確かめない"}
+{"id": "q0247", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0248", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0249", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0250", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "「助かるでしょうか？」と尋ねたのは君太郎で「私」ではなく、問いの前提が本文と合わず、模範の答えも質問の理由になっていない"}
+{"id": "q0251", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0252", "verdict": "bad", "categories": ["copiedText", "multipleCorrectAnswers"], "note": "本文の 100 文字を超える長い文をそのまま写した穴埋めで、空欄の直後にも「父母」とあり「二親」以外の語（両親など）も入る"}
+{"id": "q0253", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0254", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0255", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0256", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0257", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0258", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0259", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail", "answerableWithoutReading"], "note": "空欄は副詞で「どんどん」「ますます」なども入り、「グン」だけが正解と決まらず、本文の理解も確かめない"}
+{"id": "q0260", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0261", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0262", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0263", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0264", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "男が奈世に何を言ったかは本文に書かれておらず、模範の答えは奈世自身の発言を写していて問いと合わない"}
+{"id": "q0265", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0266", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0267", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0268", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0269", "verdict": "bad", "categories": ["answerNotInText", "copiedText"], "note": "7 人の説明を一度に求め、三谷二郎は本文に説明が無く、模範の答えも人物紹介の一覧を並べ直しただけである"}
+{"id": "q0270", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer", "answerNotInText"], "note": "「どうして尾道へ行ったのか」に対し選択肢が本文の無関係な文で、模範の答えも理由になっておらず、根拠の引用とも噛み合わない"}
+{"id": "q0271", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0272", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0273", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0274", "verdict": "bad", "categories": ["answerFormMismatch", "copiedText"], "note": "本文の 70 文字を超える長い文を写した穴埋めで、模範の答え「日本の悲劇」は 1 語でなく「日本の悲しさ」など言い換えも入る"}
+{"id": "q0275", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0276", "verdict": "bad", "categories": ["answerFormMismatch", "answerableWithoutReading"], "note": "「どこに」と聞くのに選択肢が文で場所を答えておらず、正解は根拠の引用そのままで、細い水路という答えが決まらない"}
+{"id": "q0277", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿な空気」は「陰惨」のほか「陰鬱」「陰気」なども合い、1 語に決まらない"}
+{"id": "q0278", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0279", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0280", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0281", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0282", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0283", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0284", "verdict": "bad", "categories": ["answerableWithoutReading", "unclearQuestion"], "note": "「どうやって和ってしまうのか」に対し正解が「早く聴牌ができて和ってしまう」と問いの語を繰り返すだけで、方法（牌のすり替え）を答えていない"}
+{"id": "q0285", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0286", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0287", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0288", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0289", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "荷物を送られたのは老爺さんの手伝いの親類で、苦しんだのも落伍した親類であり、文が主語と内容を取り違えて「正しい」が成り立たず、根拠の引用も無関係である"}
+{"id": "q0290", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0291", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0292", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0293", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "「町へ出ると病気になり死んでしまう」と言い切っているが、本文には病気にならず町から帰らない娘もいるため「正しい」は誤り"}
+{"id": "q0294", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0295", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0296", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0297", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0298", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0299", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0300", "verdict": "good", "categories": [], "note": ""}

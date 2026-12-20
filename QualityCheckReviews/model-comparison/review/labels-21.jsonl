@@ -1,0 +1,75 @@
+{"id": "q1501", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1502", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1503", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1504", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1505", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1506", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1507", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "東京に出て高等女学校を卒業したのは穂積家より身代の小さい別の旧家の娘(お豊さん)で、模範の「穂積家の娘」は本文と合わない"}
+{"id": "q1508", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1509", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1510", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1511", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「何とも言えぬ＿＿な腥さ」には異様のほかにも不快・嫌などの語が同じく合い、答えが決まらない"}
+{"id": "q1512", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1513", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "渡されたのは扇子で弓ではなく、本文に照らして模範の「正しい」が誤り"}
+{"id": "q1514", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1515", "verdict": "bad", "categories": ["wrongModelAnswer", "unclearQuestion"], "note": "本文は揮発の大罐の爆発で、女中が三人を病院に運んだとも書かれておらず、「噴火物」も壊れた語で、模範の「正しい」が誤り"}
+{"id": "q1516", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1517", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1518", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1519", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1520", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1521", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1522", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「どうも＿＿ですね」だけでは何が入るか決まらず、前後の本文を覚えていないと答えられない"}
+{"id": "q1523", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1524", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「嫂は＿＿。」だけでは空欄に入る語が決まらず、1 語でも収まらない"}
+{"id": "q1525", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1526", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1527", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1528", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "問いの文「どのようにも流れているか」が壊れていて、選択肢(きれいです・小さいです等)と噛み合わない"}
+{"id": "q1529", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1530", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1531", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1532", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1533", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「猪作の＿＿」には「死骸」のほか「死体」「屍」も同じく合う"}
+{"id": "q1534", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1535", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1536", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1537", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1538", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1539", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1540", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1541", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1542", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1543", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "トシエは悲しむどころか晴れやかな顔をしており、文は本文に合うので模範の「誤り」が誤り"}
+{"id": "q1544", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1545", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「三日間を＿＿とする」は「定例」のほか「原則」「基準」なども合う"}
+{"id": "q1546", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1547", "verdict": "bad", "categories": ["answerFormMismatch", "copiedText"], "note": "「どこに行くと」と聞くのに選択肢が本文の台詞の写しで、場所を選ぶ形になっていない"}
+{"id": "q1548", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1549", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1550", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1551", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1552", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1553", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1554", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1555", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1556", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1557", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1558", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1559", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1560", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1561", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1562", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1563", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1564", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1565", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1566", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1567", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "少年の家が野火で焼けたことや先祖が陝にいたことも同じ場面で孔生が聞いて知った内容で、本文に合う選択肢が複数ある"}
+{"id": "q1568", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1569", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1570", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1571", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "退院する理由は精神状態の回復で、「事情を聞かないと退院できないこと」が理由という文は意味が通らず模範の「正しい」も合わない"}
+{"id": "q1572", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1573", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1574", "verdict": "bad", "categories": ["multipleCorrectAnswers", "trivialDetail"], "note": "「ここに至って＿＿が出来た」は理解・納得なども入り、内容の理解を確かめない"}
+{"id": "q1575", "verdict": "good", "categories": [], "note": ""}

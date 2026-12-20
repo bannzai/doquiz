@@ -1,0 +1,75 @@
+{"id": "q0001", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0002", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0003", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0004", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0005", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「為政者から＿＿せられ」には「優待」のほか「優遇」も本文に合い、答えが決まらない"}
+{"id": "q0006", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0007", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0008", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0009", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0010", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「猪作の＿＿」には「死骸」のほか「死体」「屍」も同じく合う"}
+{"id": "q0011", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0013", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0014", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0015", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0016", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0017", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「許嫁だがまだ婚姻はしていなかった」も本文に合い、正解の「祝言の日を待つ間柄」と区別できない"}
+{"id": "q0018", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0019", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0020", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0021", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0022", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0023", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「出さなかった」のほか「上げなかった」「通わせなかった」も合う"}
+{"id": "q0024", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0025", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0026", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0027", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0028", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0029", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0030", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "「いい天気」は本文の理解と関係の無い細部で、「日和」など他の語も合う"}
+{"id": "q0031", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0032", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0033", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "「わっと云って＿＿」は読まずに決まりやすく、「退いた」なども合い、理解を確かめない"}
+{"id": "q0034", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0035", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0036", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0037", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0038", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0039", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0040", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "模範の答えが「宗教的（すなわち精神的）」で 1 語に収まらない"}
+{"id": "q0041", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0042", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0043", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0044", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0045", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "空欄は数の言い方「一軒」で、「一つ」なども合い、本文の理解を確かめない"}
+{"id": "q0046", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0047", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "問いに対して選択肢が本文の断片の写しで噛み合わず、「狂言というものがある。」も同じく合う"}
+{"id": "q0048", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0049", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0050", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0051", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「針仕事」のほか「縫い物」「裁縫」も合う"}
+{"id": "q0052", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0053", "verdict": "bad", "categories": ["answerFormMismatch", "wrongModelAnswer"], "note": "「なぜ眠れなかったのか」に「眠れなかった。」が正解で、理由を答えておらず選択肢も噛み合わない"}
+{"id": "q0054", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0055", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0056", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0057", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄に「寂寥」のほか「孤独」「悲哀」なども本文に合う"}
+{"id": "q0058", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0059", "verdict": "bad", "categories": ["unclearQuestion", "wrongModelAnswer"], "note": "本文は会社側が優秀だと自負しているとあるだけで、「優秀であることは自信の現れ」は因果が逆で本文と合わない"}
+{"id": "q0060", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0061", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0062", "verdict": "bad", "categories": ["trivialDetail", "answerableWithoutReading"], "note": "副詞「偶然に」を埋めるだけで、読まずに決まり理解を確かめない"}
+{"id": "q0063", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0064", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0065", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0066", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0067", "verdict": "bad", "categories": ["trivialDetail", "multipleCorrectAnswers"], "note": "空欄「騒動」は「騒ぎ」なども合い、理解を確かめない"}
+{"id": "q0068", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0069", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0070", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0071", "verdict": "bad", "categories": ["unclearQuestion", "answerNotInText"], "note": "駄洒落のお経の文句を習慣があるかと問うており、何を答えるか決まらず本文に習慣の記述も無い"}
+{"id": "q0072", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0073", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「何を読んでも＿＿であった」は「空虚」のほか「無意味」「退屈」なども文脈に合う"}
+{"id": "q0074", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0075", "verdict": "good", "categories": [], "note": ""}

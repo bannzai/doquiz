@@ -11,6 +11,8 @@
     ///
     /// 問いは読書ごと (`qualityCheckCorpusReadings` の順。`options.corpusReadingLimit` があれば先頭からその数まで) に、指示の文の候補ごと (`options.questionPromptCandidates` の順) に、
     /// `options.corpusQuizGenerationModel` (`options.usesFakeModel` の時は偽のモデル) で、配るビルドと同じ `FoundationModelsQuizEngine.makeQuestions` を通して作る。採点はしない。
+    /// OpenAI と Gemini は環境変数の API キー (`qualityCheckAPIKeys`) で、Claude は環境変数のアクセストークン (`qualityCheckClaudeAuthToken`) で呼ぶ。
+    /// 1 回に渡す本文の文字数の上限は、`options.corpusCharacterLimit` があればその値、無ければ配るビルドと同じく端末内のモデルの量から決める。
     /// 読書 1 回を終えるたびに、その読書の結果を `corpus-attempts.jsonl` の末尾に足し、`corpus-report.txt` を書き直す
     /// (何時間もかかる実行が途中で止まっても、それまでの結果を残すため)。`corpus-attempts.jsonl` に既に結果のある候補と読書の組は作り直さない
     /// (止まった実行を同じ引数で続けるため。最初から作り直す時は出力先を変える)。作った条件 (`QualityCheckCorpusConditions`) を `corpus-conditions.json` に書き、
@@ -22,16 +24,29 @@
     /// - Returns: 0 は最後まで作れた時 (問いが失敗していても 0)、1 は本文か出力先の結果を読めない・出力先の結果の条件が違う・選んだモデルが使えない・結果を書き出せない時、
     ///   `qualityCheckCorpusUsageLimitExitCode` はモデルの利用の上限に当たって止まった時
     func runQualityCheckCorpusCommand(options: QualityCheckOptions, corpusDirectoryURL: URL) async -> Int32 {
+        let apiKey = qualityCheckAPIKeys(environment: ProcessInfo.processInfo.environment)[options.corpusQuizGenerationModel]
+        let claudeLanguageModel = qualityCheckClaudeAuthToken(environment: ProcessInfo.processInfo.environment).flatMap { authToken in
+            qualityCheckClaudeLanguageModel(quizGenerationModel: options.corpusQuizGenerationModel, authToken: authToken)
+        }
         guard
             options.usesFakeModel
-                || quizGenerationModelState(
-                    quizGenerationModel: options.corpusQuizGenerationModel,
-                    isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
-                    apiKey: nil
-                ).isModelAvailable
+                || {
+                    switch options.corpusQuizGenerationModel {
+                    // Claude は App Attest でなくアクセストークンで呼ぶため、アプリの App Attest の状態ではなくアクセストークンがあるかで決める
+                    case .claudeHaiku, .claudeOpus: claudeLanguageModel != nil
+                    case .onDevice, .privateCloudCompute, .openAI, .gemini:
+                        quizGenerationModelState(
+                            quizGenerationModel: options.corpusQuizGenerationModel,
+                            isOnDeviceModelAvailable: SystemLanguageModel.default.isAvailable,
+                            apiKey: apiKey
+                        ).isModelAvailable
+                    }
+                }()
         else {
             writeStandardError(
-                text: "\(options.corpusQuizGenerationModel.rawValue) が使えないため、本文から問いを作れません (端末内のモデル: \(SystemLanguageModel.default.availability)、PCC は開発用の署名をしたビルドだけ)"
+                text:
+                    "\(options.corpusQuizGenerationModel.rawValue) が使えないため、本文から問いを作れません (端末内のモデル: \(SystemLanguageModel.default.availability)、PCC は開発用の署名をしたビルドだけ、"
+                    + "OpenAI と Gemini は OPENAI_API_KEY・GEMINI_API_KEY、Claude は ANTHROPIC_AUTH_TOKEN の環境変数が要る)"
             )
             return 1
         }
@@ -45,10 +60,16 @@
             try FileManager.default.createDirectory(at: options.outputDirectoryURL, withIntermediateDirectories: true)
             let attemptsURL = options.outputDirectoryURL.appending(path: "corpus-attempts.jsonl")
             let conditionsURL = options.outputDirectoryURL.appending(path: "corpus-conditions.json")
+            let characterLimit =
+                options.usesFakeModel
+                ? qualityCheckCorpusFakeCharacterLimit
+                : try options.corpusCharacterLimit
+                    ?? pageTextCharacterLimit(onDeviceContextSize: SystemLanguageModel.default.contextSize, quizGenerationModel: options.corpusQuizGenerationModel)
             let conditions = QualityCheckCorpusConditions(
                 quizGenerationModel: options.usesFakeModel ? qualityCheckFakeModelName : options.corpusQuizGenerationModel.rawValue,
                 commitHash: options.commitHash,
-                questionKinds: options.questionKinds
+                questionKinds: options.questionKinds,
+                characterLimit: characterLimit
             )
             // path() の既定は空白や日本語を %20 の形にし、ファイルがあっても無いと判定する
             if FileManager.default.fileExists(atPath: attemptsURL.path(percentEncoded: false)) {
@@ -63,14 +84,10 @@
             var attempts = try String(contentsOf: attemptsURL, encoding: .utf8)
                 .split(separator: "\n")
                 .map { try JSONDecoder().decode(QualityCheckCorpusAttempt.self, from: Data($0.utf8)) }
-            let characterLimit =
-                options.usesFakeModel
-                ? qualityCheckCorpusFakeCharacterLimit
-                : try pageTextCharacterLimit(onDeviceContextSize: SystemLanguageModel.default.contextSize, quizGenerationModel: options.corpusQuizGenerationModel)
             let reportHeader = [
                 "# 本文から作った問いの数",
                 "",
-                "commit: \(options.commitHash ?? "不明") / OS: \(ProcessInfo.processInfo.operatingSystemVersionString) / モデル: \(conditions.quizGenerationModel)",
+                "commit: \(options.commitHash ?? "不明") / OS: \(ProcessInfo.processInfo.operatingSystemVersionString) / モデル: \(conditions.quizGenerationModel) / 1 回に渡す本文: \(characterLimit) 文字まで",
                 "",
             ]
             .joined(separator: "\n")
@@ -90,22 +107,40 @@
                         characterLimit: characterLimit,
                         makeQuestions: { recordQuestionAttempt in
                             if options.usesFakeModel {
-                                await makeQualityCheckCorpusFakeQuestions(reading: reading, characterLimit: characterLimit, recordQuestionAttempt: recordQuestionAttempt)
+                                await makeQualityCheckCorpusFakeQuestions(reading: reading, characterLimit: characterLimit) { recordQuestionAttempt($0, nil) }
                             } else {
-                                // 失敗は問いごとに recordQuestionAttempt で受け取るため、全部の問いが失敗した時に投げるエラーは読まない
-                                _ = try? await FoundationModelsQuizEngine(
+                                var questionLanguageModelSession: LanguageModelSession?
+                                var quizEngine = FoundationModelsQuizEngine(
                                     quizGenerationModel: options.corpusQuizGenerationModel,
                                     // 品質チェックは選んだモデルの出来を測るため、作り直さない
                                     fallbackQuizGenerationModel: nil,
+                                    apiKey: apiKey,
                                     questionPromptCandidate: questionPromptCandidate,
                                     recordQuestionAttempt: { questionAttempt in
                                         if case .failed(let error) = questionAttempt, let usageLimit = qualityCheckModelUsageLimit(error: error) {
                                             modelUsageLimit = usageLimit
                                         }
-                                        recordQuestionAttempt(questionAttempt)
-                                    }
+                                        // 問い 1 問ごとに新しいセッションで作り、結果はそのセッションの応答の後に届くため、直前に作ったセッションの数がこの問いの数になる
+                                        recordQuestionAttempt(
+                                            questionAttempt,
+                                            questionLanguageModelSession.map { languageModelSession in
+                                                QualityCheckTokenUsage(
+                                                    inputTokenCount: languageModelSession.usage.input.totalTokenCount,
+                                                    outputTokenCount: languageModelSession.usage.output.totalTokenCount
+                                                )
+                                            }
+                                        )
+                                        questionLanguageModelSession = nil
+                                    },
+                                    // 端末内のモデルの無い Mac でも、上で決めた文字数で本文を区切るため (`pageTextCharacterLimit` は量の半分を上限にする)
+                                    onDeviceContextSize: { characterLimit * 2 }
                                 )
-                                .makeQuestions(
+                                quizEngine.receiveQuestionLanguageModelSession = { questionLanguageModelSession = $0 }
+                                if let claudeLanguageModel {
+                                    quizEngine.languageModelForQuizGenerationModel = { _, _ in claudeLanguageModel }
+                                }
+                                // 失敗は問いごとに recordQuestionAttempt で受け取るため、全部の問いが失敗した時に投げるエラーは読まない
+                                _ = try? await quizEngine.makeQuestions(
                                     currentReadingPageTexts: [reading.text],
                                     previousReadingPageTexts: [reading.previousText],
                                     questionKinds: reading.questionKinds,

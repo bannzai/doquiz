@@ -164,7 +164,7 @@ func currentReleasedQuizGenerationModel() -> QuizGenerationModel {
                 urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
                 urlRequest.httpBody = try chatCompletionsRequestBody(request: request, modelName: model.modelName)
                 let (responseBodyData, urlResponse) = try await URLSession.shared.data(for: urlRequest)
-                // tokenCount は 0: 使ったトークンの数をこのアプリは読まないため (LanguageModelSession の usage を使っていない)
+                // tokenCount は 0: 文の断片ごとのトークンの数は応答に無く、使ったトークンの数は下の updateUsage で渡すため
                 await channel.send(
                     .response(
                         action: .appendText(
@@ -173,6 +173,17 @@ func currentReleasedQuizGenerationModel() -> QuizGenerationModel {
                         )
                     )
                 )
+                if let usage = chatCompletionsUsage(responseBodyData: responseBodyData) {
+                    await channel.send(
+                        .response(
+                            action: .updateUsage(
+                                // 0: キャッシュ分と考える過程の内訳は読まない (費用は入力と出力の合計の数だけで求め、内訳は出力の合計に含まれるため)
+                                input: .init(totalTokenCount: usage.inputTokenCount, cachedTokenCount: 0),
+                                output: .init(totalTokenCount: usage.outputTokenCount, reasoningTokenCount: 0)
+                            )
+                        )
+                    )
+                }
             }
         }
     }
@@ -215,10 +226,41 @@ func currentReleasedQuizGenerationModel() -> QuizGenerationModel {
         return content
     }
 
+    /// Chat Completions の API の応答の本文 `responseBodyData` から、使ったトークンの数を返す。応答にトークンの数が無いか、本文を読めない時は nil。
+    ///
+    /// 出力のトークンの数は、全部の数 (`total_tokens`) から入力の数 (`prompt_tokens`) を引いた数にする。考える過程のトークン (OpenAI の reasoning・Gemini の thinking) も
+    /// 出力の値段で課金されるが、Gemini の OpenAI 互換の接続先が考える過程のトークンを `completion_tokens` に含めるかを確かめていないため、全部の数から求める。
+    /// 全部の数が無い時は `completion_tokens` にする。品質チェックが問い 1 問の費用を求めるのに使う (`LanguageModelSession.usage`)。
+    nonisolated func chatCompletionsUsage(responseBodyData: Data) -> (inputTokenCount: Int, outputTokenCount: Int)? {
+        guard let usage = (try? JSONDecoder().decode(ChatCompletionsResponse.self, from: responseBodyData))?.usage else {
+            return nil
+        }
+        return (inputTokenCount: usage.promptTokens, outputTokenCount: usage.totalTokens.map { $0 - usage.promptTokens } ?? usage.completionTokens)
+    }
+
     /// Chat Completions の API の応答のうち、このアプリが読む部分
     private nonisolated struct ChatCompletionsResponse: Decodable {
         /// モデルが作った応答の候補。先頭の 1 つだけを使う
         let choices: [Choice]
+        /// 使ったトークンの数。提供元が返さない時は nil
+        let usage: Usage?
+
+        /// 使ったトークンの数
+        nonisolated struct Usage: Decodable {
+            /// 入力のトークンの数
+            let promptTokens: Int
+            /// 出力のトークンの数
+            let completionTokens: Int
+            /// 入力と出力を合わせたトークンの数。提供元が返さない時は nil
+            let totalTokens: Int?
+
+            /// API の JSON のキー
+            enum CodingKeys: String, CodingKey {
+                case promptTokens = "prompt_tokens"
+                case completionTokens = "completion_tokens"
+                case totalTokens = "total_tokens"
+            }
+        }
 
         /// 応答の候補 1 つ
         nonisolated struct Choice: Decodable {

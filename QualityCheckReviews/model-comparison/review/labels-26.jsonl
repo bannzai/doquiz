@@ -1,0 +1,75 @@
+{"id": "q1876", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1877", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1878", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1879", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1880", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1881", "verdict": "bad", "categories": ["answerFormMismatch"], "note": "空欄に入るのが 7 文字の句「大切な相手の家」で、1 語では答えられない"}
+{"id": "q1882", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1883", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1884", "verdict": "bad", "categories": ["answerFormMismatch", "unclearQuestion"], "note": "理由を聞く問いなのに正解の選択肢が「三人と答えたのである。」で理由になっておらず、ほかの選択肢も本文の無関係な文の写し"}
+{"id": "q1885", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1886", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1887", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1888", "verdict": "bad", "categories": ["unclearQuestion", "multipleCorrectAnswers"], "note": "「どうしたと思うか」では何を聞くか決まらず、廊下で杉浦に出会ったという選択肢も本文に合う"}
+{"id": "q1889", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1890", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1891", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1892", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1893", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文で逃げ足が早いのは丁で、女は追い付けず諦めた側なので、女の逃げ足が早いという文は誤りのはずが「正しい」になっている"}
+{"id": "q1894", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1895", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1896", "verdict": "bad", "categories": ["wrongModelAnswer", "answerFormMismatch"], "note": "なぜ眼を放さないかを聞くのに、模範の答えが密林に入って姿を消したという別の出来事になっている"}
+{"id": "q1897", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1898", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1899", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1900", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1901", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1902", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1903", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1904", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1905", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1906", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1907", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1908", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1909", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1910", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1911", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1912", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1913", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1914", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「明らかに＿＿の色」は「反抗」のほか「不服」「拒絶」なども文脈に合う"}
+{"id": "q1915", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1916", "verdict": "bad", "categories": ["answerFormMismatch", "multipleCorrectAnswers"], "note": "どこかを聞く問いの選択肢が条件の文で噛み合わず、「環境のよい住宅地」と「良い住宅地域」の 2 つが同じ内容で正解になる"}
+{"id": "q1917", "verdict": "bad", "categories": ["unclearQuestion"], "note": "「いつ訪れると決まった挨拶をする」が壊れた文で、何が正しいか決まらない"}
+{"id": "q1918", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は平次が一応頼まれたくらいでは容易に動かないと書いており、文は本文に合うので模範の「誤り」が誤っている"}
+{"id": "q1919", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1920", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1921", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1922", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1923", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "空欄の語は一般には「塗炭」で、本文の表記「土炭」以外の答えも文脈に合い、読んだ記憶にしか頼れない"}
+{"id": "q1924", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1925", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1926", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1927", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1928", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1929", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1930", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1931", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1932", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1933", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1934", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「異様な＿＿が鼻を衝く」には「臭い」「匂い」も合い、本文の「腥さ」だけが正解になる"}
+{"id": "q1935", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1936", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "夫が苦しい理由は本文で具体的に語られず、模範の答えは食が進まない理由を書いていて問いに合わない"}
+{"id": "q1937", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1938", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1939", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1940", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1941", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1942", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1943", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1944", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1945", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1946", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1947", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1948", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1949", "verdict": "good", "categories": [], "note": ""}
+{"id": "q1950", "verdict": "good", "categories": [], "note": ""}

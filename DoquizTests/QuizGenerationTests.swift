@@ -677,6 +677,21 @@ import Testing
             }
         }
 
+        /// 使ったトークンの数は、入力が `prompt_tokens`、出力が `total_tokens` から入力を引いた数 (考える過程のトークンを含めるため) になり、
+        /// `total_tokens` が無い時は `completion_tokens`、`usage` が無い時と本文を読めない時は nil になる。
+        @Test func chatCompletionsの応答から使ったトークンの数を読む() {
+            let usage = chatCompletionsUsage(
+                responseBodyData: Data(#"{"choices":[],"usage":{"prompt_tokens":100,"completion_tokens":20,"total_tokens":150}}"#.utf8)
+            )
+            #expect(usage?.inputTokenCount == 100)
+            #expect(usage?.outputTokenCount == 50)
+            let usageWithoutTotal = chatCompletionsUsage(responseBodyData: Data(#"{"choices":[],"usage":{"prompt_tokens":100,"completion_tokens":20}}"#.utf8))
+            #expect(usageWithoutTotal?.inputTokenCount == 100)
+            #expect(usageWithoutTotal?.outputTokenCount == 20)
+            #expect(chatCompletionsUsage(responseBodyData: Data(#"{"choices":[{"message":{"content":"文"}}]}"#.utf8)) == nil)
+            #expect(chatCompletionsUsage(responseBodyData: Data("not json".utf8)) == nil)
+        }
+
         /// 応答の候補が無い時と、先頭の候補の文が null の時は、文が無いことを投げる。
         @Test func chatCompletionsの応答に文が無い時は投げる() {
             #expect(throws: ChatCompletionsError.noContent) {

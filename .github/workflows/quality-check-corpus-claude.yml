@@ -1,0 +1,101 @@
+# 品質チェックの macOS アプリで、本文の一覧 (QualityCheckCorpus/) から Claude (Haiku と Opus) で問いを作り、問いごとの結果を artifact に置く
+# (6 つのモデルを同じ本文で比べる issue https://github.com/bannzai/doquiz/issues/244 。ほかの 4 つのモデルは bannzai-mbp-3 で作る。
+# 手順は QualityCheckReviews/model-comparison/README.md)。
+# アプリは Claude を App Attest で呼び、Mac では使えないため、Workload Identity Federation で交換したアクセストークンで呼ぶ
+# (DoquizQualityCheck の qualityCheckClaudeLanguageModel)。rule が push の event だけを受け入れるため push で動かす。
+# 従量課金の Claude を大量に呼ぶため、作る条件を書いたファイル (claude-request.json) を変えた push の時だけ動く。
+# 出力先の結果がリポジトリに既にある読書は作り直さない (アプリが corpus-attempts.jsonl を読んで飛ばす) ため、
+# 結果を commit した後の push (main へのマージを含む) では、モデルを呼ばずに終わる。
+name: Quality check corpus (Claude)
+
+on:
+  push:
+    paths:
+      - "QualityCheckReviews/model-comparison/claude-request.json"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  corpus:
+    runs-on: xcode-27
+    # 読書 87 回 × 問い約 8 問を Opus で 1 問 20〜60 秒で作っても収まる程度の上限。止まった時に runner を使い続けないため
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [claudeHaiku, claudeOpus]
+    env:
+      OUTPUT: QualityCheckReviews/model-comparison/${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # 作る条件の commit と、問いを作るコードが同じかを git diff で確かめるため
+          fetch-depth: 0
+      - name: 作る条件を読む
+        id: request
+        run: |
+          {
+            echo "commit=$(jq -r .commit QualityCheckReviews/model-comparison/claude-request.json)"
+            echo "reading-limit=$(jq -r .readingLimit QualityCheckReviews/model-comparison/claude-request.json)"
+            echo "character-limit=$(jq -r .characterLimit QualityCheckReviews/model-comparison/claude-request.json)"
+          } >> "$GITHUB_OUTPUT"
+          # 結果がリポジトリにある時、その結果を作った条件が今の作る条件と違えば、作り終えたと数えずに止める
+          # (アプリも条件の違う出力先を断るが、下の数の比べで作り終えたと見なすとアプリまで届かないため)
+          if [ -f "$OUTPUT/corpus-conditions.json" ]; then
+            stored="$(jq -c '{commit: .commitHash, characterLimit}' "$OUTPUT/corpus-conditions.json")"
+            requested="$(jq -c '{commit, characterLimit}' QualityCheckReviews/model-comparison/claude-request.json)"
+            if [ "$stored" != "$requested" ]; then
+              echo "::error::$OUTPUT の結果を作った条件 $stored が、今の作る条件 $requested と違う。新しい条件で測る時は別の出力先にする"
+              exit 1
+            fi
+          fi
+          # 結果がリポジトリにある読書の数。作る数に届いていれば、ビルドもモデルの呼び出しもしない。
+          # step の出力は文字列のため、数としての比べは if の式に任せず、ここで済ませる
+          done_readings=0
+          if [ -f "$OUTPUT/corpus-attempts.jsonl" ]; then
+            done_readings="$(jq -r .readingID "$OUTPUT/corpus-attempts.jsonl" | sort -u | wc -l | tr -d ' ')"
+          fi
+          if [ "$done_readings" -lt "$(jq -r .readingLimit QualityCheckReviews/model-comparison/claude-request.json)" ]; then
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          fi
+      # ほかの 4 つのモデルと同じ問いの作り方 (指示の文・検査・本文の区切り方) で作るため。違えば止める
+      - name: 問いを作るコードが作る条件の commit と同じかを確かめる
+        if: steps.request.outputs.generate == 'true'
+        run: git diff --exit-code "${{ steps.request.outputs.commit }}" HEAD -- Doquiz DoquizQualityCheck Packages Doquiz.xcodeproj QualityCheckCorpus
+      - name: Build
+        if: steps.request.outputs.generate == 'true'
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -target DoquizQualityCheck -configuration Debug \
+            SYMROOT="$PWD/tmp/build" build
+      - run: npm ci
+        if: steps.request.outputs.generate == 'true'
+        working-directory: scripts/claude-quiz-benchmark
+      # アクセストークンは短い時間で切れるため、読書 5 回ごとに交換し直し、--corpus-reading-limit を増やしながら同じ出力先で続ける
+      # (アプリは結果のある読書を飛ばす)。上限 (終了コード 3) と読み書き・条件の不一致の失敗は、その場で止める。
+      # 問いごとの失敗 (トークンが切れた時の 401 等) は止めずに corpus-attempts.jsonl に failed として書くため、作り直すには出力先を変える
+      - name: 問いを作る
+        if: steps.request.outputs.generate == 'true'
+        run: |
+          reading_limit="${{ steps.request.outputs.reading-limit }}"
+          limit=0
+          while [ "$limit" -lt "$reading_limit" ]; do
+            limit=$((limit + 5))
+            if [ "$limit" -gt "$reading_limit" ]; then limit="$reading_limit"; fi
+            token="$(node scripts/claude-quiz-benchmark/print-access-token.mjs)"
+            echo "::add-mask::$token"
+            ANTHROPIC_AUTH_TOKEN="$token" tmp/build/Debug/DoquizQualityCheck.app/Contents/MacOS/DoquizQualityCheck \
+              --corpus QualityCheckCorpus --corpus-model "${{ matrix.model }}" \
+              --corpus-reading-limit "$limit" --corpus-character-limit "${{ steps.request.outputs.character-limit }}" \
+              --output "$OUTPUT" --commit "${{ steps.request.outputs.commit }}"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.request.outputs.generate == 'true'
+        with:
+          name: quality-check-corpus-${{ matrix.model }}
+          path: ${{ env.OUTPUT }}

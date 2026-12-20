@@ -1,0 +1,17 @@
+{"id": "q0001", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0005", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「為政者から＿＿せられ」には「優待」のほか「優遇」も本文に合い、答えが決まらない"}
+{"id": "q0010", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「猪作の＿＿」には「死骸」のほか「死体」「屍」も同じく合う"}
+{"id": "q0073", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「何を読んでも＿＿であった」は「空虚」のほか「無意味」「退屈」なども文脈に合う"}
+{"id": "q0196", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「大衆は＿＿されてたじたじとなる」は「威圧」のほか「圧倒」も本文に合う"}
+{"id": "q0201", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0277", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿な空気」は「陰惨」のほか「陰鬱」「陰気」なども合い、1 語に決まらない"}
+{"id": "q0382", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「制度文物を＿＿した」は「輸入」のほか「導入」「摂取」なども本文に合う"}
+{"id": "q0429", "verdict": "bad", "categories": ["trivialDetail"], "note": "手に持った物が糠袋かどうかという場面の細部で、本文の理解を確かめず、文脈からも答えが決まらない"}
+{"id": "q0539", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0777", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿された」は「鼓舞」のほか「激励」なども本文に合う"}
+{"id": "q1137", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「三日間を＿＿とする」は「定例」のほか「原則」「基準」なども合う"}
+{"id": "q1821", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「明らかに＿＿の色」は「反抗」のほか「不服」「拒絶」なども文脈に合う"}
+{"id": "q0213", "verdict": "good", "categories": [], "note": ""}
+{"id": "q0831", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は「夫は、革命のために泣いたのではありません」と書いており、「革命のために涙を流した」とする文を「正しい」とするのは誤り"}
+{"id": "q1918", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は平次が一応頼まれたくらいでは容易に動かないと書いており、文は本文に合うので模範の「誤り」が誤っている"}
+{"id": "q1163", "verdict": "good", "categories": [], "note": ""}

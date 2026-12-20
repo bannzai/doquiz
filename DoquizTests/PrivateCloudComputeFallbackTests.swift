@@ -348,6 +348,39 @@ import Testing
             #expect(fallbackLanguageModel.recordedPromptSegments().count == 1)
         }
 
+        /// 実物のクイズは、問いを作るモデルのセッションと、上限に当たった後に作り直すモデルのセッションの両方を、モデルを呼ぶ前に
+        /// receiveQuestionLanguageModelSession へ 1 回ずつ渡す (品質チェックが、問い 1 問に使ったトークンの数をこのセッションから読むため)。
+        @Test func 実物のクイズは問いを作るたびにモデルを呼ぶ前のセッションを渡す() async throws {
+            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "根拠の文")
+            // 受け取った時点で、そのセッションのモデルがまだ呼ばれていないかを、作るモデルと作り直すモデルの呼ばれた回数で記録する
+            let receivedRequestCounts = Mutex<[[Int]]>([])
+
+            // 本文を 1 回で渡せる量は「問いを作るモデルが上限に当たると作り直すモデルで問いを作る」と同じ理由
+            var engine = FoundationModelsQuizEngine(
+                quizGenerationModel: .privateCloudCompute,
+                fallbackQuizGenerationModel: .onDevice,
+                onDeviceContextSize: { 2000 },
+                languageModelForQuizGenerationModel: { quizGenerationModel, _ in
+                    quizGenerationModel == .onDevice ? fallbackLanguageModel as any LanguageModel : quotaLimitLanguageModel
+                }
+            )
+            engine.receiveQuestionLanguageModelSession = { _ in
+                receivedRequestCounts.withLock {
+                    $0.append([quotaLimitLanguageModel.recorder.requestCount.withLock { $0 }, fallbackLanguageModel.recordedPromptSegments().count])
+                }
+            }
+            _ = try await engine.makeQuestions(
+                currentReadingPageTexts: ["根拠の文"],
+                previousReadingPageTexts: [],
+                questionKinds: [.written],
+                questionGuidance: nil
+            )
+
+            // 1 回目は作るモデルを呼ぶ前、2 回目は作るモデルが上限に当たった後で作り直すモデルを呼ぶ前
+            #expect(receivedRequestCounts.withLock { $0 } == [[0, 0], [1, 0]])
+        }
+
         /// 作り直すモデルを持たない実物のクイズ (開発者メニューで PCC を選んだ時) は、問いを作るモデルが上限に当たると、問いを作れずに失敗する。
         @Test func 作り直すモデルを持たない実物のクイズは上限に当たると問いを作れない() async throws {
             let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
