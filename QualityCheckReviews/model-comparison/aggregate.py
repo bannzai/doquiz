@@ -107,6 +107,12 @@ def main():
                 else "$%.5f (トークンの数のある %d/%d 問の平均。合計 $%.2f)" % (float(cost) / max(1, len(token_attempts)), len(token_attempts), len(attempts), float(cost)),
             )
         )
+    # Claude の SDK (ClaudeForFoundationModels 0.2.3) は prompt cache を有効にし、入力のトークンの数に通常の入力・キャッシュの作成・キャッシュの読み込みを合わせて返す
+    # (EventTranslator.swift の TurnUsage(usage:))。corpus-attempts.jsonl は区分ごとの数を持たないため、区分ごとの料金では求められない
+    print(
+        "\n1 問あたりの費用は、入力のトークンの数を通常の入力の単価で、出力のトークンの数を出力の単価で換算した値。"
+        "Claude の入力の数はキャッシュの作成と読み込みを含む合計で、キャッシュの作成と読み込みの料金の区分は考えていない"
+    )
     print("\n種類ごとの列は「悪い問い / 読んだ問い」。読んだ数と悪い数:\n")
     for model in sample.MODELS:
         print(

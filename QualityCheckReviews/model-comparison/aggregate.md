@@ -9,6 +9,8 @@
 | openAI | 362 | 7.9% | 2.4% | 29.6% | 1.2% | 1.1% | 89.3% (434/486) | 0 | 3.8 秒 | $0.00034 (トークンの数のある 486/486 問の平均。合計 $0.16) |
 | gemini | 354 | 8.2% | 7.1% | 21.4% | 3.5% | 6.1% | 86.8% (422/486) | 0 | 0.8 秒 | $0.00051 (トークンの数のある 486/486 問の平均。合計 $0.25) |
 
+1 問あたりの費用は、入力のトークンの数を通常の入力の単価で、出力のトークンの数を出力の単価で換算した値。Claude の入力の数はキャッシュの作成と読み込みを含む合計で、キャッシュの作成と読み込みの料金の区分は考えていない
+
 種類ごとの列は「悪い問い / 読んだ問い」。読んだ数と悪い数:
 
 - onDevice: comprehension 52/62, fillInTheBlank 3/19, written 46/72, summaryTrueFalse 35/78 / 主な類型 {"wrongModelAnswer": 50, "unclearQuestion": 30, "answerFormMismatch": 26, "multipleCorrectAnswers": 11, "answerNotInText": 10, "answerableWithoutReading": 5, "copiedText": 4}
