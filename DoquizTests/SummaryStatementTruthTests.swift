@@ -96,9 +96,11 @@ import Testing
     #if compiler(>=6.4)
         /// 食い違う文を出すと決めた時は、モデルが返した食い違う文を問いの文にし、答えを「誤り」にする (合っている文は出さない)。
         @Test func 食い違う文を出すと決めた時は食い違う文に誤りの答えが付く() async throws {
-            let questions = try await makeSummaryQuestions(fakeLanguageModel: FakeJudgementLanguageModel(
-                responseJSON: #"{"evidenceQuote":"猫は魚を好む。","matchingStatement":"猫は魚が好きだ。","contradictingStatement":"猫は魚が嫌いだ。"}"#
-            ), questionPromptCandidate: .balancedSummaryAnswer) {
+            let questions = try await makeSummaryQuestions(
+                fakeLanguageModel: FakeJudgementLanguageModel(
+                    responseJSON: #"{"evidenceQuote":"猫は魚を好む。","matchingStatement":"猫は魚が好きだ。","contradictingStatement":"猫は魚が嫌いだ。"}"#
+                ), questionPromptCandidate: .balancedSummaryAnswer
+            ) {
                 .contradicting
             }
 
@@ -110,9 +112,11 @@ import Testing
 
         /// 合っている文を出すと決めた時は、モデルが答えに「誤り」と書いても、アプリが決めた「正しい」を答えにする (答えをモデルに任せないため)。
         @Test func 合っている文を出すと決めた時はモデルの答えによらず正しいの答えが付く() async throws {
-            let questions = try await makeSummaryQuestions(fakeLanguageModel: FakeJudgementLanguageModel(
-                responseJSON: #"{"evidenceQuote":"猫は魚を好む。","questionText":"猫は魚が好きだ。","modelAnswer":"誤り"}"#
-            ), questionPromptCandidate: .balancedSummaryAnswer) {
+            let questions = try await makeSummaryQuestions(
+                fakeLanguageModel: FakeJudgementLanguageModel(
+                    responseJSON: #"{"evidenceQuote":"猫は魚を好む。","questionText":"猫は魚が好きだ。","modelAnswer":"誤り"}"#
+                ), questionPromptCandidate: .balancedSummaryAnswer
+            ) {
                 .matching
             }
 
@@ -125,9 +129,11 @@ import Testing
             var chosenCount = 0
 
             #expect(
-                try await makeSummaryQuestions(fakeLanguageModel: FakeJudgementLanguageModel(
-                    responseJSON: #"{"evidenceQuote":"猫は魚を好む。","questionText":"猫は魚が嫌いだ。","modelAnswer":"誤り"}"#
-                ), questionPromptCandidate: .answerableQuestion) {
+                try await makeSummaryQuestions(
+                    fakeLanguageModel: FakeJudgementLanguageModel(
+                        responseJSON: #"{"evidenceQuote":"猫は魚を好む。","questionText":"猫は魚が嫌いだ。","modelAnswer":"誤り"}"#
+                    ), questionPromptCandidate: .answerableQuestion
+                ) {
                     chosenCount += 1
                     return .matching
                 }.map(\.modelAnswer) == ["誤り"]
@@ -165,7 +171,7 @@ import Testing
 
         /// 問いを作るモデル (PCC) が上限に当たって作り直す時は、向きを選び直さず、最初に選んだ向きで頼んで、その向きの答えを付ける。
         /// 選ぶ関数は 1 回目に食い違う文、2 回目に合っている文を返すため、作り直しで選び直すと合っている文の頼む文と「正しい」の答えになり落ちる。
-        @Test func PCCが上限に当たって作り直す時は最初に選んだ向きで頼む() async throws {
+        @Test func 上限に当たってPCCから作り直す時は最初に選んだ向きで頼む() async throws {
             let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
             let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "猫は魚を好む。", responseJSON: summaryResponseJSON(summaryStatementTruth: .contradicting))
             var chosenSummaryStatementTruths: [SummaryStatementTruth] = [.contradicting, .matching]
