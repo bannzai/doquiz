@@ -114,7 +114,7 @@ func questionRejectionReason(
     guard question.kind == .fillInTheBlank || !isVerboseQuestionText(text: question.text) else {
         return .questionTextVerbose
     }
-    guard !isQuestionTextBlankOutsideFillInTheBlank(questionKind: question.kind, questionText: question.text) else {
+    guard !hasBlankOutsideFillInTheBlank(questionKind: question.kind, questionText: question.text) else {
         return .questionTextHasBlankOutsideFillInTheBlank
     }
     guard !isQuestionTextNotQuestion(questionKind: question.kind, questionText: question.text) else {
@@ -469,7 +469,7 @@ func isQuestionTextNotQuestion(questionKind: QuestionKind, questionText: String)
 
 /// 種類が `questionKind` の問いの文 `questionText` が、穴埋めでないのに全角の空欄「＿」を含むかを返す。
 /// 問いを捨てる検査 (`questionRejectionReason` の `questionTextHasBlankOutsideFillInTheBlank`) と品質チェックの形の判定 (`qualityCheckQuestionFormProblem`) が同じ判定を使うため。
-func isQuestionTextBlankOutsideFillInTheBlank(questionKind: QuestionKind, questionText: String) -> Bool {
+func hasBlankOutsideFillInTheBlank(questionKind: QuestionKind, questionText: String) -> Bool {
     questionKind != .fillInTheBlank && questionText.contains("＿")
 }
 

@@ -22,6 +22,8 @@ struct QualityCheckCriteriaTests {
     /// 報告の問い 1 つを作る。
     private func makeQuestion(
         kind: String = "written",
+        // 既定の文は問いの形にする。記述の問いの文が仮名を含み問いの形でないと (`isQuestionTextNotQuestion`)、合格の基準の
+        // 「答えの形と合わない問いが 0 問」(`qualityCheckQuestionFormProblem`) で落ち、ほかの基準を確かめるテストの結果が変わるため
         text: String = "問いは何か。",
         evidenceQuoteIsInCorrectText: Bool = true,
         evidenceQuoteIsOnlyInNonBodyText: Bool = false,
