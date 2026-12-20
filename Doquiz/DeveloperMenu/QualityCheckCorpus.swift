@@ -295,7 +295,7 @@
 
     // PrivateCloudComputeLanguageModel と LanguageModelError は iOS 27・macOS 27 の SDK (Swift 6.4 以降) にしか無い (`QuizLanguageModel.swift` の `#if compiler(>=6.4)` の理由と同じ)
     #if compiler(>=6.4)
-        /// 問いを作るのに失敗した時の error `error` が、モデルの利用の上限 (PCC の 1 日の上限か、呼ぶ頻度の上限) に当たったことを表す時に、
+        /// 問いを作るのに失敗した時の error `error` が、モデルの利用の上限 (PCC の 1 日の上限か、呼ぶ頻度の上限か、OpenAI・Gemini の HTTP 429) に当たったことを表す時に、
         /// 上限が戻る日時 (`resetDate`。分からない時は nil) とモデルの説明 (`debugDescription`) を返す。上限に当たったのでない時は nil を返す。
         ///
         /// 上限に当たった後の問いは、本文の良し悪しと関係なく失敗するため、品質チェックはこの値で実行を止め、その読書の結果を書かない。
@@ -305,6 +305,11 @@
             }
             if case .rateLimited(let rateLimited)? = error as? LanguageModelError {
                 return (rateLimited.resetDate, rateLimited.debugDescription)
+            }
+            // OpenAI と Gemini は、呼ぶ頻度と使う量の上限に当たると HTTP 429 を返す
+            // (OpenAI: https://developers.openai.com/api/docs/guides/error-codes の 429 の行、Gemini: https://aistudio.google.com/docs/api-errors の rate_limit_exceeded・quota_exceeded の 429。2026-12-20 に確認)
+            if case .unexpectedStatus(statusCode: 429)? = error as? ChatCompletionsError {
+                return (nil, "HTTP status 429")
             }
             return nil
         }
