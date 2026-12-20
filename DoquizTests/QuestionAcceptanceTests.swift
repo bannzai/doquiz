@@ -569,6 +569,8 @@ import Testing
         ("He chose plan B. then he left. Why?", 3),
         ("He chose plan B. 2 days passed. Why?", 3),
         ("Is the answer B? Why? What changed?", 3),
+        // イニシャルとして区切らないのは大文字 1 字の語だけで、大文字で終わる 2 字以上の語 (略称) の「.」では今までどおり区切る (夜間のマージ後レビューで指摘された。issue https://github.com/bannzai/doquiz/issues/259 )
+        ("He works at NASA. Why? What changed?", 3),
     ])
     func 文の数は括弧の中では区切らない(text: String, sentenceCount: Int) {
         #expect(questionTextSentenceCount(text: text) == sentenceCount)
