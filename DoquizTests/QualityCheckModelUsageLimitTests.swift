@@ -44,12 +44,12 @@ import Testing
         }
 
         /// OpenAI・Gemini が HTTP 429 を返した時は上限として返す。戻る日時は応答から読まないため nil。
-        @Test func OpenAIとGeminiのHTTP429は上限として返す() throws {
+        @Test func 状態の番号429はOpenAIとGeminiでも上限として返す() throws {
             #expect(try #require(qualityCheckModelUsageLimit(error: ChatCompletionsError.unexpectedStatus(statusCode: 429))).resetDate == nil)
         }
 
         /// 同じ OpenAI・Gemini のエラーでも、429 でない status と status の無い失敗・応答に文が無い失敗は上限として返さない。
-        @Test func OpenAIとGeminiの429でない失敗は上限として返さない() {
+        @Test func 状態の番号が429でないOpenAIとGeminiの失敗は上限として返さない() {
             #expect(qualityCheckModelUsageLimit(error: ChatCompletionsError.unexpectedStatus(statusCode: 500)) == nil)
             #expect(qualityCheckModelUsageLimit(error: ChatCompletionsError.unexpectedStatus(statusCode: 401)) == nil)
             #expect(qualityCheckModelUsageLimit(error: ChatCompletionsError.unexpectedStatus(statusCode: nil)) == nil)
