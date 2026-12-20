@@ -51,7 +51,7 @@
 {"id": "q0426", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0427", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0428", "verdict": "good", "categories": [], "note": ""}
-{"id": "q0429", "verdict": "bad", "categories": ["answerNotInText", "unclearQuestion"], "note": "「糠袋」は空欄の文にしか出ず、手拭と一緒に持つ物としては他の物も入り、本文から決められない"}
+{"id": "q0429", "verdict": "bad", "categories": ["trivialDetail"], "note": "手に持った物が糠袋かどうかという場面の細部で、本文の理解を確かめず、文脈からも答えが決まらない"}
 {"id": "q0430", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0431", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0432", "verdict": "good", "categories": [], "note": ""}

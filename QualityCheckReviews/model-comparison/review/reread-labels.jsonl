@@ -6,7 +6,7 @@
 {"id": "q0201", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0277", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿な空気」は「陰惨」のほか「陰鬱」「陰気」なども合い、1 語に決まらない"}
 {"id": "q0382", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「制度文物を＿＿した」は「輸入」のほか「導入」「摂取」なども本文に合う"}
-{"id": "q0429", "verdict": "bad", "categories": ["answerNotInText", "unclearQuestion"], "note": "「糠袋」は空欄の文にしか出ず、手拭と一緒に持つ物としては他の物も入り、本文から決められない"}
+{"id": "q0429", "verdict": "bad", "categories": ["trivialDetail"], "note": "手に持った物が糠袋かどうかという場面の細部で、本文の理解を確かめず、文脈からも答えが決まらない"}
 {"id": "q0539", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0777", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「＿＿された」は「鼓舞」のほか「激励」なども本文に合う"}
 {"id": "q1137", "verdict": "bad", "categories": ["multipleCorrectAnswers"], "note": "「三日間を＿＿とする」は「定例」のほか「原則」「基準」なども合う"}
@@ -14,3 +14,4 @@
 {"id": "q0213", "verdict": "good", "categories": [], "note": ""}
 {"id": "q0831", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は「夫は、革命のために泣いたのではありません」と書いており、「革命のために涙を流した」とする文を「正しい」とするのは誤り"}
 {"id": "q1918", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文は平次が一応頼まれたくらいでは容易に動かないと書いており、文は本文に合うので模範の「誤り」が誤っている"}
+{"id": "q1163", "verdict": "good", "categories": [], "note": ""}

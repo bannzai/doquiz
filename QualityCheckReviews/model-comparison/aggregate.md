@@ -14,8 +14,8 @@
 種類ごとの列は「悪い問い / 読んだ問い」。読んだ数と悪い数:
 
 - onDevice: comprehension 52/62, fillInTheBlank 3/19, written 46/72, summaryTrueFalse 35/78 / 主な類型 {"wrongModelAnswer": 50, "unclearQuestion": 30, "answerFormMismatch": 26, "multipleCorrectAnswers": 11, "answerNotInText": 10, "answerableWithoutReading": 5, "copiedText": 4}
-- privateCloudCompute: comprehension 7/85, fillInTheBlank 16/60, written 6/85, summaryTrueFalse 4/56 / 主な類型 {"multipleCorrectAnswers": 7, "answerFormMismatch": 6, "unclearQuestion": 6, "wrongModelAnswer": 4, "trivialDetail": 3, "answerNotInText": 3, "answerableWithoutReading": 2, "other": 2}
+- privateCloudCompute: comprehension 7/85, fillInTheBlank 16/60, written 6/85, summaryTrueFalse 4/56 / 主な類型 {"multipleCorrectAnswers": 7, "answerFormMismatch": 6, "unclearQuestion": 6, "trivialDetail": 4, "wrongModelAnswer": 4, "answerableWithoutReading": 2, "answerNotInText": 2, "other": 2}
 - claudeHaiku: comprehension 2/85, fillInTheBlank 18/100, written 1/85, summaryTrueFalse 5/120 / 主な類型 {"multipleCorrectAnswers": 16, "wrongModelAnswer": 6, "answerableWithoutReading": 2, "unclearQuestion": 1, "trivialDetail": 1}
 - claudeOpus: comprehension 0/85, fillInTheBlank 22/100, written 0/85, summaryTrueFalse 0/120 / 主な類型 {"multipleCorrectAnswers": 21, "trivialDetail": 1}
 - openAI: comprehension 2/85, fillInTheBlank 29/98, written 1/85, summaryTrueFalse 1/94 / 主な類型 {"multipleCorrectAnswers": 24, "trivialDetail": 4, "unclearQuestion": 2, "answerableWithoutReading": 2, "wrongModelAnswer": 1}
-- gemini: comprehension 6/85, fillInTheBlank 15/70, written 3/85, summaryTrueFalse 7/114 / 主な類型 {"multipleCorrectAnswers": 10, "wrongModelAnswer": 9, "unclearQuestion": 5, "trivialDetail": 2, "answerNotInText": 2, "answerFormMismatch": 2, "copiedText": 1}
+- gemini: comprehension 6/85, fillInTheBlank 15/70, written 3/85, summaryTrueFalse 7/114 / 主な類型 {"multipleCorrectAnswers": 10, "wrongModelAnswer": 9, "unclearQuestion": 5, "trivialDetail": 3, "answerFormMismatch": 2, "copiedText": 1, "answerNotInText": 1}
