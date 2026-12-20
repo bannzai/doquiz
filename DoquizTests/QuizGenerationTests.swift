@@ -127,8 +127,9 @@ import Testing
         #expect(clientIDInfoDictionaryValue?.contains("$") == false)
     }
 
-    /// Info.plist の client ID の鍵は、ビルド設定 `CLAUDE_APP_ATTEST_CLIENT_ID` を参照し、`Doquiz.xcconfig` がその設定を宣言し `Secrets.xcconfig` を読み込む。
-    /// CI のビルドは値が空のため、上の置き換えのテストだけでは、鍵や設定の名前を打ち間違えて配るビルドで Claude を選べなくなっても通る
+    /// Info.plist の client ID の鍵は、ビルド設定 `CLAUDE_APP_ATTEST_CLIENT_ID` を参照し、`Doquiz.xcconfig` がその設定を空で宣言してから `Secrets.xcconfig` を読み込む。
+    /// CI のビルドは値が空のため、上の置き換えのテストだけでは、鍵や設定の名前を打ち間違えて配るビルドで Claude を選べなくなっても通る。
+    /// xcconfig は後に書いた代入が前の代入を上書きするため、空の宣言が `#include?` より後ろにあると Secrets.xcconfig の client ID が空で上書きされる
     @Test func infoPlistのclientIDはxcconfigのビルド設定を参照する() throws {
         let repositoryRootURL = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "..")
         #expect(
@@ -142,8 +143,10 @@ import Testing
         let xcconfigLines = try String(contentsOf: repositoryRootURL.appending(path: "Doquiz.xcconfig"), encoding: .utf8)
             .split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
-        #expect(xcconfigLines.contains("CLAUDE_APP_ATTEST_CLIENT_ID ="))
-        #expect(xcconfigLines.contains("#include? \"Secrets.xcconfig\""))
+        #expect(
+            try #require(xcconfigLines.firstIndex(of: "CLAUDE_APP_ATTEST_CLIENT_ID ="))
+                < #require(xcconfigLines.firstIndex(of: "#include? \"Secrets.xcconfig\""))
+        )
     }
 
     /// Claude を App Attest で呼べない理由は、client ID・entitlement・端末が App Attest を使えるか、の順に最初に欠けたものを返し、3 つそろった時だけ nil を返す。
@@ -202,6 +205,20 @@ import Testing
             #expect(entitlementsFileKeys.contains(entitlementName) == iOSEntitlementNames.contains(entitlementName))
             #expect(hasEntitlement(entitlementName: entitlementName) == iOSEntitlementNames.contains(entitlementName))
         }
+    }
+
+    /// iOS のビルドは App Attest の entitlement を production の環境で持つ。
+    /// 上の固定値とファイルが一致するテストは、両方から App Attest を消しても通り、CI のビルドは client ID が無いため Claude の理由も client ID で先に返る
+    @Test func iOSのビルドはAppAttestのentitlementをproductionで持つ() throws {
+        #expect(hasEntitlement(entitlementName: appAttestEntitlementName))
+        #expect(
+            try #require(
+                try PropertyListSerialization.propertyList(
+                    from: Data(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../Doquiz/Doquiz.entitlements")),
+                    format: nil
+                ) as? [String: Any]
+            )[appAttestEntitlementName] as? String == "production"
+        )
     }
 
     /// PCC は、entitlement があり、かつモデルが使えると答えた時だけ使える。片方だけの時は使えない。
