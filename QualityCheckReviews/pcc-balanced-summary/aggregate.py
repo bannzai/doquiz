@@ -1,4 +1,5 @@
 """pcc-balanced-summary の labels と key を版 (PR 194・この PR) ごとに数え、PR 245 の本文の「比べ方と合格の線」の 4 つの線で判定する。
+数える問い (corpus の balancedSummaryAnswer の受け入れた要約の正誤) と、読み手が読んだこの PR の問い (key の balanced) が同じでない時は判定せずに落ちる。
 引数: <この PR の corpus-attempts.jsonl> <pcc-balanced-summary のフォルダ>"""
 import collections, json, sys
 from pathlib import Path
@@ -18,9 +19,16 @@ folder = Path(sys.argv[2])
 shown_attempts = [
     attempt
     for attempt in read_json_lines(sys.argv[1])
-    if attempt["questionKind"] == "summaryTrueFalse" and attempt["status"] == "accepted"
+    if attempt["questionPromptCandidate"] == "balancedSummaryAnswer"
+    and attempt["questionKind"] == "summaryTrueFalse"
+    and attempt["status"] == "accepted"
 ]
 key_entry_by_question_id = {key_entry["id"]: key_entry for key_entry in read_json_lines(folder / "key.jsonl")}
+assert sorted((attempt["readingID"], attempt["questionPlanIndex"], attempt["modelAnswer"]) for attempt in shown_attempts) == sorted(
+    (key_entry["readingID"], key_entry["questionPlanIndex"], key_entry["modelAnswer"])
+    for key_entry in key_entry_by_question_id.values()
+    if key_entry["group"] == "balanced"
+), "数えた問いと読み手が読んだ問いが違う"
 label_by_question_id = {}
 for batch_path in sorted(folder.glob("batch-*.jsonl")):
     labels = read_json_lines(folder / batch_path.name.replace("batch-", "labels-"))
