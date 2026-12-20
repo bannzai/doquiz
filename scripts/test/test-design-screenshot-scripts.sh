@@ -25,11 +25,12 @@ assert_equal() {
   fi
 }
 
-# 受け取った引数を 1 行にして記録するだけの偽の npx。
+# 受け取った引数を 1 行にして記録する偽の npx。NPX_FAILS=1 の時は記録した後に失敗する (撮影の失敗の代わり)。
 mkdir -p "$work_directory/bin"
 cat > "$work_directory/bin/npx" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >> "$NPX_CALLS"
+[ "${NPX_FAILS:-0}" != "1" ]
 EOF
 chmod +x "$work_directory/bin/npx"
 
@@ -68,6 +69,14 @@ assert_equal "名前の末尾に - を含む指定もそのまま使う" "$(grep
   bash "$screenshot_script" http://localhost:8001 "$work_directory/shots" mobile=390,844 > /dev/null 2>&1)
 assert_equal "PLAYWRIGHT_VERSION が無いと exit 0 以外で止まる" "$([ "$?" -ne 0 ] && echo stopped)" "stopped"
 assert_equal "PLAYWRIGHT_VERSION が無いと playwright を呼ばない" "$(wc -l < "$work_directory/no-version.txt" | tr -d ' ')" "0"
+
+# 撮影 (npx) が失敗したら、残りの資料と大きさを撮らずに exit 0 以外で止まる。
+# 止まらないと、画像が欠けたまま workflow の step が成功する。
+: > "$work_directory/failing.txt"
+(cd "$repository" && PATH="$work_directory/bin:$PATH" NPX_CALLS="$work_directory/failing.txt" NPX_FAILS=1 PLAYWRIGHT_VERSION=9.9.9 \
+  bash "$screenshot_script" http://localhost:8001 "$work_directory/shots" mobile=390,844 desktop=1360,900 > /dev/null 2>&1)
+assert_equal "撮影が失敗すると exit 0 以外で止まる" "$([ "$?" -ne 0 ] && echo stopped)" "stopped"
+assert_equal "撮影が失敗すると後の撮影を呼ばない" "$(wc -l < "$work_directory/failing.txt" | tr -d ' ')" "1"
 
 # 動きの確認のスクリプトが require する playwright を偽物にする。ブラウザを起動しようとしたら印を出して止まる。
 mkdir -p "$work_directory/node_modules/playwright"
