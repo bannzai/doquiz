@@ -1,4 +1,4 @@
-/// 要約の正誤の問いの選択肢。画面に出す順。端末内のモデルは、模範の答えとしてこのどちらかを返す。
+/// 要約の正誤の問いの選択肢。画面に出す順。模範の答えはこのどちらかで、候補が `decidesSummaryStatementTruth` の時はアプリが付け (`SummaryStatementTruth.modelAnswer`)、ほかの候補ではモデルが返す。
 nonisolated let summaryTrueFalseChoices = ["正しい", "誤り"]
 
 /// 要約の正誤の問い 1 問で、本文と合っている文を出すか、本文と食い違う文を出すか。アプリが問いを作る前に決め、模範の答えもアプリが付ける
@@ -137,7 +137,7 @@ func questionInstructions(questionPromptCandidate: QuestionPromptCandidate) -> S
 /// `summaryStatementTruth` は、アプリが決めた要約の文の向き (`plannedSummaryStatementTruth`)。要約の正誤で nil でない時は、候補によらず
 /// `makeSummaryStatementRequest` の文を返す。nil の時と、ほかの種類では使わない。
 ///
-/// 文の中の `questionText`・`modelAnswer`・`wrongChoices` は、モデルの出力の型 (`GeneratedQuestion`・`GeneratedChoiceQuestion`) の値の名前。
+/// 文の中の `questionText`・`modelAnswer`・`wrongChoices`・`matchingStatement`・`contradictingStatement` は、モデルの出力の型 (`GeneratedQuestion`・`GeneratedChoiceQuestion`・`GeneratedContradictingSummary`) の値の名前。
 /// `singleQuestion` は、`original` の文の後ろに問いの文の長さの指定を足す (穴埋めは本文の 1 文を写す形と決まっているため足さない。issue 183 の「手段を選ぶ時の制約」)。
 /// `readableQuestion` は、`singleQuestion` の文の後ろに、四択と記述を疑問文にすることと、要約・選択肢・模範の答えに本文の文を写さないことの指定を足す (穴埋めは同じ理由で足さない)。
 /// `answerableQuestion` は、`readableQuestion` の文に、種類ごとに、本文から答えが 1 つに決まる問いにするための指定を足す。

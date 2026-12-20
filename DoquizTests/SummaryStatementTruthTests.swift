@@ -22,27 +22,27 @@ import Testing
     /// 乱数で選ぶと、合っている文と食い違う文の両方が出る (どちらかに偏って決まっていない)。
     /// 200 回のうちどちらかが 1 回も出ない確からしさは 2 の 199 乗分の 1 で、結果が実行ごとに変わることは無いとみなせる。
     @Test func 乱数で選ぶと両方の向きが出る() {
-        let truths = (0..<200).map { _ in randomSummaryStatementTruth() }
+        let summaryStatementTruths = (0..<200).map { _ in randomSummaryStatementTruth() }
 
-        #expect(truths.contains(.matching))
-        #expect(truths.contains(.contradicting))
+        #expect(summaryStatementTruths.contains(.matching))
+        #expect(summaryStatementTruths.contains(.contradicting))
     }
 
     /// 文の向きを選ぶのは、要約の正誤で、候補が向きを決める候補の時だけ。ほかの種類と候補では選ぶ関数を呼ばずに nil を返す (モデルが答えを決める)。
     @Test func 文の向きを選ぶのは要約の正誤で向きを決める候補の時だけ() {
         var chosenCount = 0
-        let choose = {
+        let chooseSummaryStatementTruth = {
             chosenCount += 1
             return SummaryStatementTruth.contradicting
         }
 
-        #expect(plannedSummaryStatementTruth(questionKind: .summaryTrueFalse, questionPromptCandidate: .balancedSummaryAnswer, chooseSummaryStatementTruth: choose) == .contradicting)
+        #expect(plannedSummaryStatementTruth(questionKind: .summaryTrueFalse, questionPromptCandidate: .balancedSummaryAnswer, chooseSummaryStatementTruth: chooseSummaryStatementTruth) == .contradicting)
         #expect(chosenCount == 1)
         for questionKind in [QuestionKind.comprehension, .fillInTheBlank, .written] {
-            #expect(plannedSummaryStatementTruth(questionKind: questionKind, questionPromptCandidate: .balancedSummaryAnswer, chooseSummaryStatementTruth: choose) == nil)
+            #expect(plannedSummaryStatementTruth(questionKind: questionKind, questionPromptCandidate: .balancedSummaryAnswer, chooseSummaryStatementTruth: chooseSummaryStatementTruth) == nil)
         }
         for questionPromptCandidate in QuestionPromptCandidate.allCases where questionPromptCandidate != .balancedSummaryAnswer {
-            #expect(plannedSummaryStatementTruth(questionKind: .summaryTrueFalse, questionPromptCandidate: questionPromptCandidate, chooseSummaryStatementTruth: choose) == nil)
+            #expect(plannedSummaryStatementTruth(questionKind: .summaryTrueFalse, questionPromptCandidate: questionPromptCandidate, chooseSummaryStatementTruth: chooseSummaryStatementTruth) == nil)
         }
         #expect(chosenCount == 1)
     }

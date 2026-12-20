@@ -51,9 +51,9 @@ for group_name in sorted(question_count_by_group):
         )
     )
 contradicting_count = sum(1 for attempt in shown_attempts if attempt["modelAnswer"] == "誤り")
-line1 = 0.3 <= contradicting_count / len(shown_attempts) <= 0.7
-line2 = bad_rate("balanced") <= bad_rate("pr194") + 0.10
-line3 = bad_rate("balanced:誤り") <= 0.30
-line4 = len(shown_attempts) >= 74
+contradicting_share_passed = 0.3 <= contradicting_count / len(shown_attempts) <= 0.7
+bad_rate_vs_pr194_passed = bad_rate("balanced") <= bad_rate("pr194") + 0.10
+contradicting_bad_rate_passed = bad_rate("balanced:誤り") <= 0.30
+shown_count_passed = len(shown_attempts) >= 74
 print("shown", len(shown_attempts), "contradicting", contradicting_count, "share %.1f%%" % (100 * contradicting_count / len(shown_attempts)))
-print("line1", line1, "line2", line2, "line3", line3, "line4", line4, "PASS" if line1 and line2 and line3 and line4 else "FAIL")
+print("line1", contradicting_share_passed, "line2", bad_rate_vs_pr194_passed, "line3", contradicting_bad_rate_passed, "line4", shown_count_passed, "PASS" if contradicting_share_passed and bad_rate_vs_pr194_passed and contradicting_bad_rate_passed and shown_count_passed else "FAIL")
