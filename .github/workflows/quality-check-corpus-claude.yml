@@ -77,7 +77,8 @@ jobs:
         if: steps.request.outputs.generate == 'true'
         working-directory: scripts/claude-quiz-benchmark
       # アクセストークンは短い時間で切れるため、読書 5 回ごとに交換し直し、--corpus-reading-limit を増やしながら同じ出力先で続ける
-      # (アプリは結果のある読書を飛ばす)。上限 (終了コード 3) とほかの失敗は、その場で止める
+      # (アプリは結果のある読書を飛ばす)。上限 (終了コード 3) と読み書き・条件の不一致の失敗は、その場で止める。
+      # 問いごとの失敗 (トークンが切れた時の 401 等) は止めずに corpus-attempts.jsonl に failed として書くため、作り直すには出力先を変える
       - name: 問いを作る
         if: steps.request.outputs.generate == 'true'
         run: |
