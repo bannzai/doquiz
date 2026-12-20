@@ -4,39 +4,56 @@ import collections, json, sys
 from pathlib import Path
 
 
-def read(p):
-    """JSON Lines のファイル p を読み、空でない行ごとの dict の list を返す。"""
-    return [json.loads(l) for l in Path(p).read_text().splitlines() if l.strip()]
+def read_json_lines(path):
+    """JSON Lines のファイル path を読み、空でない行ごとの dict の list を返す。"""
+    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+
+
+def bad_rate(group_name):
+    """版 (と答え) の組 group_name のうち、読み手が悪い問いとした割合を返す。"""
+    return bad_count_by_group[group_name] / question_count_by_group[group_name]
 
 
 folder = Path(sys.argv[2])
-shown = [a for a in read(sys.argv[1]) if a["questionKind"] == "summaryTrueFalse" and a["status"] == "accepted"]
-key = {k["id"]: k for k in read(folder / "key.jsonl")}
-labels = {}
-for batch in sorted(folder.glob("batch-*.jsonl")):
-    rows = read(folder / batch.name.replace("batch-", "labels-"))
-    assert [r["id"] for r in rows] == [b["id"] for b in read(batch)], batch
-    for r in rows:
-        assert r["verdict"] in ("good", "bad"), r
-        labels[r["id"]] = r
-assert set(labels) == set(key)
-count = collections.Counter()
-bad = collections.Counter()
-cats = collections.defaultdict(collections.Counter)
-for i, r in labels.items():
-    k = key[i]
-    for group in (k["group"], k["group"] + ":" + k["modelAnswer"]):
-        count[group] += 1
-        if r["verdict"] == "bad":
-            bad[group] += 1
-            cats[group][r["categories"][0]] += 1
-for group in sorted(count):
-    print("%-20s %3d/%3d = %5.1f%%  %s" % (group, bad[group], count[group], 100 * bad[group] / count[group], dict(cats[group].most_common())))
-contradicting = sum(1 for a in shown if a["modelAnswer"] == "誤り")
-rate = lambda g: bad[g] / count[g]
-line1 = 0.3 <= contradicting / len(shown) <= 0.7
-line2 = rate("balanced") <= rate("pr194") + 0.10
-line3 = rate("balanced:誤り") <= 0.30
-line4 = len(shown) >= 74
-print("shown", len(shown), "contradicting", contradicting, "share %.1f%%" % (100 * contradicting / len(shown)))
+shown_attempts = [
+    attempt
+    for attempt in read_json_lines(sys.argv[1])
+    if attempt["questionKind"] == "summaryTrueFalse" and attempt["status"] == "accepted"
+]
+key_entry_by_question_id = {key_entry["id"]: key_entry for key_entry in read_json_lines(folder / "key.jsonl")}
+label_by_question_id = {}
+for batch_path in sorted(folder.glob("batch-*.jsonl")):
+    labels = read_json_lines(folder / batch_path.name.replace("batch-", "labels-"))
+    assert [label["id"] for label in labels] == [batch_question["id"] for batch_question in read_json_lines(batch_path)], batch_path
+    for label in labels:
+        assert label["verdict"] in ("good", "bad"), label
+        label_by_question_id[label["id"]] = label
+assert set(label_by_question_id) == set(key_entry_by_question_id)
+question_count_by_group = collections.Counter()
+bad_count_by_group = collections.Counter()
+bad_category_counts_by_group = collections.defaultdict(collections.Counter)
+for question_id, label in label_by_question_id.items():
+    key_entry = key_entry_by_question_id[question_id]
+    for group_name in (key_entry["group"], key_entry["group"] + ":" + key_entry["modelAnswer"]):
+        question_count_by_group[group_name] += 1
+        if label["verdict"] == "bad":
+            bad_count_by_group[group_name] += 1
+            bad_category_counts_by_group[group_name][label["categories"][0]] += 1
+for group_name in sorted(question_count_by_group):
+    print(
+        "%-20s %3d/%3d = %5.1f%%  %s"
+        % (
+            group_name,
+            bad_count_by_group[group_name],
+            question_count_by_group[group_name],
+            100 * bad_count_by_group[group_name] / question_count_by_group[group_name],
+            dict(bad_category_counts_by_group[group_name].most_common()),
+        )
+    )
+contradicting_count = sum(1 for attempt in shown_attempts if attempt["modelAnswer"] == "誤り")
+line1 = 0.3 <= contradicting_count / len(shown_attempts) <= 0.7
+line2 = bad_rate("balanced") <= bad_rate("pr194") + 0.10
+line3 = bad_rate("balanced:誤り") <= 0.30
+line4 = len(shown_attempts) >= 74
+print("shown", len(shown_attempts), "contradicting", contradicting_count, "share %.1f%%" % (100 * contradicting_count / len(shown_attempts)))
 print("line1", line1, "line2", line2, "line3", line3, "line4", line4, "PASS" if line1 and line2 and line3 and line4 else "FAIL")

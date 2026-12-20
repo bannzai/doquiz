@@ -91,8 +91,7 @@ nonisolated enum QuestionPromptCandidate: String, CaseIterable, Codable {
     /// (悪い問いの割合と類型ごとの数は issue 186 の PR の本文)
     case answerableQuestion
     /// `answerableQuestion` の文で、要約の正誤だけ、本文と合っている文と食い違う文のどちらを出すかをアプリが決めて頼み、模範の答えもアプリが付ける
-    /// (`SummaryStatementTruth`)。2026-12-18 に PCC で作った要約の正誤の答えが 209 問中 209 問「正しい」で、読まずに「正しい」を選べば当たったため
-    /// (issue https://github.com/bannzai/doquiz/issues/242 )
+    /// (`SummaryStatementTruth`。アプリが決める理由も同じ型のコメント)
     case balancedSummaryAnswer
 
     /// 要約の正誤で、本文と合っている文と食い違う文のどちらを出すかをアプリが決めるか (`plannedSummaryStatementTruth`)。
