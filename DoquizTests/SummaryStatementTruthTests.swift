@@ -135,6 +135,79 @@ import Testing
             #expect(chosenCount == 0)
         }
 
+        /// 本文の文字列の入力では、アプリが決めた向きの頼む文がモデルへの依頼に入り、その向きの答えが付く (向きを依頼の文に渡し忘れると、合っている文の向きでも
+        /// 「合っていない文でもよい」と頼んだまま答えを「正しい」に決め、答えの誤った問いになるため)。
+        @Test(arguments: [SummaryStatementTruth.matching, .contradicting])
+        func 本文の文字列の入力では決めた向きの頼む文をモデルに渡す(summaryStatementTruth: SummaryStatementTruth) async throws {
+            let fakeLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "猫は魚を好む。", responseJSON: summaryResponseJSON(summaryStatementTruth: summaryStatementTruth))
+
+            // 問いを作る処理は MainActor の外へ値を返すため、#expect の中で呼ばずに一度受ける (QuizGenerationTests の同じ形のテストと同じ理由)
+            let questions = try await makePageTextQuestions(
+                makeLanguageModelSession: {
+                    makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
+                },
+                currentReadingPageTexts: ["猫は魚を好む。"],
+                previousReadingPageTexts: [],
+                questionKinds: [.summaryTrueFalse],
+                questionGuidance: nil,
+                questionPromptCandidate: .balancedSummaryAnswer,
+                chooseSummaryStatementTruth: { summaryStatementTruth },
+                characterLimit: 1000
+            )
+
+            #expect(questions.map(\.modelAnswer) == [summaryStatementTruth.modelAnswer])
+            #expect(questions.map(\.evidenceQuote) == ["猫は魚を好む。"])
+            #expect(
+                fakeLanguageModel.recordedPromptSegments().map { joinedText(segments: $0) }
+                    .map { $0.hasPrefix(makeSummaryStatementRequest(summaryStatementTruth: summaryStatementTruth)) } == [true]
+            )
+        }
+
+        /// 問いを作るモデル (PCC) が上限に当たって作り直す時は、向きを選び直さず、最初に選んだ向きで頼んで、その向きの答えを付ける。
+        /// 選ぶ関数は 1 回目に食い違う文、2 回目に合っている文を返すため、作り直しで選び直すと合っている文の頼む文と「正しい」の答えになり落ちる。
+        @Test func PCCが上限に当たって作り直す時は最初に選んだ向きで頼む() async throws {
+            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "猫は魚を好む。", responseJSON: summaryResponseJSON(summaryStatementTruth: .contradicting))
+            var chosenSummaryStatementTruths: [SummaryStatementTruth] = [.contradicting, .matching]
+
+            // 理由は上のテストと同じ
+            let questions = try await makePageTextQuestions(
+                makeLanguageModelSession: {
+                    makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
+                },
+                makeFallbackLanguageModelSession: {
+                    makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
+                },
+                currentReadingPageTexts: ["猫は魚を好む。"],
+                previousReadingPageTexts: [],
+                questionKinds: [.summaryTrueFalse],
+                questionGuidance: nil,
+                questionPromptCandidate: .balancedSummaryAnswer,
+                chooseSummaryStatementTruth: { chosenSummaryStatementTruths.removeFirst() },
+                characterLimit: 1000
+            )
+
+            #expect(chosenSummaryStatementTruths == [.matching])
+            #expect(quotaLimitLanguageModel.recorder.requestCount.withLock { $0 } == 1)
+            #expect(questions.map(\.text) == ["猫は魚が嫌いだ。"])
+            #expect(questions.map(\.modelAnswer) == ["誤り"])
+            #expect(
+                fallbackLanguageModel.recordedPromptSegments().map { joinedText(segments: $0) }
+                    .map { $0.hasPrefix(makeSummaryStatementRequest(summaryStatementTruth: .contradicting)) } == [true]
+            )
+        }
+
+        /// 向き `summaryStatementTruth` を頼んだ時に、偽のモデルが返す要約の正誤の JSON (向きごとの出力の形。根拠の引用は「猫は魚を好む。」)。
+        /// 合っている文の答えには、アプリが答えを上書きすることが分かるよう、向きと逆の「誤り」を書く。
+        private func summaryResponseJSON(summaryStatementTruth: SummaryStatementTruth) -> String {
+            switch summaryStatementTruth {
+            case .matching:
+                #"{"evidenceQuote":"猫は魚を好む。","questionText":"猫は魚が好きだ。","modelAnswer":"誤り"}"#
+            case .contradicting:
+                #"{"evidenceQuote":"猫は魚を好む。","matchingStatement":"猫は魚が好きだ。","contradictingStatement":"猫は魚が嫌いだ。"}"#
+            }
+        }
+
         /// 偽のモデル `fakeLanguageModel` で、候補 `questionPromptCandidate` と向きの選び方 `chooseSummaryStatementTruth` で、短い本文から要約の正誤を 1 問作って返す。
         private func makeSummaryQuestions(
             fakeLanguageModel: FakeJudgementLanguageModel,
