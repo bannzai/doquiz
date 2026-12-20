@@ -85,7 +85,7 @@ import Testing
 
         /// 実行側が `ChatCompletionsError.unexpectedStatus(statusCode:)` を投げる、OpenAI・Gemini の代わりのモデル。
         /// 問いを作る時の error は実行側から `LanguageModelSession` を通って届くため、その経路で見分けられるかを確かめるのに使う。
-        struct StatusFailingLanguageModel: LanguageModel, Hashable {
+        nonisolated struct StatusFailingLanguageModel: LanguageModel, Hashable {
             /// 実行側が投げる error の HTTP の status
             let statusCode: Int
 
@@ -100,7 +100,7 @@ import Testing
             }
 
             /// 要求を送らずに、model の status の `ChatCompletionsError.unexpectedStatus(statusCode:)` を投げる実行側
-            struct Executor: LanguageModelExecutor {
+            nonisolated struct Executor: LanguageModelExecutor {
                 /// 実行側を作る。自動で作られる init は引数が無く、LanguageModelExecutor が求める init(configuration:) にならないため書く
                 init(configuration: StatusFailingLanguageModel) {}
 
