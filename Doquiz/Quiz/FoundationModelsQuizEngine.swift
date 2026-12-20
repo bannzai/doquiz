@@ -40,6 +40,24 @@ nonisolated struct GeneratedQuestion {
     var modelAnswer: String
 }
 
+/// 要約の正誤で、本文と食い違う文を出すとアプリが決めた時 (`SummaryStatementTruth.contradicting`) に、モデルに指示する出力の形。
+/// モデルの出力を受け取る用途だけに使い、受け取った後は `contradictingStatement` を問いの文にして `Question` に入れる (`matchingStatement` は使わない)。
+///
+/// 本文と合っている文を先に書かせてから 1 点だけ変えさせるため、`matchingStatement` を `contradictingStatement` の前に置く
+/// (モデルは値を宣言の順に作る。`GeneratedChoiceQuestion` と同じ出典。この形にした理由は `makeSummaryStatementRequest`)。
+@Generable(description: "本文と食い違う要約の文")
+nonisolated struct GeneratedContradictingSummary {
+    /// 文の根拠にした本文の一部。
+    @Guide(description: "文の根拠になる部分を、本文から一字も変えずに抜き出した文")
+    var evidenceQuote: String
+    /// 本文と合っている要約の文。食い違う文を作る元にする。
+    @Guide(description: "抜き出した部分が述べていることを、短い別の言葉で言い換えた、本文と合っている平叙文")
+    var matchingStatement: String
+    /// 本文と食い違う要約の文。問いの文にする。
+    @Guide(description: "matchingStatement の中の大事な点を 1 つだけ、本文と反対のことか、本文と違うことに変えた平叙文")
+    var contradictingStatement: String
+}
+
 /// 穴埋めと記述の答えを判定する時に、端末内のモデルに指示する出力の形 (候補が `contradictionCheck` の時だけ使う)。受け取った後は、2 つの値から合っているかを決める。
 ///
 /// 逆か否定かを先に答えさせるため、`contradictsModelAnswer` を先に置く (モデルは値を宣言の順に作る。`GeneratedJudgement` と同じ)。
@@ -311,6 +329,8 @@ func pageTextCharacterLimit(onDeviceContextSize: Int, quizGenerationModel: QuizG
 ///
 /// `makeFallbackLanguageModelSession` は、1 問のセッションが上限・通信で失敗した時に、その 1 問を作り直す新しいセッションを返す
 /// (`respondFallingBackOnPrivateCloudComputeServiceFailure`。nil の時は作り直さない)。
+/// `chooseSummaryStatementTruth` は、要約の正誤で候補が `decidesSummaryStatementTruth` の時に、問い 1 問ごとに文の向きを選ぶ (`plannedSummaryStatementTruth`)。
+/// 選ぶのは作り直しの前の 1 回だけで、PCC が失敗して作り直す時も同じ向きで頼む。
 /// `characterLimit` は 1 回に渡す本文の文字数の上限 (`planQuestions` に渡す)。`recordQuestionAttempt` は `collectAcceptableQuestions` に渡す。そのほかの引数は `QuizEngine.makeQuestions` と同じ。
 /// 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ。
 /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
@@ -323,6 +343,8 @@ func makePageTextQuestions(
     questionKinds: [QuestionKind],
     questionGuidance: String?,
     questionPromptCandidate: QuestionPromptCandidate,
+    // 既定で乱数なのは、配るビルドと同じ選び方を既定にし、選び方を決めて確かめるテストだけが差し替えるため
+    chooseSummaryStatementTruth: () -> SummaryStatementTruth = randomSummaryStatementTruth,
     characterLimit: Int,
     // 既定で何もしない理由は `collectAcceptableQuestions` の同じ引数と同じ
     recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
@@ -336,20 +358,27 @@ func makePageTextQuestions(
         ),
         selectedQuestionKinds: questionKinds,
         makeQuestion: { _, questionPlan in
-            try await respondFallingBackOnPrivateCloudComputeServiceFailure(
+            let summaryStatementTruth = plannedSummaryStatementTruth(
+                questionKind: questionPlan.questionKind,
+                questionPromptCandidate: questionPromptCandidate,
+                chooseSummaryStatementTruth: chooseSummaryStatementTruth
+            )
+            return try await respondFallingBackOnPrivateCloudComputeServiceFailure(
                 makeLanguageModelSession: makeLanguageModelSession,
                 makeFallbackLanguageModelSession: makeFallbackLanguageModelSession
             ) { languageModelSession in
                 try await makeQuestion(
                     languageModelSession: languageModelSession,
                     questionKind: questionPlan.questionKind,
+                    summaryStatementTruth: summaryStatementTruth,
                     prompt: Prompt(
                         makeQuestionPrompt(
                             questionKind: questionPlan.questionKind,
                             currentReadingText: questionPlan.currentReadingText,
                             previousReadingText: questionPlan.previousReadingText,
                             questionGuidance: questionGuidance,
-                            questionPromptCandidate: questionPromptCandidate
+                            questionPromptCandidate: questionPromptCandidate,
+                            summaryStatementTruth: summaryStatementTruth
                         )
                     )
                 )
@@ -368,6 +397,7 @@ func makePageTextQuestions(
     ///   `QuizPageImageCountMismatchError` を投げる
     /// - 作った問いの検査 (`questionRejectionReason`) は、モデルに渡した画像のページの本文 (OCR で読み取った文字列) で行う。前の読書は渡さない (前の読書の画像は持っていないため)
     /// - 1 問のセッションが失敗した時と、作った問いが検査で捨てられた時の扱いは `collectAcceptableQuestions` と同じ。`recordQuestionAttempt` は同じ関数に渡す
+    /// - 要約の正誤の文の向きは、本文の文字列の入力 (`makePageTextQuestions`) と同じく `chooseSummaryStatementTruth` で選ぶ
     ///
     /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
     func makePageImageQuestions(
@@ -378,6 +408,8 @@ func makePageTextQuestions(
         questionKinds: [QuestionKind],
         questionGuidance: String?,
         questionPromptCandidate: QuestionPromptCandidate,
+        // 既定で乱数な理由は `makePageTextQuestions` の同じ引数と同じ
+        chooseSummaryStatementTruth: () -> SummaryStatementTruth = randomSummaryStatementTruth,
         // 既定で何もしない理由は `collectAcceptableQuestions` の同じ引数と同じ
         recordQuestionAttempt: (QuestionAttempt) -> Void = { _ in }
     ) async throws -> [Question] {
@@ -401,14 +433,21 @@ func makePageTextQuestions(
             },
             selectedQuestionKinds: questionKinds,
             makeQuestion: { questionPlanIndex, questionPlan in
-                try await makeQuestion(
+                let summaryStatementTruth = plannedSummaryStatementTruth(
+                    questionKind: questionPlan.questionKind,
+                    questionPromptCandidate: questionPromptCandidate,
+                    chooseSummaryStatementTruth: chooseSummaryStatementTruth
+                )
+                return try await makeQuestion(
                     languageModelSession: makeLanguageModelSession(),
                     questionKind: questionPlan.questionKind,
+                    summaryStatementTruth: summaryStatementTruth,
                     prompt: Prompt {
                         makePageImageQuestionPrompt(
                             questionKind: questionPlan.questionKind,
                             questionGuidance: questionGuidance,
-                            questionPromptCandidate: questionPromptCandidate
+                            questionPromptCandidate: questionPromptCandidate,
+                            summaryStatementTruth: summaryStatementTruth
                         )
                         Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
                     }
@@ -421,9 +460,16 @@ func makePageTextQuestions(
 
 /// `languageModelSession` でモデルを 1 回呼び、`prompt` (依頼の文と、画像の入力の時はページの画像) から種類 `questionKind` の問い 1 問を作って返す。
 ///
+/// `summaryStatementTruth` は、アプリが決めた要約の文の向き (`plannedSummaryStatementTruth`。`prompt` はこの向きで頼んだ文にする)。nil でない時は、模範の答えをモデルの出力でなく
+/// 向きの答え (`SummaryStatementTruth.modelAnswer`) にし、食い違う文の時は `GeneratedContradictingSummary` で受け取って、食い違う文を問いの文にする。
 /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。モデルの出力から問いを組み立てる形は `assembleQuestion` と同じ。
 /// モデルが出力を返せなかった時は、そのエラーを投げる。
-func makeQuestion(languageModelSession: LanguageModelSession, questionKind: QuestionKind, prompt: Prompt) async throws -> Question {
+func makeQuestion(
+    languageModelSession: LanguageModelSession,
+    questionKind: QuestionKind,
+    summaryStatementTruth: SummaryStatementTruth?,
+    prompt: Prompt
+) async throws -> Question {
     switch questionKind {
     case .comprehension:
         let generatedChoiceQuestion = try await languageModelSession.respond(to: prompt, generating: GeneratedChoiceQuestion.self).content
@@ -434,12 +480,21 @@ func makeQuestion(languageModelSession: LanguageModelSession, questionKind: Ques
             wrongChoices: generatedChoiceQuestion.wrongChoices,
             evidenceQuote: generatedChoiceQuestion.evidenceQuote
         )
+    case .summaryTrueFalse where summaryStatementTruth == .contradicting:
+        let generatedContradictingSummary = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictingSummary.self).content
+        return assembleQuestion(
+            questionKind: questionKind,
+            questionText: generatedContradictingSummary.contradictingStatement,
+            modelAnswer: SummaryStatementTruth.contradicting.modelAnswer,
+            wrongChoices: [],
+            evidenceQuote: generatedContradictingSummary.evidenceQuote
+        )
     case .summaryTrueFalse, .fillInTheBlank, .written:
         let generatedQuestion = try await languageModelSession.respond(to: prompt, generating: GeneratedQuestion.self).content
         return assembleQuestion(
             questionKind: questionKind,
             questionText: generatedQuestion.questionText,
-            modelAnswer: generatedQuestion.modelAnswer,
+            modelAnswer: summaryStatementTruth?.modelAnswer ?? generatedQuestion.modelAnswer,
             wrongChoices: [],
             evidenceQuote: generatedQuestion.evidenceQuote
         )

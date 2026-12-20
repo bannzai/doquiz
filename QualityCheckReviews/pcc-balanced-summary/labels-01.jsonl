@@ -1,0 +1,38 @@
+{"id": "q001", "verdict": "good", "categories": [], "note": ""}
+{"id": "q002", "verdict": "good", "categories": [], "note": ""}
+{"id": "q003", "verdict": "good", "categories": [], "note": ""}
+{"id": "q004", "verdict": "good", "categories": [], "note": ""}
+{"id": "q005", "verdict": "good", "categories": [], "note": ""}
+{"id": "q006", "verdict": "good", "categories": [], "note": ""}
+{"id": "q007", "verdict": "good", "categories": [], "note": ""}
+{"id": "q008", "verdict": "bad", "categories": ["trivialDetail"], "note": "本文の「一枚一円十五銭」を「十五円」に変えた数値の桁だけを確かめる文で、本文の理解を確かめない"}
+{"id": "q009", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "女中は夫婦兄弟の情が深くて互いの火を消し合ったせいで大事になったと話しており、文は本文に合うので模範の答えの「誤り」が誤っている"}
+{"id": "q010", "verdict": "good", "categories": [], "note": ""}
+{"id": "q011", "verdict": "good", "categories": [], "note": ""}
+{"id": "q012", "verdict": "good", "categories": [], "note": ""}
+{"id": "q013", "verdict": "good", "categories": [], "note": ""}
+{"id": "q014", "verdict": "good", "categories": [], "note": ""}
+{"id": "q015", "verdict": "good", "categories": [], "note": ""}
+{"id": "q016", "verdict": "good", "categories": [], "note": ""}
+{"id": "q017", "verdict": "good", "categories": [], "note": ""}
+{"id": "q018", "verdict": "good", "categories": [], "note": ""}
+{"id": "q019", "verdict": "good", "categories": [], "note": ""}
+{"id": "q020", "verdict": "good", "categories": [], "note": ""}
+{"id": "q021", "verdict": "good", "categories": [], "note": ""}
+{"id": "q022", "verdict": "good", "categories": [], "note": ""}
+{"id": "q023", "verdict": "good", "categories": [], "note": ""}
+{"id": "q024", "verdict": "bad", "categories": ["unclearQuestion", "answerableWithoutReading"], "note": "「十銭銀貨一つだけ残して」と「奪われずに増えた」が一つの文の中で食い違っていて、文として壊れており本文を読まずに誤りと分かる"}
+{"id": "q025", "verdict": "good", "categories": [], "note": ""}
+{"id": "q026", "verdict": "bad", "categories": ["copiedText"], "note": "要約の文が、裕佐が孫四郎と深く付き合えなかった理由を述べた本文の長い文をほぼそのまま写している"}
+{"id": "q027", "verdict": "bad", "categories": ["copiedText", "trivialDetail"], "note": "要約の文が伯母の台詞をほぼそのまま写しただけで、要点の理解を確かめていない"}
+{"id": "q028", "verdict": "good", "categories": [], "note": ""}
+{"id": "q029", "verdict": "bad", "categories": ["wrongModelAnswer", "answerNotInText"], "note": "留五郎は旦那の答えを聞いた伝七のうなずきを見て調べにかかっており、お内儀さんの言葉を受けたとは本文から決められない"}
+{"id": "q030", "verdict": "bad", "categories": ["wrongModelAnswer"], "note": "本文の「多数について行くのが便宜だから普通語に変えたい」と文の「不便だから変えたい」はほぼ同じ意味で、「誤り」とする模範の答えに読み手が納得できない"}
+{"id": "q031", "verdict": "good", "categories": [], "note": ""}
+{"id": "q032", "verdict": "good", "categories": [], "note": ""}
+{"id": "q033", "verdict": "bad", "categories": ["copiedText", "answerableWithoutReading"], "note": "要約の文が本文の地域気候変動適応計画の長い文を言い換え程度で写していて、一般的にもっともらしく本文を読まずに正しいと答えられる"}
+{"id": "q034", "verdict": "good", "categories": [], "note": ""}
+{"id": "q035", "verdict": "good", "categories": [], "note": ""}
+{"id": "q036", "verdict": "good", "categories": [], "note": ""}
+{"id": "q037", "verdict": "good", "categories": [], "note": ""}
+{"id": "q038", "verdict": "good", "categories": [], "note": ""}

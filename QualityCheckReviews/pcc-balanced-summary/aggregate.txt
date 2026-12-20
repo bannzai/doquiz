@@ -1,0 +1,7 @@
+balanced              13/119 =  10.9%  {'answerableWithoutReading': 5, 'trivialDetail': 3, 'wrongModelAnswer': 2, 'copiedText': 2, 'unclearQuestion': 1}
+balanced:正しい           2/ 50 =   4.0%  {'copiedText': 2}
+balanced:誤り           11/ 69 =  15.9%  {'answerableWithoutReading': 5, 'trivialDetail': 3, 'wrongModelAnswer': 2, 'unclearQuestion': 1}
+pr194                 14/105 =  13.3%  {'copiedText': 8, 'wrongModelAnswer': 3, 'unclearQuestion': 2, 'trivialDetail': 1}
+pr194:正しい             14/105 =  13.3%  {'copiedText': 8, 'wrongModelAnswer': 3, 'unclearQuestion': 2, 'trivialDetail': 1}
+shown 119 contradicting 69 share 58.0%
+line1 True line2 True line3 True line4 True PASS

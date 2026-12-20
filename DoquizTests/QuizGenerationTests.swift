@@ -459,6 +459,34 @@ import Testing
             #expect(recordedPromptSegments.allSatisfy { !joinedText(segments: $0).contains("今回読んだ本文:") })
         }
 
+        /// 画像の入力でも、要約の正誤は、アプリが選んだ向きの頼む文をモデルに渡し、その向きの答えを付ける (issue https://github.com/bannzai/doquiz/issues/242 )。
+        @Test func 画像の入力でも要約の正誤は選んだ向きで頼んで答えを付ける() async throws {
+            let fakeLanguageModel = FakeQuizLanguageModel(
+                acceptsImages: true,
+                evidenceQuote: "猫は魚を好む。",
+                responseJSON: #"{"evidenceQuote":"猫は魚を好む。","matchingStatement":"猫は魚が好きだ。","contradictingStatement":"猫は魚が嫌いだ。"}"#
+            )
+
+            // 理由は上のテストと同じ
+            let questions = try await makePageImageQuestions(
+                makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer)) },
+                acceptsImages: true,
+                currentReadingPageTexts: ["猫は魚を好む。"],
+                currentReadingPageImages: [try makeImage()],
+                questionKinds: [.summaryTrueFalse],
+                questionGuidance: nil,
+                questionPromptCandidate: .balancedSummaryAnswer,
+                chooseSummaryStatementTruth: { .contradicting }
+            )
+
+            #expect(questions.map(\.text) == ["猫は魚が嫌いだ。"])
+            #expect(questions.map(\.modelAnswer) == ["誤り"])
+            #expect(
+                fakeLanguageModel.recordedPromptSegments().map { joinedText(segments: $0) }
+                    .map { $0.hasPrefix(makeSummaryStatementRequest(summaryStatementTruth: .contradicting)) } == [true]
+            )
+        }
+
         /// 画像を受け付けないモデルで画像の入力を選んでいる時は、モデルを呼ばずに作れない理由を投げる (文字列の入力へ黙って切り替えない)。
         @Test func 画像を受け付けないモデルでは画像の入力の問いを作らずに理由を投げる() async throws {
             let fakeLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "本文")
@@ -848,6 +876,9 @@ nonisolated func questionAttemptLabel(questionAttempt: QuestionAttempt) -> Strin
         let acceptsImages: Bool
         /// 返す問いの根拠の引用。
         let evidenceQuote: String
+        /// 記述の問いの代わりに返す JSON の文字列。記述の問いと違う出力の形 (`GeneratedContradictingSummary` 等) で呼ばれるテストが決める。
+        // 既定で nil なのは、ほとんどのテストが記述の問いの形 (`GeneratedQuestion`) で呼ぶため
+        var responseJSON: String? = nil
         /// 受け取った依頼の中身を記録する入れ物。同じ偽のモデルのセッションどうしで共有する。
         let recorder = FakeQuizLanguageModelRecorder()
 
@@ -876,12 +907,12 @@ nonisolated func questionAttemptLabel(questionAttempt: QuestionAttempt) -> Strin
             }
         }
 
-        /// 依頼を記録し、記述の問いの形 (`GeneratedQuestion`) の JSON を返す実行側。
+        /// 依頼を記録し、`responseJSON` か記述の問いの形 (`GeneratedQuestion`) の JSON を返す実行側。
         nonisolated struct Executor: LanguageModelExecutor {
             /// 実行側を作る。LanguageModelExecutor が init(configuration:) を求めるため書く。設定は使わない。
             init(configuration: Int) {}
 
-            /// 依頼の会話の記録を model の入れ物に足し、`model.evidenceQuote` を根拠にした記述の問いを返す。
+            /// 依頼の会話の記録を model の入れ物に足し、`model.responseJSON` を返す。nil の時は `model.evidenceQuote` を根拠にした記述の問いを返す。
             nonisolated(nonsending) func respond(
                 to request: LanguageModelExecutorGenerationRequest,
                 model: FakeQuizLanguageModel,
@@ -892,14 +923,15 @@ nonisolated func questionAttemptLabel(questionAttempt: QuestionAttempt) -> Strin
                 await channel.send(
                     .response(
                         action: .appendText(
-                            String(
-                                decoding: try JSONSerialization.data(withJSONObject: [
-                                    "evidenceQuote": model.evidenceQuote,
-                                    "questionText": "偽のモデルの問いは何か。",
-                                    "modelAnswer": "偽のモデルの答え",
-                                ]),
-                                as: UTF8.self
-                            ),
+                            try model.responseJSON
+                                ?? String(
+                                    decoding: try JSONSerialization.data(withJSONObject: [
+                                        "evidenceQuote": model.evidenceQuote,
+                                        "questionText": "偽のモデルの問いは何か。",
+                                        "modelAnswer": "偽のモデルの答え",
+                                    ]),
+                                    as: UTF8.self
+                                ),
                             tokenCount: 0
                         )
                     )
