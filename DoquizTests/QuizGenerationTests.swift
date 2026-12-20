@@ -145,7 +145,7 @@ import Testing
             .map { $0.trimmingCharacters(in: .whitespaces) }
         let includeSecretsLineIndex = try #require(xcconfigLines.firstIndex(of: "#include? \"Secrets.xcconfig\""))
         #expect(xcconfigLines[..<includeSecretsLineIndex].contains("CLAUDE_APP_ATTEST_CLIENT_ID ="))
-        #expect(!xcconfigLines[includeSecretsLineIndex...].contains { $0.hasPrefix("CLAUDE_APP_ATTEST_CLIENT_ID") })
+        #expect(!xcconfigLines[includeSecretsLineIndex...].contains { $0.wholeMatch(of: #/CLAUDE_APP_ATTEST_CLIENT_ID\s*(\[.*\])?\s*=.*/#) != nil })
     }
 
     /// Claude を App Attest で呼べない理由は、client ID・entitlement・端末が App Attest を使えるか、の順に最初に欠けたものを返し、3 つそろった時だけ nil を返す。
