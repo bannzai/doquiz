@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [0005](0005-use-claude-haiku-in-released-build.md)
 
 [0002](0002-on-device-only-infrastructure.md) を置き換える。
 

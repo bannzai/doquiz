@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>doquiz - 読んだ直後に理解を確かめる読書クイズ</title>
-<meta name="description" content="doquiz は、電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリです。読書中の画面から本文を取り込み、Apple のモデルでクイズを作ります。本文を Apple の外のサーバーに送りません。" />
+<meta name="description" content="doquiz は、電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリです。読書中の画面から本文を取り込み、AI がクイズを作ります。画面の画像は保存しません。" />
 <link rel="canonical" href="https://bannzai.github.io/doquiz/" />
 <meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="doquiz" />
 <meta property="og:title" content="doquiz - 読んだ直後に理解を確かめる読書クイズ" />
-<meta property="og:description" content="電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリ。Apple のモデルでクイズを作り、本文を Apple の外のサーバーに送りません。" />
+<meta property="og:description" content="電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリ。読書中の画面から本文を取り込み、画面の画像は保存しません。" />
 <meta property="og:url" content="https://bannzai.github.io/doquiz/" />
 <meta property="og:image" content="https://bannzai.github.io/doquiz/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -25,7 +25,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "doquiz",
-  "description": "電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリ。読書中の画面から本文を取り込み、Apple のモデルでクイズを作る。",
+  "description": "電子書籍を読み終えた直後に、読んだ範囲から理解を確かめるクイズを出す iOS アプリ。読書中の画面から本文を取り込み、AI がクイズを作る。",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "iOS 27",
   "url": "https://bannzai.github.io/doquiz/",
@@ -208,23 +208,23 @@
 
     <section id="privacy">
       <div class="container">
-        <h2>本文を Apple の外に送りません</h2>
-        <p class="lead">読んでいる本の中身を、Apple の外のサーバーに送りません。</p>
+        <h2>画面の画像を保存しません</h2>
+        <p class="lead">残すのは本文だけで、クイズを作る時にだけ AI のサーバーへ送ります。</p>
         <ul class="cards">
           <li class="card">
             <h3>画面の画像は保存しません</h3>
             <p>取り込んだ画面は本文の抽出にだけ使い、保存するのは抽出した本文だけです。</p>
           </li>
           <li class="card">
-            <h3>クイズは Apple のモデルで作ります</h3>
-            <p>問いの作成と判定は、Apple のサーバーで動く Apple のモデル (Private Cloud Compute) を使える時はそれで行い、その時は本文を Apple のサーバーへ送ります。使えない時は端末内のモデルで行います。Apple 以外の AI サービスには送りません。</p>
+            <h3>本文はクイズ作りにだけ送ります</h3>
+            <p>問いの作成と判定は、Anthropic の Claude で行い、使えない時は Apple のサーバーで動くモデル (Private Cloud Compute) で行います。その時に本文と答えをそれぞれのサーバーへ送ります。どちらも使えない時は端末内のモデルで行います。</p>
           </li>
           <li class="card">
             <h3>アカウントは要りません</h3>
             <p>登録もログインもなく、本文・問い・回答はこの端末に保存します。</p>
           </li>
         </ul>
-        <p class="note">端末の iCloud バックアップを有効にしている場合、保存した内容があなた自身のバックアップに入ることがあります。購入の管理のために外部のサービスへ送る情報は、<a href="./PrivacyPolicy-ja">プライバシーポリシー</a>に書いています。</p>
+        <p class="note">端末の iCloud バックアップを有効にしている場合、保存した内容があなた自身のバックアップに入ることがあります。外部のサービスへ送る情報と保存の期間は、<a href="./PrivacyPolicy-ja">プライバシーポリシー</a>に書いています。</p>
       </div>
     </section>
 
