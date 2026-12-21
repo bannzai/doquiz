@@ -9,7 +9,7 @@ import XCTest
 // XCTestCase の nonisolated な init を main actor の init で上書きする扱いになりコンパイルできないため。
 // 画面を描く各メソッドは @MainActor にしている
 /// 主要な画面を描いて基準画像 (`__Snapshots__/DoquizSnapshotTests/`) と比べ、見た目 (文言・色・余白・アイコン) の変化を検出する。
-/// 色は画素ごとの差が ΔE 10 以上の変化だけを検出する (`assertScreenSnapshot` の perceptualPrecision)。紙の色を白に変える程度の淡い背景色の変化は ΔE 10 未満と見積もっており (未実測)、検出しない。
+/// 色の変化は、画素ごとの差が `assertScreenSnapshot` の perceptualPrecision の許容を超えた時だけ検出する。
 ///
 /// 画面の文言は日本語だけのため (`documents/DIRECTION.md`「決めたこと」の 2026-11-28 の行)、日本語の 1 枚だけを撮る。
 /// 基準画像は CI (`.github/workflows/snapshot-testing.yml`) の simulator で撮ったものだけを使う (機種・OS で描画が変わるため)。
@@ -140,10 +140,12 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
         window.rootViewController = nil
         assertSnapshot(
             of: hostingController,
-            // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。変えたら基準画像を撮り直す。
+            // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。
             // perceptualPrecision 0.9 (画素ごとの色の差 ΔE 10 まで) は、ナビゲーションバーの半透明のボタンの縁の描画の揺れを一致とみなすため。
             // 揺れは同じ head の run で ΔE 約 7.06 (precision 0.929) まで出て、0.98 では落ちた (CI の run 50479876494・50481579856 の 2 回目)。
-            // 文言・余白・アイコンの変化は文字と背景の差 (ΔE 数十以上) になり、これでも落ちる (見出しを 1 文字変えた run 50479963544)
+            // 文言・余白・アイコンの変化は文字と背景の差 (ΔE 数十以上) になり、これでも落ちる (見出しを 1 文字変えた run 50483655689)。
+            // ΔE 10 未満の色だけの変化は検出しない。紙の色を白に変える程度の淡い背景色の変化はこれに当たると見積もっている
+            // (色の値からの計算で ΔE76 約 4.4。画面に描いた画像での実測はしていない)
             // drawHierarchyInKeyWindow はアプリの key window に置いて描くため。layer をそのまま描く既定の撮り方では、
             // ナビゲーションバーのボタン (ホームの設定の入口) が写らなかった (CI の run 50473294290)
             as: .image(on: .iPhone13, drawHierarchyInKeyWindow: true, perceptualPrecision: 0.9),

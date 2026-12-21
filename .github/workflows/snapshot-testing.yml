@@ -28,7 +28,7 @@ concurrency:
 
 env:
   SNAPSHOT_BASELINE_DIR: DoquizTests/__Snapshots__/DoquizSnapshotTests
-  # 基準画像を撮った simulator。機種・OS を変えたら基準画像を撮り直す
+  # 基準画像を撮った simulator
   # OS=latest は ci.yml の Test と同じ指定。アプリの最低の版が iOS 27 のため、runner の Xcode 27 に入っている最新の simulator を使う
   SNAPSHOT_DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=latest
 
