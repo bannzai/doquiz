@@ -3,8 +3,8 @@ import SwiftUI
 /// 画面の取り込みの同意の説明。初めて読書を始める時に 1 回だけ、sheet で出す。
 /// 同意の説明の前に、同じ sheet の中で取り込みの手順の案内 (`ScreenCaptureGuideView`) を出し、「次へ」で同意の説明に進む。
 ///
-/// 何を取り込み、何を保存し、本文をどこへ送るかを伝える。内容は `documents/adr/0003-allow-private-cloud-compute.md` の決定に合わせる
-/// (画像は保存しない・本文と穴埋めと記述の答えは Apple のサーバー (PCC) へ送ることがあり Apple の外へは送らない・本文が利用者自身の端末のバックアップに入ることは妨げない)。
+/// 何を取り込み、何を保存し、本文をどこへ送るかを伝える。内容は `documents/adr/0005-use-claude-haiku-in-released-build.md` の決定に合わせる
+/// (画像は保存しない・本文と穴埋めと記述の答えは Anthropic (Claude) か Apple (PCC) のサーバーへ送ることがある・本文が利用者自身の端末のバックアップに入ることは妨げない)。
 struct ScreenCaptureConsentView: View {
     /// 「同意して始める」を押した時に呼ぶ操作。
     let agree: () -> Void
@@ -38,7 +38,8 @@ struct ScreenCaptureConsentView: View {
                     explanation(text: "読書アプリを表示している間の画面全体を取り込みます。")
                     explanation(text: "読書中に出た通知や、途中で開いた別のアプリの画面も取り込みに入ります。")
                     explanation(text: "取り込んだ画像は保存しません。画像から抽出した本文だけを、この iPhone に保存します。")
-                    explanation(text: "クイズを作る時と、穴埋めと記述の答えを判定する時に、本文と答えを Apple のサーバー (Private Cloud Compute) へ送ることがあります。Apple の外のサーバーには送りません。iPhone のバックアップを使っている場合は、保存した本文がバックアップに入ることがあります。")
+                    explanation(text: "クイズを作る時と、穴埋めと記述の答えを判定する時に、本文と答えを、外部の AI サービスの Claude を提供する Anthropic のサーバーか、Apple のサーバー (Private Cloud Compute) へ送ることがあります。ほかの会社のサーバーには送りません。")
+                    explanation(text: "iPhone のバックアップを使っている場合は、保存した本文がバックアップに入ることがあります。")
                 }
                 Text(verbatim: "次の画面で画面全体を選ぶと取り込みが始まります")
                     .font(.footnote)

@@ -120,7 +120,8 @@ import Testing
             do {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
                 _ = try await makePageTextQuestions(
-                    makeLanguageModelSession: {
+                    quizGenerationModel: .privateCloudCompute,
+                    makeLanguageModelSession: { _ in
                         makeLanguageModelSession(
                             languageModel: StatusFailingLanguageModel(statusCode: statusCode),
                             instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)

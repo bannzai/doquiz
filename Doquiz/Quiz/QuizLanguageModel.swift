@@ -44,17 +44,18 @@ func quizGenerationModelState(
     #endif
 }
 
-/// このビルドとこの端末で、配るビルドが問いを作るモデル (`releasedQuizGenerationModel(hasEntitlement:isPrivateCloudComputeLanguageModelAvailable:isOnDeviceModelAvailable:)`) を返す。
-func currentReleasedQuizGenerationModel() -> QuizGenerationModel {
+/// このビルドとこの端末で、配るビルドが問いを作るモデルと作り直すモデル (`releasedQuizGenerationModels`) を返す。
+func currentReleasedQuizGenerationModels() -> (model: QuizGenerationModel, fallbackModels: [QuizGenerationModel]) {
     #if compiler(>=6.4)
-        releasedQuizGenerationModel(
+        releasedQuizGenerationModels(
+            isClaudeAvailable: currentClaudeUnavailableReason() == nil,
             hasEntitlement: hasEntitlement(entitlementName: privateCloudComputeEntitlementName),
             isPrivateCloudComputeLanguageModelAvailable: PrivateCloudComputeLanguageModel().isAvailable,
             isOnDeviceModelAvailable: SystemLanguageModel.default.availability == .available
         )
     #else
-        // この SDK (iOS 26) には PrivateCloudComputeLanguageModel が無いため、端末内のモデルだけを使う
-        .onDevice
+        // この SDK (iOS 26) には LanguageModel プロトコルが無く Claude と PCC を使えないため、端末内のモデルだけを使う
+        (model: .onDevice, fallbackModels: [])
     #endif
 }
 
@@ -103,7 +104,7 @@ func currentReleasedQuizGenerationModel() -> QuizGenerationModel {
             )
         case .claudeHaiku:
             // Claude の値段の表で最も安い現行のモデル (入力 $0.10・出力 $0.50。100 万トークンあたり、依頼が 10 万トークンまでの値段。
-            // https://platform.claude.com/docs/en/about-claude/pricing を 2026-12-14 に読んだ値)。値段の安い方として比べる
+            // https://platform.claude.com/docs/en/about-claude/pricing を 2026-12-14 に読んだ値)。配るビルドで使う (owner の 2026-12-20 の決定)
             ClaudeLanguageModel(name: .haiku5_5, auth: .appAttest(clientID: claudeAppAttestClientID ?? ""))
         case .claudeOpus:
             // Claude の Opus の現行のモデル (入力 $4・出力 $20。出典は上の Haiku と同じ)。値段の高いモデルで質がどれだけ上がるかを比べるため

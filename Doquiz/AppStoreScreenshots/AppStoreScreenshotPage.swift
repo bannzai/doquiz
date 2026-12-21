@@ -12,7 +12,7 @@
         case questionKinds = "question-kinds"
         /// 答えた後の、判定・模範の答え・根拠にした本文が出た画面。
         case evidence
-        /// 本文の扱い (画像を残さない・Apple のモデルで作る・アカウントが要らない)。
+        /// 本文の扱い (画像を残さない・本文はクイズの作成と判定にだけ送る・アカウントが要らない)。
         case privacy
         /// 履歴の画面。
         case history

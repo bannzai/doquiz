@@ -113,7 +113,7 @@
                                 var quizEngine = FoundationModelsQuizEngine(
                                     quizGenerationModel: options.corpusQuizGenerationModel,
                                     // 品質チェックは選んだモデルの出来を測るため、作り直さない
-                                    fallbackQuizGenerationModel: nil,
+                                    fallbackQuizGenerationModels: [],
                                     apiKey: apiKey,
                                     questionPromptCandidate: questionPromptCandidate,
                                     recordQuestionAttempt: { questionAttempt in

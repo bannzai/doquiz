@@ -149,7 +149,8 @@ import Testing
 
             // 問いを作る処理は MainActor の外へ値を返すため、#expect の中で呼ばずに一度受ける (QuizGenerationTests の同じ形のテストと同じ理由)
             let questions = try await makePageTextQuestions(
-                makeLanguageModelSession: {
+                quizGenerationModel: .privateCloudCompute,
+                makeLanguageModelSession: { _ in
                     makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
                 },
                 currentReadingPageTexts: ["猫は魚を好む。"],
@@ -172,17 +173,18 @@ import Testing
         /// 問いを作るモデル (PCC) が上限に当たって作り直す時は、向きを選び直さず、最初に選んだ向きで頼んで、その向きの答えを付ける。
         /// 選ぶ関数は 1 回目に食い違う文、2 回目に合っている文を返すため、作り直しで選び直すと合っている文の頼む文と「正しい」の答えになり落ちる。
         @Test func 上限に当たってPCCから作り直す時は最初に選んだ向きで頼む() async throws {
-            let quotaLimitLanguageModel = QuotaLimitReachedLanguageModel()
+            let quotaLimitLanguageModel = FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError)
             let fallbackLanguageModel = FakeQuizLanguageModel(acceptsImages: false, evidenceQuote: "猫は魚を好む。", responseJSON: summaryResponseJSON(summaryStatementTruth: .contradicting))
             var chosenSummaryStatementTruths: [SummaryStatementTruth] = [.contradicting, .matching]
 
             // 理由は上のテストと同じ
             let questions = try await makePageTextQuestions(
-                makeLanguageModelSession: {
-                    makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
-                },
-                makeFallbackLanguageModelSession: {
-                    makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
+                quizGenerationModel: .privateCloudCompute,
+                fallbackQuizGenerationModels: [.onDevice],
+                makeLanguageModelSession: { quizGenerationModel in
+                    quizGenerationModel == .onDevice
+                        ? makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
+                        : makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer))
                 },
                 currentReadingPageTexts: ["猫は魚を好む。"],
                 previousReadingPageTexts: [],
@@ -221,7 +223,8 @@ import Testing
             chooseSummaryStatementTruth: () -> SummaryStatementTruth
         ) async throws -> [Question] {
             try await makePageTextQuestions(
-                makeLanguageModelSession: {
+                quizGenerationModel: .privateCloudCompute,
+                makeLanguageModelSession: { _ in
                     makeLanguageModelSession(
                         languageModel: fakeLanguageModel,
                         instructions: questionInstructions(questionPromptCandidate: questionPromptCandidate)
