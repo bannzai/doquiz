@@ -290,7 +290,7 @@ import Testing
         let answer = try await answerQuizQuestion(
             question: question,
             answerText: "猫",
-            // 選択式は端末内のモデルの判定 (ここでは「合っていない」) を使わない。
+            // 選択式はモデルの判定 (ここでは「合っていない」) を使わない。
             quizEngine: FixedQuizEngine(availability: .available, questions: [], modelJudgement: false),
             modelContext: writingContext,
             currentDateTime: { Date(timeIntervalSince1970: 4_500) },
@@ -311,7 +311,7 @@ import Testing
         _ = try await answerQuizQuestion(
             question: try #require(try await makeSavedQuestions(questions: [makeQuestion(kind: .summaryTrueFalse, choices: ["正しい", "誤り"], modelAnswer: "誤り")]).first),
             answerText: "正しい",
-            // 選択式は端末内のモデルの判定 (ここでは「合っている」) を使わない。
+            // 選択式はモデルの判定 (ここでは「合っている」) を使わない。
             quizEngine: FixedQuizEngine(availability: .available, questions: [], modelJudgement: true),
             modelContext: writingContext,
             currentDateTime: { Date(timeIntervalSince1970: 4_500) },
@@ -324,23 +324,23 @@ import Testing
         #expect(!fetchedAnswers[0].isCorrect)
     }
 
-    /// 穴埋めの問いに答えると、前後の空白と改行を除いた答えが判定に渡り、その答えと端末内のモデルの判定 (合っている) が回答に保存される。
-    @Test func 穴埋めは空白を除いた答えと端末内のモデルの合っている判定が保存される() async throws {
+    /// 穴埋めの問いに答えると、前後の空白と改行を除いた答えが判定に渡り、その答えとモデルの判定 (合っている) が回答に保存される。
+    @Test func 穴埋めは空白を除いた答えとモデルの合っている判定が保存される() async throws {
         try await expectTrimmedAnswerAndModelJudgementAreSaved(kind: .fillInTheBlank, modelJudgement: true)
     }
 
-    /// 穴埋めの問いで、端末内のモデルの判定が合っていない時は、合っていないという判定が回答に保存される。
-    @Test func 穴埋めは端末内のモデルの合っていない判定が保存される() async throws {
+    /// 穴埋めの問いで、モデルの判定が合っていない時は、合っていないという判定が回答に保存される。
+    @Test func 穴埋めはモデルの合っていない判定が保存される() async throws {
         try await expectTrimmedAnswerAndModelJudgementAreSaved(kind: .fillInTheBlank, modelJudgement: false)
     }
 
-    /// 記述の問いに答えると、前後の空白と改行を除いた答えが判定に渡り、その答えと端末内のモデルの判定 (合っている) が回答に保存される。
-    @Test func 記述は空白を除いた答えと端末内のモデルの合っている判定が保存される() async throws {
+    /// 記述の問いに答えると、前後の空白と改行を除いた答えが判定に渡り、その答えとモデルの判定 (合っている) が回答に保存される。
+    @Test func 記述は空白を除いた答えとモデルの合っている判定が保存される() async throws {
         try await expectTrimmedAnswerAndModelJudgementAreSaved(kind: .written, modelJudgement: true)
     }
 
-    /// 記述の問いで、端末内のモデルの判定が合っていない時は、合っていないという判定が回答に保存される。
-    @Test func 記述は端末内のモデルの合っていない判定が保存される() async throws {
+    /// 記述の問いで、モデルの判定が合っていない時は、合っていないという判定が回答に保存される。
+    @Test func 記述はモデルの合っていない判定が保存される() async throws {
         try await expectTrimmedAnswerAndModelJudgementAreSaved(kind: .written, modelJudgement: false)
     }
 
@@ -402,7 +402,7 @@ import Testing
         #expect(Set(fetchedAnswers.map(\.text)) == ["犬", "猫"])
     }
 
-    /// 端末内のモデルが判定を返せなかった時は、その error がそのまま投げられ、回答が 1 件も保存されない。
+    /// モデルが判定を返せなかった時は、その error がそのまま投げられ、回答が 1 件も保存されない。
     @Test func 判定が失敗した時はそのerrorを投げて回答が保存されない() async throws {
         await #expect(throws: QuizFailure.self) {
             _ = try await answerQuizQuestion(
@@ -513,7 +513,7 @@ import Testing
     let availability: SystemLanguageModel.Availability
     /// 問いを作る処理に起こさせる失敗。起こさない時は nil。
     private let makeQuestionsError: (any Error)?
-    /// 端末内のモデルの判定に起こさせる失敗。起こさない時は nil。
+    /// モデルの判定に起こさせる失敗。起こさない時は nil。
     private let judgementError: (any Error)?
     /// 穴埋めと記述の問いへの、どの答えにも返す判定。
     var modelJudgement = false
