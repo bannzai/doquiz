@@ -5,6 +5,12 @@ import Testing
 
 @testable import Doquiz
 
+/// StoreKit のテストの suite をすべて入れる親。
+///
+/// どのテストも StoreKit の購入の履歴と RevenueCat の今の利用者を作り直し、この 2 つはプロセスの中で共有されるため、別の suite のテストどうしも 1 件ずつ動かす。
+@Suite(.serialized)
+enum StoreKitTests {}
+
 /// StoreKit のテスト 1 件が打ち切られるまでの時間。購入が返らずに止まった時に、job 全体の時間切れを待たずに失敗させるためのもの。
 ///
 /// 実測で最も長いテストは約 17 秒 (https://github.com/bannzai/doquiz/actions/runs/52227621028 )。RevenueCat のサーバーの応答が遅い時の余りを持たせた値。

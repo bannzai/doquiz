@@ -232,7 +232,7 @@ jobs:
           set -o pipefail
           xcodebuild -project Doquiz.xcodeproj -scheme DoquizStoreKitTests \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
-            -only-testing:DoquizStoreKitTests/StoreKitProductTests \
+            -only-testing:DoquizStoreKitTests/StoreKitTests/StoreKitProductTests \
             -retry-tests-on-failure -test-iterations 3 \
             CODE_SIGNING_ALLOWED=NO test-without-building
       - name: 購入のテスト
@@ -240,7 +240,7 @@ jobs:
           set -o pipefail
           xcodebuild -project Doquiz.xcodeproj -scheme DoquizStoreKitTests \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
-            -only-testing:DoquizStoreKitTests/StoreKitPurchaseTests \
+            -only-testing:DoquizStoreKitTests/StoreKitTests/StoreKitPurchaseTests \
             -retry-tests-on-failure -test-iterations 3 \
             CODE_SIGNING_ALLOWED=NO test-without-building
 
