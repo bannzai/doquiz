@@ -13,10 +13,10 @@ SIMULATOR_UDID ?= $(shell SCRIPT_QUIET=1 sim-boot | sed -n 's/^DEVICE_UDID=//p' 
 # 実機ビルドの署名に使う開発チーム。public リポジトリに識別子を置かないため、fastlane と同じ環境変数から受け取る。
 DEVELOPMENT_TEAM ?= $(FASTLANE_TEAM_ID)
 
-# build-ios と test は同じ DerivedData を使うため、-j 指定でも並列に起動させない。
+# build-ios と test と test-real-reading は同じ DerivedData を使うため、-j 指定でも並列に起動させない。
 .NOTPARALLEL:
 
-.PHONY: secrets-xcconfig build-ios ios device install-device test clean
+.PHONY: secrets-xcconfig build-ios ios device install-device test test-real-reading clean
 
 # 環境変数 REVENUECAT_PUBLIC_API_KEY_IOS と CLAUDE_APP_ATTEST_CLIENT_ID (.envrc が export する) を、Doquiz.xcconfig が読み込む git 管理外の Secrets.xcconfig に書き出す。
 # 環境変数が空の時は空の値を書き、アプリは RevenueCat の SDK を初期化せず、開発者メニューで Claude を選べない。
@@ -65,6 +65,19 @@ test: secrets-xcconfig
 	[ -n "$$simulator_udid" ] || { echo "Error: sim-boot で Simulator を解決できません (SIMULATOR_UDID=<UDID> を指定してください)" >&2; exit 1; }; \
 	xcodebuild -project $(XCODEPROJ) -scheme $(SCHEME) -derivedDataPath $(DERIVED_DATA) \
 		-destination "platform=iOS Simulator,id=$$simulator_udid" CODE_SIGNING_ALLOWED=NO test
+
+# 実物の本文の抽出とモデルで、読書からクイズまでを通すテスト。端末内のモデルと PCC は Mac の Apple Intelligence を使うため、有効な Mac で動かす。
+# 署名の無いビルドには PCC の entitlement が入らず、PCC を使った時にアプリが落ちるため、アドホック署名でビルドする。
+# TEST_RUNNER_ を頭に付けた環境変数は、xcodebuild が頭を除いてテストに渡す。
+test-real-reading: secrets-xcconfig
+	@set -e; \
+	simulator_udid="$(SIMULATOR_UDID)"; \
+	[ -n "$$simulator_udid" ] || { echo "Error: sim-boot で Simulator を解決できません (SIMULATOR_UDID=<UDID> を指定してください)" >&2; exit 1; }; \
+	result_bundle="tmp/real-reading-$$(date +%Y%m%d-%H%M%S).xcresult"; \
+	echo "テスト結果: $$result_bundle"; \
+	TEST_RUNNER_DOQUIZ_RUNS_REAL_READING_TESTS=1 xcodebuild -project $(XCODEPROJ) -scheme $(SCHEME) -derivedDataPath $(DERIVED_DATA) \
+		-destination "platform=iOS Simulator,id=$$simulator_udid" -only-testing:DoquizUITests/RealReadingTests \
+		-only-testing:DoquizTests/RealOnDeviceModelTests -resultBundlePath "$$result_bundle" CODE_SIGN_IDENTITY=- test
 
 clean:
 	rm -rf $(DERIVED_DATA)
