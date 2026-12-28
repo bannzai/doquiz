@@ -167,6 +167,6 @@ func quizJudgementCaution(questionKind: QuestionKind) -> String? {
     case .comprehension, .summaryTrueFalse:
         nil
     case .fillInTheBlank, .written:
-        "この判定は端末内のモデルによるもので 間違うことがあります\n模範の答えと根拠にした本文で確かめてください"
+        "この判定はモデルによるもので 間違うことがあります\n模範の答えと根拠にした本文で確かめてください"
     }
 }
