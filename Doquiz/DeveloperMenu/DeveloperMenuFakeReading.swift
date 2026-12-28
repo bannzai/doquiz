@@ -1,5 +1,7 @@
 #if DEBUG
     import CoreGraphics
+    import Foundation
+    import ImageIO
     import Observation
 
     /// 開発者メニューの「読書で偽の取り込みを使う」の切り替えを保存する、UserDefaults のキー。
@@ -93,5 +95,47 @@
             return fakeScreenCapture
         }
         return DeveloperMenuHeldStartScreenCapture(screenCapture: fakeScreenCapture, startGate: startGate)
+    }
+
+    /// 画面の画像を置いたディレクトリの絶対パスを、起動時にアプリへ渡す環境変数の名前。
+    ///
+    /// iOS Simulator の runtime には ScreenCaptureKit の本体が無く、アプリが他のアプリの画面を取り込めない。UI テストが撮った他のアプリの画面をこの環境変数で渡し、
+    /// 取り込みより後 (本文の抽出・ページの保存・問いの作成) を実物で動かす (`DoquizUITests/RealReadingTests.swift`)。
+    nonisolated let screenImagesDirectoryEnvironmentKey = "DOQUIZ_SCREEN_IMAGES_DIRECTORY"
+
+    /// 画面の画像のファイルを、画像として読めなかった時の error。
+    nonisolated struct UnreadableScreenImageError: Error, Equatable {
+        /// 読めなかったファイルの名前。
+        let fileName: String
+    }
+
+    /// `directoryURL` の PNG を、ファイル名の昇順 (取り込まれた順とみなす) で読んで返す。ディレクトリか PNG を読めない時は error を投げる。
+    func loadScreenImages(directoryURL: URL) throws -> [CGImage] {
+        try FileManager.default.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "png" }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            .map { fileURL in
+                guard let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+                    throw UnreadableScreenImageError(fileName: fileURL.lastPathComponent)
+                }
+                return image
+            }
+    }
+
+    /// 環境変数 `screenImagesDirectoryEnvironmentKey` のディレクトリの画像を順に流す取り込みを作る。環境変数が無い時は nil。
+    /// 画像を読めない時は、始める時にその error を投げる取り込みを返す。
+    func makeScreenImagesScreenCapture(environment: [String: String]) -> (any ScreenCapture)? {
+        guard let directoryPath = environment[screenImagesDirectoryEnvironmentKey] else {
+            return nil
+        }
+        do {
+            return FakeScreenCapture(
+                images: try loadScreenImages(directoryURL: URL(filePath: directoryPath)),
+                startError: nil,
+                interruptionError: nil
+            )
+        } catch {
+            return FakeScreenCapture(images: [], startError: error, interruptionError: nil)
+        }
     }
 #endif

@@ -234,7 +234,7 @@ import Testing
         #expect(privateCloudComputeUnavailableReason(hasEntitlement: true) == "PCC が使えない")
     }
 
-    /// iOS のビルドは PCC の entitlement を持つため、PCC が使えない時の理由は entitlement ではなく「PCC が使えない」になる。
+    /// iOS のアプリは、署名の有無に関わらず PCC の entitlement を固定値で「ある」と扱うため (`iOSEntitlementNames`)、PCC が使えない時の理由は entitlement ではなく「PCC が使えない」になる。
     @Test func pccのentitlementがあるビルドではpccが使えない理由はentitlementでない() {
         #expect(hasEntitlement(entitlementName: privateCloudComputeEntitlementName))
         #expect(
