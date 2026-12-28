@@ -7,7 +7,7 @@ import Testing
 
 /// App Store の代わりに `Doquiz.storekit` の商品で購入を処理する、StoreKit のテストの session を始めて返す。購入の履歴は空で、購入の確認の画面は出さない。
 ///
-/// 返した session が残っている間だけ、StoreKit はこの設定で動く。
+/// 呼ぶ側は、返した session をテストが終わるまで残す (解放した後も StoreKit がこの設定で動くかは確かめていない)。
 func startStoreKitTestSession() throws -> SKTestSession {
     let session = try SKTestSession(configurationFileNamed: "Doquiz")
     session.resetToDefaultState()
