@@ -220,6 +220,7 @@ final class RealReadingTests: XCTestCase {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         safari.launch()
         safari.open(URL(string: "https://www.aozora.gr.jp/cards/000879/files/92_14545.html")!)
+        // 60 秒は、Safari の起動と、通信に時間がかかる時のページの読み込みまで待つための上限
         XCTAssertTrue(
             safari.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "極楽")).firstMatch.waitForExistence(timeout: 60),
             "青空文庫のページが開かなかった"

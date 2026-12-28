@@ -40,6 +40,7 @@ struct RealOnDeviceModelTests {
         #expect(questionTexts.contains { !$0.isEmpty })
     }
 
+    /// 模範の答えと同じ答えを合っている、別の場所の答えを合っていないと判定する。
     @Test(arguments: [("極楽の蓮池のふち", true), ("地獄の血の池の底", false)])
     func 端末内のモデルが答えを判定する(answerText: String, isCorrect: Bool) async throws {
         #expect(
