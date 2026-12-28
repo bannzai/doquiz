@@ -455,12 +455,15 @@ import Testing
         #expect(quizJudgementText(questionKind: .written, isCorrect: false) == "合っていないかもしれません")
     }
 
-    /// 判定が間違うことがある旨の文は、端末内のモデルが判定する穴埋めと記述にだけ添え、四択と要約の正誤には添えない。
+    /// 判定が間違うことがある旨の文は、モデルが判定する穴埋めと記述にだけ添え、四択と要約の正誤には添えない。
+    /// サーバーのモデルが判定することもあるため、文は端末内で判定したと書かない。
     @Test func 判定が間違うことがある旨は穴埋めと記述にだけ添える() throws {
         #expect(quizJudgementCaution(questionKind: .comprehension) == nil)
         #expect(quizJudgementCaution(questionKind: .summaryTrueFalse) == nil)
         #expect(try #require(quizJudgementCaution(questionKind: .fillInTheBlank)).contains("間違うことがあります"))
+        #expect(try #require(quizJudgementCaution(questionKind: .fillInTheBlank)).contains("端末内") == false)
         #expect(try #require(quizJudgementCaution(questionKind: .written)).contains("間違うことがあります"))
+        #expect(try #require(quizJudgementCaution(questionKind: .written)).contains("端末内") == false)
     }
 
     /// 問いを作れなかった時の案内と、答えを判定・保存できなかった時の案内は、error の内容を含む。
