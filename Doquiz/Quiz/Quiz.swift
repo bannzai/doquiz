@@ -144,7 +144,7 @@ func quizAnswerFailureGuide(error: any Error) -> String {
 /// 回答の判定を、クイズの画面に出す文にして返す。
 ///
 /// 四択と要約の正誤は、模範の答えと同じかで決まるため言い切る。
-/// 穴埋めと記述は、端末内のモデルの判定で間違うことがあるため言い切らない。
+/// 穴埋めと記述は、モデルの判定で間違うことがあるため言い切らない。
 func quizJudgementText(questionKind: QuestionKind, isCorrect: Bool) -> String {
     switch questionKind {
     case .comprehension, .summaryTrueFalse:

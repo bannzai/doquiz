@@ -58,7 +58,7 @@ func historyDateTimeText(dateTime: Date, timeZone: TimeZone) -> String {
 /// 前に答えた時の判定を、履歴に出す文にして返す。
 ///
 /// 四択と要約の正誤は、模範の答えと同じかで決まるため言い切る。
-/// 穴埋めと記述は、端末内のモデルの判定で間違うことがあるため、そう判定したことだけを書く (`quizJudgementText` と同じ分け方)。
+/// 穴埋めと記述は、モデルの判定で間違うことがあるため、そう判定したことだけを書く (`quizJudgementText` と同じ分け方)。
 func historyJudgementText(questionKind: QuestionKind, isCorrect: Bool) -> String {
     switch questionKind {
     case .comprehension, .summaryTrueFalse:
