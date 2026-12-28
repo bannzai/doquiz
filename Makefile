@@ -75,6 +75,7 @@ test-real-reading: secrets-xcconfig
 	@set -e; \
 	simulator_udid="$(SIMULATOR_UDID)"; \
 	[ -n "$$simulator_udid" ] || { echo "Error: sim-boot で Simulator を解決できません (SIMULATOR_UDID=<UDID> を指定してください)" >&2; exit 1; }; \
+	mkdir -p tmp; \
 	result_bundle="tmp/real-reading-$$(date +%Y%m%d-%H%M%S).xcresult"; \
 	echo "テスト結果: $$result_bundle"; \
 	TEST_RUNNER_DOQUIZ_RUNS_REAL_READING_TESTS=1 xcodebuild -project $(XCODEPROJ) -scheme $(SCHEME) -derivedDataPath $(DERIVED_DATA) \

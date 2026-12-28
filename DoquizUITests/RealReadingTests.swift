@@ -88,7 +88,7 @@ final class RealReadingTests: XCTestCase {
     ) throws -> String {
         let app = XCUIApplication()
         app.launchArguments.append("-uiTestInMemoryStore")
-        app.launchEnvironment["DOQUIZ_SCREEN_IMAGES_DIRECTORY"] = try writeScreenImages(screenshots: screenshots).path()
+        app.launchEnvironment["DOQUIZ_SCREEN_IMAGES_DIRECTORY"] = try writeScreenImages(screenshots: screenshots).path(percentEncoded: false)
         app.launch()
         XCTAssertTrue(app.buttons["developer_menu_entrance"].waitForExistence(timeout: sameScreenChangeWaitTimeout))
         app.buttons["developer_menu_entrance"].tap()

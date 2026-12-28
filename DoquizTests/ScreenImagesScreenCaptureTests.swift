@@ -50,7 +50,7 @@ struct ScreenImagesScreenCaptureTests {
         try writePNG(width: 2, fileURL: directoryURL.appending(path: "page-02.png"))
         try Data("memo".utf8).write(to: directoryURL.appending(path: "memo.txt"))
 
-        let screenCapture = try #require(makeScreenImagesScreenCapture(environment: [screenImagesDirectoryEnvironmentKey: directoryURL.path()]))
+        let screenCapture = try #require(makeScreenImagesScreenCapture(environment: [screenImagesDirectoryEnvironmentKey: directoryURL.path(percentEncoded: false)]))
         var iterator = try await screenCapture.start().makeAsyncIterator()
         var widths: [Int] = []
         for _ in 0..<3 {
@@ -65,7 +65,7 @@ struct ScreenImagesScreenCaptureTests {
     @Test func 画像のPNGが無いディレクトリでは画像を流さずに終わる() async throws {
         let directoryURL = try makeDirectory()
         try Data("memo".utf8).write(to: directoryURL.appending(path: "memo.txt"))
-        let screenCapture = try #require(makeScreenImagesScreenCapture(environment: [screenImagesDirectoryEnvironmentKey: directoryURL.path()]))
+        let screenCapture = try #require(makeScreenImagesScreenCapture(environment: [screenImagesDirectoryEnvironmentKey: directoryURL.path(percentEncoded: false)]))
         var iterator = try await screenCapture.start().makeAsyncIterator()
         await screenCapture.stop()
         #expect(try await iterator.next() == nil)
@@ -75,7 +75,7 @@ struct ScreenImagesScreenCaptureTests {
     @Test func 画像として読めないPNGがある時は始める時にerrorを投げる() async throws {
         let directoryURL = try makeDirectory()
         try Data("broken".utf8).write(to: directoryURL.appending(path: "page-01.png"))
-        let screenCapture = try #require(makeScreenImagesScreenCapture(environment: [screenImagesDirectoryEnvironmentKey: directoryURL.path()]))
+        let screenCapture = try #require(makeScreenImagesScreenCapture(environment: [screenImagesDirectoryEnvironmentKey: directoryURL.path(percentEncoded: false)]))
         await #expect(throws: UnreadableScreenImageError(fileName: "page-01.png")) {
             _ = try await screenCapture.start()
         }
@@ -85,7 +85,7 @@ struct ScreenImagesScreenCaptureTests {
     @Test func ディレクトリが無い時は始める時にerrorを投げる() async throws {
         let screenCapture = try #require(
             makeScreenImagesScreenCapture(
-                environment: [screenImagesDirectoryEnvironmentKey: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path()]
+                environment: [screenImagesDirectoryEnvironmentKey: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path(percentEncoded: false)]
             )
         )
         await #expect(throws: CocoaError.self) {
