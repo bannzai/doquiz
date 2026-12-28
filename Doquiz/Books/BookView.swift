@@ -332,6 +332,7 @@ struct BookView: View {
     }
 
     /// 読書で使う画面の取り込みを作る。開発者メニューで偽の取り込みに切り替えている時は、偽の取り込みを返す。
+    /// 起動の環境変数で画面の画像を渡されている時は、その画像を流す取り込みを返す (`makeScreenImagesScreenCapture`)。
     private func makeScreenCaptureForReading() -> any ScreenCapture {
         #if DEBUG
             if usesFakeReading {
@@ -340,16 +341,19 @@ struct BookView: View {
                     startGate: holdsFakeReadingStart ? fakeReadingStartGate : nil
                 )
             }
+            if let screenImagesScreenCapture = makeScreenImagesScreenCapture(environment: ProcessInfo.processInfo.environment) {
+                return screenImagesScreenCapture
+            }
         #endif
         return makeScreenCapture()
     }
 
     /// 読書中に取り込んだ画像の流れ `capturedImages` から、doquiz が出ている間に届いた画像を除いた流れを返す (`imagesShownOutsideDoquiz`)。
     /// 開発者メニューで偽の取り込みに切り替えている時は、そのまま返す (偽の取り込みは doquiz の画面を映さず、中継を通すと画像を待たずに引き出して、
-    /// 途中で止まるまでの時間が変わるため)。
+    /// 途中で止まるまでの時間が変わるため)。起動の環境変数で画面の画像を渡されている時も、画像は doquiz の画面ではなく、doquiz が前面にある間に流れるため、そのまま返す。
     private func capturedImagesShownOutsideDoquiz(capturedImages: AsyncThrowingStream<CGImage, any Error>) -> AsyncThrowingStream<CGImage, any Error> {
         #if DEBUG
-            if usesFakeReading {
+            if usesFakeReading || ProcessInfo.processInfo.environment[screenImagesDirectoryEnvironmentKey] != nil {
                 return capturedImages
             }
         #endif
