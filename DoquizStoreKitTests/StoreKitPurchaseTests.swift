@@ -9,14 +9,15 @@ import Testing
 ///
 /// 購入は `Doquiz.storekit` の商品で StoreKit が処理し、RevenueCat のサーバーがその購入を確かめて entitlement を付ける。
 /// iOS 27.3 より前の iOS Simulator では、先に `StoreKitProductTests` を別のプロセスで動かす (理由は `StoreKitProductTests` のコメント)。
-@Suite(.serialized)
+@Suite(.serialized, .timeLimit(storeKitTestTimeLimit))
 struct StoreKitPurchaseTests {
     /// 利用者に出す商品のうち、種類が `packageType` のものを返す。
     private func package(packageType: PackageType) async throws -> Package {
         try #require(try await RevenueCatPurchaseService().packages().first { $0.packageType == packageType })
     }
 
-    @Test(.timeLimit(.minutes(2)), arguments: [PackageType.monthly, .annual])
+    /// 購入の結果・端末に残る購入の情報・RevenueCat のサーバーの記録の 3 つがトライアル中になる。
+    @Test(arguments: [PackageType.monthly, .annual])
     func 月額か年額を購入するとトライアルが始まりトライアルの対象から外れる(packageType: PackageType) async throws {
         let session = try startStoreKitTestSession()
         defer { withExtendedLifetime(session) {} }
@@ -37,7 +38,8 @@ struct StoreKitPurchaseTests {
         #expect(await RevenueCatPurchaseService().introEligibilityStatuses(packages: [package]) == [package: .ineligible])
     }
 
-    @Test(.timeLimit(.minutes(2)))
+    /// トライアルが付かない商品のため、トライアル中を経ずに購入済みになる。
+    @Test
     func 買い切りを購入すると購入済みになる() async throws {
         let session = try startStoreKitTestSession()
         defer { withExtendedLifetime(session) {} }
@@ -48,7 +50,8 @@ struct StoreKitPurchaseTests {
         #expect(try await RevenueCatPurchaseService().state() == .purchased)
     }
 
-    @Test(.timeLimit(.minutes(2)))
+    /// 購入の確認の画面は出さず、利用者が取り消した時の error を StoreKit に返させる。取り消しは error として投げられない。
+    @Test
     func 購入を取り消すと購入していないままになる() async throws {
         let session = try startStoreKitTestSession()
         defer { withExtendedLifetime(session) {} }
@@ -62,7 +65,7 @@ struct StoreKitPurchaseTests {
     }
 
     /// アプリを入れ直すと、端末の Apple Account の購入の履歴は残り、RevenueCat の匿名の利用者は新しくなる。
-    @Test(.timeLimit(.minutes(2)))
+    @Test
     func アプリを入れ直しても購入を復元できる() async throws {
         let session = try startStoreKitTestSession()
         defer { withExtendedLifetime(session) {} }
@@ -76,7 +79,8 @@ struct StoreKitPurchaseTests {
         #expect(try await RevenueCatPurchaseService().state() == .purchased)
     }
 
-    @Test(.timeLimit(.minutes(2)))
+    /// 復元する購入が無いことは、error として投げられない。
+    @Test
     func 購入したことが無い利用者は復元しても購入していないままになる() async throws {
         let session = try startStoreKitTestSession()
         defer { withExtendedLifetime(session) {} }
