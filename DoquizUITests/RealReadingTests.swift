@@ -2,7 +2,7 @@ import XCTest
 
 /// 他のアプリの画面の画像から、実物の本文の抽出 (Vision)・実物の PCC (Private Cloud Compute) での問いの作成と判定・履歴までを通す UI テスト。
 ///
-/// `make test-real-reading` で動かす。PCC は、Simulator を動かす Mac の Apple Intelligence を使うため、
+/// `make test-real-reading` で動かす。PCC (Apple のサーバーのモデル) は、Apple Intelligence が有効な Mac の Simulator で応答することだけを確かめた。
 /// CI の runner で応答するかは確かめておらず、環境変数 `DOQUIZ_RUNS_REAL_READING_TESTS` が無い時は飛ばす。
 /// 端末内のモデルは、作った問いが検査ですべて捨てられて 0 問になることがあり、クイズの画面まで通すと結果が揺れるため、`RealOnDeviceModelTests` で作成と判定を直接確かめる。
 /// 画面の取り込み (ScreenCaptureKit) だけは iOS Simulator の runtime に本体が無いため、テストが撮った画面の画像をアプリに渡す

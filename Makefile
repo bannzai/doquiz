@@ -66,7 +66,7 @@ test: secrets-xcconfig
 	xcodebuild -project $(XCODEPROJ) -scheme $(SCHEME) -derivedDataPath $(DERIVED_DATA) \
 		-destination "platform=iOS Simulator,id=$$simulator_udid" CODE_SIGNING_ALLOWED=NO test
 
-# 実物の本文の抽出とモデルで、読書からクイズまでを通すテスト。端末内のモデルと PCC は Mac の Apple Intelligence を使うため、有効な Mac で動かす。
+# 実物の本文の抽出とモデルで、読書からクイズまでを通すテスト。端末内のモデルと PCC は、Apple Intelligence が有効な Mac の Simulator で応答することを確かめたため、有効な Mac で動かす。
 # 署名の無いビルドには PCC の entitlement が入らず、PCC を使った時にアプリが落ちるため、アドホック署名でビルドする。
 # TEST_RUNNER_ を頭に付けた環境変数は、xcodebuild が頭を除いてテストに渡す。
 test-real-reading: secrets-xcconfig
