@@ -53,7 +53,7 @@ import Testing
         )
     }
 
-    /// 四択と要約の正誤は、選んだ選択肢が模範の答えと同じなら合っていると判定され、端末内のモデルの判定 (ここでは「合っていない」) は使われない。
+    /// 四択と要約の正誤は、選んだ選択肢が模範の答えと同じなら合っていると判定され、モデルの判定 (ここでは「合っていない」) は使われない。
     @Test(arguments: [
         (QuestionKind.comprehension, ["犬", "猫", "人", "鳥"], "猫"),
         (QuestionKind.summaryTrueFalse, ["正しい", "誤り"], "誤り"),
@@ -65,7 +65,7 @@ import Testing
         )
     }
 
-    /// 四択と要約の正誤は、選んだ選択肢が模範の答えと違えば合っていないと判定され、端末内のモデルの判定 (ここでは「合っている」) は使われない。
+    /// 四択と要約の正誤は、選んだ選択肢が模範の答えと違えば合っていないと判定され、モデルの判定 (ここでは「合っている」) は使われない。
     @Test(arguments: [
         (QuestionKind.comprehension, ["犬", "猫", "人", "鳥"], "猫", "犬"),
         (QuestionKind.summaryTrueFalse, ["正しい", "誤り"], "誤り", "正しい"),
@@ -82,14 +82,14 @@ import Testing
         )
     }
 
-    /// 穴埋めと記述は、答えが模範の答えと同じ文字列かに関係なく、端末内のモデルの判定がそのまま返る。
+    /// 穴埋めと記述は、答えが模範の答えと同じ文字列かに関係なく、モデルの判定がそのまま返る。
     @Test(arguments: [
         (QuestionKind.fillInTheBlank, true),
         (QuestionKind.fillInTheBlank, false),
         (QuestionKind.written, true),
         (QuestionKind.written, false),
     ])
-    func 穴埋めと記述は端末内のモデルの判定が返る(kind: QuestionKind, modelJudgement: Bool) async throws {
+    func 穴埋めと記述はモデルの判定が返る(kind: QuestionKind, modelJudgement: Bool) async throws {
         let fixedQuizEngine = FixedQuizEngine(availability: .available, questions: [], modelJudgement: modelJudgement)
         #expect(
             try await fixedQuizEngine.judge(

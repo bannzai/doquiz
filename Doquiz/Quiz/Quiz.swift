@@ -70,7 +70,7 @@ private func capturedPageTexts(readingSessions: [ReadingSession]) -> [String] {
 ///
 /// 保存する利用者の答えは、四択と要約の正誤では選んだ選択肢 `answerText` をそのまま、穴埋めと記述では前後の空白と改行を除いたもの。
 /// 判定に渡す答えも同じ値にする。
-/// - 判定が error を投げた時 (端末内のモデルが判定を返せなかった時) は、回答を保存せずにその error を投げる
+/// - 判定が error を投げた時 (モデルが判定を返せなかった時) は、回答を保存せずにその error を投げる
 /// - 保存に失敗した時は、足した回答を取り除いてから `save` の error を投げる
 ///
 /// 冪等ではない: 回答は答えるたびに 1 件増え、穴埋めと記述の判定は同じ答えでも変わることがある。
@@ -144,7 +144,7 @@ func quizAnswerFailureGuide(error: any Error) -> String {
 /// 回答の判定を、クイズの画面に出す文にして返す。
 ///
 /// 四択と要約の正誤は、模範の答えと同じかで決まるため言い切る。
-/// 穴埋めと記述は、端末内のモデルの判定で間違うことがあるため言い切らない。
+/// 穴埋めと記述は、モデルの判定で間違うことがあるため言い切らない。
 func quizJudgementText(questionKind: QuestionKind, isCorrect: Bool) -> String {
     switch questionKind {
     case .comprehension, .summaryTrueFalse:
@@ -167,6 +167,6 @@ func quizJudgementCaution(questionKind: QuestionKind) -> String? {
     case .comprehension, .summaryTrueFalse:
         nil
     case .fillInTheBlank, .written:
-        "この判定は端末内のモデルによるもので 間違うことがあります\n模範の答えと根拠にした本文で確かめてください"
+        "この判定はモデルによるもので 間違うことがあります\n模範の答えと根拠にした本文で確かめてください"
     }
 }
