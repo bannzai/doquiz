@@ -119,7 +119,7 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
         )
     }
 
-    /// `view` を iPhone の画面の大きさで描き、テストの名前の基準画像と比べる。基準画像が無い時は撮って失敗する。
+    /// `view` を iPhone の画面の大きさで描き、テストの名前の基準画像と比べる。合わない時は、画面が変わり終えるのを待って比べ直してから失敗する。基準画像が無い時は撮って失敗する。
     @MainActor private func assertScreenSnapshot(
         view: some View,
         file: StaticString = #filePath,
@@ -127,28 +127,40 @@ nonisolated final class DoquizSnapshotTests: XCTestCase {
         line: UInt = #line
     ) throws {
         let hostingController = UIHostingController(rootView: view.environment(\.locale, Locale(identifier: "ja_JP")))
-        // 先に自分の window に置いて 1 秒だけ main の run loop を回すのは、画面が出た時に変わる状態 (クイズの進み具合の線が伸びる・
-        // 偽の購入から商品を取得する) を描き終えてから撮るため。assertSnapshot は画面を window に置いた直後に同期で撮り、
-        // その時点ではまだ変わる前の状態が写った (CI の run 50475238792・50476803576)。1 秒は進み具合の線の動き (0.5 秒) より長い時間
         // window scene に繋いだ window でないと画面が出た扱いにならず、onAppear と task が始まらないため、アプリの scene を使う
         let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
         window.frame = CGRect(origin: .zero, size: try XCTUnwrap(ViewImageConfig.iPhone13.size))
         window.rootViewController = hostingController
         window.isHidden = false
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 1))
-        // assertSnapshot が key window に置き直せるよう、自分の window から外す
-        window.rootViewController = nil
+        // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。
+        // perceptualPrecision 0.9 (画素ごとの色の差 ΔE 10 まで) は、ナビゲーションバーの半透明のボタンの縁の描画の揺れを一致とみなすため。
+        // 揺れは同じ head の run で ΔE 約 7.06 (precision 0.929) まで出て、0.98 では落ちた (CI の run 50479876494・50481579856 の 2 回目)。
+        // 文言・余白・アイコンの変化は文字と背景の差 (ΔE 数十以上) になり、これでも落ちる (見出しを 1 文字変えた run 50483655689)。
+        // ΔE 10 未満の色だけの変化は検出しない。紙の色を白に変える程度の淡い背景色の変化はこれに当たると見積もっている
+        // (色の値からの計算で ΔE76 約 4.4。画面に描いた画像での実測はしていない)
+        // drawHierarchyInKeyWindow はアプリの key window に置いて描くため。layer をそのまま描く既定の撮り方では、
+        // ナビゲーションバーのボタン (ホームの設定の入口) が写らなかった (CI の run 50473294290)
+        let snapshotting = Snapshotting<UIViewController, UIImage>.image(on: .iPhone13, drawHierarchyInKeyWindow: true, perceptualPrecision: 0.9)
+        // 先に自分の window に置いて main の run loop を回すのは、画面が出た時に変わる状態 (クイズの進み具合の線が伸びる・
+        // 偽の購入から商品を取得する) を描き終えてから撮るため。assertSnapshot は画面を window に置いた直後に同期で撮り、
+        // その時点ではまだ変わる前の状態が写った (CI の run 50475238792・50476803576)。1 秒は進み具合の線の動き (0.5 秒) より長い時間。
+        // 1 秒待っても線が伸びる前の画像が撮られたことがあるため (CI の run 52243963819)、基準画像と合うまで待ち直す。
+        // 上限を秒数でなく回数にするのは、遅いマシンでは 1 回撮るだけで秒数を使い切り、待ち直せないため。5 回は、合わない画面 1 つに
+        // かける待ちを 5 秒に抑えつつ、1 秒では足りなかった描画に 5 倍の時間を渡す回数
+        for _ in 0..<5 {
+            window.rootViewController = hostingController
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 1))
+            // 撮る処理が key window に置き直せるよう、自分の window から外す
+            window.rootViewController = nil
+            // named の "1" は、下の assertSnapshot が名前を渡されない時に付ける番号で、同じ基準画像を読むため。
+            // record の .never は、待っている途中の画像を基準画像として書かないため
+            if verifySnapshot(of: hostingController, as: snapshotting, named: "1", record: .never, file: file, testName: testName, line: line) == nil {
+                break
+            }
+        }
         assertSnapshot(
             of: hostingController,
-            // iPhone 13 (6.1 インチ) は利用者の多い画面の大きさ。
-            // perceptualPrecision 0.9 (画素ごとの色の差 ΔE 10 まで) は、ナビゲーションバーの半透明のボタンの縁の描画の揺れを一致とみなすため。
-            // 揺れは同じ head の run で ΔE 約 7.06 (precision 0.929) まで出て、0.98 では落ちた (CI の run 50479876494・50481579856 の 2 回目)。
-            // 文言・余白・アイコンの変化は文字と背景の差 (ΔE 数十以上) になり、これでも落ちる (見出しを 1 文字変えた run 50483655689)。
-            // ΔE 10 未満の色だけの変化は検出しない。紙の色を白に変える程度の淡い背景色の変化はこれに当たると見積もっている
-            // (色の値からの計算で ΔE76 約 4.4。画面に描いた画像での実測はしていない)
-            // drawHierarchyInKeyWindow はアプリの key window に置いて描くため。layer をそのまま描く既定の撮り方では、
-            // ナビゲーションバーのボタン (ホームの設定の入口) が写らなかった (CI の run 50473294290)
-            as: .image(on: .iPhone13, drawHierarchyInKeyWindow: true, perceptualPrecision: 0.9),
+            as: snapshotting,
             file: file,
             testName: testName,
             line: line
