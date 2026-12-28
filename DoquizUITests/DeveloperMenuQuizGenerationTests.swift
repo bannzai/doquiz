@@ -111,7 +111,8 @@ final class DeveloperMenuQuizGenerationTests: XCTestCase {
     }
 
     /// Claude は API キーを持たず App Attest で呼ぶため、client ID が無い今のビルドでは、値段の安いモデルと質の高いモデルのどちらも理由が出て選べず、
-    /// API キーの欄も出ない。PCC は使う許可 (entitlement) がビルドに付いているため、使えない時も理由は entitlement ではない
+    /// API キーの欄も出ない。PCC を使う許可 (entitlement) は、iOS のアプリが署名を読まずに固定値で「ある」と扱うため (`iOSEntitlementNames`)、
+    /// entitlement が入らない署名の無いビルドでも、選べない理由は entitlement にならない
     /// (CI の runner の iOS Simulator で PCC が使えるかは確かめていないため、選べるかは見ない)。
     /// client ID を持つビルド (owner の手元で `.envrc` が client ID を export している時) では、iOS Simulator で理由が App Attest になるため飛ばす。
     @MainActor
