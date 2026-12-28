@@ -1,0 +1,80 @@
+import RevenueCat
+import StoreKit
+import StoreKitTest
+import Testing
+
+@testable import Doquiz
+
+/// 配るアプリが購入に使う `RevenueCatPurchaseService` で、購入・トライアルの開始・購入の復元・購入の取り消しを、偽の購入を使わずに確かめる。
+///
+/// 購入は `Doquiz.storekit` の商品で StoreKit が処理し、RevenueCat のサーバーがその購入を確かめて entitlement を付ける。
+/// iOS 27.3 より前の iOS Simulator では、先に `StoreKitProductTests` を別のプロセスで動かす (理由は `StoreKitProductTests` のコメント)。
+@Suite(.serialized)
+struct StoreKitPurchaseTests {
+    /// 利用者に出す商品のうち、種類が `packageType` のものを返す。
+    private func package(packageType: PackageType) async throws -> Package {
+        try #require(try await RevenueCatPurchaseService().packages().first { $0.packageType == packageType })
+    }
+
+    @Test(.timeLimit(.minutes(2)), arguments: [PackageType.monthly, .annual])
+    func 月額か年額を購入するとトライアルが始まりトライアルの対象から外れる(packageType: PackageType) async throws {
+        let session = try startStoreKitTestSession()
+        defer { withExtendedLifetime(session) {} }
+        try await startAsNewRevenueCatCustomer()
+        #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
+        let package = try await package(packageType: packageType)
+
+        #expect(try await RevenueCatPurchaseService().purchase(package: package) == .inTrial)
+
+        #expect(try await RevenueCatPurchaseService().state() == .inTrial)
+        #expect(await RevenueCatPurchaseService().introEligibilityStatuses(packages: [package]) == [package: .ineligible])
+    }
+
+    @Test(.timeLimit(.minutes(2)))
+    func 買い切りを購入すると購入済みになる() async throws {
+        let session = try startStoreKitTestSession()
+        defer { withExtendedLifetime(session) {} }
+        try await startAsNewRevenueCatCustomer()
+
+        #expect(try await RevenueCatPurchaseService().purchase(package: try await package(packageType: .lifetime)) == .purchased)
+
+        #expect(try await RevenueCatPurchaseService().state() == .purchased)
+    }
+
+    @Test(.timeLimit(.minutes(2)))
+    func 購入を取り消すと購入していないままになる() async throws {
+        let session = try startStoreKitTestSession()
+        defer { withExtendedLifetime(session) {} }
+        try await startAsNewRevenueCatCustomer()
+        try await session.setSimulatedError(.generic(.userCancelled), forAPI: .purchase)
+
+        #expect(try await RevenueCatPurchaseService().purchase(package: try await package(packageType: .monthly)) == .notPurchased)
+
+        #expect(session.allTransactions().isEmpty)
+        #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
+    }
+
+    /// アプリを入れ直すと、端末の Apple Account の購入の履歴は残り、RevenueCat の匿名の利用者は新しくなる。
+    @Test(.timeLimit(.minutes(2)))
+    func アプリを入れ直しても購入を復元できる() async throws {
+        let session = try startStoreKitTestSession()
+        defer { withExtendedLifetime(session) {} }
+        try await startAsNewRevenueCatCustomer()
+        _ = try await RevenueCatPurchaseService().purchase(package: try await package(packageType: .lifetime))
+        try await startAsNewRevenueCatCustomer()
+        #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
+
+        #expect(try await RevenueCatPurchaseService().restore() == .purchased)
+
+        #expect(try await RevenueCatPurchaseService().state() == .purchased)
+    }
+
+    @Test(.timeLimit(.minutes(2)))
+    func 購入したことが無い利用者は復元しても購入していないままになる() async throws {
+        let session = try startStoreKitTestSession()
+        defer { withExtendedLifetime(session) {} }
+        try await startAsNewRevenueCatCustomer()
+
+        #expect(try await RevenueCatPurchaseService().restore() == .notPurchased)
+    }
+}
