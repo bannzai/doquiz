@@ -27,6 +27,13 @@ struct StoreKitPurchaseTests {
         #expect(try await RevenueCatPurchaseService().purchase(package: package) == .inTrial)
 
         #expect(try await RevenueCatPurchaseService().state() == .inTrial)
+        // `state()` は端末に残っている購入の情報を返すため、RevenueCat のサーバーにも購入が記録されたことを、取り直して確かめる。
+        #expect(
+            purchaseState(
+                premiumEntitlementInfo: try await Purchases.shared.customerInfo(fetchPolicy: .fetchCurrent)
+                    .entitlements[revenueCatPremiumEntitlementIdentifier]
+            ) == .inTrial
+        )
         #expect(await RevenueCatPurchaseService().introEligibilityStatuses(packages: [package]) == [package: .ineligible])
     }
 
