@@ -1,6 +1,6 @@
 name: ci
 
-# build-and-test と quality-check-macos は macOS の runner を 5 分以上使うため、PR の push では動かさない (PR の push では script-tests だけが動く)。
+# build-and-test と storekit-tests と quality-check-macos は macOS の runner を 5 分以上使うため、PR の push では動かさない (PR の push では script-tests だけが動く)。
 # 次の行の印がある workflow は、auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめる (ビルドとテストの入力にならないファイルだけの PR を除く。決め方は bannzai/castle の setup-ci skill の references/ci-design.md の 12)。
 # 手で起動する時: gh workflow run ci.yml --ref <ブランチ>
 # dispatch-before-merge: paths-ignore=\.md$|^docs/|^documents/|^\.claude/|^fastlane/|^QualityCheckReviews/|^Makefile$|^scripts/claude-quiz-benchmark/|^scripts/check-store-metadata\.sh$
@@ -202,6 +202,47 @@ jobs:
           name: test-results-${{ matrix.tests }}
           path: tmp/TestResults.xcresult
           if-no-files-found: ignore
+
+  # 配るアプリが購入に使う RevenueCatPurchaseService で、商品の取得・購入・トライアルの開始・復元・取り消しを、StoreKit のテストの設定
+  # (DoquizStoreKitTests/Doquiz.storekit) と RevenueCat のサーバーを通して確かめる。
+  # 起動直後のプロセスを分ける必要があり (StoreKitProductTests のコメント)、偽の購入で動く build-and-test と混ぜないため、scheme と job を分ける。
+  storekit-tests:
+    if: github.event_name != 'pull_request'
+    runs-on: xcode-27
+    # 同じ形の実測 (ビルド約 3 分、テスト 2 回で約 10 分。https://github.com/bannzai/doquiz/actions/runs/52224564271 ) に、やり直しと混んだ時間帯の伸びの余りを持たせた値。
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # secret が無い時は空の値になり、この job のテストは落ちる (RevenueCat を通せないため)。
+      - name: RevenueCat の公開 SDK キーを書き出す
+        env:
+          REVENUECAT_PUBLIC_API_KEY_IOS: ${{ secrets.REVENUECAT_PUBLIC_API_KEY_IOS }}
+        run: bash scripts/write-secrets-xcconfig.sh
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -scheme DoquizStoreKitTests \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+            CODE_SIGNING_ALLOWED=NO build-for-testing
+      # 落ちたテストを 2 回までやり直す (RevenueCat のサーバーとの通信の一時的な失敗のため。回数は build-and-test の Test と同じ)。
+      - name: 商品の取得のテスト (購入のテストより先に、別のプロセスで動かす)
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -scheme DoquizStoreKitTests \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+            -only-testing:DoquizStoreKitTests/StoreKitTests/StoreKitProductTests \
+            -retry-tests-on-failure -test-iterations 3 \
+            CODE_SIGNING_ALLOWED=NO test-without-building
+      - name: 購入のテスト
+        run: |
+          set -o pipefail
+          xcodebuild -project Doquiz.xcodeproj -scheme DoquizStoreKitTests \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+            -only-testing:DoquizStoreKitTests/StoreKitTests/StoreKitPurchaseTests \
+            -retry-tests-on-failure -test-iterations 3 \
+            CODE_SIGNING_ALLOWED=NO test-without-building
 
   # 品質チェックの macOS アプリ (DoquizQualityCheck) をビルドし、偽のモデルで見本の録画を動かして報告が出ることを確かめる。
   # 本物のモデルでの実行は、Apple Intelligence が使えない仮想マシンの runner ではできないため、bannzai-mbp-3 で行う

@@ -28,6 +28,13 @@
 			remoteGlobalIDString = 0EE20E46899AB9920E11EC55;
 			remoteInfo = Doquiz;
 		};
+		B271C0DE0000000000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 87909841AA89191EAB9EBB75 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0EE20E46899AB9920E11EC55;
+			remoteInfo = Doquiz;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +44,7 @@
 		4A7C21D0E1F2435A9B6C7D02 /* DoquizQualityCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DoquizQualityCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9C6D20EB07FD41A2AE91BF05 /* Doquiz.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Doquiz.xcconfig; sourceTree = "<group>"; };
 		4A7C21D0E1F2435A9B6C7D0B /* DoquizQualityCheck.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = DoquizQualityCheck.xcconfig; sourceTree = "<group>"; };
+		B271C0DE0000000000000002 /* DoquizStoreKitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DoquizStoreKitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -109,6 +117,11 @@
 			path = DoquizQualityCheck;
 			sourceTree = "<group>";
 		};
+		B271C0DE0000000000000003 /* DoquizStoreKitTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DoquizStoreKitTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -137,6 +150,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B271C0DE0000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -147,6 +167,7 @@
 				4A7C21D0E1F2435A9B6C7D0B /* DoquizQualityCheck.xcconfig */,
 				1CF6DCA425081F8DAAB13921 /* Doquiz */,
 				2303191BB572444FDE32C19D /* DoquizTests */,
+				B271C0DE0000000000000003 /* DoquizStoreKitTests */,
 				E32DDA124D456D11C68C950A /* DoquizUITests */,
 				4A7C21D0E1F2435A9B6C7D03 /* DoquizQualityCheck */,
 				3137656A829E406B1A15F28F /* Products */,
@@ -158,6 +179,7 @@
 			children = (
 				D47CD339E01D308E6F916596 /* Doquiz.app */,
 				A6618FCE0722012A04902CBA /* DoquizTests.xctest */,
+				B271C0DE0000000000000002 /* DoquizStoreKitTests.xctest */,
 				515BE600ACE0EAA8B966B874 /* DoquizUITests.xctest */,
 				4A7C21D0E1F2435A9B6C7D02 /* DoquizQualityCheck.app */,
 			);
@@ -259,6 +281,29 @@
 			productReference = 4A7C21D0E1F2435A9B6C7D02 /* DoquizQualityCheck.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B271C0DE0000000000000001 /* DoquizStoreKitTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B271C0DE000000000000000B /* Build configuration list for PBXNativeTarget "DoquizStoreKitTests" */;
+			buildPhases = (
+				B271C0DE0000000000000004 /* Sources */,
+				B271C0DE0000000000000005 /* Frameworks */,
+				B271C0DE0000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B271C0DE0000000000000007 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B271C0DE0000000000000003 /* DoquizStoreKitTests */,
+			);
+			name = DoquizStoreKitTests;
+			packageProductDependencies = (
+			);
+			productName = DoquizStoreKitTests;
+			productReference = B271C0DE0000000000000002 /* DoquizStoreKitTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -297,6 +342,7 @@
 			targets = (
 				0EE20E46899AB9920E11EC55 /* Doquiz */,
 				3E2136915EC3185D46B7E362 /* DoquizTests */,
+				B271C0DE0000000000000001 /* DoquizStoreKitTests */,
 				7E8C7574EAFE8168A2FAE549 /* DoquizUITests */,
 				4A7C21D0E1F2435A9B6C7D01 /* DoquizQualityCheck */,
 			);
@@ -319,6 +365,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		4A7C21D0E1F2435A9B6C7D07 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B271C0DE0000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -356,6 +409,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B271C0DE0000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -368,6 +428,11 @@
 			isa = PBXTargetDependency;
 			target = 0EE20E46899AB9920E11EC55 /* Doquiz */;
 			targetProxy = A027DCAC9210E9BF46663D92 /* PBXContainerItemProxy */;
+		};
+		B271C0DE0000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0EE20E46899AB9920E11EC55 /* Doquiz */;
+			targetProxy = B271C0DE0000000000000008 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -669,6 +734,46 @@
 			};
 			name = Release;
 		};
+		B271C0DE0000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.bannzai.doquiz.storekittests;
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Doquiz.app/Doquiz";
+			};
+			name = Debug;
+		};
+		B271C0DE000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.bannzai.doquiz.storekittests;
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Doquiz.app/Doquiz";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -713,6 +818,15 @@
 			buildConfigurations = (
 				4A7C21D0E1F2435A9B6C7D09 /* Debug */,
 				4A7C21D0E1F2435A9B6C7D0A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B271C0DE000000000000000B /* Build configuration list for PBXNativeTarget "DoquizStoreKitTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B271C0DE0000000000000009 /* Debug */,
+				B271C0DE000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
