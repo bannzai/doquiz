@@ -1,4 +1,5 @@
 import Foundation
+import FoundationModels
 import Testing
 
 @testable import Doquiz
@@ -58,5 +59,75 @@ struct RealOnDeviceModelTests {
                 answerText: answerText
             ) == isCorrect
         )
+    }
+
+    /// 800 文字の本文を 10 ページ読んだ時、本文を等分した 10 問のどれも、モデルが一度に受け取れる量を超えて失敗しない。
+    /// 検査で捨てる割合は毎回変わるため、残る問いの数は確かめない。
+    @Test func 十ページ読んでも問いごとの本文がモデルの受け取れる量に収まる() async throws {
+        var quizEngine = makeOnDeviceQuizEngine()
+        var returnedQuestionCount = 0
+        var errors: [any Error] = []
+        quizEngine.recordQuestionAttempt = { attempt in
+            switch attempt {
+            case .accepted, .rejected:
+                returnedQuestionCount += 1
+            case .failed(let error):
+                errors.append(error)
+            }
+        }
+        let pageTexts = (0..<10).map { pageIndex in
+            String(sampleReadingAozoraBooks.flatMap { sampleReadingCorrectBodyPageTexts(book: $0) }.joined(separator: "\n").dropFirst(pageIndex * 800).prefix(800))
+        }
+        try #require(pageTexts.allSatisfy { $0.count == 800 })
+
+        _ = try await quizEngine.makeQuestions(
+            currentReadingPageTexts: pageTexts,
+            previousReadingPageTexts: pageTexts,
+            questionKinds: QuestionKind.allCases,
+            questionGuidance: nil
+        )
+
+        #expect(returnedQuestionCount + errors.count == 10)
+        #expect(returnedQuestionCount >= 2)
+        #expect(
+            errors.allSatisfy { error in
+                if case .contextSizeExceeded = error as? LanguageModelError { false } else { true }
+            },
+            "\(errors)"
+        )
+    }
+
+    /// 開発者メニューの「ページの画像」と「端末内のモデル」の組み合わせで、モデルがページの画像から問いを作って返す。
+    @Test func 端末内のモデルがページの画像から問いを作って返す() async throws {
+        let pageText = "ある日の事でございます。御釈迦様は極楽の蓮池のふちを、独りでぶらぶら御歩きになっていらっしゃいました。"
+        var quizEngine = makeOnDeviceQuizEngine()
+        quizEngine.quizGenerationInput = .pageImage
+        quizEngine.currentReadingPageImages = [
+            renderTextImage(
+                text: pageText,
+                isVertical: false,
+                fontSize: 40,
+                originInImage: CGPoint(x: 60, y: 200),
+                frameSize: CGSize(width: 660, height: 1300)
+            )
+        ]
+        var returnedQuestionTexts: [String] = []
+        quizEngine.recordQuestionAttempt = { attempt in
+            switch attempt {
+            case .accepted(let question), .rejected(let question, _):
+                returnedQuestionTexts.append(question.text)
+            case .failed:
+                break
+            }
+        }
+
+        _ = try await quizEngine.makeQuestions(
+            currentReadingPageTexts: [pageText],
+            previousReadingPageTexts: [],
+            questionKinds: [.written],
+            questionGuidance: nil
+        )
+
+        #expect(returnedQuestionTexts.contains { !$0.isEmpty })
     }
 }

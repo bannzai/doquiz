@@ -65,6 +65,47 @@ extension StoreKitTests {
             #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
         }
 
+        /// 保護者の承認を待つ間は保留の error になり、承認されると、画面を開いたままでも購入の状態の知らせ (`stateUpdates`) でトライアル中に変わる。
+        @Test
+        func 承認を待つ購入は保留になり承認されるとトライアル中に変わる() async throws {
+            let session = try startStoreKitTestSession()
+            defer { withExtendedLifetime(session) {} }
+            session.askToBuyEnabled = true
+            try await startAsNewRevenueCatCustomer()
+
+            await #expect(throws: PurchasePendingError.self) {
+                try await RevenueCatPurchaseService().purchase(package: try await package(packageType: .monthly))
+            }
+            #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
+
+            try session.approveAskToBuyTransaction(
+                identifier: try #require(session.allTransactions().first { $0.pendingAskToBuyConfirmation }).identifier
+            )
+
+            for await state in RevenueCatPurchaseService().stateUpdates() where state == .inTrial {
+                break
+            }
+            #expect(try await RevenueCatPurchaseService().state() == .inTrial)
+        }
+
+        /// 期間が終わると、購入の情報を取り直した時の知らせで、購入していない状態に変わる。
+        @Test
+        func サブスクリプションの期間が終わると購入していない状態に変わる() async throws {
+            let session = try startStoreKitTestSession()
+            defer { withExtendedLifetime(session) {} }
+            try await startAsNewRevenueCatCustomer()
+            let package = try await package(packageType: .monthly)
+            #expect(try await RevenueCatPurchaseService().purchase(package: package) == .inTrial)
+
+            try session.expireSubscription(productIdentifier: package.storeProduct.productIdentifier)
+            _ = try await Purchases.shared.syncPurchases()
+
+            for await state in RevenueCatPurchaseService().stateUpdates() where state == .notPurchased {
+                break
+            }
+            #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
+        }
+
         /// アプリを入れ直すと、端末の Apple Account の購入の履歴は残り、RevenueCat の匿名の利用者は新しくなる。
         @Test
         func アプリを入れ直しても購入を復元できる() async throws {
