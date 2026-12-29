@@ -120,7 +120,7 @@ nonisolated func quizMaximumResponseTokens(quizGenerationModel: QuizGenerationMo
 nonisolated struct QuizResponseTokenLimitError: Error, CustomStringConvertible {
     /// クイズの画面の失敗の案内に、失敗の理由として出す文。
     var description: String {
-        "端末内のモデルの応答が終わらないため\n途中で止めました"
+        "処理が終わらないため\n途中で止めました"
     }
 }
 

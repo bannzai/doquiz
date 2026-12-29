@@ -476,7 +476,7 @@ import Testing
 
     /// 端末内のモデルの出力が上限に届いた時の案内は、エラーの型の名前ではなく、利用者が読める理由の文を出す。
     @Test func 出力が上限に届いた時の案内は理由の文を出す() {
-        #expect(quizPreparationFailureGuide(error: QuizResponseTokenLimitError()) == "問いを作れませんでした\n端末内のモデルの応答が終わらないため\n途中で止めました")
+        #expect(quizPreparationFailureGuide(error: QuizResponseTokenLimitError()) == "問いを作れませんでした\n処理が終わらないため\n途中で止めました")
     }
 
     /// 判定の文の前の印は、合っている時は ○、合っていない時は × になる。
