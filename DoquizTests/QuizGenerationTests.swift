@@ -430,6 +430,7 @@ import Testing
 
             // 理由は上のテストと同じ
             let questions = try await makePageImageQuestions(
+                quizGenerationModel: .onDevice,
                 makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                 acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                 // 2 ページを改行でつないで 1600 文字 (問い 2 問) にする。
@@ -471,6 +472,7 @@ import Testing
 
             // 理由は上のテストと同じ
             let questions = try await makePageImageQuestions(
+                quizGenerationModel: .onDevice,
                 makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer)) },
                 acceptsImages: true,
                 currentReadingPageTexts: ["猫は魚を好む。"],
@@ -496,6 +498,7 @@ import Testing
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
                 _ = try await makePageImageQuestions(
+                    quizGenerationModel: .onDevice,
                     makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                     acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                     currentReadingPageTexts: ["本文"],
@@ -517,6 +520,7 @@ import Testing
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
                 _ = try await makePageImageQuestions(
+                    quizGenerationModel: .onDevice,
                     makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                     acceptsImages: true,
                     currentReadingPageTexts: ["一枚目の本文", "二枚目の本文"],
@@ -855,22 +859,6 @@ import Testing
         #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .gemini) == nil)
         try quizModelAPIKeyStore.delete(.openAI)
         #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
-    }
-
-    /// 幅 `width`・高さ 1 の画像を作る。どのページの画像を添えたかを幅で見分けるため、中身は決めない。
-    /// 既定の幅 1 は、どのページの画像かを見分けないテストで使う最小の大きさ。
-    private func makeImage(width: Int = 1) throws -> CGImage {
-        try #require(
-            CGContext(
-                data: nil,
-                width: width,
-                height: 1,
-                bitsPerComponent: 8,
-                bytesPerRow: 0,
-                space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            )?.makeImage()
-        )
     }
 }
 

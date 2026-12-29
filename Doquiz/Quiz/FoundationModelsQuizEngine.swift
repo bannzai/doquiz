@@ -102,6 +102,71 @@ nonisolated struct GeneratedParaphraseAwareJudgement {
     var isCorrect: Bool
 }
 
+/// 端末内のモデルが 1 回の呼び出し (問い 1 問・判定 1 回) で出力するトークンの数の上限。
+///
+/// 出力が止まらなくなった 1 回を、モデルが一度に扱える量を使い切る前に打ち切るため。時間でなく出力の量にするのは、機種や混み具合で速さが変わっても、普段の問いを打ち切らないため。
+// 普段の出力の実測は、QualityCheckReviews/ の端末内のモデルの出力 6,033 件 (失敗を除く) のうち文字数の多い 40 件が最大 687 トークン・真ん中の 5 件が 87〜114 トークン、
+// 判定が 20 回で最大 87 トークン (2026-12-29 に、macOS の端末内のモデルで数えた)。最大の約 1.5 倍を空けて、普段の出力を打ち切らない値にする
+nonisolated let onDeviceMaximumResponseTokens = 1024
+
+/// モデル `quizGenerationModel` の 1 回の呼び出しに渡す、出力のトークンの数の上限を返す。端末内のモデルのほかは nil (上限を渡さない)。
+///
+/// ほかのモデルに渡さないのは、出力が止まらなくなった記録があるのが端末内のモデルだけのため (issue https://github.com/bannzai/doquiz/issues/281 )。
+nonisolated func quizMaximumResponseTokens(quizGenerationModel: QuizGenerationModel) -> Int? {
+    quizGenerationModel == .onDevice ? onDeviceMaximumResponseTokens : nil
+}
+
+/// モデルの出力が上限 (`quizMaximumResponseTokens`) に届いたため、その出力を使わずに失敗にしたことを表すエラー。
+nonisolated struct QuizResponseTokenLimitError: Error, CustomStringConvertible {
+    /// クイズの画面の失敗の案内に、失敗の理由として出す文。
+    var description: String {
+        "処理が終わらないため\n途中で止めました"
+    }
+}
+
+/// `languageModelSession` でモデルを 1 回呼び、`prompt` への出力を `Content` の形で返す。
+///
+/// `maximumResponseTokens` は出力のトークンの数の上限 (nil は上限なし)。出力が上限に届いた時は、`Content` の形で受け取れても `QuizResponseTokenLimitError` を投げる
+/// (上限で切れた出力は、途中までの文や足りない選択肢のまま受け取れることがあるため。端末内のモデルに上限 80 を渡すと、3 つと指定した誤りの選択肢が 2 つで返った)。
+/// iOS 26 の SDK でのビルドだけは、上限に届いたかを確かめずに受け取った出力を返す (下の `#else`)。
+/// 上限で切れて `Content` の形にならなかった時も同じエラーを投げる (元のエラーは、切れた出力の全文を含み、クイズの画面の案内に出てしまうため)。
+/// 上限に届く前にモデルが出力を返せなかった時は、そのエラーを投げる。
+/// 冪等ではない: 呼ぶたびにモデルの出力が変わる。
+func respondWithinTokenLimit<Content: Generable>(
+    languageModelSession: LanguageModelSession,
+    prompt: Prompt,
+    generating: Content.Type,
+    maximumResponseTokens: Int?
+) async throws -> Content {
+    #if compiler(>=6.4)
+        // セッションの出力のトークンの数は、前の呼び出しの分も足した数のため、この呼び出しの前の数を引いて比べる
+        let previousOutputTokenCount = languageModelSession.usage.output.totalTokenCount
+        let result: Result<Content, any Error>
+        do {
+            result = .success(
+                try await languageModelSession.respond(
+                    to: prompt,
+                    generating: generating,
+                    options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+                ).content
+            )
+        } catch {
+            result = .failure(error)
+        }
+        if let maximumResponseTokens, languageModelSession.usage.output.totalTokenCount - previousOutputTokenCount >= maximumResponseTokens {
+            throw QuizResponseTokenLimitError()
+        }
+        return try result.get()
+    #else
+        // この SDK (iOS 26) のセッションには出力のトークンの数 (usage) が無く、確かめられない。この SDK でビルドするのは CodeQL の解析 (.github/workflows/codeql.yml) だけで、配らない
+        return try await languageModelSession.respond(
+            to: prompt,
+            generating: generating,
+            options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+        ).content
+    #endif
+}
+
 /// `FoundationModelsQuizEngine.availability` が返す値。`quizGenerationModel` か `fallbackQuizGenerationModels` のどれかが端末内のモデルの時は
 /// `onDeviceAvailability` (端末内のモデルが使えるか) を、ほかの時は `.available` を返す (理由は `FoundationModelsQuizEngine.availability`)。
 nonisolated func quizEngineAvailability(
@@ -215,6 +280,7 @@ struct FoundationModelsQuizEngine: QuizEngine {
             case .pageImage:
                 let languageModel = languageModelForQuizGenerationModel(quizGenerationModel, apiKey)
                 return try await makePageImageQuestions(
+                    quizGenerationModel: quizGenerationModel,
                     makeLanguageModelSession: {
                         makeLanguageModelSession(
                             languageModel: languageModel,
@@ -273,12 +339,13 @@ struct FoundationModelsQuizEngine: QuizEngine {
                             instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)
                         )
                     }
-                ) { languageModelSession in
+                ) { languageModelSession, respondingQuizGenerationModel in
                     try await judgeAnswer(
                         languageModelSession: languageModelSession,
                         question: question,
                         answerText: answerText,
-                        judgementPromptCandidate: judgedPromptCandidate
+                        judgementPromptCandidate: judgedPromptCandidate,
+                        maximumResponseTokens: quizMaximumResponseTokens(quizGenerationModel: respondingQuizGenerationModel)
                     )
                 }
             }
@@ -291,7 +358,8 @@ struct FoundationModelsQuizEngine: QuizEngine {
                     languageModelSession: LanguageModelSession(instructions: judgementInstructions(judgementPromptCandidate: judgedPromptCandidate)),
                     question: question,
                     answerText: answerText,
-                    judgementPromptCandidate: judgedPromptCandidate
+                    judgementPromptCandidate: judgedPromptCandidate,
+                    maximumResponseTokens: quizMaximumResponseTokens(quizGenerationModel: quizGenerationModel)
                 )
             }
         #endif
@@ -363,7 +431,7 @@ func makePageTextQuestions(
                 quizGenerationModel: quizGenerationModel,
                 fallbackQuizGenerationModels: fallbackQuizGenerationModels,
                 makeLanguageModelSession: makeLanguageModelSession
-            ) { languageModelSession in
+            ) { languageModelSession, respondingQuizGenerationModel in
                 try await makeQuestion(
                     languageModelSession: languageModelSession,
                     questionKind: questionPlan.questionKind,
@@ -377,7 +445,8 @@ func makePageTextQuestions(
                             questionPromptCandidate: questionPromptCandidate,
                             summaryStatementTruth: summaryStatementTruth
                         )
-                    )
+                    ),
+                    maximumResponseTokens: quizMaximumResponseTokens(quizGenerationModel: respondingQuizGenerationModel)
                 )
             }
         },
@@ -388,6 +457,7 @@ func makePageTextQuestions(
 #if compiler(>=6.4)
     /// `planPageImageQuestions` が決めた問い 1 問ごとに、`makeLanguageModelSession` が返す新しいセッションでモデルを 1 回呼んで、ページの画像 1 枚から問いを作る。
     ///
+    /// - `quizGenerationModel` は、`makeLanguageModelSession` が返すセッションのモデル。出力の上限 (`quizMaximumResponseTokens`) を決めるために使う
     /// - `acceptsImages` はモデルが画像を受け付けると宣言しているか。false の時はモデルを呼ばずに `QuizGenerationUnavailableError` を投げる
     ///   (画像を受け付けないモデルに、ほかの入力へ黙って切り替えて作ると、どの組み合わせで作った問いかが表示と違うため)
     /// - `currentReadingPageImages` は今回の読書のページの画像で、`currentReadingPageTexts` と同じ数・同じ順。数が違う時はモデルを呼ばずに
@@ -398,6 +468,7 @@ func makePageTextQuestions(
     ///
     /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。
     func makePageImageQuestions(
+        quizGenerationModel: QuizGenerationModel,
         makeLanguageModelSession: () -> LanguageModelSession,
         acceptsImages: Bool,
         currentReadingPageTexts: [String],
@@ -447,7 +518,8 @@ func makePageTextQuestions(
                             summaryStatementTruth: summaryStatementTruth
                         )
                         Attachment(currentReadingPageImages[pageImageQuestionPlans[questionPlanIndex].pageIndex])
-                    }
+                    },
+                    maximumResponseTokens: quizMaximumResponseTokens(quizGenerationModel: quizGenerationModel)
                 )
             },
             recordQuestionAttempt: recordQuestionAttempt
@@ -459,17 +531,21 @@ func makePageTextQuestions(
 ///
 /// `summaryStatementTruth` は、アプリが決めた要約の文の向き (`plannedSummaryStatementTruth`。`prompt` はこの向きで頼んだ文にする)。nil でない時は、模範の答えをモデルの出力でなく
 /// 向きの答え (`SummaryStatementTruth.modelAnswer`) にし、食い違う文の時は `GeneratedContradictingSummary` で受け取って、食い違う文を問いの文にする。
+/// `maximumResponseTokens` は出力の上限で、届いた時の扱いは `respondWithinTokenLimit` と同じ。
 /// 冪等ではない (理由は `FoundationModelsQuizEngine.makeQuestions` と同じ)。モデルの出力から問いを組み立てる形は `assembleQuestion` と同じ。
 /// モデルが出力を返せなかった時は、そのエラーを投げる。
 func makeQuestion(
     languageModelSession: LanguageModelSession,
     questionKind: QuestionKind,
     summaryStatementTruth: SummaryStatementTruth?,
-    prompt: Prompt
+    prompt: Prompt,
+    maximumResponseTokens: Int?
 ) async throws -> Question {
     switch questionKind {
     case .comprehension:
-        let generatedChoiceQuestion = try await languageModelSession.respond(to: prompt, generating: GeneratedChoiceQuestion.self).content
+        let generatedChoiceQuestion = try await respondWithinTokenLimit(
+            languageModelSession: languageModelSession, prompt: prompt, generating: GeneratedChoiceQuestion.self, maximumResponseTokens: maximumResponseTokens
+        )
         return assembleQuestion(
             questionKind: questionKind,
             questionText: generatedChoiceQuestion.questionText,
@@ -478,7 +554,9 @@ func makeQuestion(
             evidenceQuote: generatedChoiceQuestion.evidenceQuote
         )
     case .summaryTrueFalse where summaryStatementTruth == .contradicting:
-        let generatedContradictingSummary = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictingSummary.self).content
+        let generatedContradictingSummary = try await respondWithinTokenLimit(
+            languageModelSession: languageModelSession, prompt: prompt, generating: GeneratedContradictingSummary.self, maximumResponseTokens: maximumResponseTokens
+        )
         return assembleQuestion(
             questionKind: questionKind,
             questionText: generatedContradictingSummary.contradictingStatement,
@@ -487,7 +565,9 @@ func makeQuestion(
             evidenceQuote: generatedContradictingSummary.evidenceQuote
         )
     case .summaryTrueFalse, .fillInTheBlank, .written:
-        let generatedQuestion = try await languageModelSession.respond(to: prompt, generating: GeneratedQuestion.self).content
+        let generatedQuestion = try await respondWithinTokenLimit(
+            languageModelSession: languageModelSession, prompt: prompt, generating: GeneratedQuestion.self, maximumResponseTokens: maximumResponseTokens
+        )
         return assembleQuestion(
             questionKind: questionKind,
             questionText: generatedQuestion.questionText,
@@ -501,6 +581,7 @@ func makeQuestion(
 /// モデル `quizGenerationModel` の新しいセッション (`makeLanguageModelSession` が返す) で `respond` を呼んだ結果を返す。モデルが上限・通信などで失敗した時
 /// (`isModelServiceFailure`) だけ、`fallbackQuizGenerationModels` の先頭のモデルから順に、新しいセッションで `respond` を呼び直した結果を返す
 /// (配るビルドで、Claude か PCC の上限に当たった後と通信できない時も、残りのモデルで問いを作り判定するため。`documents/DIRECTION.md` の 2026-12-21 の行)。
+/// `respond` には、セッションと、そのセッションのモデルを渡す (呼び直した時は呼び直すモデル)。
 ///
 /// 呼び直すモデルが残っていない時と、ほかのエラー (安全の検査・中止など) の時は、呼び直さずにそのエラーを投げる。
 /// 冪等ではない: 呼ぶたびにモデルの出力が変わる。
@@ -508,10 +589,10 @@ func respondFallingBackOnModelServiceFailure<Response>(
     quizGenerationModel: QuizGenerationModel,
     fallbackQuizGenerationModels: [QuizGenerationModel],
     makeLanguageModelSession: (QuizGenerationModel) -> LanguageModelSession,
-    respond: (LanguageModelSession) async throws -> Response
+    respond: (LanguageModelSession, QuizGenerationModel) async throws -> Response
 ) async throws -> Response {
     do {
-        return try await respond(makeLanguageModelSession(quizGenerationModel))
+        return try await respond(makeLanguageModelSession(quizGenerationModel), quizGenerationModel)
     } catch let error where isModelServiceFailure(error: error, quizGenerationModel: quizGenerationModel) {
         guard let nextQuizGenerationModel = fallbackQuizGenerationModels.first else {
             throw error
@@ -621,13 +702,14 @@ func isGuardrailViolation(error: any Error) -> Bool {
 /// `answerText` が `question` の模範の答えと同じ意味かを、候補 `judgementPromptCandidate` の形で判定して返す。
 ///
 /// 候補が答えの形を先に確かめる (`checksAnswerFormBeforeModel`) 時に、答えの形が問いと合わない (`answerFormMismatch`) なら、モデルを呼ばずに false を返す。
-/// それ以外は `languageModelSession` でモデルを 1 回呼んで判定する。
+/// それ以外は `languageModelSession` でモデルを 1 回呼んで判定する。`maximumResponseTokens` は出力の上限で、届いた時の扱いは `respondWithinTokenLimit` と同じ。
 /// 冪等ではない: 同じ答えでも、モデルが違う判定を返すことがある。モデルが判定を返せなかった時は、そのエラーを投げる。
 func judgeAnswer(
     languageModelSession: LanguageModelSession,
     question: Question,
     answerText: String,
-    judgementPromptCandidate: JudgementPromptCandidate
+    judgementPromptCandidate: JudgementPromptCandidate,
+    maximumResponseTokens: Int?
 ) async throws -> Bool {
     guard !(judgementPromptCandidate.checksAnswerFormBeforeModel && answerFormMismatch(question: question, answerText: answerText)) else {
         return false
@@ -635,13 +717,21 @@ func judgeAnswer(
     let prompt = Prompt(makeJudgementPrompt(question: question, answerText: answerText, judgementPromptCandidate: judgementPromptCandidate))
     switch judgementPromptCandidate {
     case .original, .listedMismatches, .listedMismatchesWithSameMeaningExamples:
-        return try await languageModelSession.respond(to: prompt, generating: Bool.self).content
+        return try await respondWithinTokenLimit(
+            languageModelSession: languageModelSession, prompt: prompt, generating: Bool.self, maximumResponseTokens: maximumResponseTokens
+        )
     case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .pointsBeforeVerdictWithSameMeaningExamples:
-        return try await languageModelSession.respond(to: prompt, generating: GeneratedJudgement.self).content.isCorrect
+        return try await respondWithinTokenLimit(
+            languageModelSession: languageModelSession, prompt: prompt, generating: GeneratedJudgement.self, maximumResponseTokens: maximumResponseTokens
+        ).isCorrect
     case .contradictionCheck:
-        let contradictionJudgement = try await languageModelSession.respond(to: prompt, generating: GeneratedContradictionJudgement.self).content
+        let contradictionJudgement = try await respondWithinTokenLimit(
+            languageModelSession: languageModelSession, prompt: prompt, generating: GeneratedContradictionJudgement.self, maximumResponseTokens: maximumResponseTokens
+        )
         return !contradictionJudgement.contradictsModelAnswer && contradictionJudgement.isSameMeaning
     case .pointsBeforeVerdictWithParaphraseExamples:
-        return try await languageModelSession.respond(to: prompt, generating: GeneratedParaphraseAwareJudgement.self).content.isCorrect
+        return try await respondWithinTokenLimit(
+            languageModelSession: languageModelSession, prompt: prompt, generating: GeneratedParaphraseAwareJudgement.self, maximumResponseTokens: maximumResponseTokens
+        ).isCorrect
     }
 }
