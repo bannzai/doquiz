@@ -10,18 +10,6 @@ import Testing
     /// `judgeAnswer` が、候補ごとに答えの形の検査とモデルの出力の形を使い分けることを確かめる
     /// (issue https://github.com/bannzai/doquiz/issues/182 。PR https://github.com/bannzai/doquiz/pull/184 のレビューで、部品をつないだ判定のテストが無いと指摘された)。
     struct JudgeAnswerTests {
-        /// 記述の問い。模範の答えは「記憶に残りやすい」。
-        let writtenQuestion = Question(
-            id: UUID(),
-            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
-            kind: .written,
-            text: "中断した作業はどうなるか。",
-            choices: [],
-            modelAnswer: "記憶に残りやすい",
-            evidenceQuote: "中断した作業は記憶に残りやすい。",
-            readingSession: nil
-        )
-
         /// 偽のモデル `fakeLanguageModel` のセッションで、`answerText` を候補 `judgementPromptCandidate` で判定する。
         func judge(fakeLanguageModel: FakeJudgementLanguageModel, answerText: String, judgementPromptCandidate: JudgementPromptCandidate) async throws -> Bool {
             try await judgeAnswer(

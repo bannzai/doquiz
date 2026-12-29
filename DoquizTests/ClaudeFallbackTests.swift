@@ -145,7 +145,7 @@ import Testing
                         }
                     }
                 ).judgeWithModel(
-                    question: PrivateCloudComputeFallbackTests().writtenQuestion,
+                    question: writtenQuestion,
                     answerText: "覚えていやすい"
                 )
             )

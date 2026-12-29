@@ -30,21 +30,6 @@ struct ReadingTests {
     /// 偽の取り込みに起こさせる失敗。
     private struct ReadingFailure: Error {}
 
-    /// 幅が `width` で高さが 1 の画像を作る。偽の本文の抽出が、幅で画像を見分ける。
-    private func makeImage(width: Int) throws -> CGImage {
-        try #require(
-            CGContext(
-                data: nil,
-                width: width,
-                height: 1,
-                bitsPerComponent: 8,
-                bytesPerRow: 0,
-                space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            )?.makeImage()
-        )
-    }
-
     /// 偽の取り込みの受け取り側が、画像を渡し切って `stop()` を待ち始めるまで待つ。
     /// テストが制限時間で取り消された時は `CancellationError` を投げる (待ち始めない不具合で、テストが終わらなくなるのを防ぐ)。
     private func waitUntilWaitingForStop(capture: FakeScreenCapture) async throws {

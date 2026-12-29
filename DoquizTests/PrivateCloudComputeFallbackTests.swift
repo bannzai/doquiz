@@ -458,20 +458,6 @@ import Testing
             #expect(fallbackLanguageModel.recorder.requestCount.withLock { $0 } == 1)
         }
 
-        /// 判定のテストで使う記述の問い。
-        var writtenQuestion: Question {
-            Question(
-                id: UUID(),
-                createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
-                kind: .written,
-                text: "中断した作業はどうなるか。",
-                choices: [],
-                modelAnswer: "記憶に残りやすい",
-                evidenceQuote: "中断した作業は記憶に残りやすい。",
-                readingSession: nil
-            )
-        }
-
         /// テストで渡すだけの、呼ばれないセッションを返す (呼び直すかどうかを、セッションの中身でなく作った回数で確かめるため)。
         private func makeFakeLanguageModelSession() -> LanguageModelSession {
             makeLanguageModelSession(languageModel: FailingLanguageModel(error: privateCloudComputeQuotaLimitReachedError), instructions: "使わない")

@@ -8,21 +8,6 @@ struct FakeScreenCaptureTests {
     /// 偽の取り込みに起こさせる失敗。
     private struct CaptureFailure: Error {}
 
-    /// 1×1 の画像を新しく作る。作るたびに別の画像になる。
-    private func makeImage() throws -> CGImage {
-        try #require(
-            CGContext(
-                data: nil,
-                width: 1,
-                height: 1,
-                bitsPerComponent: 8,
-                bytesPerRow: 0,
-                space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            )?.makeImage()
-        )
-    }
-
     /// 流れに最初に届く画像を返す。画像が届かずに流れが終わった時は nil を返し、流れが error で終わった時はその error を投げる。
     private func firstImage(stream: AsyncThrowingStream<CGImage, any Error>) async throws -> CGImage? {
         for try await image in stream {

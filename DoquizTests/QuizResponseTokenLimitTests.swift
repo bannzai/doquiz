@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 import FoundationModels
 import Synchronization
@@ -30,18 +29,6 @@ import Testing
             }
         }
 
-        /// 判定する記述の問い。
-        private let writtenQuestion = Question(
-            id: UUID(),
-            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
-            kind: .written,
-            text: "中断した作業はどうなるか。",
-            choices: [],
-            modelAnswer: "記憶に残りやすい",
-            evidenceQuote: "中断した作業は記憶に残りやすい。",
-            readingSession: nil
-        )
-
         /// モデル `quizGenerationModel` がどの種類でも `languageModel` で動き、入力 `quizGenerationInput` で問いを作る、実物のクイズを返す。
         private func makeEngine(
             languageModel: TokenCountingLanguageModel,
@@ -49,22 +36,11 @@ import Testing
             quizGenerationModel: QuizGenerationModel,
             fallbackQuizGenerationModels: [QuizGenerationModel]
         ) throws -> FoundationModelsQuizEngine {
-            let pageImage = try #require(
-                CGContext(
-                    data: nil,
-                    width: 1,
-                    height: 1,
-                    bitsPerComponent: 8,
-                    bytesPerRow: 0,
-                    space: CGColorSpaceCreateDeviceRGB(),
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-                )?.makeImage()
-            )
-            return FoundationModelsQuizEngine(
+            FoundationModelsQuizEngine(
                 quizGenerationInput: quizGenerationInput,
                 quizGenerationModel: quizGenerationModel,
                 fallbackQuizGenerationModels: fallbackQuizGenerationModels,
-                currentReadingPageImages: [pageImage, pageImage],
+                currentReadingPageImages: [try makeImage(width: 1), try makeImage(width: 1)],
                 // 1 ページの本文が全部入る量。CI の Simulator では実物の値が決まらないため差し替える
                 onDeviceContextSize: { 2000 },
                 languageModelForQuizGenerationModel: { _, _ in languageModel }

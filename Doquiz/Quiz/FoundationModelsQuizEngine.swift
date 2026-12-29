@@ -117,9 +117,11 @@ nonisolated func quizMaximumResponseTokens(quizGenerationModel: QuizGenerationMo
 }
 
 /// モデルの出力が上限 (`quizMaximumResponseTokens`) に届いたため、その出力を使わずに失敗にしたことを表すエラー。
-nonisolated struct QuizResponseTokenLimitError: Error {
-    /// 届いた上限のトークンの数。
-    let maximumResponseTokens: Int
+nonisolated struct QuizResponseTokenLimitError: Error, CustomStringConvertible {
+    /// クイズの画面の失敗の案内に、失敗の理由として出す文。
+    var description: String {
+        "端末内のモデルの応答が終わらないため\n途中で止めました"
+    }
 }
 
 /// `languageModelSession` でモデルを 1 回呼び、`prompt` への出力を `Content` の形で返す。
@@ -142,7 +144,7 @@ func respondWithinTokenLimit<Content: Generable>(
     )
     #if compiler(>=6.4)
         if let maximumResponseTokens, response.usage.output.totalTokenCount >= maximumResponseTokens {
-            throw QuizResponseTokenLimitError(maximumResponseTokens: maximumResponseTokens)
+            throw QuizResponseTokenLimitError()
         }
     #else
         // この SDK (iOS 26) の Response には出力のトークンの数 (usage) が無く、確かめられない。この SDK でビルドするのは CodeQL の解析 (.github/workflows/codeql.yml) だけで、配らない

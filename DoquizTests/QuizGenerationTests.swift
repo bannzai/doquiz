@@ -860,22 +860,6 @@ import Testing
         try quizModelAPIKeyStore.delete(.openAI)
         #expect(quizModelAPIKeyStore.loadedAPIKey(quizGenerationModel: .openAI) == nil)
     }
-
-    /// 幅 `width`・高さ 1 の画像を作る。どのページの画像を添えたかを幅で見分けるため、中身は決めない。
-    /// 既定の幅 1 は、どのページの画像かを見分けないテストで使う最小の大きさ。
-    private func makeImage(width: Int = 1) throws -> CGImage {
-        try #require(
-            CGContext(
-                data: nil,
-                width: width,
-                height: 1,
-                bitsPerComponent: 8,
-                bytesPerRow: 0,
-                space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            )?.makeImage()
-        )
-    }
 }
 
 /// 問い 1 問ごとの結果 `questionAttempt` を、テストで比べる 1 行の文にして返す (例: 「捨てた <引用> <理由>」)。
