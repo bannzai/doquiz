@@ -206,9 +206,9 @@ import Testing
         }
     }
 
-    /// iOS のビルドは App Attest の entitlement を production の環境で持つ。
+    /// iOS のアプリは App Attest の entitlement を、署名の有無に関わらず固定値で「ある」と扱い (`iOSEntitlementNames`)、`Doquiz/Doquiz.entitlements` での値は production の環境になっている。
     /// 上の固定値とファイルが一致するテストは、両方から App Attest を消しても通り、CI のビルドは client ID が無いため Claude の理由も client ID で先に返る
-    @Test func iOSのビルドはAppAttestのentitlementをproductionで持つ() throws {
+    @Test func appAttestのentitlementは固定値にありentitlementsのファイルでproductionになっている() throws {
         #expect(hasEntitlement(entitlementName: appAttestEntitlementName))
         #expect(
             try #require(
@@ -235,7 +235,7 @@ import Testing
     }
 
     /// iOS のアプリは、署名の有無に関わらず PCC の entitlement を固定値で「ある」と扱うため (`iOSEntitlementNames`)、PCC が使えない時の理由は entitlement ではなく「PCC が使えない」になる。
-    @Test func pccのentitlementがあるビルドではpccが使えない理由はentitlementでない() {
+    @Test func pccのentitlementは固定値であると扱うためpccが使えない理由はentitlementでない() {
         #expect(hasEntitlement(entitlementName: privateCloudComputeEntitlementName))
         #expect(
             quizGenerationUnavailableReason(
