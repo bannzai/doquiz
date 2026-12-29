@@ -19,6 +19,17 @@ import Testing
         /// 要点を書かせてから判定する候補の、合っているとする判定の JSON の文字列。
         private let judgementJSON = #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
 
+        /// 判定の指示の文の候補 `judgementPromptCandidate` の出力の形で、合っているとする判定の JSON の文字列を返す。
+        private func acceptedJudgementJSON(judgementPromptCandidate: JudgementPromptCandidate) -> String {
+            switch judgementPromptCandidate {
+            case .original, .listedMismatches, .listedMismatchesWithSameMeaningExamples: "true"
+            case .contradictionCheck: #"{"contradictsModelAnswer":false,"isSameMeaning":true}"#
+            case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .pointsBeforeVerdictWithSameMeaningExamples,
+                .pointsBeforeVerdictWithParaphraseExamples:
+                judgementJSON
+            }
+        }
+
         /// 判定する記述の問い。
         private let writtenQuestion = Question(
             id: UUID(),
@@ -169,13 +180,7 @@ import Testing
         func どの候補の判定も上限に届いた出力を使わない(judgementPromptCandidate: JudgementPromptCandidate) async throws {
             let languageModel = TokenCountingLanguageModel(responses: [
                 .finished(
-                    json: switch judgementPromptCandidate {
-                    case .original, .listedMismatches, .listedMismatchesWithSameMeaningExamples: "true"
-                    case .contradictionCheck: #"{"contradictsModelAnswer":false,"isSameMeaning":true}"#
-                    case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .pointsBeforeVerdictWithSameMeaningExamples,
-                        .pointsBeforeVerdictWithParaphraseExamples:
-                        judgementJSON
-                    },
+                    json: acceptedJudgementJSON(judgementPromptCandidate: judgementPromptCandidate),
                     tokenCount: onDeviceMaximumResponseTokens
                 )
             ])
