@@ -163,7 +163,7 @@ import Testing
                             madeSessionModels.withLock { $0.append(quizGenerationModel) }
                             return makeFakeLanguageModelSession()
                         },
-                        respond: { _ in
+                        respond: { _, _ in
                             respondedCount += 1
                             if respondedCount == 1 {
                                 throw privateCloudComputeServiceFailure
@@ -187,7 +187,7 @@ import Testing
                         madeFallbackSessionCount.withLock { $0 += quizGenerationModel == .onDevice ? 1 : 0 }
                         return makeFakeLanguageModelSession()
                     },
-                    respond: { _ in "最初の結果" }
+                    respond: { _, _ in "最初の結果" }
                 ) == "最初の結果"
             )
             #expect(madeFallbackSessionCount.withLock { $0 } == 0)
@@ -216,7 +216,7 @@ import Testing
                             madeFallbackSessionCount.withLock { $0 += quizGenerationModel == .onDevice ? 1 : 0 }
                             return makeFakeLanguageModelSession()
                         },
-                        respond: { _ -> String in
+                        respond: { _, _ -> String in
                             throw notFallbackError
                         }
                     )
@@ -234,7 +234,7 @@ import Testing
                     quizGenerationModel: .privateCloudCompute,
                     fallbackQuizGenerationModels: [],
                     makeLanguageModelSession: { _ in makeFakeLanguageModelSession() },
-                    respond: { _ -> String in
+                    respond: { _, _ -> String in
                         throw PrivateCloudComputeLanguageModel.Error.quotaLimitReached(.init(debugDescription: "quota"))
                     }
                 )
@@ -251,7 +251,7 @@ import Testing
                     quizGenerationModel: .privateCloudCompute,
                     fallbackQuizGenerationModels: [.onDevice],
                     makeLanguageModelSession: { _ in makeFakeLanguageModelSession() },
-                    respond: { _ -> String in
+                    respond: { _, _ -> String in
                         if respondedCount.withLock({ count in
                             count += 1
                             return count
@@ -333,12 +333,13 @@ import Testing
                             ? makeLanguageModelSession(languageModel: fallbackLanguageModel, instructions: "判定する")
                             : makeLanguageModelSession(languageModel: quotaLimitLanguageModel, instructions: "判定する")
                     },
-                    respond: { languageModelSession in
+                    respond: { languageModelSession, quizGenerationModel in
                         try await judgeAnswer(
                             languageModelSession: languageModelSession,
                             question: writtenQuestion,
                             answerText: "覚えていやすい",
-                            judgementPromptCandidate: releasedJudgementPromptCandidate
+                            judgementPromptCandidate: releasedJudgementPromptCandidate,
+                            maximumResponseTokens: quizMaximumResponseTokens(quizGenerationModel: quizGenerationModel)
                         )
                     }
                 )

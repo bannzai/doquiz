@@ -28,7 +28,8 @@ import Testing
                 languageModelSession: LanguageModelSession(model: fakeLanguageModel, instructions: "判定する"),
                 question: writtenQuestion,
                 answerText: answerText,
-                judgementPromptCandidate: judgementPromptCandidate
+                judgementPromptCandidate: judgementPromptCandidate,
+                maximumResponseTokens: nil
             )
         }
 

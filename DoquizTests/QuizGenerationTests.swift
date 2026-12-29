@@ -430,6 +430,7 @@ import Testing
 
             // 理由は上のテストと同じ
             let questions = try await makePageImageQuestions(
+                quizGenerationModel: .onDevice,
                 makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                 acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                 // 2 ページを改行でつないで 1600 文字 (問い 2 問) にする。
@@ -471,6 +472,7 @@ import Testing
 
             // 理由は上のテストと同じ
             let questions = try await makePageImageQuestions(
+                quizGenerationModel: .onDevice,
                 makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: .balancedSummaryAnswer)) },
                 acceptsImages: true,
                 currentReadingPageTexts: ["猫は魚を好む。"],
@@ -496,6 +498,7 @@ import Testing
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
                 _ = try await makePageImageQuestions(
+                    quizGenerationModel: .onDevice,
                     makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                     acceptsImages: fakeLanguageModel.capabilities.contains(.vision),
                     currentReadingPageTexts: ["本文"],
@@ -517,6 +520,7 @@ import Testing
             await #expect {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (Swift 6 の region isolation の検査が通らない)
                 _ = try await makePageImageQuestions(
+                    quizGenerationModel: .onDevice,
                     makeLanguageModelSession: { makeLanguageModelSession(languageModel: fakeLanguageModel, instructions: questionInstructions(questionPromptCandidate: releasedQuestionPromptCandidate)) },
                     acceptsImages: true,
                     currentReadingPageTexts: ["一枚目の本文", "二枚目の本文"],
