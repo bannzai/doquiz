@@ -92,19 +92,22 @@ struct RealOnDeviceModelTests {
     }
 
     /// 開発者メニューの「ページの画像」と「端末内のモデル」の組み合わせで、モデルがページの画像から問いを作って返す。
+    /// モデルは 1 問を作り終えずに失敗することがあるため、3 ページから 3 問を頼み、1 問以上返ることを確かめる。
     @Test func 端末内のモデルがページの画像から問いを作って返す() async throws {
-        let pageText = "ある日の事でございます。御釈迦様は極楽の蓮池のふちを、独りでぶらぶら御歩きになっていらっしゃいました。"
+        let pageTexts = (0..<3).map { pageIndex in
+            String(sampleReadingAozoraBooks.flatMap { sampleReadingCorrectBodyPageTexts(book: $0) }.joined(separator: "\n").dropFirst(pageIndex * 800).prefix(800))
+        }
         var quizEngine = makeOnDeviceQuizEngine()
         quizEngine.quizGenerationInput = .pageImage
-        quizEngine.currentReadingPageImages = [
+        quizEngine.currentReadingPageImages = pageTexts.map { pageText in
             renderTextImage(
                 text: pageText,
                 isVertical: false,
-                fontSize: 40,
-                originInImage: CGPoint(x: 60, y: 200),
-                frameSize: CGSize(width: 660, height: 1300)
+                fontSize: 26,
+                originInImage: CGPoint(x: 60, y: 100),
+                frameSize: CGSize(width: 660, height: 1400)
             )
-        ]
+        }
         var returnedQuestionTexts: [String] = []
         quizEngine.recordQuestionAttempt = { attempt in
             switch attempt {
@@ -116,7 +119,7 @@ struct RealOnDeviceModelTests {
         }
 
         _ = try await quizEngine.makeQuestions(
-            currentReadingPageTexts: [pageText],
+            currentReadingPageTexts: pageTexts,
             previousReadingPageTexts: [],
             questionKinds: [.written],
             questionGuidance: nil

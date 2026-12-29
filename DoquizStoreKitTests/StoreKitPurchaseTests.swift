@@ -18,8 +18,11 @@ extension StoreKitTests {
         }
 
         /// `stateUpdates` に次に流れる `purchaseState` を返す。流れないまま stream が終わった時は nil を返し、終わらない時は suite の時間の上限で落ちる。
-        private func firstUpdate(stateUpdates: inout AsyncStream<PurchaseState>.AsyncIterator, purchaseState: PurchaseState) async -> PurchaseState? {
-            while let state = await stateUpdates.next() {
+        private func firstUpdate(
+            stateUpdates: inout AsyncStream<PurchaseState>.AsyncIterator,
+            purchaseState: PurchaseState
+        ) async -> PurchaseState? {
+            while let state = await stateUpdates.next(isolation: #isolation) {
                 if state == purchaseState {
                     return state
                 }
