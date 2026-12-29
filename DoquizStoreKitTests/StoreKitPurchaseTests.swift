@@ -17,6 +17,16 @@ extension StoreKitTests {
             try #require(try await RevenueCatPurchaseService().packages().first { $0.packageType == packageType })
         }
 
+        /// `stateUpdates` に次に流れる `purchaseState` を返す。流れないまま stream が終わった時は nil を返し、終わらない時は suite の時間の上限で落ちる。
+        private func firstUpdate(stateUpdates: inout AsyncStream<PurchaseState>.AsyncIterator, purchaseState: PurchaseState) async -> PurchaseState? {
+            while let state = await stateUpdates.next() {
+                if state == purchaseState {
+                    return state
+                }
+            }
+            return nil
+        }
+
         /// 購入の結果・端末に残る購入の情報・RevenueCat のサーバーの記録の 3 つがトライアル中になる。
         @Test(arguments: [PackageType.monthly, .annual])
         func 月額か年額を購入するとトライアルが始まりトライアルの対象から外れる(packageType: PackageType) async throws {
@@ -83,7 +93,7 @@ extension StoreKitTests {
                 identifier: try #require(session.allTransactions().first { $0.pendingAskToBuyConfirmation }).identifier
             )
 
-            while let state = await stateUpdates.next(), state != .inTrial {}
+            #expect(await firstUpdate(stateUpdates: &stateUpdates, purchaseState: .inTrial) == .inTrial)
             #expect(try await RevenueCatPurchaseService().state() == .inTrial)
         }
 
@@ -98,7 +108,7 @@ extension StoreKitTests {
 
             _ = try await session.buyProduct(identifier: try await package(packageType: .lifetime).storeProduct.productIdentifier)
 
-            while let state = await stateUpdates.next(), state != .purchased {}
+            #expect(await firstUpdate(stateUpdates: &stateUpdates, purchaseState: .purchased) == .purchased)
             #expect(try await RevenueCatPurchaseService().state() == .purchased)
         }
 
@@ -120,7 +130,7 @@ extension StoreKitTests {
             try await Task.sleep(for: .seconds(35))
             _ = try await Purchases.shared.syncPurchases()
 
-            while let state = await stateUpdates.next(), state != .notPurchased {}
+            #expect(await firstUpdate(stateUpdates: &stateUpdates, purchaseState: .notPurchased) == .notPurchased)
             #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
         }
 
