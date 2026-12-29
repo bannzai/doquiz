@@ -76,16 +76,30 @@ extension StoreKitTests {
             await #expect(throws: PurchasePendingError.self) {
                 try await RevenueCatPurchaseService().purchase(package: try await package(packageType: .monthly))
             }
-            #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
+            var stateUpdates = RevenueCatPurchaseService().stateUpdates().makeAsyncIterator()
+            #expect(await stateUpdates.next() == .notPurchased)
 
             try session.approveAskToBuyTransaction(
                 identifier: try #require(session.allTransactions().first { $0.pendingAskToBuyConfirmation }).identifier
             )
 
-            for await state in RevenueCatPurchaseService().stateUpdates() where state == .inTrial {
-                break
-            }
+            while let state = await stateUpdates.next(), state != .inTrial {}
             #expect(try await RevenueCatPurchaseService().state() == .inTrial)
+        }
+
+        /// 別の端末で購入した時のように、購入の画面を通らずに Apple Account に購入が足されると、画面を開いたままでも購入の状態の知らせで購入済みに変わる。
+        @Test
+        func アプリの外で購入されると購入済みに変わる() async throws {
+            let session = try startStoreKitTestSession()
+            defer { withExtendedLifetime(session) {} }
+            try await startAsNewRevenueCatCustomer()
+            var stateUpdates = RevenueCatPurchaseService().stateUpdates().makeAsyncIterator()
+            #expect(await stateUpdates.next() == .notPurchased)
+
+            _ = try await session.buyProduct(identifier: try await package(packageType: .lifetime).storeProduct.productIdentifier)
+
+            while let state = await stateUpdates.next(), state != .purchased {}
+            #expect(try await RevenueCatPurchaseService().state() == .purchased)
         }
 
         /// 期間が終わると、購入の情報を取り直した時の知らせで、購入していない状態に変わる。
@@ -99,14 +113,14 @@ extension StoreKitTests {
             session.timeRate = .oneRenewalEveryThirtySeconds
             try await startAsNewRevenueCatCustomer()
             #expect(try await RevenueCatPurchaseService().purchase(package: try await package(packageType: .monthly)) == .inTrial)
+            var stateUpdates = RevenueCatPurchaseService().stateUpdates().makeAsyncIterator()
+            #expect(await stateUpdates.next() == .inTrial)
 
             try session.disableAutoRenewForTransaction(identifier: try #require(session.allTransactions().first).identifier)
             try await Task.sleep(for: .seconds(35))
             _ = try await Purchases.shared.syncPurchases()
 
-            for await state in RevenueCatPurchaseService().stateUpdates() where state == .notPurchased {
-                break
-            }
+            while let state = await stateUpdates.next(), state != .notPurchased {}
             #expect(try await RevenueCatPurchaseService().state() == .notPurchased)
         }
 

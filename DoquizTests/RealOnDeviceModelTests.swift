@@ -60,8 +60,9 @@ struct RealOnDeviceModelTests {
         )
     }
 
-    /// 800 文字の本文を 10 ページ読むと、本文を等分した 10 問の半分以上でモデルが問いを返し、検査を通った問いが 1 問以上残る。
-    /// 検査で捨てる割合とモデルの失敗は毎回変わるため、10 問の全部が返ることは確かめない。
+    /// 800 文字の本文を 10 ページ読むと、本文を等分した 10 問の半分以上でモデルが問いを返し、検査を通った問いが 2 問以上残る。
+    /// 検査で捨てる割合とモデルの失敗は毎回変わるため、10 問の全部が返ることは確かめない
+    /// (2026-12-29 に iOS 27.0 の Simulator で同じ本文を 3 回動かした実測では、10 問のうち残ったのは 3 回とも 2 問)。
     @Test func 十ページ読むと端末内のモデルが問いを返す() async throws {
         var quizEngine = makeOnDeviceQuizEngine()
         var returnedQuestionCount = 0
@@ -79,12 +80,12 @@ struct RealOnDeviceModelTests {
         try #require(pageTexts.allSatisfy { $0.count == 800 })
 
         #expect(
-            try await !quizEngine.makeQuestions(
+            try await quizEngine.makeQuestions(
                 currentReadingPageTexts: pageTexts,
                 previousReadingPageTexts: pageTexts,
                 questionKinds: QuestionKind.allCases,
                 questionGuidance: nil
-            ).isEmpty
+            ).count >= 2
         )
 
         #expect(returnedQuestionCount >= 5)
