@@ -10,7 +10,7 @@ iPhone で上から順に 1 回通すと、agent が確かめられない項目�
 
 - Apple Intelligence に対応し、オンにしている iPhone (iOS 27)。充電は 80% 以上
 - TestFlight の最新の doquiz。前から入っている時は、消してから入れ直す (初回の同意の説明を出すため)
-- 無料で始められる読書が 3 回以上残っていること (手順 3〜5 で 3 回使う。初めて入れる iPhone なら足りる)。前から doquiz が入っている時は、消す前に、本の一覧の下の「無料で始められる読書」の残りを見る (消しても回数は戻らない)。足りない時は、手順 2 の前に手順 6 を行う
+- 無料で始められる読書が 3 回以上残っていること (手順 3〜5 で 3 回使う。初めて入れる iPhone なら足りる)。前から doquiz が入っている時は、消す前に、本の一覧の下の「無料で始められる読書」の残りを見る (消しても回数は戻らない)。足りない時は、手順 2 の前に、機内モードにして手順 5 の 4 (圏外で購入の画面を開く) を行い、機内モードを切って手順 6 (購入) を行う。その時は、後の手順 5 の 4 と手順 6 を飛ばす (購入した後は、購入の画面に値段も取得できない案内も出ないため)
 - Kindle に、横書きの本 1 冊と、縦書きでルビと会話のある小説 1 冊
 - 通知を送るための、別の端末か、メッセージを送ってくれる人
 - Mac の近くで行い、AirDrop を受け取れるようにする
@@ -80,7 +80,7 @@ iPhone で上から順に 1 回通すと、agent が確かめられない項目�
 
 元の項目: 8・29・30・33・34・69
 
-TestFlight のアプリの購入は sandbox (テスト環境) で処理され、サブスクリプションは期間の長さによらず 1 日ごとに更新され、最大 6 回で終わる (出典: https://developer.apple.com/help/app-store-connect/test-a-beta-version/testing-subscriptions-and-in-app-purchases-in-testflight/ )。sandbox の購入は請求されない (出典: https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox/ )。手順 6 と 7 は同じ日に続けて行う。日をまたぐと、「トライアル中です」が「購入済みです」に変わるか、購入が終わっていることがある。
+TestFlight のアプリの購入は sandbox (テスト環境) で処理され、サブスクリプションは期間の長さによらず 1 日ごとに更新され、最大 6 回で終わる (出典: https://developer.apple.com/help/app-store-connect/test-a-beta-version/testing-subscriptions-and-in-app-purchases-in-testflight/ )。sandbox の購入は請求されない (出典: https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox/ )。手順 6 と 7 は同じ日に行う。日をまたぐと、「トライアル中です」が「購入済みです」に変わるか、購入が終わっていることがある。
 
 1. 「購入のプランを見る」を開く (前の手順で開いたままなら「もう一度取得する」を押す)
    - 期待する結果: 月額 500 円・年額 5,000 円・買い切り 20,000 円が出る。月額と年額にだけ「1 週間無料」が出る (この Apple Account でトライアルを使ったことがあれば出ない。トライアルは 1 人 1 回のため。出典: https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/ )
