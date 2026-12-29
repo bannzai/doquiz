@@ -17,6 +17,13 @@ struct RealOnDeviceModelTests {
         return quizEngine
     }
 
+    /// 青空文庫の見本の本文を先頭から 800 文字ずつに分けた、`pageCount` ページ分の本文を返す。
+    private func sampleReadingPageTexts(pageCount: Int) -> [String] {
+        (0..<pageCount).map { pageIndex in
+            String(sampleReadingAozoraBooks.flatMap { sampleReadingCorrectBodyPageTexts(book: $0) }.joined(separator: "\n").dropFirst(pageIndex * 800).prefix(800))
+        }
+    }
+
     /// 端末内のモデルが作った問いは検査で捨てられることが多いため、採った問いの数ではなく、モデルが本文から問いを作って返したことを確かめる。
     @Test func 端末内のモデルが本文から問いを作って返す() async throws {
         var quizEngine = makeOnDeviceQuizEngine()
@@ -74,9 +81,7 @@ struct RealOnDeviceModelTests {
                 break
             }
         }
-        let pageTexts = (0..<10).map { pageIndex in
-            String(sampleReadingAozoraBooks.flatMap { sampleReadingCorrectBodyPageTexts(book: $0) }.joined(separator: "\n").dropFirst(pageIndex * 800).prefix(800))
-        }
+        let pageTexts = sampleReadingPageTexts(pageCount: 10)
         try #require(pageTexts.allSatisfy { $0.count == 800 })
 
         #expect(
@@ -94,11 +99,10 @@ struct RealOnDeviceModelTests {
     /// 開発者メニューの「ページの画像」と「端末内のモデル」の組み合わせで、モデルがページの画像から問いを作って返す。
     /// モデルは 1 問を作り終えずに失敗することがあるため、3 ページから 3 問を頼み、1 問以上返ることを確かめる。
     @Test func 端末内のモデルがページの画像から問いを作って返す() async throws {
-        let pageTexts = (0..<3).map { pageIndex in
-            String(sampleReadingAozoraBooks.flatMap { sampleReadingCorrectBodyPageTexts(book: $0) }.joined(separator: "\n").dropFirst(pageIndex * 800).prefix(800))
-        }
+        let pageTexts = sampleReadingPageTexts(pageCount: 3)
         var quizEngine = makeOnDeviceQuizEngine()
         quizEngine.quizGenerationInput = .pageImage
+        // 文字の大きさと枠は、800 文字の 1 ページが切れずに画像 1 枚に収まる値 (3 ページとも 35 行で全文が枠に入ることを、同じ字と枠の組版で 2026-12-29 に実測)
         quizEngine.currentReadingPageImages = pageTexts.map { pageText in
             renderTextImage(
                 text: pageText,

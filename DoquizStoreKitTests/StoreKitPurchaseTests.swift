@@ -130,6 +130,7 @@ extension StoreKitTests {
             #expect(await stateUpdates.next() == .inTrial)
 
             try session.disableAutoRenewForTransaction(identifier: try #require(session.allTransactions().first).identifier)
+            // 縮めた期間の 30 秒に、この Mac と RevenueCat のサーバーの時計のずれと通信の余裕として 5 秒を足した
             try await Task.sleep(for: .seconds(35))
             _ = try await Purchases.shared.syncPurchases()
 
