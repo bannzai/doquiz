@@ -129,7 +129,8 @@ nonisolated struct QuizResponseTokenLimitError: Error, CustomStringConvertible {
 /// `maximumResponseTokens` は出力のトークンの数の上限 (nil は上限なし)。出力が上限に届いた時は、`Content` の形で受け取れても `QuizResponseTokenLimitError` を投げる
 /// (上限で切れた出力は、途中までの文や足りない選択肢のまま受け取れることがあるため。端末内のモデルに上限 80 を渡すと、3 つと指定した誤りの選択肢が 2 つで返った)。
 /// iOS 26 の SDK でのビルドだけは、上限に届いたかを確かめずに受け取った出力を返す (下の `#else`)。
-/// 上限で切れて `Content` の形にならなかった時と、モデルが出力を返せなかった時は、そのエラーを投げる。
+/// 上限で切れて `Content` の形にならなかった時も同じエラーを投げる (元のエラーは、切れた出力の全文を含み、クイズの画面の案内に出てしまうため)。
+/// 上限に届く前にモデルが出力を返せなかった時は、そのエラーを投げる。
 /// 冪等ではない: 呼ぶたびにモデルの出力が変わる。
 func respondWithinTokenLimit<Content: Generable>(
     languageModelSession: LanguageModelSession,
@@ -137,19 +138,33 @@ func respondWithinTokenLimit<Content: Generable>(
     generating: Content.Type,
     maximumResponseTokens: Int?
 ) async throws -> Content {
-    let response = try await languageModelSession.respond(
-        to: prompt,
-        generating: generating,
-        options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
-    )
     #if compiler(>=6.4)
-        if let maximumResponseTokens, response.usage.output.totalTokenCount >= maximumResponseTokens {
+        // セッションの出力のトークンの数は、前の呼び出しの分も足した数のため、この呼び出しの前の数を引いて比べる
+        let previousOutputTokenCount = languageModelSession.usage.output.totalTokenCount
+        let result: Result<Content, any Error>
+        do {
+            result = .success(
+                try await languageModelSession.respond(
+                    to: prompt,
+                    generating: generating,
+                    options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+                ).content
+            )
+        } catch {
+            result = .failure(error)
+        }
+        if let maximumResponseTokens, languageModelSession.usage.output.totalTokenCount - previousOutputTokenCount >= maximumResponseTokens {
             throw QuizResponseTokenLimitError()
         }
+        return try result.get()
     #else
-        // この SDK (iOS 26) の Response には出力のトークンの数 (usage) が無く、確かめられない。この SDK でビルドするのは CodeQL の解析 (.github/workflows/codeql.yml) だけで、配らない
+        // この SDK (iOS 26) のセッションには出力のトークンの数 (usage) が無く、確かめられない。この SDK でビルドするのは CodeQL の解析 (.github/workflows/codeql.yml) だけで、配らない
+        return try await languageModelSession.respond(
+            to: prompt,
+            generating: generating,
+            options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+        ).content
     #endif
-    return response.content
 }
 
 /// `FoundationModelsQuizEngine.availability` が返す値。`quizGenerationModel` か `fallbackQuizGenerationModels` のどれかが端末内のモデルの時は

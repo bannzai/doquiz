@@ -64,10 +64,10 @@ import Testing
             #expect(languageModel.recorder.sentTokenCounts.withLock { $0 } == [onDeviceMaximumResponseTokens, 100])
         }
 
-        /// 全部の問いの出力が終わらない時は、エラーを投げる (クイズの画面は、投げたエラーを今ある失敗の案内に出す)。
+        /// 全部の問いの出力が終わらず、途中で切れて問いの形にならない時は、`QuizResponseTokenLimitError` を投げる (クイズの画面は、投げたエラーを今ある失敗の案内に出す)。
         @Test func 全部の問いが終わらない時はエラーを投げる() async throws {
             let languageModel = TokenCountingLanguageModel(responses: [.endless, .endless])
-            await #expect(throws: (any Error).self) {
+            await #expect(throws: QuizResponseTokenLimitError.self) {
                 // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
                 _ = try await makeEngine(
                     languageModel: languageModel,
@@ -186,10 +186,10 @@ import Testing
             #expect(languageModel.recorder.maximumResponseTokens.withLock { $0 } == [nil, onDeviceMaximumResponseTokens])
         }
 
-        /// 答えの判定の出力が終わらない時も、上限で打ち切ってエラーを投げる。
+        /// 答えの判定の出力が終わらない時も、上限で打ち切って `QuizResponseTokenLimitError` を投げる。
         @Test func 終わらない判定を上限で打ち切ってエラーを投げる() async throws {
             let languageModel = TokenCountingLanguageModel(responses: [.endless])
-            await #expect(throws: (any Error).self) {
+            await #expect(throws: QuizResponseTokenLimitError.self) {
                 try await makeEngine(
                     languageModel: languageModel,
                     quizGenerationInput: .pageText,
