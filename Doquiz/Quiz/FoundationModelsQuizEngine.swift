@@ -117,20 +117,16 @@ nonisolated func quizMaximumResponseTokens(quizGenerationModel: QuizGenerationMo
 }
 
 /// モデルの出力が上限 (`quizMaximumResponseTokens`) に届いたため、その出力を使わずに失敗にしたことを表すエラー。
-nonisolated struct QuizResponseTokenLimitError: Error, LocalizedError {
+nonisolated struct QuizResponseTokenLimitError: Error {
     /// 届いた上限のトークンの数。
     let maximumResponseTokens: Int
-
-    /// クイズの画面と品質チェックの報告に出す説明。
-    var errorDescription: String? {
-        "モデルの出力が上限の \(maximumResponseTokens) トークンに届いた"
-    }
 }
 
 /// `languageModelSession` でモデルを 1 回呼び、`prompt` への出力を `Content` の形で返す。
 ///
 /// `maximumResponseTokens` は出力のトークンの数の上限 (nil は上限なし)。出力が上限に届いた時は、`Content` の形で受け取れても `QuizResponseTokenLimitError` を投げる
 /// (上限で切れた出力は、途中までの文や足りない選択肢のまま受け取れることがあるため。端末内のモデルに上限 80 を渡すと、3 つと指定した誤りの選択肢が 2 つで返った)。
+/// iOS 26 の SDK でのビルドだけは、上限に届いたかを確かめずに受け取った出力を返す (下の `#else`)。
 /// 上限で切れて `Content` の形にならなかった時と、モデルが出力を返せなかった時は、そのエラーを投げる。
 /// 冪等ではない: 呼ぶたびにモデルの出力が変わる。
 func respondWithinTokenLimit<Content: Generable>(
@@ -148,6 +144,8 @@ func respondWithinTokenLimit<Content: Generable>(
         if let maximumResponseTokens, response.usage.output.totalTokenCount >= maximumResponseTokens {
             throw QuizResponseTokenLimitError(maximumResponseTokens: maximumResponseTokens)
         }
+    #else
+        // この SDK (iOS 26) の Response には出力のトークンの数 (usage) が無く、確かめられない。この SDK でビルドするのは CodeQL の解析 (.github/workflows/codeql.yml) だけで、配らない
     #endif
     return response.content
 }

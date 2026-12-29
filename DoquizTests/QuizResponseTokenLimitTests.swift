@@ -16,6 +16,21 @@ import Testing
         /// 普段の問いの JSON の文字列。
         private let questionJSON = #"{"evidenceQuote":"根拠の文","questionText":"偽のモデルの問いは何か。","modelAnswer":"偽のモデルの答え"}"#
 
+        /// 要点を書かせてから判定する候補の、合っているとする判定の JSON の文字列。
+        private let judgementJSON = #"{"modelAnswerPoint":"残る","answerPoint":"残る","isCorrect":true}"#
+
+        /// 判定する記述の問い。
+        private let writtenQuestion = Question(
+            id: UUID(),
+            createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
+            kind: .written,
+            text: "中断した作業はどうなるか。",
+            choices: [],
+            modelAnswer: "記憶に残りやすい",
+            evidenceQuote: "中断した作業は記憶に残りやすい。",
+            readingSession: nil
+        )
+
         /// モデル `quizGenerationModel` がどの種類でも `languageModel` で動き、入力 `quizGenerationInput` で問いを作る、実物のクイズを返す。
         private func makeEngine(
             languageModel: TokenCountingLanguageModel,
@@ -119,6 +134,77 @@ import Testing
             #expect(languageModel.recorder.maximumResponseTokens.withLock { $0 } == [nil, onDeviceMaximumResponseTokens])
         }
 
+        /// 問いの種類ごとのどの出力の形でも、上限に届いた出力は、形が合っていても使わずに `QuizResponseTokenLimitError` を投げる。
+        @Test(
+            arguments: [
+                (
+                    QuestionKind.comprehension, nil,
+                    #"{"evidenceQuote":"根拠の文","questionText":"問いは何か。","modelAnswer":"答え","wrongChoices":["誤り 1","誤り 2","誤り 3"]}"#
+                ),
+                (
+                    .summaryTrueFalse, .contradicting,
+                    #"{"evidenceQuote":"根拠の文","matchingStatement":"合っている文。","contradictingStatement":"食い違う文。"}"#
+                ),
+                (.summaryTrueFalse, .matching, #"{"evidenceQuote":"根拠の文","questionText":"合っている文。","modelAnswer":"正しい"}"#),
+                (.fillInTheBlank, nil, #"{"evidenceQuote":"根拠の文","questionText":"根拠の＿＿","modelAnswer":"文"}"#),
+                (.written, nil, #"{"evidenceQuote":"根拠の文","questionText":"問いは何か。","modelAnswer":"答え"}"#),
+            ] as [(QuestionKind, SummaryStatementTruth?, String)])
+        func どの種類の問いも上限に届いた出力を使わない(questionKind: QuestionKind, summaryStatementTruth: SummaryStatementTruth?, json: String) async throws {
+            let languageModel = TokenCountingLanguageModel(responses: [.finished(json: json, tokenCount: onDeviceMaximumResponseTokens)])
+            await #expect(throws: QuizResponseTokenLimitError.self) {
+                // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
+                _ = try await makeQuestion(
+                    languageModelSession: LanguageModelSession(model: languageModel, instructions: "問いを作る"),
+                    questionKind: questionKind,
+                    summaryStatementTruth: summaryStatementTruth,
+                    prompt: Prompt("根拠の文"),
+                    maximumResponseTokens: onDeviceMaximumResponseTokens
+                )
+            }
+            #expect(languageModel.recorder.maximumResponseTokens.withLock { $0 } == [onDeviceMaximumResponseTokens])
+        }
+
+        /// 判定の指示の文のどの候補でも、上限に届いた出力は、形が合っていても使わずに `QuizResponseTokenLimitError` を投げる。
+        @Test(arguments: JudgementPromptCandidate.allCases)
+        func どの候補の判定も上限に届いた出力を使わない(judgementPromptCandidate: JudgementPromptCandidate) async throws {
+            let languageModel = TokenCountingLanguageModel(responses: [
+                .finished(
+                    json: switch judgementPromptCandidate {
+                    case .original, .listedMismatches, .listedMismatchesWithSameMeaningExamples: "true"
+                    case .contradictionCheck: #"{"contradictsModelAnswer":false,"isSameMeaning":true}"#
+                    case .pointsBeforeVerdict, .pointsBeforeVerdictWithoutQuestionText, .pointsBeforeVerdictWithSameMeaningExamples,
+                        .pointsBeforeVerdictWithParaphraseExamples:
+                        judgementJSON
+                    },
+                    tokenCount: onDeviceMaximumResponseTokens
+                )
+            ])
+            await #expect(throws: QuizResponseTokenLimitError.self) {
+                try await judgeAnswer(
+                    languageModelSession: LanguageModelSession(model: languageModel, instructions: "判定する"),
+                    question: writtenQuestion,
+                    answerText: "覚えていやすい",
+                    judgementPromptCandidate: judgementPromptCandidate,
+                    maximumResponseTokens: onDeviceMaximumResponseTokens
+                )
+            }
+            #expect(languageModel.recorder.maximumResponseTokens.withLock { $0 } == [onDeviceMaximumResponseTokens])
+        }
+
+        /// 答えの判定でも、上限を渡すのは端末内のモデルで判定し直す回だけ。
+        @Test func 判定の上限も端末内のモデルで判定し直す回にだけ渡す() async throws {
+            let languageModel = TokenCountingLanguageModel(responses: [.networkFailure, .finished(json: judgementJSON, tokenCount: 80)])
+            #expect(
+                try await makeEngine(
+                    languageModel: languageModel,
+                    quizGenerationInput: .pageText,
+                    quizGenerationModel: .privateCloudCompute,
+                    fallbackQuizGenerationModels: [.onDevice]
+                ).judgeWithModel(question: writtenQuestion, answerText: "覚えていやすい")
+            )
+            #expect(languageModel.recorder.maximumResponseTokens.withLock { $0 } == [nil, onDeviceMaximumResponseTokens])
+        }
+
         /// 答えの判定の出力が終わらない時も、上限で打ち切ってエラーを投げる。
         @Test func 終わらない判定を上限で打ち切ってエラーを投げる() async throws {
             let languageModel = TokenCountingLanguageModel(responses: [.endless])
@@ -128,19 +214,7 @@ import Testing
                     quizGenerationInput: .pageText,
                     quizGenerationModel: .onDevice,
                     fallbackQuizGenerationModels: []
-                ).judgeWithModel(
-                    question: Question(
-                        id: UUID(),
-                        createdDateTime: Date(timeIntervalSince1970: 1_800_000_000),
-                        kind: .written,
-                        text: "中断した作業はどうなるか。",
-                        choices: [],
-                        modelAnswer: "記憶に残りやすい",
-                        evidenceQuote: "中断した作業は記憶に残りやすい。",
-                        readingSession: nil
-                    ),
-                    answerText: "覚えていやすい"
-                )
+                ).judgeWithModel(question: writtenQuestion, answerText: "覚えていやすい")
             }
             #expect(languageModel.recorder.sentTokenCounts.withLock { $0 } == [onDeviceMaximumResponseTokens])
         }
