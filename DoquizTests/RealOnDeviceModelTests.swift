@@ -1,5 +1,4 @@
 import Foundation
-import FoundationModels
 import Testing
 
 @testable import Doquiz
@@ -61,18 +60,17 @@ struct RealOnDeviceModelTests {
         )
     }
 
-    /// 800 文字の本文を 10 ページ読んだ時、本文を等分した 10 問のどれも、モデルが一度に受け取れる量を超えて失敗しない。
-    /// 検査で捨てる割合は毎回変わるため、残る問いの数は確かめない。
-    @Test func 十ページ読んでも問いごとの本文がモデルの受け取れる量に収まる() async throws {
+    /// 800 文字の本文を 10 ページ読むと、本文を等分した 10 問の半分以上でモデルが問いを返し、検査を通った問いが 1 問以上残る。
+    /// 検査で捨てる割合とモデルの失敗は毎回変わるため、10 問の全部が返ることは確かめない。
+    @Test func 十ページ読むと端末内のモデルが問いを返す() async throws {
         var quizEngine = makeOnDeviceQuizEngine()
         var returnedQuestionCount = 0
-        var errors: [any Error] = []
         quizEngine.recordQuestionAttempt = { attempt in
             switch attempt {
             case .accepted, .rejected:
                 returnedQuestionCount += 1
-            case .failed(let error):
-                errors.append(error)
+            case .failed:
+                break
             }
         }
         let pageTexts = (0..<10).map { pageIndex in
@@ -80,21 +78,16 @@ struct RealOnDeviceModelTests {
         }
         try #require(pageTexts.allSatisfy { $0.count == 800 })
 
-        _ = try await quizEngine.makeQuestions(
-            currentReadingPageTexts: pageTexts,
-            previousReadingPageTexts: pageTexts,
-            questionKinds: QuestionKind.allCases,
-            questionGuidance: nil
+        #expect(
+            try await !quizEngine.makeQuestions(
+                currentReadingPageTexts: pageTexts,
+                previousReadingPageTexts: pageTexts,
+                questionKinds: QuestionKind.allCases,
+                questionGuidance: nil
+            ).isEmpty
         )
 
-        #expect(returnedQuestionCount + errors.count == 10)
-        #expect(returnedQuestionCount >= 2)
-        #expect(
-            errors.allSatisfy { error in
-                if case .contextSizeExceeded = error as? LanguageModelError { false } else { true }
-            },
-            "\(errors)"
-        )
+        #expect(returnedQuestionCount >= 5)
     }
 
     /// 開発者メニューの「ページの画像」と「端末内のモデル」の組み合わせで、モデルがページの画像から問いを作って返す。

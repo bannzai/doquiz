@@ -89,15 +89,19 @@ extension StoreKitTests {
         }
 
         /// 期間が終わると、購入の情報を取り直した時の知らせで、購入していない状態に変わる。
+        ///
+        /// RevenueCat のサーバーは期間の終わりを購入の情報に書かれた日時で決めるため、`expireSubscription` ではなく、期間を 30 秒に縮めて終わりを待つ
+        /// (`expireSubscription` の後は、取り直してもトライアル中のままだった。2026-12-29 に CI の iOS 27.0 の Simulator で実測)。
         @Test
         func サブスクリプションの期間が終わると購入していない状態に変わる() async throws {
             let session = try startStoreKitTestSession()
             defer { withExtendedLifetime(session) {} }
+            session.timeRate = .oneRenewalEveryThirtySeconds
             try await startAsNewRevenueCatCustomer()
-            let package = try await package(packageType: .monthly)
-            #expect(try await RevenueCatPurchaseService().purchase(package: package) == .inTrial)
+            #expect(try await RevenueCatPurchaseService().purchase(package: try await package(packageType: .monthly)) == .inTrial)
 
-            try session.expireSubscription(productIdentifier: package.storeProduct.productIdentifier)
+            try session.disableAutoRenewForTransaction(identifier: try #require(session.allTransactions().first).identifier)
+            try await Task.sleep(for: .seconds(35))
             _ = try await Purchases.shared.syncPurchases()
 
             for await state in RevenueCatPurchaseService().stateUpdates() where state == .notPurchased {
