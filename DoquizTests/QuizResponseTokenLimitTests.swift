@@ -199,6 +199,72 @@ import Testing
             }
             #expect(languageModel.recorder.sentTokenCounts.withLock { $0 } == [onDeviceMaximumResponseTokens])
         }
+
+        /// 上限を渡した回でも、上限に届く前にモデルが失敗した時は、`QuizResponseTokenLimitError` に置き換えずにモデルのエラーを投げる。
+        @Test func 上限に届く前に失敗した時はモデルのエラーを投げる() async throws {
+            let languageModel = TokenCountingLanguageModel(responses: [.guardrailViolation(tokenCount: onDeviceMaximumResponseTokens - 1)])
+            await #expect {
+                // 作った問いを MainActor の外へ返さないため、結果を捨てる (QuizGenerationTests の同じ形のテストと同じ理由)
+                _ = try await makeQuestion(
+                    languageModelSession: LanguageModelSession(model: languageModel, instructions: "問いを作る"),
+                    questionKind: .written,
+                    summaryStatementTruth: nil,
+                    prompt: Prompt("根拠の文"),
+                    maximumResponseTokens: onDeviceMaximumResponseTokens
+                )
+            } throws: { error in
+                isGuardrailViolation(error: error)
+            }
+            #expect(languageModel.recorder.maximumResponseTokens.withLock { $0 } == [onDeviceMaximumResponseTokens])
+        }
+
+        /// 端末内のモデルの判定が、上限に届く前に安全の検査で失敗した時は、別の候補で判定し直した結果を返す。
+        @Test func 上限を渡した判定も安全の検査で失敗した時は判定し直す() async throws {
+            let languageModel = TokenCountingLanguageModel(responses: [
+                .guardrailViolation(tokenCount: onDeviceMaximumResponseTokens - 1), .finished(json: judgementJSON, tokenCount: 80),
+            ])
+            #expect(
+                try await makeEngine(
+                    languageModel: languageModel,
+                    quizGenerationInput: .pageText,
+                    quizGenerationModel: .onDevice,
+                    fallbackQuizGenerationModels: []
+                ).judgeWithModel(question: writtenQuestion, answerText: "覚えていやすい")
+            )
+            #expect(languageModel.recorder.maximumResponseTokens.withLock { $0 } == [onDeviceMaximumResponseTokens, onDeviceMaximumResponseTokens])
+        }
+
+        /// 同じセッションで続けて呼ぶ時は、前の回の出力を足さずに、その回の出力だけを上限と比べる。
+        @Test func 同じセッションの2回目は前の回の出力を足さずに上限と比べる() async throws {
+            let languageModelSession = LanguageModelSession(
+                model: TokenCountingLanguageModel(responses: [
+                    .finished(json: "true", tokenCount: onDeviceMaximumResponseTokens - 1),
+                    .finished(json: "true", tokenCount: onDeviceMaximumResponseTokens - 1),
+                    .finished(json: "true", tokenCount: onDeviceMaximumResponseTokens),
+                ]),
+                instructions: "判定する"
+            )
+            for _ in 1...2 {
+                #expect(
+                    try await respondWithinTokenLimit(
+                        languageModelSession: languageModelSession,
+                        prompt: Prompt("根拠の文"),
+                        generating: Bool.self,
+                        maximumResponseTokens: onDeviceMaximumResponseTokens
+                    )
+                )
+            }
+            // 2 回の合計は上限を超えている (セッションの数が前の回の分も足した数であることを確かめる)
+            #expect(languageModelSession.usage.output.totalTokenCount == (onDeviceMaximumResponseTokens - 1) * 2)
+            await #expect(throws: QuizResponseTokenLimitError.self) {
+                try await respondWithinTokenLimit(
+                    languageModelSession: languageModelSession,
+                    prompt: Prompt("根拠の文"),
+                    generating: Bool.self,
+                    maximumResponseTokens: onDeviceMaximumResponseTokens
+                )
+            }
+        }
     }
 
     /// `TokenCountingLanguageModel` が 1 回の呼び出しで返すもの。
@@ -209,6 +275,8 @@ import Testing
         case finished(json: String, tokenCount: Int)
         /// 通信に失敗する。
         case networkFailure
+        /// `tokenCount` トークンを出力した所で、安全の検査に当たって失敗する。
+        case guardrailViolation(tokenCount: Int)
     }
 
     /// 呼ばれた順に `responses` のとおりに振る舞い、渡された上限と出力したトークンの数を記録する偽のモデル。
@@ -260,6 +328,10 @@ import Testing
                     await channel.send(.response(action: .appendText(json, tokenCount: tokenCount)))
                 case .networkFailure:
                     throw PrivateCloudComputeLanguageModel.Error.networkFailure(.init(debugDescription: "network"))
+                case .guardrailViolation(let tokenCount):
+                    model.recorder.sentTokenCounts.withLock { $0.append(tokenCount) }
+                    await channel.send(.response(action: .appendText(#"{"evidenceQuote":""#, tokenCount: tokenCount)))
+                    throw LanguageModelError.guardrailViolation(.init(debugDescription: "May contain unsafe content"))
                 }
             }
         }
